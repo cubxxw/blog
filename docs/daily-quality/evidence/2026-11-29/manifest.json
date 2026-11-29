@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "scope": "sanitized small payloads; raw requests, HTML, official pages and failures private",
+  "formalRoot": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129",
+  "payloads": [
+    {
+      "file": "http-summary.json",
+      "bytes": 7387,
+      "sha256": "eb7f43cd164143a4d3f933e07e0b2419d110f296f8b35013a3921b6371561df5"
+    },
+    {
+      "file": "intent-evidence.json",
+      "bytes": 2461,
+      "sha256": "c51a50769c88a1e023c26accf0ad738fe297d9648aa561246fd613f8dcfe8404"
+    },
+    {
+      "file": "maintenance-summary.json",
+      "bytes": 1800,
+      "sha256": "d5b38a035e28f780ae41eb93b003d4d6c9faf1ea4dac94c3a71a94b4a6e39389"
+    },
+    {
+      "file": "performance-summary.json",
+      "bytes": 2089,
+      "sha256": "2c1674d841bd6e071d26336b5dca215ed988e6345ddd863c14fecd69c5a6c3aa"
+    },
+    {
+      "file": "search-summary.json",
+      "bytes": 6740,
+      "sha256": "90c8842ec1ef692cbea3c1468dba2c96a6607c65859794108dfe7fbe56538afe"
+    },
+    {
+      "file": "validation-summary.json",
+      "bytes": 2578,
+      "sha256": "aa67f8c1955824ac17de3a869b1ff38dbb91e02ab9383cf0c417b9ae7bd5794a"
+    },
+    {
+      "file": "window-status.json",
+      "bytes": 5679,
+      "sha256": "f19df10bfefd40faa2c905c30fabfccaf97bcb6a251484f649c15e4e9ae82a8e"
+    }
+  ],
+  "privateFormalInputs": [
+    {
+      "storage": "private encrypted external evidence, not a repository payload",
+      "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/gsc-report-full56.json",
+      "bytes": 1834700,
+      "sha256": "ee27ba02c152482464620c8c661815c57af9c121711bf0848f5162cc5097eb43"
+    },
+    {
+      "storage": "private encrypted external evidence, not a repository payload",
+      "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/selected-day-evidence.json",
+      "bytes": 28072,
+      "sha256": "2d4dc595fa9cc536ee66bef5d99068b3f1b094ddb69522e8db3cf2f6611c1148"
+    },
+    {
+      "storage": "private encrypted external evidence, not a repository payload",
+      "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/selected-http.json",
+      "bytes": 20210,
+      "sha256": "a24564347662bfb027fa7e4be1c4d0c7cff85663172f030da655b4d497574387"
+    },
+    {
+      "storage": "private encrypted external evidence, not a repository payload",
+      "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/source-binding.json",
+      "bytes": 1793,
+      "sha256": "02a43716a8fd83be1c84b363cea9d9cce1fe507f4d24b75573967dda0762122f"
+    },
+    {
+      "storage": "private encrypted external evidence, not a repository payload",
+      "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/official-evidence.json",
+      "bytes": 1583,
+      "sha256": "1dd8819c0c1d324c911585ce75dd4f7f36c65cda18c0a29f4ff640982be5a4e8"
+    },
+    {
+      "storage": "private encrypted external evidence, not a repository payload",
+      "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/external-cache-clean-receipt.json",
+      "bytes": 2161,
+      "sha256": "5df3a34dfcf56283d2870da09c9c22987be58fce5839dbb34f44b5f1700a4f8a"
+    },
+    {
+      "storage": "private encrypted external evidence, not a repository payload",
+      "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/daily-wrapper-command.json",
+      "bytes": 326,
+      "sha256": "bc77b96a3d7121684cd787a68766964f618fe92c056fc54709d367e543372b7d"
+    }
+  ]
+}

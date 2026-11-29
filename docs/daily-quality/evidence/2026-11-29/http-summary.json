@@ -1,0 +1,144 @@
+{
+  "at": "2026-11-29T01:10:05.946455+00:00",
+  "before": {
+    "id": "6b092ddf28e3a8c67f18d8f9",
+    "commit_ref": "3a172bc3a88234e885720763f443adeb5dd5c9ea",
+    "state": "ready",
+    "published_at": "2026-11-27T07:17:38.981Z"
+  },
+  "after": {
+    "id": "6b092ddf28e3a8c67f18d8f9",
+    "commit_ref": "3a172bc3a88234e885720763f443adeb5dd5c9ea",
+    "state": "ready",
+    "published_at": "2026-11-27T07:17:38.981Z"
+  },
+  "samePublishedVersion": true,
+  "sourceMain": "dc9cf37a890961a1868afbfae1d95168509619fe",
+  "rows": [
+    {
+      "label": "skill-en",
+      "url": "https://cubxxw.com/ai-agent/posts/designing-valuable-agent-skills/",
+      "finalURL": "https://cubxxw.com/ai-agent/posts/designing-valuable-agent-skills/",
+      "status": 200,
+      "title": "Agent Skill Design: What a Dangerous SKILL.md Taug… | cubxxw",
+      "description": "Agent Skill and SKILL.md design through a storage-cleanup case study: architecture, permission boundaries, prompt contracts, real-machine tests, and lessons.\n",
+      "canonical": [
+        "https://cubxxw.com/ai-agent/posts/designing-valuable-agent-skills/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/ai-agent/posts/designing-valuable-agent-skills/",
+        "zh": "https://cubxxw.com/zh/ai-agent/posts/designing-valuable-agent-skills/",
+        "x-default": "https://cubxxw.com/ai-agent/posts/designing-valuable-agent-skills/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 5,
+      "uniqueLocalFragmentTargets": 11,
+      "missingLocalTargets": [],
+      "bodyBytes": 127136,
+      "bodySHA256": "08e197248b474507c39f5e31477443d6f39ffae965f66c8f816b52da7f4d1edc",
+      "issues": []
+    },
+    {
+      "label": "skill-zh",
+      "url": "https://cubxxw.com/zh/ai-agent/posts/designing-valuable-agent-skills/",
+      "finalURL": "https://cubxxw.com/zh/ai-agent/posts/designing-valuable-agent-skills/",
+      "status": 200,
+      "title": "Agent Skill 与 SKILL.md 设计：我拆了一个敢删文件的插件 | cubxxw",
+      "description": "从 storage-analyzer 的 SKILL.md 与源码出发，拆解 Agent Skill 的需求筛选、代码—模型—代码架构、触发描述、结构化契约、风险分级和权限白名单。结合 macOS 真机测试，分析后台进程、输出缓冲与挂载重复计数，并给出可复用的设计、审查和验收清单，适合开发高风险 Skill 的工程师。\n",
+      "canonical": [
+        "https://cubxxw.com/zh/ai-agent/posts/designing-valuable-agent-skills/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/ai-agent/posts/designing-valuable-agent-skills/",
+        "zh": "https://cubxxw.com/zh/ai-agent/posts/designing-valuable-agent-skills/",
+        "x-default": "https://cubxxw.com/ai-agent/posts/designing-valuable-agent-skills/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 5,
+      "uniqueLocalFragmentTargets": 11,
+      "missingLocalTargets": [],
+      "bodyBytes": 135296,
+      "bodySHA256": "ac36d3fdb1f309577e2a70288bac61bb414d259eb8fcbd8e35d234ee2e7c3417",
+      "issues": []
+    },
+    {
+      "label": "fig-en",
+      "url": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+      "finalURL": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+      "status": 200,
+      "title": "Figwright MCP: Free Figma Setup and Design Systems | cubxxw",
+      "description": "Set up Figwright MCP with free Figma, Claude Code or Codex, verify the plugin connection, then maintain design tokens and components across Web and iOS.\n",
+      "canonical": [
+        "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+        "zh": "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+        "x-default": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 4,
+      "uniqueLocalFragmentTargets": 23,
+      "missingLocalTargets": [],
+      "bodyBytes": 165559,
+      "bodySHA256": "a4a3743a2c4d947683f7d661bc17676371865133622acaac958ae847c0492d53",
+      "issues": []
+    },
+    {
+      "label": "fig-zh",
+      "url": "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+      "finalURL": "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+      "status": 200,
+      "title": "Figwright MCP 上手：连接免费 Figma，维护自己的设计系统 | cubxxw",
+      "description": "Figwright 是连接 AI 编程助手与 Figma 的开源双向 MCP。本文给出免费 Figma 的边界、Claude Code 与 Codex 连接、插件安装和读取检查，再以日志卡片说明怎样维护设计说明、token、组件与画布，接续 Web 与 iOS 界面修改。安装按 v0.7.0 核对，源码分析保留原版本。\n",
+      "canonical": [
+        "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+        "zh": "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+        "x-default": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 4,
+      "uniqueLocalFragmentTargets": 23,
+      "missingLocalTargets": [],
+      "bodyBytes": 172683,
+      "bodySHA256": "2ba1638423aa56ef172571ca6b20a9441e35787de8106f697b9f907cbbd457d2",
+      "issues": []
+    }
+  ],
+  "sitemap": {
+    "pageLocEntries": 446,
+    "uniquePageLocs": 446,
+    "imageLocEntries": 251,
+    "uniqueImages": 144,
+    "totalLocEntries": 697
+  },
+  "limits": [
+    "four-page HTTP sample",
+    "same-page fragments only; not all outbound links",
+    "JSON-LD syntax not Google rich-result eligibility",
+    "not Google saved body/title or index/click certification"
+  ],
+  "sourceBinding": {
+    "storage": "private encrypted external evidence, not a repository payload",
+    "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/source-binding.json",
+    "bytes": 1793,
+    "sha256": "02a43716a8fd83be1c84b363cea9d9cce1fe507f4d24b75573967dda0762122f"
+  },
+  "raw": {
+    "storage": "private encrypted external evidence, not a repository payload",
+    "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/selected-http.json",
+    "bytes": 20210,
+    "sha256": "a24564347662bfb027fa7e4be1c4d0c7cff85663172f030da655b4d497574387"
+  }
+}

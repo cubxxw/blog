@@ -1,0 +1,53 @@
+{
+  "scope": "separate GET-564 maintenance to restore an actually full external evidence volume",
+  "externalPrivateVirtualTotalBytes": 137229197312,
+  "physicalDataSSDAvailableBeforeBytes": 1410186887168,
+  "beforePublicMetadata": {
+    "files": 1544,
+    "allocatedFileBytes": 573071360,
+    "metadataIdentitySHA256": "c033bb03e09c4cfe879f3d66dcb74b187a372eb63b6933921ccfeb9f1e20c77a"
+  },
+  "afterPublicMetadata": {
+    "files": 1,
+    "allocatedFileBytes": 0,
+    "metadataIdentitySHA256": "7681b68131a03712d5bdadb327010032705346f3fadde6f600b4f240a03aaad2"
+  },
+  "officialCommandExits": [
+    0,
+    0
+  ],
+  "dlxUnchanged": true,
+  "runtimeOrDependenciesDeleted": false,
+  "internalGainOrExclusivePhysicalReclaim": null,
+  "capacityAfter": {
+    "at": "2026-11-29T01:13:52.590296+00:00",
+    "volumes": {
+      "/System/Volumes/Data": {
+        "availableBytes": 31446466560,
+        "totalBytes": 494384795648
+      },
+      "/Volumes/AgentColdStore": {
+        "availableBytes": 1277763584,
+        "totalBytes": 137229197312
+      },
+      "/Volumes/DataSSD": {
+        "availableBytes": 1408787456000,
+        "totalBytes": 2048198492160
+      }
+    },
+    "noVMStartStopResizeOrContainerMutation": true,
+    "manualPIDTerminations": 0,
+    "ownBrowserStarts": 0,
+    "internalStrict40GBMet": false,
+    "internalShortfallBytesStrict": 8553533441
+  },
+  "noVolumeResizeUnmountServiceRestartOrPIDKill": true,
+  "target40GBClaimedComplete": false,
+  "GET564": "In Progress",
+  "raw": {
+    "storage": "private encrypted external evidence, not a repository payload",
+    "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/external-cache-clean-receipt.json",
+    "bytes": 2161,
+    "sha256": "5df3a34dfcf56283d2870da09c9c22987be58fce5839dbb34f44b5f1700a4f8a"
+  }
+}

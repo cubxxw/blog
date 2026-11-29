@@ -1,0 +1,63 @@
+{
+  "daily": {
+    "expectedEntry": 36,
+    "actualBrowserExecuted": 0,
+    "actualEnumerationRun": false,
+    "skipped": 0,
+    "retries": 0,
+    "notRun": true,
+    "wrapperExit": 1,
+    "rawAuditLabel": "command unavailable: docker",
+    "actualDiagnosis": "Docker CLI exists and reports version; colima engine endpoint not reachable",
+    "colimaDefault": "Broken",
+    "otherProfile": "Stopped",
+    "VMStartedToPassGate": false,
+    "sharedDependenciesChanged": false,
+    "PWInstalled": "1.63.0",
+    "PWDeclared": "1.65.1",
+    "ChromeVersionOnly": "158.0.8127.37",
+    "notLockedLinux": true,
+    "raw": {
+      "storage": "private encrypted external evidence, not a repository payload",
+      "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/daily-wrapper.log",
+      "bytes": 166,
+      "sha256": "2bc7465d70a0be55a085bc93851034eb86883908b1ef656390bfe0702d7443ca"
+    }
+  },
+  "externalFirstFailure": {
+    "type": "ENOSPC",
+    "file": "platform-before.json could not be persisted",
+    "initialResponseNotRetained": true,
+    "retainedErrorIndex": {
+      "storage": "private encrypted external evidence, not a repository payload",
+      "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/external-space-failure-index.json",
+      "bytes": 1811,
+      "sha256": "fb1c618a06e257cefa41db1b8d99188052277f2351601efffa4d54ab690b4a91"
+    },
+    "noHeavyStarted": true,
+    "recoveredSmallWriteProbe": {
+      "storage": "private encrypted external evidence, not a repository payload",
+      "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/external-write-restored.json",
+      "bytes": 221,
+      "sha256": "75812fa4b37575ae47b19f67c64f5fb0892f2bd7784a57cdca049f569135f0fc"
+    }
+  },
+  "reportFirstPlan": {
+    "file": {
+      "storage": "private encrypted external evidence, not a repository payload",
+      "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/seo-report.json",
+      "bytes": 612025,
+      "sha256": "1c09b6f347053e7831608d52f657b1a2d7f21b4b3be60cb701f2c81d32927f9f"
+    },
+    "actualWindows": "14+14",
+    "notUsedAs28Plus28": true,
+    "corrected": "seo-report-full56.json, explicit 56 input dates yields two28 windows",
+    "sameFrozenAsOf": true
+  },
+  "firstDocsPatch": {
+    "contextMismatchBeforeWrites": true,
+    "correctedAfterReadingActualHeading": true,
+    "notSourceOrTestFailure": true
+  },
+  "localSourceAndHostedCI": "final exact commit receipts held in private final-delivery.json; no draft checks substituted"
+}

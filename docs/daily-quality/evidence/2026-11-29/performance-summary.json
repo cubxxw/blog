@@ -1,0 +1,82 @@
+{
+  "asOf": "2026-11-29T01:02:19.738Z",
+  "source": "existing psi-2026-11-28.json; no new call",
+  "counts": {
+    "planned": 26,
+    "succeeded": 23,
+    "partial": 0,
+    "failed": 3,
+    "missing": 0,
+    "usable": 23,
+    "duplicate": 0,
+    "unplanned": 0,
+    "byStrategy": {
+      "mobile": {
+        "planned": 13,
+        "succeeded": 11,
+        "partial": 0,
+        "failed": 2,
+        "missing": 0,
+        "usable": 11
+      },
+      "desktop": {
+        "planned": 13,
+        "succeeded": 12,
+        "partial": 0,
+        "failed": 1,
+        "missing": 0,
+        "usable": 12
+      }
+    }
+  },
+  "failedSlots": [
+    {
+      "url": "https://cubxxw.com/zh/about/",
+      "strategy": "mobile",
+      "finalStatus": "failed",
+      "attempts": 1,
+      "reasonCategory": "psi-api-failure",
+      "psiHttpStatus": 400,
+      "lighthouseRuntimeError": null
+    },
+    {
+      "url": "https://cubxxw.com/projects/",
+      "strategy": "mobile",
+      "finalStatus": "failed",
+      "attempts": 1,
+      "reasonCategory": "psi-api-failure",
+      "psiHttpStatus": 400,
+      "lighthouseRuntimeError": null
+    },
+    {
+      "url": "https://cubxxw.com/projects/",
+      "strategy": "desktop",
+      "finalStatus": "failed",
+      "attempts": 3,
+      "reasonCategory": "psi-api-failure",
+      "psiHttpStatus": 500,
+      "lighthouseRuntimeError": null
+    }
+  ],
+  "CrUX": {
+    "PHONE": "no-sample",
+    "DESKTOP": "no-sample",
+    "fieldINP": "unknown"
+  },
+  "sourceSHA": "unknown",
+  "throttlingAndScreenProvenance": "incomplete",
+  "currentBrowserLCPCLSLongTasks": "not run",
+  "fullPerformanceCheck": false,
+  "Hugo": false,
+  "newLighthouse": false,
+  "newPSIOrPaidAPI": false,
+  "reportExit": 2,
+  "lastGoodNotSubstituted": true,
+  "labTBTNotFieldINP": true,
+  "raw": {
+    "storage": "private encrypted external evidence, not a repository payload",
+    "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/seo-report-full56.json",
+    "bytes": 736742,
+    "sha256": "b2cb220e56292357a436cfddb6bb72f5a801d54980fceb0936ccbfea728c3627"
+  }
+}

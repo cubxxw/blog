@@ -1,0 +1,48 @@
+{
+  "primaryPage": "https://cubxxw.com/ai-agent/posts/designing-valuable-agent-skills/",
+  "query": "ai agent skill risks",
+  "currentQueryImpressions": 43,
+  "queryClicks": 0,
+  "returnedQueryDates": 14,
+  "intent": "hypothesis: risk, permissions or third-party trust; zero-click cause unproven",
+  "officialSources": [
+    {
+      "requested": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+      "final": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+      "status": 200,
+      "bytes": 186051,
+      "sha256": "d565d8308ae5bb93616783032b8d3f540a5796bc279f1ac6fd058be4064b3e8d",
+      "privateRaw": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/official-1.html"
+    },
+    {
+      "requested": "https://agentskills.io/client-implementation/adding-skills-support",
+      "final": "https://agentskills.io/client-implementation/adding-skills-support",
+      "status": 200,
+      "bytes": 232507,
+      "sha256": "c5a4dde6571e76eb83327f8f8201b178dc82d4617e383752a91760f929c5bf44",
+      "privateRaw": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/official-2.html"
+    },
+    {
+      "requested": "https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents",
+      "final": "https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents",
+      "status": 200,
+      "bytes": 752390,
+      "sha256": "426a03c2ef0589b319773c524504d28a87a41fda2eb57ba3bf815cffcf7616be",
+      "privateRaw": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/official-3.html"
+    }
+  ],
+  "sourceAndLiveFindings": [
+    "existing case-specific risk-to-permission section",
+    "existing server path checks, reversible option and irreversible deletion limit",
+    "existing explicit not-proof-of-security limitation",
+    "official third-party loading trust is a different scope from this case"
+  ],
+  "decision": "investigation complete; no confirmed gap, no article change or new permission request",
+  "noPluginExecutionOrUniversalSecurityAudit": true,
+  "rawSelectedDates": {
+    "storage": "private encrypted external evidence, not a repository payload",
+    "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/selected-day-evidence.json",
+    "bytes": 28072,
+    "sha256": "2d4dc595fa9cc536ee66bef5d99068b3f1b094ddb69522e8db3cf2f6611c1148"
+  }
+}

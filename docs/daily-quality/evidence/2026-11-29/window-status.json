@@ -1,0 +1,178 @@
+{
+  "asOf": "2026-11-29T01:02:19.738Z",
+  "candidateWindows": {
+    "FigEN": {
+      "candidateStart": "2026-11-21",
+      "dataEnd": "2026-11-25",
+      "plannedDays": 5,
+      "returnedDays": 5,
+      "unknownTargetDays": 0,
+      "returnedRowsImpressions": 144,
+      "returnedRowsClicks": 0,
+      "notCompleteEffectWindow": true,
+      "GoogleSavedBodyAndTitleUnknown": true,
+      "samples": [
+        {
+          "day": "2026-11-21",
+          "state": "returned",
+          "metrics": {
+            "clicks": 0,
+            "impressions": 19,
+            "ctr": 0,
+            "position": 5.842105263157895
+          },
+          "sourceFile": "gsc-2026-11-26.json",
+          "sourceSHA256": "0916ce38b0ad49e2378d84ae243bd43d476d887a5ff9db786867bb63e0e88187",
+          "responseAggregationType": "byPage"
+        },
+        {
+          "day": "2026-11-22",
+          "state": "returned",
+          "metrics": {
+            "clicks": 0,
+            "impressions": 35,
+            "ctr": 0,
+            "position": 7.085714285714285
+          },
+          "sourceFile": "gsc-2026-11-27.json",
+          "sourceSHA256": "2e0b8c6c300fccda49fe0ee852e477c542d2eec180b072e63f197fca1bea6374",
+          "responseAggregationType": "byPage"
+        },
+        {
+          "day": "2026-11-23",
+          "state": "returned",
+          "metrics": {
+            "clicks": 0,
+            "impressions": 34,
+            "ctr": 0,
+            "position": 6.470588235294118
+          },
+          "sourceFile": "gsc-2026-11-28.json",
+          "sourceSHA256": "ac8f9d175e2dce9eb4bd6c543559fba2844bdb2cfd13ee80345717c77056a902",
+          "responseAggregationType": "byPage"
+        },
+        {
+          "day": "2026-11-24",
+          "state": "returned",
+          "metrics": {
+            "clicks": 0,
+            "impressions": 29,
+            "ctr": 0,
+            "position": 6.482758620689655
+          },
+          "sourceFile": "gsc-2026-11-28.json",
+          "sourceSHA256": "ac8f9d175e2dce9eb4bd6c543559fba2844bdb2cfd13ee80345717c77056a902",
+          "responseAggregationType": "byPage"
+        },
+        {
+          "day": "2026-11-25",
+          "state": "returned",
+          "metrics": {
+            "clicks": 0,
+            "impressions": 27,
+            "ctr": 0,
+            "position": 6.7407407407407405
+          },
+          "sourceFile": "gsc-2026-11-28.json",
+          "sourceSHA256": "ac8f9d175e2dce9eb4bd6c543559fba2844bdb2cfd13ee80345717c77056a902",
+          "responseAggregationType": "byPage"
+        }
+      ]
+    },
+    "FigZH": {
+      "candidateStart": "2026-11-20",
+      "dataEnd": "2026-11-25",
+      "plannedDays": 6,
+      "returnedDays": 3,
+      "unknownTargetDays": 3,
+      "returnedRowsImpressions": 4,
+      "returnedRowsClicks": 1,
+      "notCompleteEffectWindow": true,
+      "GoogleSavedBodyAndTitleUnknown": true,
+      "samples": [
+        {
+          "day": "2026-11-20",
+          "state": "not-returned",
+          "metrics": null,
+          "sourceFile": "gsc-2026-11-25.json",
+          "sourceSHA256": "4a44d2b54def8cfed1b36e937f65977c278b8f851fb83031ef232bd122f079e8",
+          "responseAggregationType": "byPage"
+        },
+        {
+          "day": "2026-11-21",
+          "state": "returned",
+          "metrics": {
+            "clicks": 0,
+            "impressions": 1,
+            "ctr": 0,
+            "position": 6
+          },
+          "sourceFile": "gsc-2026-11-26.json",
+          "sourceSHA256": "0916ce38b0ad49e2378d84ae243bd43d476d887a5ff9db786867bb63e0e88187",
+          "responseAggregationType": "byPage"
+        },
+        {
+          "day": "2026-11-22",
+          "state": "not-returned",
+          "metrics": null,
+          "sourceFile": "gsc-2026-11-27.json",
+          "sourceSHA256": "2e0b8c6c300fccda49fe0ee852e477c542d2eec180b072e63f197fca1bea6374",
+          "responseAggregationType": "byPage"
+        },
+        {
+          "day": "2026-11-23",
+          "state": "not-returned",
+          "metrics": null,
+          "sourceFile": "gsc-2026-11-28.json",
+          "sourceSHA256": "ac8f9d175e2dce9eb4bd6c543559fba2844bdb2cfd13ee80345717c77056a902",
+          "responseAggregationType": "byPage"
+        },
+        {
+          "day": "2026-11-24",
+          "state": "returned",
+          "metrics": {
+            "clicks": 0,
+            "impressions": 1,
+            "ctr": 0,
+            "position": 3
+          },
+          "sourceFile": "gsc-2026-11-28.json",
+          "sourceSHA256": "ac8f9d175e2dce9eb4bd6c543559fba2844bdb2cfd13ee80345717c77056a902",
+          "responseAggregationType": "byPage"
+        },
+        {
+          "day": "2026-11-25",
+          "state": "returned",
+          "metrics": {
+            "clicks": 1,
+            "impressions": 2,
+            "ctr": 0.5,
+            "position": 8
+          },
+          "sourceFile": "gsc-2026-11-28.json",
+          "sourceSHA256": "ac8f9d175e2dce9eb4bd6c543559fba2844bdb2cfd13ee80345717c77056a902",
+          "responseAggregationType": "byPage"
+        }
+      ]
+    }
+  },
+  "T14": {
+    "EN": "2026-12-04",
+    "ZH": "2026-12-03"
+  },
+  "T28": {
+    "EN": "2026-12-18",
+    "ZH": "2026-12-17"
+  },
+  "T14T28Due": false,
+  "GET463": "In Progress",
+  "crawlEvidence": "carried forward verified Nov22 inspection; not queried again today",
+  "GoogleSavedBodyAndTitle": "unknown",
+  "notQueryAttributedClick": true,
+  "raw": {
+    "storage": "private encrypted external evidence, not a repository payload",
+    "path": "/Volumes/AgentColdStore/Evidence/TaskRuns/blog-search-quality-20261129/selected-day-evidence.json",
+    "bytes": 28072,
+    "sha256": "2d4dc595fa9cc536ee66bef5d99068b3f1b094ddb69522e8db3cf2f6611c1148"
+  }
+}
