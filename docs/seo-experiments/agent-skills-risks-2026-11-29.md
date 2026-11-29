@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 来源、资源和外部连接是否可信 | Anthropic建议审查来源、附带文件、依赖与外部连接。[官方说明](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills) | 原文分析固定清理插件的源码与执行约束，不等于审核所有第三方Skill。 |
 | 加载项目指令是否也有信任边界 | Agent Skills客户端指南建议加载不可信仓库的项目Skill前做信任检查。[客户端指南](https://agentskills.io/client-implementation/adding-skills-support#trust-considerations) | 原文重点是清理动作的权限和不可逆性，不是所有客户端的加载策略。范围不同，不据此判案例有漏洞。 |
-| 哪些扩展也需要审查 | Anthropic把Skill、插件和仓库指令视作需审查的依赖。[安全指南](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents#risk-2-unvetted-dependencies-and-extensions) | 原文已有风险分级、服务端路径校验、回收站与确认流程，并说明这些层次不是安全证明，硬删除仍不可逆。 |
+| 哪些扩展也需要审查 | Anthropic把Skill、插件和仓库指令视作需审查的依赖。[安全指南](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents) | 原文已有风险分级、服务端路径校验、回收站与确认流程，并说明这些层次不是安全证明，硬删除仍不可逆。 |
 
 双语源码与可信生产输入一致。实际英文HTML保留[风险与权限映射](https://cubxxw.com/ai-agent/posts/designing-valuable-agent-skills/#building-the-security-model-risk-tiers-map-to-permission-tiers)及[设计清单](https://cubxxw.com/ai-agent/posts/designing-valuable-agent-skills/#the-checklist-you-can-steal)入口；四页HTTP及同页片段目标没有确认问题。[线上摘要](../daily-quality/evidence/2026-11-29/http-summary.json)
 
