@@ -21,11 +21,19 @@
 {{- end -}}
 <section class="space-boot" data-space-boot tabindex="-1" aria-label="{{ if $zh }}空间加载进度{{ else }}Room loading progress{{ end }}">
   <div class="space-boot__body">
+    <header class="space-boot__header">
+      <span class="space-boot__brand">BEAR OS <span aria-hidden="true">/</span> {{ if $zh }}空间启动{{ else }}Space startup{{ end }}</span>
+      <div class="space-boot__command" aria-hidden="true"><span class="space-boot__prompt">bear@space:~$</span> <code>space up <strong data-boot-scene>jiangnan</strong></code></div>
+    </header>
     <ol class="space-boot__steps" aria-label="{{ if $zh }}空间准备进度{{ else }}Room preparation{{ end }}">
-      <li data-boot-step data-state="current"><span class="space-boot__mark" aria-hidden="true">[<span data-boot-mark> .. </span>]</span><code>engine</code><span>{{ if $zh }}载入场景引擎{{ else }}Load the scene engine{{ end }}</span><time data-boot-time></time></li>
-      <li data-boot-step data-state="waiting"><span class="space-boot__mark" aria-hidden="true">[<span data-boot-mark>WAIT</span>]</span><code>workspace</code><span>{{ if $zh }}初始化房间与工作区{{ else }}Initialize room and workspace{{ end }}</span><time data-boot-time></time></li>
-      <li data-boot-step data-state="waiting"><span class="space-boot__mark" aria-hidden="true">[<span data-boot-mark>WAIT</span>]</span><code>display</code><span>{{ if $zh }}提交第一帧画面{{ else }}Paint the first scene frame{{ end }}</span><time data-boot-time></time></li>
+      <li data-boot-step data-state="current"><span class="space-boot__mark" aria-hidden="true" data-boot-mark>LOAD</span><code>engine</code><span>{{ if $zh }}载入场景引擎{{ else }}Load the scene engine{{ end }}</span><time data-boot-time></time></li>
+      <li data-boot-step data-state="waiting"><span class="space-boot__mark" aria-hidden="true" data-boot-mark>WAIT</span><code>workspace</code><span>{{ if $zh }}初始化房间与工作区{{ else }}Initialize room and workspace{{ end }}</span><time data-boot-time></time></li>
+      <li data-boot-step data-state="waiting"><span class="space-boot__mark" aria-hidden="true" data-boot-mark>WAIT</span><code>display</code><span>{{ if $zh }}提交第一帧画面{{ else }}Paint the first scene frame{{ end }}</span><time data-boot-time></time></li>
     </ol>
+    <div class="space-boot__meter">
+      <progress data-boot-progress value="0" max="3" aria-label="{{ if $zh }}已完成的加载阶段{{ else }}Completed loading stages{{ end }}"></progress>
+      <span class="space-boot__count" aria-hidden="true"><span data-boot-count>0</span> / 3</span>
+    </div>
     <p class="space-boot__status" role="status" aria-live="polite" aria-atomic="true"><span class="space-boot__chevron" aria-hidden="true">›</span> <span data-boot-status>{{ if $zh }}正在载入场景引擎…{{ else }}Loading the scene engine…{{ end }}</span><span class="space-boot__caret" aria-hidden="true"></span></p>
     <button type="button" class="space-boot__recovery" data-boot-skip hidden disabled>{{ if $zh }}打开工作区{{ else }}Open workspace{{ end }}</button>
   </div>

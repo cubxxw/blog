@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {runInNewContext} from 'node:vm';
 import {createJiangnanDoorExcursion} from '../assets/js/space/jiangnan-door-state.mjs';
 import {createJiangnanDoorFade} from '../assets/js/space/jiangnan-door-fade.mjs';
+import {createJiangnanHover} from '../assets/js/space/jiangnan-hover.mjs';
 
 const {parse}=createRequire(import.meta.url)('acorn');
 const worldURL=new URL('../assets/js/space/world-jiangnan.js',import.meta.url);
@@ -25,7 +26,7 @@ const locals=['disposed','mode','quiet','frame','last','environmentTime','frames
 const runtime=`
   let ${locals.map(declaration).join(',')};
   const ${['firstFrame','settleFirst','startTime','visible','doorFade','excursion'].map(declaration).join(',')};
-  ${['stop','wake'].map(functionSource).join('\n')}
+  ${['stop','wake','recenterHover'].map(functionSource).join('\n')}
   ${['finishTravel','reflectRoom','tick','visibility'].map(functionSource).join('\n')}
   ${softwareSetup}
   quiet=true;
@@ -71,6 +72,7 @@ function fixture({software=false}={}){
     // world records it during renderer setup. Both see the same software budget.
     worldRenderBudget:()=>({maxPixels:software?384000:Infinity}),
     resources:new Set(),keys:new Set(),touchKeys:new Set(),reduced:{matches:false},
+    hover:createJiangnanHover(),canHover:()=>false,
     workspace:{dataset:{surface:'room'}},camera:{},scene:{add(){}},
     room:{update(){},group:{traverse:visit=>visit({material})}},
     exterior:{update(){},group:{visible:true},boat:{position:{x:0,y:0,z:0},rotation:{y:0}},vistaMode:'image'},

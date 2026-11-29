@@ -38,6 +38,27 @@ test('optional room grounding uses the actual cat skin and actual floor/rug, wit
     }return result;
   }
   const create=(scene,grounding,at)=>m.createCafeResident({scene,asset,grounding,appearance:{natural:true,length:.56},routeAdapter:at?{...m.JIANGNAN_CAT_ADAPTER,create:()=>({...m.JIANGNAN_CAT_ADAPTER.create(),...at})}:m.JIANGNAN_CAT_ADAPTER});
+  await t.test('cushion support matches the visible triangles without raycasting per paw sample',()=>{
+    const cushion=roomScene.getObjectByName('cat-nest-linen-cushion'),box=new T.Box3().setFromObject(cushion,true);
+    const center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
+    const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,.4);
+    const original=T.Raycaster.prototype.intersectObject;
+    let cushionCalls=0;
+    T.Raycaster.prototype.intersectObject=function(object,...args){
+      if(object===cushion)cushionCalls++;
+      return original.call(this,object,...args);
+    };
+    try{
+      for(let row=0;row<=30;row++)for(let column=0;column<=32;column++){
+        const x=center.x+size.x*(column/32-.5)*1.03,z=center.z+size.z*(row/30-.5)*1.03;
+        ray.ray.origin.set(x,.3,z);
+        const hit=original.call(ray,cushion,false)[0];
+        const expected=Math.max(floorTop,hit?.point.y??-Infinity);
+        assert.ok(Math.abs(room.catSupport.sample(x,z)-expected)<1e-6,`support at ${x}, ${z}`);
+      }
+      assert.equal(cushionCalls,0,'the paw sampler must never scan the whole cushion');
+    }finally{T.Raycaster.prototype.intersectObject=original;}
+  });
   await t.test('real soles clear wood, rug and a mixed support inside one paw without translating foot bones',async()=>{
     for(const at of [{x:-1.8,z:-1.2,yaw:0},{x:-1.84,z:.2,yaw:0},{x:-1.8000047,z:-.80290168,yaw:0}]){
       const scene=new T.Scene(),cat=create(scene,room.catSupport,at);try{assert.equal(await cat.ready,true);const paws=actualPaws(scene);for(const p of Object.values(paws))assert.ok(p.gap>=-1e-5,`${p.gap} metres of penetration`);

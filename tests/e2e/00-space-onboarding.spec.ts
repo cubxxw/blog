@@ -31,6 +31,8 @@ for(const language of ['zh','en'])test(`the default personal room boots visibly 
     expect(Math.abs(body.y+body.height/2-panel.y-panel.height/2)).toBeLessThan(1);
     await expect(page.locator('[data-boot-skip]')).toBeVisible();
     await expect(page.locator('[data-boot-skip]')).toBeEnabled();
+    await expect(page.locator('[data-boot-scene]')).toHaveText('jiangnan');
+    await expect(page.locator('[data-boot-progress]')).toHaveAttribute('value','0');
     expect(await page.locator('[data-space-boot]').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
     if(evidence){await fs.mkdir(evidence,{recursive:true});await page.screenshot({path:path.join(evidence,`${test.info().project.name}-${language}-terminal.png`)});}
   }finally{release();}

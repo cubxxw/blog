@@ -14,6 +14,39 @@ export function createCatSupport({THREE,floor,rug}){
   }};
 }
 
+// The cushion is static. Index its upward-facing triangles once, so each
+// vertical paw sample only checks the triangles overlapping its floor cell.
+export function createCushionSampler(THREE,mesh){
+  mesh.updateWorldMatrix(true,false);
+  const {position}=mesh.geometry.attributes,index=mesh.geometry.index;
+  const points=Array.from({length:position.count},(_,i)=>new THREE.Vector3()
+    .fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld));
+  const {min,max}=new THREE.Box3().setFromPoints(points);
+  const size=16,cells=Array.from({length:size*size},()=>[]);
+  const cell=(value,low,high)=>Math.min(size-1,Math.floor(size*(value-low)/(high-low)));
+  const col=x=>cell(x,min.x,max.x),row=z=>cell(z,min.z,max.z);
+  for(let i=0;i<index.count;i+=3){
+    const a=points[index.getX(i)],b=points[index.getX(i+1)],c=points[index.getX(i+2)];
+    const bx=b.x-a.x,bz=b.z-a.z,cx=c.x-a.x,cz=c.z-a.z;
+    const det=bx*cz-bz*cx;
+    if(det>=-1e-12)continue;
+    const triangle={a,bx,bz,cx,cz,by:b.y-a.y,cy:c.y-a.y,inverse:1/det};
+    const left=col(Math.min(a.x,b.x,c.x)),right=col(Math.max(a.x,b.x,c.x));
+    const back=row(Math.min(a.z,b.z,c.z)),front=row(Math.max(a.z,b.z,c.z));
+    for(let z=back;z<=front;z++)for(let x=left;x<=right;x++)cells[z*size+x].push(triangle);
+  }
+  return (x,z)=>{
+    if(!(x>=min.x&&x<=max.x&&z>=min.z&&z<=max.z))return -Infinity;
+    let top=-Infinity;
+    for(const {a,bx,bz,cx,cz,by,cy,inverse} of cells[row(z)*size+col(x)]){
+      const dx=x-a.x,dz=z-a.z;
+      const b=(dx*cz-dz*cx)*inverse,c=(bx*dz-bz*dx)*inverse;
+      if(b>=-1e-8&&c>=-1e-8&&b+c<=1+1e-8)top=Math.max(top,a.y+b*by+c*cy);
+    }
+    return top;
+  };
+}
+
 // A single body offset deliberately retains the supplied rig's small front/rear
 // sole mismatch. It does not move foot bones or claim an inverse-kinematics gait.
 export function createCatGrounder({THREE,model,anchor,shadow,owned,support}){

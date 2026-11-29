@@ -3,9 +3,11 @@ import {createBoot,advanceBoot} from './onboarding.mjs';
 export function mountOnboarding({root,enabled,onReveal}) {
   const panel=root.querySelector('[data-space-boot]');
   const status=panel.querySelector('[data-boot-status]'),skip=panel.querySelector('[data-boot-skip]');
+  const progress=panel.querySelector('[data-boot-progress]'),count=panel.querySelector('[data-boot-count]');
+  const scene=panel.querySelector('[data-boot-scene]');
   const zh=document.documentElement.lang.startsWith('zh'),t=(cn,en)=>zh?cn:en;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const controller=new AbortController();let timer,disposed=false;
+  const controller=new AbortController();let timer,disposed=false,sceneId=root.dataset.cafeTheme||'jiangnan';
   let state=createBoot(performance.now(),{reduced:reduced.matches});
   function hide(){panel.hidden=true;root.dataset.bootState='complete';}
   function reveal(){
@@ -18,11 +20,14 @@ export function mountOnboarding({root,enabled,onReveal}) {
   }
   function paint(){
     root.dataset.bootStage=String(state.stage);
+    scene.textContent=sceneId;
+    progress.value=state.stage;
+    count.textContent=String(state.stage);
     panel.querySelectorAll('[data-boot-step]').forEach((line,i)=>{
       const value=i<state.stage?'done':i===state.stage?(state.failed?'failed':'current'):'waiting';
       line.dataset.state=value;
       const mark=line.querySelector('[data-boot-mark]');
-      if(mark)mark.textContent={done:' OK ',current:' .. ',waiting:'WAIT',failed:'FAIL'}[value];
+      if(mark)mark.textContent={done:'OK',current:'LOAD',waiting:'WAIT',failed:'FAIL'}[value];
       const time=line.querySelector('[data-boot-time]');
       if(time&&value==='done'&&!time.textContent)time.textContent=((performance.now()-state.startedAt)/1000).toFixed(3)+'s';
     });
@@ -53,9 +58,9 @@ export function mountOnboarding({root,enabled,onReveal}) {
     if(reduced.matches&&!panel.hidden){state={...state,quick:true};event('tick');}
   },{signal:controller.signal});
   function dismiss(){clearTimeout(timer);hide();}
-  function begin(){
+  function begin({scene:nextScene=root.dataset.cafeTheme||'jiangnan'}={}){
     if(disposed)return;
-    clearTimeout(timer);state=createBoot(performance.now(),{reduced:reduced.matches});
+    clearTimeout(timer);state=createBoot(performance.now(),{reduced:reduced.matches});sceneId=nextScene;
     panel.querySelectorAll('[data-boot-time]').forEach(time=>{time.textContent='';});
     panel.hidden=false;root.dataset.bootState='loading';
     paint();panel.focus({preventScroll:true});

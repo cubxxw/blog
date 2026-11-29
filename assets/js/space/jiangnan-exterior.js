@@ -38,10 +38,10 @@ vec3 mcEnvironment(vec3 dayPhoto,vec3 nightPhoto,vec3 direction,vec2 uv,float da
 const WATER_PHOTO_GLSL=`
 float mcLakeMask(vec2 uv){return 1.-smoothstep(.29,.35,uv.y);}
 vec2 mcLakeUV(vec2 uv){float water=mcLakeMask(uv),near=1.-smoothstep(.04,.36,uv.y);vec2 wave=vec2(
- sin(uv.y*146.-effectTime*.83+sin(uv.x*24.+effectTime*.19))*.0011+sin(uv.y*79.+effectTime*.43)*.0008,
- sin(uv.x*56.+uv.y*108.-effectTime*.68)*.00065);
+ sin(uv.y*146.-effectTime*1.55+sin(uv.x*24.+effectTime*.29))*.0021+sin(uv.y*79.+effectTime*.75)*.0010,
+ sin(uv.x*56.+uv.y*108.-effectTime*1.28)*.00125);
  return uv+wave*water*(.3+near*.7);}
-float mcLakeGlint(vec2 uv){float crest=sin(uv.y*310.-effectTime*1.12+sin(uv.x*61.+effectTime*.24)*2.1);return pow(max(0.,crest),10.)*mcLakeMask(uv)*(.012+.018*(1.-smoothstep(.05,.36,uv.y)));}
+float mcLakeGlint(vec2 uv){float crest=sin(uv.y*310.-effectTime*1.65+sin(uv.x*61.+effectTime*.39)*2.1);return pow(max(0.,crest),10.)*mcLakeMask(uv)*(.018+.026*(1.-smoothstep(.05,.36,uv.y)));}
 `;
 
 // The river, architecture, weather and boat all share the caller's environment
@@ -424,12 +424,18 @@ void main(){
  float rim=(smoothstep(.54-softness,.82,d)-smoothstep(.82,1.05+softness,d))*step(.30,seed);
  float glint=pow(max(0.0,1.0-length(bead-vec2(-.27,.35))*1.65),mix(4.,2.8,focus))*step(.30,seed);
  float shadow=pow(max(0.0,1.0-length(bead-vec2(.25,-.25))*1.3),3.0)*step(.30,seed);
- float column=floor(glassUv.x*71.0),random=h(vec2(column,3.0));
- float x=fract(glassUv.x*71.0)-(.25+random*.5);
- float run=exp(-abs(x)*165.0)*step(.90,random)*smoothstep(.6,1.0,sin(glassUv.y*14.0+time*.37+random*9.0));
+ // The narrow glints remain readable at ordinary window sizes. Their heads
+ // descend on the room clock, with the tail trailing higher on the glass.
+ float lane=glassUv.x*47.0,column=floor(lane),random=h(vec2(column,3.0));
+ float phase=fract(glassUv.y+time*mix(.27,.52,random)+h(vec2(column,11.0)));
+ float x=fract(lane)-(.22+random*.56)-.035*sin(glassUv.y*11.0+random*8.0);
+ float aa=max(fwidth(lane),.004),line=1.0-smoothstep(.016,.016+aa,abs(x));
+ float head=1.0-smoothstep(.008,.028,abs(phase-.11));
+ float tail=smoothstep(.11,.145,phase)*(1.0-smoothstep(.16,.34,phase));
+ float run=step(.68,random)*line*(head*.36+tail*.19);
  float edge=smoothstep(0.0,.025,glassUv.x)*(1.0-smoothstep(.975,1.0,glassUv.x));
  vec3 light=mix(vec3(.48,.65,.74),vec3(.86,.67,.39),(1.0-smoothstep(.1,.64,glassUv.x))*.35);
- float alpha=(rim*.06+glint*.30+shadow*.07+run*.15)*edge*mix(1.,.72,focus);
+ float alpha=(rim*.06+glint*.30+shadow*.07+run)*edge*mix(1.,.82,focus);
  gl_FragColor=vec4(light*(1.0-shadow*.55)+glint*.28,alpha*rainfall);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

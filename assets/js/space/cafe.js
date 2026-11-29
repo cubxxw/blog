@@ -222,7 +222,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,onEnter,be
       // throughout the real download/build/first-frame handoff.
       const replacing=world&&(id==='jiangnan')!==(theme==='jiangnan');
       const switching=replacing?new AbortController():null;
-      if(replacing){startupController=switching;root.dataset.worldLoading='true';closePicker();boot.begin();}
+      if(replacing){startupController=switching;root.dataset.worldLoading='true';closePicker();boot.begin({scene:id});}
       try{
         if(world&&await firstVisibleFrame(world.setTheme(id),switching?.signal)===false)return;
       }catch(error){

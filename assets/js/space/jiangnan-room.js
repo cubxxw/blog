@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { JIANGNAN_TARGETS } from './jiangnan-state.mjs';
 import { createJiangnanObjectState } from './jiangnan-furnishings-state.mjs';
 import { buildJiangnanFloor } from './jiangnan-floor.mjs';
-import { createCatSupport } from './jiangnan-cat-grounding.mjs';
+import { createCatSupport, createCushionSampler } from './jiangnan-cat-grounding.mjs';
 import { createTimberFinish } from './jiangnan-timber-finish.mjs';
 import { createTimberSampler } from './jiangnan-timber-sampling.mjs';
 import { createTablePool, JIANGNAN_TABLE_LIGHT } from './jiangnan-lighting.mjs';
@@ -1217,15 +1217,8 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   let shadowDirty = false;
   let lightClock;
   const catSupport=createCatSupport({THREE,floor:planks,rug:rugBody}),floorSample=catSupport.sample;
-  catBed.updateWorldMatrix(true,true);
-  const cushionRay=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,-1,0),0,.4);
-  catSupport.sample=(x,z)=>{
-    let y=floorSample(x,z);
-    if(Math.abs(x-JIANGNAN_CAT_BED.x)<.40&&Math.abs(z-JIANGNAN_CAT_BED.z)<.25){
-      cushionRay.ray.origin.set(x,.3,z);const hit=cushionRay.intersectObject(catCushion,false)[0];if(hit)y=Math.max(y,hit.point.y);
-    }
-    return y;
-  };
+  const cushionSample=createCushionSampler(THREE,catCushion);
+  catSupport.sample=(x,z)=>Math.max(floorSample(x,z),cushionSample(x,z));
   const writePracticals = ({ table, pool, shade, photo, photoGlow, shelves, emitters }) => {
     if (taskLight.intensity !== table || lampPool.intensity !== pool ||
       shelfLights.some((light, index) => light.intensity !== shelves[index])) shadowDirty = true;

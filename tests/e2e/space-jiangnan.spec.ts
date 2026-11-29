@@ -7,6 +7,7 @@ test.beforeEach(async({page})=>{test.setTimeout(90_000);const errors:string[]=[]
 test.afterEach(async({page})=>{expect(pageErrors.get(page)).toEqual([]);});
 const root=(page:Page)=>page.locator('[data-bear-workspace]');
 const pose=async(page:Page)=>JSON.parse((await root(page).getAttribute('data-world-pose'))!);
+const afterPaint=async(page:Page)=>page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
 async function ready(page:Page,lang='zh'){
   await page.goto(lang==='zh'?'/zh/projects/':'/projects/');
   await expect(root(page)).toHaveAttribute('data-world-renderer','jiangnan',{timeout:30_000});
@@ -21,6 +22,61 @@ async function point(page:Page,name:string){return page.evaluate(async name=>{
 async function hit(page:Page,name:string){await hitRoomObject(page,name);}
 async function back(page:Page){await page.locator('[data-space-menu-trigger]').click();await page.locator('.space-menu [data-cafe-visit]').click();await expect(root(page)).toHaveAttribute('data-world-mode','roam');await expect(root(page)).toHaveAttribute('data-world-travel','false');}
 async function menu(page:Page){await page.keyboard.press('Control+k');await page.locator('[data-space-search-close]').click();if(await page.locator('.jiangnan-computer-expand').isVisible())await page.locator('.jiangnan-computer-expand').click();await page.locator('[data-space-menu-trigger]').click();}
+
+test('mouse hover adds depth and yields to drag, walking, object focus, and the computer',async({page,isMobile})=>{
+  test.skip(isMobile,'Mouse hover requires a desktop pointer');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await ready(page);
+  const canvas=page.locator('.space-world__canvas'), b=(await canvas.boundingBox())!;
+  const center={x:b.x+b.width*.5,y:b.y+b.height*.5};
+  const from=await pose(page),near=await point(page,'computer'),far=await point(page,'bridge');
+  await page.mouse.move(b.x+b.width*.8,center.y);
+  await expect.poll(async()=>Math.abs((await pose(page)).x-from.x)).toBeGreaterThan(.018);
+  expect(Math.abs((await pose(page)).yaw-from.yaw)).toBeLessThan(.05);
+  await page.mouse.down();
+  try{
+    const held=await pose(page);
+    await afterPaint(page);expect(await pose(page)).toEqual(held);
+    const movedNear=await point(page,'computer'),movedFar=await point(page,'bridge');
+    expect(Math.abs((movedNear.x-near.x)-(movedFar.x-far.x))).toBeGreaterThan(1);
+    await page.mouse.move(b.x+b.width*.68,center.y);
+    await expect.poll(async()=>Math.abs((await pose(page)).yaw-held.yaw)).toBeGreaterThan(.12);
+  }finally{await page.mouse.up();}
+  const beforeWalk=await pose(page);
+  await canvas.focus();await page.keyboard.down('ArrowUp');
+  try{await expect.poll(async()=>Math.abs((await pose(page)).z-beforeWalk.z)).toBeGreaterThan(.09);}
+  finally{await page.keyboard.up('ArrowUp');}
+  await page.reload();
+  await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30000});
+  await hit(page,'coffee');
+  await expect(root(page)).toHaveAttribute('data-world-inspect','coffee');
+  await expect(root(page)).toHaveAttribute('data-world-travel','false');
+  const inspected=await pose(page);
+  await page.mouse.move(b.x+b.width*.25,center.y);
+  await afterPaint(page);expect(await pose(page)).toEqual(inspected);
+  await page.reload();
+  await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30000});
+  await hit(page,'computer');
+  await expect(root(page)).toHaveAttribute('data-world-mode','workspace');
+  await expect(root(page)).toHaveAttribute('data-world-travel','false');
+  const desktop=await pose(page);
+  await page.mouse.move(b.x+b.width*.7,center.y);
+  await afterPaint(page);expect(await pose(page)).toEqual(desktop);
+});
+
+test('quiet mode and reduced motion keep the mouse from moving the camera',async({page,isMobile})=>{
+  test.skip(isMobile,'Mouse hover requires a desktop pointer');
+  await ready(page);
+  const canvas=page.locator('.space-world__canvas'),b=(await canvas.boundingBox())!,y=b.y+b.height*.5;
+  const initial=await pose(page);
+  await page.mouse.move(b.x+b.width*.8,y);await afterPaint(page);
+  expect(await pose(page)).toEqual(initial);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const quiet=page.locator('.space-cafe__utilities [data-cafe-quiet]');
+  await quiet.click();await expect(quiet).toHaveAttribute('aria-pressed','true');
+  await page.mouse.move(b.x+b.width*.2,y);await afterPaint(page);
+  expect(await pose(page)).toEqual(initial);
+});
 
 test('the full-viewport explorable room renders its distant environment inside the 3D scene',async({page})=>{
   const plates:string[]=[],errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));page.on('console',msg=>{if(msg.type()==='error'&&/THREE.WebGLProgram|Shader Error/.test(msg.text()))errors.push(msg.text());});page.on('request',r=>{if(/jiangnan-night|jiangnan-boat-v2/.test(r.url()))plates.push(r.url());});await ready(page);

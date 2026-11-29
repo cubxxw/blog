@@ -3,6 +3,45 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import { stepWalk, travelPose, screenFit, WORLD_COLLIDERS } from '../assets/js/space/world-state.mjs';
+import {createJiangnanHover} from '../assets/js/space/jiangnan-hover.mjs';
+
+const entryPose={x:1.2,y:1.34,z:1.65,yaw:0,pitch:0,fov:48};
+
+test('pointer follow eases into a bounded shift in position and angle',()=>{
+  const hover=createJiangnanHover();
+  hover.aim(20,20);
+  assert.deepEqual(hover.view(entryPose),entryPose);
+  hover.advance(.05);
+  const first=hover.view(entryPose);
+  assert.ok(first.x>entryPose.x&&first.x<entryPose.x+.09);
+  assert.ok(first.y>entryPose.y&&first.y<entryPose.y+.04);
+  assert.ok(first.yaw<0&&first.yaw>-.053);
+  assert.ok(first.pitch>0&&first.pitch<.027);
+  assert.equal(first.fov,entryPose.fov);
+  for(let i=0;i<45;i++)hover.advance(1/60);
+  assert.equal(hover.pending,false);
+  assert.ok(hover.view(entryPose).x>first.x);
+  assert.equal(entryPose.x,1.2);
+});
+
+test('holding the view locks a target for clicks and recentering settles to the base pose',()=>{
+  const hover=createJiangnanHover();
+  hover.aim(-1,.5);
+  hover.advance(.08);
+  hover.hold();
+  const held=hover.view(entryPose);
+  hover.advance(.12);
+  assert.deepEqual(hover.view(entryPose),held);
+  hover.aim(0,0);
+  for(let i=0;i<45;i++)hover.advance(1/60);
+  assert.deepEqual(hover.view(entryPose),entryPose);
+  hover.aim(1,1);
+  hover.advance(.10);
+  hover.reset();
+  assert.deepEqual(hover.view(entryPose),entryPose);
+  assert.equal(hover.pending,false);
+});
+
 test('walking follows the view direction and diagonal walking has the same speed', () => {
   const start={x:0,z:4};
   const straight=stepWalk(start,0,{forward:1,right:0},.04,[]);
@@ -72,6 +111,7 @@ function firstPaintScenario({maps=0,vista='image',pending=true,renderFails=false
  let now=0,renders=0,wakes=0;const settled=[],failures=[];
  const context=vm.createContext({
   frame:1,disposed:false,visible:()=>true,mode:'workspace',workspace:{dataset:{surface:'desktop'}},
+  hover:createJiangnanHover(),canHover:()=>false,
   quiet:true,reduced:{matches:true},isBlocked:()=>true,moving:null,keys:new Set(),touchKeys:new Set(),last:0,
   clockReturn:null,environmentTime:0,frames:0,reflectionDone:false,firstPending:pending,startTime:0,
   root:{dataset:{worldPbrMaps:String(maps)}},performance:{now:()=>now},

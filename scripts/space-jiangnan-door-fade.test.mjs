@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {runInNewContext} from 'node:vm';
 import {createJiangnanDoorFade, JIANGNAN_DOOR_FADE_SECONDS} from '../assets/js/space/jiangnan-door-fade.mjs';
 import {createJiangnanDoorExcursion} from '../assets/js/space/jiangnan-door-state.mjs';
+import {createJiangnanHover} from '../assets/js/space/jiangnan-hover.mjs';
 
 test('the water preserves the original CSS ease and exact 480ms endpoints', () => {
   const writes=[];const fade=createJiangnanDoorFade({onChange:value=>writes.push(value)});
@@ -99,7 +100,7 @@ function worldFixture() {
     const clearGestureState=()=>{},applyPose=()=>{},finishTravel=()=>{moving=null;};
     ${declaration('doorFade')}
     ${declaration('excursion')}
-    ${['wake','stop','tick','visibility','syncDoorStill','hideDoorPanel','abandonDoorExcursion'].map(fn).join('\n')}
+    ${['wake','stop','tick','visibility','recenterHover','syncDoorStill','hideDoorPanel','abandonDoorExcursion'].map(fn).join('\n')}
     const blockedChange=${source.slice(blockedHandler.start,blockedHandler.end)};
     // The camera boundary keeps its return flight running under a dialog, as
     // production does; only its GPU pose application is replaced here.
@@ -115,6 +116,7 @@ function worldFixture() {
       quiet(value){quiet=value;syncDoorStill();},reduced(value){reduced.matches=value;syncDoorStill();}
     });
   `,{root,water,createJiangnanDoorFade,createJiangnanDoorExcursion,
+    hover:createJiangnanHover(),canHover:()=>false,
     visible:()=>shown,isBlocked:()=>blocked,performance:{now:()=>now*1000},
     setTimeout:(callback,ms)=>{timers.set(++timerId,{at:now+ms/1000,callback});return timerId;},clearTimeout:id=>timers.delete(id),
     requestAnimationFrame:()=>++scheduled,cancelAnimationFrame:()=>{cancelled++;}});
