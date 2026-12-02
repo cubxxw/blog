@@ -71,3 +71,11 @@ GET-477保持Done。新的[Go指令教程GET-563](go-directives-2026-11-18.md)�
 只读单URL[46063880154](https://github.com/cubxxw/blog/actions/runs/46063880154)精确7076/attempt1 success，原ZIP的digest/CRC、两根文件与source/process0已核。Go EN仍PASS/允许索引/自canonical一致，最近crawl仍11月7日10:21:48Z，早于13日发布；没有索引重提。ZH没有在本轮重查，不借旧观察写成今日结果。[原件归属](../daily-quality/evidence/2026-11-28/inspection-summary.json)
 
 新完整10月28日—11月24日EN1687曝光/3点击、ZH19/0；前窗9月30日—10月27日EN884/0、ZH22/0。EN本窗真实goreleaser6/0、goreleaser/goreleaser-action5/0、goreleaser-action1/0；goreleaser action未返回保持unknown，不搬旧数。仍不作采用新版后的完整效果或点击收益，实施GET-477/GET-563不重开。[本轮数据](../daily-quality/evidence/2026-11-28/search-summary.json)
+
+## 2026-12-03：隔约五天续读一个英文URL
+
+[46960249810](https://github.com/cubxxw/blog/actions/runs/46960249810)精确50336c72/attempt1 success，计划1、inspected1、unknown0、blocked0、process0；ZIP的服务端digest、全CRC、报告/进程source与目标URL逐项核对。[原件归属](../daily-quality/evidence/2026-12-03/inspection-summary.json)
+
+仍PASS/允许索引/Google与用户canonical均为当前URL，lastCrawlTime仍11月7日10:21:48Z，早于13日部署；没有索引提交，ZH没有本轮新观察。首完整效果日/T14/T28保持unknown，Google保存的body/title也未知。workflow attempt1不当作HTTP零重试，原transport实际次数未单列。实施GET-477/563保持已结案，效果观察继续。
+
+复用完整前窗10月4—31日、本窗11月1—28日，EN910/0→1909/3、ZH26/0→23/0；这些仍是背景滚动窗口，非采用新版后的完整效果或因果收益。新快照完整日期未前移，不能把同一读数当新增一天数据。[续交记录](../daily-quality/2026-12-03.md)
