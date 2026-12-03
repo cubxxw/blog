@@ -1,0 +1,51 @@
+{
+  "sourceBefore": "data/seo/gsc-2026-12-02.json",
+  "sourceAfter": "data/seo/gsc-2026-12-03.json",
+  "sameDateSameRequestContexts": true,
+  "comparisons": [
+    {
+      "date": "2026-11-27",
+      "slice": "date_page",
+      "beforeRows": 227,
+      "afterRows": 227,
+      "rowContentEqualIgnoringOnlyOrder": true,
+      "beforeSHA256": "584e77b3efc469954d51bead24bb6574739641983e9e53ce3f5c4c940e9d9b54",
+      "afterSHA256": "584e77b3efc469954d51bead24bb6574739641983e9e53ce3f5c4c940e9d9b54",
+      "beforeStatus": "complete",
+      "afterStatus": "complete"
+    },
+    {
+      "date": "2026-11-27",
+      "slice": "blog_date_query_page",
+      "beforeRows": 53,
+      "afterRows": 53,
+      "rowContentEqualIgnoringOnlyOrder": true,
+      "beforeSHA256": "eb07cd0fe7e55d13d9222a5507f70d5c906e10072c6d7750002abd4aa0e91b87",
+      "afterSHA256": "eb07cd0fe7e55d13d9222a5507f70d5c906e10072c6d7750002abd4aa0e91b87",
+      "beforeStatus": "complete",
+      "afterStatus": "complete"
+    },
+    {
+      "date": "2026-11-28",
+      "slice": "date_page",
+      "beforeRows": 238,
+      "afterRows": 238,
+      "rowContentEqualIgnoringOnlyOrder": true,
+      "beforeSHA256": "c120aedf5a9c1191d4c0bbd78b1d7fd870a34008e043f4f910e5c3ef002a16fd",
+      "afterSHA256": "c120aedf5a9c1191d4c0bbd78b1d7fd870a34008e043f4f910e5c3ef002a16fd",
+      "beforeStatus": "complete",
+      "afterStatus": "complete"
+    },
+    {
+      "date": "2026-11-28",
+      "slice": "blog_date_query_page",
+      "beforeRows": 62,
+      "afterRows": 62,
+      "rowContentEqualIgnoringOnlyOrder": true,
+      "beforeSHA256": "43ae9d57da16fc7945d29c3b406ca9f999536050fa67a9a04d08f80777c68628",
+      "afterSHA256": "43ae9d57da16fc7945d29c3b406ca9f999536050fa67a9a04d08f80777c68628",
+      "beforeStatus": "complete",
+      "afterStatus": "complete"
+    }
+  ]
+}

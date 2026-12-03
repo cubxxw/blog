@@ -1,0 +1,110 @@
+{
+  "sourceBase": "1ea74ee41917ccd78b9d45d9097c366fe48e77a1",
+  "mergedPendingDocsHead": "ed65b9991a1c2f4c2e383d7fdda9aa2f73b95d2a",
+  "published": {
+    "id": "6b0bcdcb33d9c64a5c9b70b2",
+    "commit_ref": "69252284672834636399699d6bd399c45c961c8a",
+    "state": "ready",
+    "published_at": "2026-11-29T07:04:37.225Z"
+  },
+  "HTTP": {
+    "pages": 6,
+    "issues": 0,
+    "sameVersion": true,
+    "sitemap": {
+      "pageLocEntries": 446,
+      "uniquePageLocs": 446,
+      "imageLocEntries": 251,
+      "uniqueImages": 144,
+      "totalLocEntries": 697
+    }
+  },
+  "offline": {
+    "seoReportExit": 2,
+    "buildReportExit": 0,
+    "rawRecalculationExit": 0,
+    "exactRequestContexts": 112,
+    "overlapContextsUnchanged": 4,
+    "internalRowCoverage": "unknown"
+  },
+  "performance": {
+    "source": "data/seo/psi-2026-12-03.json",
+    "sourceSHA256": "46e399b7914c29a4e343ad2f06b3286a8b31c1c44b55b5c2c7cd3f758bff1cc1",
+    "usable": 22,
+    "planned": 26,
+    "failed": [
+      {
+        "url": "https://cubxxw.com/about/",
+        "strategy": "mobile",
+        "status": "failed",
+        "reasonCategory": "psi-api-failure",
+        "attempts": 1
+      },
+      {
+        "url": "https://cubxxw.com/zh/about/",
+        "strategy": "mobile",
+        "status": "failed",
+        "reasonCategory": "psi-api-failure",
+        "attempts": 1
+      },
+      {
+        "url": "https://cubxxw.com/projects/",
+        "strategy": "mobile",
+        "status": "failed",
+        "reasonCategory": "psi-api-failure",
+        "attempts": 2
+      },
+      {
+        "url": "https://cubxxw.com/projects/",
+        "strategy": "desktop",
+        "status": "failed",
+        "reasonCategory": "psi-api-failure",
+        "attempts": 3
+      }
+    ],
+    "sourceRevisionAndComparableEnvironmentComplete": false,
+    "CrUX": "two notEligible, no field samples",
+    "fieldINP": null,
+    "newPaidOrModelOrPSICollection": 0
+  },
+  "browser": {
+    "phase": "refused before artifact registration and browser child",
+    "executed": 0,
+    "enumerated": 0,
+    "skip": 0,
+    "retry": 0,
+    "firstPass": 0,
+    "failures": 0,
+    "notRunIsNotSkipOrPass": true,
+    "actualPW": "1.63.0",
+    "declaredPW": "1.65.1",
+    "systemChrome": "158.0.8127.89",
+    "lockedLinux": false,
+    "globalErrors": 0,
+    "sourceExpectedCount": 36,
+    "actualBrowserExecution": false
+  },
+  "commands": {
+    "firstManagedWorktreeCreate": "failed at3missingpromisorblobs",
+    "standardGitObjectFetch": {
+      "blobs": 3,
+      "exit": 0
+    },
+    "secondManagedWorktreeCreate": "success",
+    "originalCheckoutWasAbsent": true,
+    "runtimeContentChanges": 0,
+    "newModelPaidAPIOrPSICollection": 0
+  },
+  "formalRoot": "/Volumes/AgentArchive/Private/Evidence/TaskRuns/blog-search-quality-20261204",
+  "launcher": {
+    "exit": 1,
+    "durationSeconds": 601.926,
+    "auditLog": "Audit unknown: 6/823 artifact measurements unknown",
+    "auditSubprocessExit": null,
+    "artifactRegistrationFromThisInvocation": 0,
+    "browserChildStarted": false,
+    "retryLauncher": false,
+    "reason": "Resource audit unavailable",
+    "logSHA256": "c18f87c84130a8f85de75443ea7f2c1680ec7328d5c7ce14ce4bde61faf36a74"
+  }
+}
