@@ -1,0 +1,81 @@
+{
+  "sourceFile": "data/seo/psi-2026-12-05.json",
+  "fileSHA256": "cef9fc3ab1885f94aaec5add994e9ac681cd8110683807a849b94105ac8e5a67",
+  "fetchedAt": "2026-12-05T15:10:24.832Z",
+  "counts": {
+    "planned": 26,
+    "succeeded": 21,
+    "partial": 0,
+    "failed": 5,
+    "missing": 0,
+    "usable": 21,
+    "duplicate": 0,
+    "unplanned": 0,
+    "byStrategy": {
+      "mobile": {
+        "planned": 13,
+        "succeeded": 10,
+        "partial": 0,
+        "failed": 3,
+        "missing": 0,
+        "usable": 10
+      },
+      "desktop": {
+        "planned": 13,
+        "succeeded": 11,
+        "partial": 0,
+        "failed": 2,
+        "missing": 0,
+        "usable": 11
+      }
+    }
+  },
+  "failures": [
+    {
+      "url": "https://cubxxw.com/about/",
+      "strategy": "mobile",
+      "finalStatus": "failed",
+      "attempts": 1,
+      "reasonCategory": "psi-api-failure",
+      "runtimeError": null
+    },
+    {
+      "url": "https://cubxxw.com/zh/about/",
+      "strategy": "mobile",
+      "finalStatus": "failed",
+      "attempts": 1,
+      "reasonCategory": "psi-api-failure",
+      "runtimeError": null
+    },
+    {
+      "url": "https://cubxxw.com/zh/about/",
+      "strategy": "desktop",
+      "finalStatus": "failed",
+      "attempts": 3,
+      "reasonCategory": "psi-api-failure",
+      "runtimeError": null
+    },
+    {
+      "url": "https://cubxxw.com/projects/",
+      "strategy": "mobile",
+      "finalStatus": "failed",
+      "attempts": 1,
+      "reasonCategory": "psi-api-failure",
+      "runtimeError": null
+    },
+    {
+      "url": "https://cubxxw.com/projects/",
+      "strategy": "desktop",
+      "finalStatus": "failed",
+      "attempts": 3,
+      "reasonCategory": "psi-api-failure",
+      "runtimeError": null
+    }
+  ],
+  "limits": [
+    "Existing offline snapshot; no new PSI collection.",
+    "Source SHA unknown; throttling and screen provenance incomplete.",
+    "No last-good substitution.",
+    "CrUX desktop and phone have no sample; field INP unknown."
+  ]
+}

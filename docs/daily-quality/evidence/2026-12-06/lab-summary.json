@@ -1,0 +1,141 @@
+{
+  "samples": [
+    {
+      "project": "desktop",
+      "url": "https://cubxxw.com/",
+      "lcpMs": 1980,
+      "cls": 0.0030508041381835938,
+      "longTaskMs": 75,
+      "observationMs": 5580.899999976158,
+      "loadCompleted": true,
+      "resourceEntries": 26,
+      "navigationTransferBytes": 52223,
+      "navigationEncodedBytes": 51923,
+      "navigationDecodedBytes": 182149
+    },
+    {
+      "project": "desktop",
+      "url": "https://cubxxw.com/zh/",
+      "lcpMs": 336,
+      "cls": 0.015989240010579428,
+      "longTaskMs": 0,
+      "observationMs": 3525.7999999523163,
+      "loadCompleted": true,
+      "resourceEntries": 24,
+      "navigationTransferBytes": 55835,
+      "navigationEncodedBytes": 55535,
+      "navigationDecodedBytes": 188041
+    },
+    {
+      "project": "desktop",
+      "url": "https://cubxxw.com/projects/",
+      "lcpMs": 5184,
+      "cls": 0.005211985270182292,
+      "longTaskMs": 7923,
+      "observationMs": 9073.300000071526,
+      "loadCompleted": true,
+      "resourceEntries": 51,
+      "navigationTransferBytes": 69674,
+      "navigationEncodedBytes": 69374,
+      "navigationDecodedBytes": 289099
+    },
+    {
+      "project": "desktop",
+      "url": "https://cubxxw.com/zh/projects/",
+      "lcpMs": 2728,
+      "cls": 0.01030365178320143,
+      "longTaskMs": 1223,
+      "observationMs": 4329.799999952316,
+      "loadCompleted": true,
+      "resourceEntries": 53,
+      "navigationTransferBytes": 86884,
+      "navigationEncodedBytes": 86584,
+      "navigationDecodedBytes": 326259
+    },
+    {
+      "project": "desktop",
+      "url": "https://cubxxw.com/zh/growth/posts/2025-annual-review/",
+      "lcpMs": 1256,
+      "cls": 0.00615780978732639,
+      "longTaskMs": 147,
+      "observationMs": 5208.600000023842,
+      "loadCompleted": true,
+      "resourceEntries": 93,
+      "navigationTransferBytes": 42708,
+      "navigationEncodedBytes": 42408,
+      "navigationDecodedBytes": 143369
+    },
+    {
+      "project": "mobile",
+      "url": "https://cubxxw.com/",
+      "lcpMs": 820,
+      "cls": 0,
+      "longTaskMs": 63,
+      "observationMs": 4504.300000071526,
+      "loadCompleted": true,
+      "resourceEntries": 19,
+      "navigationTransferBytes": 52223,
+      "navigationEncodedBytes": 51923,
+      "navigationDecodedBytes": 182149
+    },
+    {
+      "project": "mobile",
+      "url": "https://cubxxw.com/zh/",
+      "lcpMs": 812,
+      "cls": 0,
+      "longTaskMs": 0,
+      "observationMs": 4428.800000071526,
+      "loadCompleted": true,
+      "resourceEntries": 17,
+      "navigationTransferBytes": 55349,
+      "navigationEncodedBytes": 55049,
+      "navigationDecodedBytes": 188041
+    },
+    {
+      "project": "mobile",
+      "url": "https://cubxxw.com/projects/",
+      "lcpMs": 1692,
+      "cls": 0.0183202794590047,
+      "longTaskMs": 1629,
+      "observationMs": 3505.8000000715256,
+      "loadCompleted": true,
+      "resourceEntries": 53,
+      "navigationTransferBytes": 69670,
+      "navigationEncodedBytes": 69370,
+      "navigationDecodedBytes": 289099
+    },
+    {
+      "project": "mobile",
+      "url": "https://cubxxw.com/zh/projects/",
+      "lcpMs": 1400,
+      "cls": 0.0183202794590047,
+      "longTaskMs": 1212,
+      "observationMs": 5106.200000047684,
+      "loadCompleted": true,
+      "resourceEntries": 53,
+      "navigationTransferBytes": 86884,
+      "navigationEncodedBytes": 86584,
+      "navigationDecodedBytes": 326259
+    },
+    {
+      "project": "mobile",
+      "url": "https://cubxxw.com/zh/growth/posts/2025-annual-review/",
+      "lcpMs": 1076,
+      "cls": 0,
+      "longTaskMs": 64,
+      "observationMs": 4808,
+      "loadCompleted": true,
+      "resourceEntries": 91,
+      "navigationTransferBytes": 42514,
+      "navigationEncodedBytes": 42214,
+      "navigationDecodedBytes": 143369
+    }
+  ],
+  "window": "Cumulative from navigation; requested 3000ms after load; observed total duration recorded per sample.",
+  "sourceBinding": "Published platform stable before/after; fixture environment string source SHA unverified is preserved in raw.",
+  "limits": [
+    "Not throttled Lighthouse or field INP.",
+    "Single samples with scheduling/network/cache variability; no cross-day causal comparison.",
+    "Navigation bytes exclude subresource totals."
+  ]
+}

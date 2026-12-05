@@ -1,0 +1,79 @@
+{
+  "schema": "cni-query-investigation/1",
+  "asOf": "2026-12-05T20:02:16.778Z",
+  "windows": {
+    "previous": {
+      "start": "2026-10-08",
+      "end": "2026-11-04",
+      "days": 28
+    },
+    "current": {
+      "start": "2026-11-05",
+      "end": "2026-12-02",
+      "days": 28
+    }
+  },
+  "page": "https://cubxxw.com/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/",
+  "query": "bridge-nf-call-iptables packet filtering mechanism kubernetes cni",
+  "results": {
+    "previous": {
+      "page": {
+        "impressions": 209,
+        "clicks": 0,
+        "ctr": 0.0,
+        "position": 11.880382775119617,
+        "returnedDays": 28,
+        "unknownDays": []
+      },
+      "exactPair": null
+    },
+    "current": {
+      "page": {
+        "impressions": 339,
+        "clicks": 3,
+        "ctr": 0.008849557522123894,
+        "position": 23.29793510324484,
+        "returnedDays": 27,
+        "unknownDays": [
+          "2026-11-07"
+        ]
+      },
+      "exactPair": {
+        "impressions": 54,
+        "clicks": 0,
+        "ctr": 0.0,
+        "position": 7.277777777777778,
+        "returnedDays": 9,
+        "unknownDays": [
+          "2026-11-05",
+          "2026-11-06",
+          "2026-11-07",
+          "2026-11-08",
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-14",
+          "2026-11-15",
+          "2026-11-16",
+          "2026-11-17",
+          "2026-11-18",
+          "2026-11-19",
+          "2026-11-20",
+          "2026-11-21",
+          "2026-11-22",
+          "2026-11-23"
+        ]
+      }
+    }
+  },
+  "selectedContexts": 112,
+  "limits": [
+    "Missing rows remain unknown, not zero.",
+    "Average GSC position is not a live SERP rank.",
+    "54 impressions and zero clicks do not prove a content cause.",
+    "No article publication authorization in this investigation."
+  ],
+  "rawMatchesReport": true
+}

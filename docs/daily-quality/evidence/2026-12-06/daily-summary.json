@@ -1,0 +1,42 @@
+{
+  "schema": "daily-production-counts/1",
+  "rawSHA256": "71c02a8b4f499a91c9c46ffcb60ca278c72257eb8d3b623380d70548aab82a0b",
+  "before": {
+    "id": "6b0bcdcb33d9c64a5c9b70b2",
+    "commit_ref": "69252284672834636399699d6bd399c45c961c8a",
+    "state": "ready",
+    "published_at": "2026-11-29T07:04:37.225Z"
+  },
+  "after": {
+    "id": "6b0bcdcb33d9c64a5c9b70b2",
+    "commit_ref": "69252284672834636399699d6bd399c45c961c8a",
+    "state": "ready",
+    "published_at": "2026-11-29T07:04:37.225Z"
+  },
+  "stats": {
+    "startTime": "2026-12-05T20:12:01.456Z",
+    "duration": 129042.124,
+    "expected": 36,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "uniqueIdentities": 36,
+  "firstPass": 36,
+  "failed": 0,
+  "flaky": 0,
+  "retries": 0,
+  "skipped": 0,
+  "unfinished": 0,
+  "globalErrors": 0,
+  "attachmentCount": 14,
+  "commandExit": 0,
+  "limits": [
+    "System Chrome and actual Playwright version recorded separately; not locked Linux.",
+    "Daily success is not LCP compliance, 3D first-frame, INP, or click-growth proof."
+  ],
+  "rawPath": "/Volumes/AgentArchive/Private/Evidence/TaskRuns/blog-search-quality-20261206/production-daily-raw.json",
+  "actualPlaywright": "1.63.0",
+  "declaredPlaywright": "1.65.1",
+  "systemChrome": "158.0.8127.108"
+}
