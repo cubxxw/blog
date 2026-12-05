@@ -1,0 +1,56 @@
+{
+  "schema": "formal-evidence-index/1",
+  "root": "/Volumes/AgentArchive/Private/Evidence/TaskRuns/blog-search-quality-20261206",
+  "files": [
+    {
+      "path": "request-provenance.json",
+      "bytes": 80083,
+      "sha256": "de8406e31f72c0cb5013e79178e2ccedd94560fd9834a2c2c6e158479f8162a1"
+    },
+    {
+      "path": "raw-gsc-manifest.json",
+      "bytes": 2583,
+      "sha256": "af218e47b0176b0fbe6ae4f69c1b1aac443436e90625517a77971f2b37d76ad8"
+    },
+    {
+      "path": "cni-query-provenance.json",
+      "bytes": 55475,
+      "sha256": "c7808567683dd56275ba231b817bca49ee0827e5d687e60ec07d90d1571f048b"
+    },
+    {
+      "path": "production-daily-raw.json",
+      "bytes": 102031,
+      "sha256": "71c02a8b4f499a91c9c46ffcb60ca278c72257eb8d3b623380d70548aab82a0b"
+    },
+    {
+      "path": "daily-lab-samples.json",
+      "bytes": 60931,
+      "sha256": "722bf456752fe804fbe254cb480b834f235f872be15f395b87fea6b45f14c619"
+    },
+    {
+      "path": "daily-adapter-contract.json",
+      "bytes": 1359,
+      "sha256": "a5f3e9393c301fe8dced0e6cc052ef57c685372604e7111aa32070771cdaaafb"
+    },
+    {
+      "path": "daily-command-receipt.json",
+      "bytes": 904,
+      "sha256": "92c28cbf1feff63a303a5d287ac70f4672b40d9b4ce0dba8ad2db6c382e33eab"
+    },
+    {
+      "path": "external-run-command.json",
+      "bytes": 371,
+      "sha256": "71b4bfa498071b7316efb10aa5ee302151b342a8a1a55a9d42201c2e502c66a7"
+    },
+    {
+      "path": "daily-adapter-review.json",
+      "bytes": 4545,
+      "sha256": "3a732258c9473771aeb43b439beede4bfff265f4e99dc4efb461473c4b719873"
+    },
+    {
+      "path": "search-data-preliminary-review.json",
+      "bytes": 11219,
+      "sha256": "2fc7dd4625dfd1f1d37031e158240dcbffdd272a59d9be86e7ea62984d83de4f"
+    }
+  ]
+}

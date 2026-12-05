@@ -1,0 +1,371 @@
+{
+  "schema": "daily-search-evidence/2026-12-06",
+  "asOf": "2026-12-05T20:02:16.778Z",
+  "windows": {
+    "previous": {
+      "start": "2026-10-08",
+      "end": "2026-11-04",
+      "days": 28
+    },
+    "current": {
+      "start": "2026-11-05",
+      "end": "2026-12-02",
+      "days": 28
+    }
+  },
+  "scope": {
+    "host": "cubxxw.com",
+    "property": "sc-domain:cubxxw.com",
+    "searchType": "web",
+    "dataState": "final",
+    "pageResponseAggregation": "byPage",
+    "contextIdentity": {
+      "date_page": {
+        "property": "sc-domain:cubxxw.com",
+        "searchType": "web",
+        "dataState": "final",
+        "dimensions": [
+          "date",
+          "page"
+        ],
+        "filters": [],
+        "requestAggregationType": "auto",
+        "slice": "date_page"
+      },
+      "blog_date_query_page": {
+        "property": "sc-domain:cubxxw.com",
+        "searchType": "web",
+        "dataState": "final",
+        "dimensions": [
+          "date",
+          "query",
+          "page"
+        ],
+        "filters": [
+          {
+            "groupType": "and",
+            "filters": [
+              {
+                "dimension": "page",
+                "operator": "includingRegex",
+                "expression": "^https?://cubxxw\\.com/"
+              }
+            ]
+          }
+        ],
+        "requestAggregationType": "byPage",
+        "slice": "blog_date_query_page"
+      }
+    },
+    "noMissingRowZeros": true,
+    "internalAnonymousCoverage": "unknown",
+    "transportHTTPRetries": "unknown"
+  },
+  "results": {
+    "previous": {
+      "site": {
+        "impressions": 38169,
+        "clicks": 120,
+        "ctr": 0.0031439125992297414
+      },
+      "plannedDays": 28,
+      "completeDatePageDays": 28,
+      "completeQueryPageDays": 28,
+      "targets": {
+        "sheets-en": {
+          "url": "https://cubxxw.com/growth/posts/combining-github-and-google-workspace-for-project-management/",
+          "page": {
+            "impressions": 448,
+            "clicks": 2,
+            "ctr": 0.004464285714285714
+          },
+          "query": {
+            "impressions": 246,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        "sheets-zh": {
+          "url": "https://cubxxw.com/zh/growth/posts/combining-github-and-google-workspace-for-project-management/",
+          "page": {
+            "impressions": 30,
+            "clicks": 0,
+            "ctr": 0.0
+          },
+          "query": null
+        },
+        "fig-en": {
+          "url": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+          "page": {
+            "impressions": 227,
+            "clicks": 0,
+            "ctr": 0.0
+          },
+          "query": {
+            "impressions": 158,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        "fig-zh": {
+          "url": "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+          "page": {
+            "impressions": 27,
+            "clicks": 1,
+            "ctr": 0.037037037037037035
+          },
+          "query": {
+            "impressions": 11,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        "go-en": {
+          "url": "https://cubxxw.com/engineering/posts/go-release-tools/",
+          "page": {
+            "impressions": 1000,
+            "clicks": 1,
+            "ctr": 0.001
+          },
+          "query": {
+            "impressions": 41,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        "go-zh": {
+          "url": "https://cubxxw.com/zh/engineering/posts/go-release-tools/",
+          "page": {
+            "impressions": 28,
+            "clicks": 0,
+            "ctr": 0.0
+          },
+          "query": null
+        }
+      },
+      "selectedPairs": [
+        {
+          "query": "github google sheets integration",
+          "metrics": {
+            "impressions": 71,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        {
+          "query": "sync github with google sheets",
+          "metrics": {
+            "impressions": 29,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        {
+          "query": "connect github with google sheets",
+          "metrics": {
+            "impressions": 30,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        {
+          "query": "github to google sheets integrations",
+          "metrics": {
+            "impressions": 26,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        {
+          "query": "github to google sheets",
+          "metrics": {
+            "impressions": 33,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        }
+      ],
+      "selectedPairTotal": {
+        "impressions": 189,
+        "clicks": 0,
+        "ctr": 0.0
+      },
+      "missingExactQueries": []
+    },
+    "current": {
+      "site": {
+        "impressions": 34400,
+        "clicks": 139,
+        "ctr": 0.0040406976744186045
+      },
+      "plannedDays": 28,
+      "completeDatePageDays": 28,
+      "completeQueryPageDays": 28,
+      "targets": {
+        "sheets-en": {
+          "url": "https://cubxxw.com/growth/posts/combining-github-and-google-workspace-for-project-management/",
+          "page": {
+            "impressions": 365,
+            "clicks": 4,
+            "ctr": 0.010958904109589041
+          },
+          "query": {
+            "impressions": 185,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        "sheets-zh": {
+          "url": "https://cubxxw.com/zh/growth/posts/combining-github-and-google-workspace-for-project-management/",
+          "page": {
+            "impressions": 12,
+            "clicks": 0,
+            "ctr": 0.0
+          },
+          "query": null
+        },
+        "fig-en": {
+          "url": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+          "page": {
+            "impressions": 333,
+            "clicks": 2,
+            "ctr": 0.006006006006006006
+          },
+          "query": {
+            "impressions": 222,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        "fig-zh": {
+          "url": "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+          "page": {
+            "impressions": 15,
+            "clicks": 1,
+            "ctr": 0.06666666666666667
+          },
+          "query": {
+            "impressions": 1,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        "go-en": {
+          "url": "https://cubxxw.com/engineering/posts/go-release-tools/",
+          "page": {
+            "impressions": 1961,
+            "clicks": 2,
+            "ctr": 0.0010198878123406426
+          },
+          "query": {
+            "impressions": 11,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        "go-zh": {
+          "url": "https://cubxxw.com/zh/engineering/posts/go-release-tools/",
+          "page": {
+            "impressions": 21,
+            "clicks": 0,
+            "ctr": 0.0
+          },
+          "query": null
+        }
+      },
+      "selectedPairs": [
+        {
+          "query": "github google sheets integration",
+          "metrics": {
+            "impressions": 53,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        {
+          "query": "sync github with google sheets",
+          "metrics": {
+            "impressions": 29,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        {
+          "query": "connect github with google sheets",
+          "metrics": {
+            "impressions": 27,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        {
+          "query": "github to google sheets integrations",
+          "metrics": {
+            "impressions": 26,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        },
+        {
+          "query": "github to google sheets",
+          "metrics": {
+            "impressions": 26,
+            "clicks": 0,
+            "ctr": 0.0
+          }
+        }
+      ],
+      "selectedPairTotal": {
+        "impressions": 161,
+        "clicks": 0,
+        "ctr": 0.0
+      },
+      "missingExactQueries": []
+    }
+  },
+  "figCandidateWindow": {
+    "fig-en": {
+      "candidateFirstLADataDay": "2026-11-21",
+      "T14LastLADataDay": "2026-12-04",
+      "T28LastLADataDay": "2026-12-18",
+      "plannedCandidateDays": 12,
+      "returnedDays": 12,
+      "unknownDays": [],
+      "returnedRowSubtotal": {
+        "impressions": 261,
+        "clicks": 1,
+        "ctr": 0.0038314176245210726
+      },
+      "T14DataCoverageComplete": false,
+      "T28DataCoverageComplete": false,
+      "GoogleStoredBodyTitleVersion": "unknown"
+    },
+    "fig-zh": {
+      "candidateFirstLADataDay": "2026-11-20",
+      "T14LastLADataDay": "2026-12-03",
+      "T28LastLADataDay": "2026-12-17",
+      "plannedCandidateDays": 13,
+      "returnedDays": 7,
+      "unknownDays": [
+        "2026-11-20",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-26",
+        "2026-11-29",
+        "2026-12-01"
+      ],
+      "returnedRowSubtotal": {
+        "impressions": 10,
+        "clicks": 1,
+        "ctr": 0.1
+      },
+      "T14DataCoverageComplete": false,
+      "T28DataCoverageComplete": false,
+      "GoogleStoredBodyTitleVersion": "unknown"
+    }
+  },
+  "selectedRequestCount": 112,
+  "rawRecalculationMatchesReport": true,
+  "presentationLimitsOnly": 5000,
+  "formalRoot": "/Volumes/AgentArchive/Private/Evidence/TaskRuns/blog-search-quality-20261206"
+}

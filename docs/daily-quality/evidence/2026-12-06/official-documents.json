@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-05T20:11:16.265763+00:00",
+  "sources": [
+    {
+      "url": "https://docs.kernel.org/networking/bridge.html",
+      "file": "kernel-bridge.html",
+      "status": 200,
+      "bytes": 60443,
+      "sha256": "3c510c224fead82036d5da410fad60bfe2fa40f4fbf9018c6d8c7390dd56bdbe"
+    },
+    {
+      "url": "https://docs.kernel.org/networking/ip-sysctl.html",
+      "file": "kernel-ip-sysctl.html",
+      "status": 200,
+      "bytes": 164034,
+      "sha256": "88a3aeed415d5c1fc8bd77b2ff774db1205687a0e72dc8cc79b3c3c6696f373c"
+    },
+    {
+      "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/",
+      "file": "kubernetes-network-plugins.html",
+      "status": 200,
+      "bytes": 516954,
+      "sha256": "14191025f9d078dd6c3ae0ad21c92ad075432ac5f5044ee9a20730bf68f5ab49"
+    }
+  ],
+  "purpose": "Read-only search-intent and source-gap investigation; no cluster commands executed."
+}
