@@ -1,0 +1,38 @@
+{
+  "schema": "fig-t14-page-gap-investigation/1",
+  "asOf": "2026-12-06T20:00:04.955Z",
+  "page": "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+  "candidateWindow": {
+    "start": "2026-11-20",
+    "end": "2026-12-03",
+    "plannedDays": 14
+  },
+  "completeDatePageRequests": 14,
+  "completeQueryPageRequests": 14,
+  "returnedPageDays": 8,
+  "unknownPageDays": [
+    "2026-11-20",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-26",
+    "2026-11-29",
+    "2026-12-01"
+  ],
+  "queryReturnedOnUnknownPageDays": [],
+  "returnedPageSubtotal": {
+    "impressions": 12,
+    "clicks": 1
+  },
+  "returnedQueryPairs": [
+    {
+      "query": "figwright",
+      "impressions": 1,
+      "clicks": 0
+    }
+  ],
+  "pageRowComplete": false,
+  "GoogleSavedBodyTitle": "unknown",
+  "GoogleInternalAllRowsCoverage": "unknown",
+  "HTTPTransportRetries": "unknown",
+  "conclusion": "All planned request dates completed; missing exact-page rows remain unknown. No evidence of local display truncation, collector date omission or a fixable source defect in these 28 contexts. Low sample and missing page rows do not establish effect."
+}
