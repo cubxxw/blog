@@ -22,14 +22,22 @@ for(const entry of [
     await expect(products).toHaveAttribute('aria-label',entry.label);
     await expect(space.locator('[data-space-window="products"]')).toBeVisible();
     await expect.poll(()=>products.evaluate(el=>el.contains(document.activeElement))).toBe(true);
-    await expect(products.locator('[data-product-home] [data-select-product]')).toHaveCount(9);
+    await expect(products.locator('[data-product-home] [data-select-product]')).toHaveCount(10);
     const tormie=products.locator('[data-project-card="tormie"]');
     await expect(tormie.locator('[data-select-product="tormie"]')).toHaveCount(1);
     await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('href','https://tormie.com/');
     await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('target','_blank');
     await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('rel',/noopener/);
-    await products.locator('[data-product-home] [data-select-product]').first().click();
-    await expect(products.locator('.space-product h2')).not.toBeEmpty();
+    await products.locator('[data-select-product="pile-in"]').click();
+    const pileIn = products.locator('.space-product');
+    await expect(pileIn.getByRole('heading', {name: 'Pile In', exact: true})).toBeVisible();
+    const preview = pileIn.locator('.space-product__shot');
+    await expect(preview).toHaveAttribute('alt', /Pile In/);
+    await preview.scrollIntoViewIfNeeded();
+    await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    for (const url of ['https://pilein.im/', 'https://pilein.im/#demo', 'https://github.com/getyak/pile-in']) {
+      await expect(pileIn.locator(`.space-product__links a[href="${url}"]`)).toBeVisible();
+    }
     await expect(page.locator('[data-space-dock] [data-open="products"]')).toHaveAttribute('aria-label',entry.label);
     expect(context.pages()).toHaveLength(pages);
   });

@@ -89,6 +89,33 @@ products:
     related: []
     tags: [agent, ai, personal-productivity]
 
+  - id: pile-in
+    name: Pile In
+    stage_zh: Mac 公开 Alpha
+    stage_en: Public Mac alpha
+    headline_zh: 朋友和常用的 AI，在同一个群里。
+    headline_en: A group chat for friends and the AI you already use.
+    os_thesis_zh: 在群里叫来熟悉的 Agent，把讨论变成可以分享的成果。
+    os_thesis_en: Bring a familiar Agent into the group and turn the conversation into something you can share.
+    desc_zh: 把 Codex、Claude Code 或 Pi 加为联系人，需要时在群里 @ 它。朋友和 Agent 可以一起讨论，再把共识整理成共享文档或网页。
+    desc_en: Add Codex, Claude Code, or Pi as a contact and mention it when the group needs help. Friends and Agents can discuss an idea together, then turn what they agree on into a shared document or web page.
+    audience_zh: 朋友群 · 共同创作
+    audience_en: Friend groups · Shared projects
+    stack: Electron · SwiftUI · Matrix
+    color: cobalt
+    mark: PI
+    url: https://pilein.im/
+    demo: https://pilein.im/#demo
+    github: https://github.com/getyak/pile-in
+    image_zh: /images/products/pile-in-group.webp
+    image_en: /images/products/pile-in-group.webp
+    image_alt_zh: Pile In 的「周末创作局」示例群聊，朋友和 AI 一起策划一本海边小志
+    image_alt_en: Pile In's Chinese-language demo group, where friends and AI plan a seaside zine together
+    boundary_zh: 官网演示使用虚构对话，无需登录。运行本地 Agent 需要先连接受支持的工具。
+    boundary_en: The public demo uses fictional conversations and works without signing in. Running a local Agent requires connecting a supported tool.
+    related: []
+    tags: [agent, ai, open-source]
+
   - id: imstage
     name: IMStage
     stage_zh: 已上线

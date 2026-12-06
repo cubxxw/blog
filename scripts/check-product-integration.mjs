@@ -34,6 +34,8 @@ const routes = [
       "https://github.com/getyak/leafhour",
       "leafhour-en.jpg",
       "translations are generated on request.",
+      "A group chat for friends and the AI you already use.",
+      "The public demo uses fictional conversations and works without signing in.",
       "IMStage",
       "https://imstage.org/?lang=en",
       "imstage-en.jpg",
@@ -77,6 +79,8 @@ const routes = [
       "https://github.com/getyak/leafhour",
       "leafhour.jpg",
       "翻译按需生成。",
+      "朋友和常用的 AI，在同一个群里。",
+      "官网演示使用虚构对话，无需登录。",
       "IMStage",
       "https://imstage.org/?lang=zh",
       "imstage-zh.jpg",
@@ -126,6 +130,11 @@ for (const route of routes) {
     if (html.includes(value)) {
       failures.push(`${path.relative(root, route.file)} must not serve the other locale's asset: ${value}`);
     }
+  }
+
+  const pileInCard = html.match(/<article\b[^>]*\bdata-space-product=(?:"pile-in"|'pile-in'|pile-in)(?=\s|>)[\s\S]*?<\/article>/i)?.[0] || "";
+  for (const value of ["Pile In", "https://pilein.im/", "https://pilein.im/#demo", "https://github.com/getyak/pile-in", "/images/products/pile-in-group.webp"]) {
+    if (!pileInCard.includes(value)) failures.push(`${path.relative(root, route.file)} is missing ${value} in the Pile In card`);
   }
 
   // This product-copy policy excludes the imported author's profile, whose
@@ -182,6 +191,14 @@ for (const lang of ["en", "zh"]) {
     for (const value of ["Tormie", "https://tormie.com", "capri", "https://gettalentsignal.com"]) {
       if (!html.includes(value)) failures.push(`${prefix}${route} is missing: ${value}`);
     }
+    const cards = html.match(/<article\b[^>]*>[\s\S]*?<\/article>/gi) ?? [];
+    const pileInCard = cards.find(card => card.includes("Pile In") && card.includes("https://pilein.im/"));
+    const pileInImage = pileInCard?.match(/\/images\/products\/pile-in-group(?:_hu_[a-z0-9]+)?\.webp/)?.[0];
+    if (!pileInImage) failures.push(`${prefix}${route} is missing the Pile In product card or screenshot`);
+    else {
+      try { await stat(path.join(outputRoot, pileInImage.slice(1))); }
+      catch { failures.push(`${prefix}${route} refers to a missing Pile In screenshot: ${pileInImage}`); }
+    }
     const leafhourURL = lang === "en" ? "https://leafhour.com/en" : "https://leafhour.com";
     const leafhourStem = lang === "en" ? "leafhour-en" : "leafhour";
     for (const value of ["Leafhour", leafhourURL]) {
@@ -213,6 +230,7 @@ const screenshots = [
   { file: "talent-signal.jpg", label: "capri (earlier Talent Signal interface)" },
   { file: "imstage-zh.jpg", label: "IMStage (zh)" },
   { file: "imstage-en.jpg", label: "IMStage (en)" },
+  { file: "pile-in-group.webp", label: "Pile In" },
 ];
 
 for (const { file, label } of screenshots) {
