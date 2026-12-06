@@ -322,6 +322,9 @@
               {{- if ne $productUrl $product.github }}
               <a href="{{ $productUrl }}" target="_blank" rel="noopener">{{ if $isZh }}打开产品{{ else }}Open product{{ end }}</a>
               {{- end }}
+              {{- with $product.demo }}
+              <a href="{{ . }}" target="_blank" rel="noopener">{{ if $isZh }}体验演示{{ else }}Try the demo{{ end }}</a>
+              {{- end }}
               {{- with $product.github }}<a href="{{ . }}" target="_blank" rel="noopener">{{ if $isZh }}查看源码{{ else }}View source{{ end }}</a>{{ end }}
             </div>
           </div>

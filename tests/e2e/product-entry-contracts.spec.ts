@@ -33,6 +33,7 @@ for(const entry of [
     await expect(pileIn.getByRole('heading', {name: 'Pile In', exact: true})).toBeVisible();
     const preview = pileIn.locator('.space-product__shot');
     await expect(preview).toHaveAttribute('alt', /Pile In/);
+    await preview.scrollIntoViewIfNeeded();
     await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
     for (const url of ['https://pilein.im/', 'https://pilein.im/#demo', 'https://github.com/getyak/pile-in']) {
       await expect(pileIn.locator(`.space-product__links a[href="${url}"]`)).toBeVisible();

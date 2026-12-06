@@ -133,7 +133,7 @@ for (const route of routes) {
   }
 
   const pileInCard = html.match(/<article\b[^>]*\bdata-space-product=(?:"pile-in"|'pile-in'|pile-in)(?=\s|>)[\s\S]*?<\/article>/i)?.[0] || "";
-  for (const value of ["Pile In", "https://pilein.im/", "https://github.com/getyak/pile-in", "/images/products/pile-in-group.webp"]) {
+  for (const value of ["Pile In", "https://pilein.im/", "https://pilein.im/#demo", "https://github.com/getyak/pile-in", "/images/products/pile-in-group.webp"]) {
     if (!pileInCard.includes(value)) failures.push(`${path.relative(root, route.file)} is missing ${value} in the Pile In card`);
   }
 
@@ -188,8 +188,16 @@ for (const lang of ["en", "zh"]) {
   for (const route of ["index.html", "about/index.html"]) {
     const file = path.join(outputRoot, prefix, route);
     const html = await readFile(file, "utf8");
-    for (const value of ["Tormie", "https://tormie.com", "capri", "https://gettalentsignal.com", "Pile In", "https://pilein.im/"]) {
+    for (const value of ["Tormie", "https://tormie.com", "capri", "https://gettalentsignal.com"]) {
       if (!html.includes(value)) failures.push(`${prefix}${route} is missing: ${value}`);
+    }
+    const cards = html.match(/<article\b[^>]*>[\s\S]*?<\/article>/gi) ?? [];
+    const pileInCard = cards.find(card => card.includes("Pile In") && card.includes("https://pilein.im/"));
+    const pileInImage = pileInCard?.match(/\/images\/products\/pile-in-group(?:_hu_[a-z0-9]+)?\.webp/)?.[0];
+    if (!pileInImage) failures.push(`${prefix}${route} is missing the Pile In product card or screenshot`);
+    else {
+      try { await stat(path.join(outputRoot, pileInImage.slice(1))); }
+      catch { failures.push(`${prefix}${route} refers to a missing Pile In screenshot: ${pileInImage}`); }
     }
     const leafhourURL = lang === "en" ? "https://leafhour.com/en" : "https://leafhour.com";
     const leafhourStem = lang === "en" ? "leafhour-en" : "leafhour";
