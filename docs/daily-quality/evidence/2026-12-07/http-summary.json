@@ -1,0 +1,364 @@
+{
+  "at": "2026-12-06T20:06:03.018136+00:00",
+  "before": {
+    "id": "6b14ef6d5e9daeeab2b0a759",
+    "commit_ref": "00625d31182e3ff190ac1244fd2818e5b0f6f6cc",
+    "state": "ready",
+    "published_at": "2026-12-06T05:18:15.256Z"
+  },
+  "after": {
+    "id": "6b14ef6d5e9daeeab2b0a759",
+    "commit_ref": "00625d31182e3ff190ac1244fd2818e5b0f6f6cc",
+    "state": "ready",
+    "published_at": "2026-12-06T05:18:15.256Z"
+  },
+  "samePublishedVersion": true,
+  "sourceMain": "3f025763d305fbfb1d1a592706566037b73b151c",
+  "rows": [
+    {
+      "label": "sheets-en",
+      "url": "https://cubxxw.com/growth/posts/combining-github-and-google-workspace-for-project-management/",
+      "finalURL": "https://cubxxw.com/growth/posts/combining-github-and-google-workspace-for-project-management/",
+      "status": 200,
+      "title": "Combining GitHub and Google Workspace for Effectiv… | cubxxw",
+      "canonical": [
+        "https://cubxxw.com/growth/posts/combining-github-and-google-workspace-for-project-management/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/growth/posts/combining-github-and-google-workspace-for-project-management/",
+        "zh": "https://cubxxw.com/zh/growth/posts/combining-github-and-google-workspace-for-project-management/",
+        "x-default": "https://cubxxw.com/growth/posts/combining-github-and-google-workspace-for-project-management/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 4,
+      "uniqueLocalFragmentTargets": 40,
+      "missingLocalTargets": [],
+      "bodyBytes": 144615,
+      "bodySHA256": "4233c313a1b8d441cbd6176ee14b68eb5f23bea17d4f9a25b70874814efe745e",
+      "issues": []
+    },
+    {
+      "label": "sheets-zh",
+      "url": "https://cubxxw.com/zh/growth/posts/combining-github-and-google-workspace-for-project-management/",
+      "finalURL": "https://cubxxw.com/zh/growth/posts/combining-github-and-google-workspace-for-project-management/",
+      "status": 200,
+      "title": "双剑合璧：结合GitHub与Google Workspace的项目管理艺术 | cubxxw",
+      "canonical": [
+        "https://cubxxw.com/zh/growth/posts/combining-github-and-google-workspace-for-project-management/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/growth/posts/combining-github-and-google-workspace-for-project-management/",
+        "zh": "https://cubxxw.com/zh/growth/posts/combining-github-and-google-workspace-for-project-management/",
+        "x-default": "https://cubxxw.com/growth/posts/combining-github-and-google-workspace-for-project-management/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 4,
+      "uniqueLocalFragmentTargets": 40,
+      "missingLocalTargets": [],
+      "bodyBytes": 152638,
+      "bodySHA256": "95206c54d353bdb9346cc97912572ce494dca97a358c6d9a2e36dfe4c78908b2",
+      "issues": []
+    },
+    {
+      "label": "fig-en",
+      "url": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+      "finalURL": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+      "status": 200,
+      "title": "Figwright MCP: Free Figma Setup and Design Systems | cubxxw",
+      "canonical": [
+        "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+        "zh": "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+        "x-default": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 4,
+      "uniqueLocalFragmentTargets": 23,
+      "missingLocalTargets": [],
+      "bodyBytes": 165601,
+      "bodySHA256": "a97625974ddf4312fdc9d15c9757ad1ef5c6f131727d14e1bb021751f5778d80",
+      "issues": []
+    },
+    {
+      "label": "fig-zh",
+      "url": "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+      "finalURL": "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+      "status": 200,
+      "title": "Figwright MCP 上手：连接免费 Figma，维护自己的设计系统 | cubxxw",
+      "canonical": [
+        "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+        "zh": "https://cubxxw.com/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+        "x-default": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 4,
+      "uniqueLocalFragmentTargets": 23,
+      "missingLocalTargets": [],
+      "bodyBytes": 172728,
+      "bodySHA256": "f3df3de803b3db829980bf683253b0963d07bab7f0f2ba9b8ba30c27a13cf9d3",
+      "issues": []
+    },
+    {
+      "label": "go-en",
+      "url": "https://cubxxw.com/engineering/posts/go-release-tools/",
+      "finalURL": "https://cubxxw.com/engineering/posts/go-release-tools/",
+      "status": 200,
+      "title": "GoReleaser v2 + GitHub Actions: Go Release Guide | cubxxw",
+      "canonical": [
+        "https://cubxxw.com/engineering/posts/go-release-tools/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/engineering/posts/go-release-tools/",
+        "zh": "https://cubxxw.com/zh/engineering/posts/go-release-tools/",
+        "x-default": "https://cubxxw.com/engineering/posts/go-release-tools/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 4,
+      "uniqueLocalFragmentTargets": 50,
+      "missingLocalTargets": [],
+      "bodyBytes": 469345,
+      "bodySHA256": "7ce0df9778394d8d472dc8ed85d4ba8e3cc535d2b08cacb4de5208db47d8618a",
+      "issues": []
+    },
+    {
+      "label": "go-zh",
+      "url": "https://cubxxw.com/zh/engineering/posts/go-release-tools/",
+      "finalURL": "https://cubxxw.com/zh/engineering/posts/go-release-tools/",
+      "status": 200,
+      "title": "GoReleaser v2 教程：用 GitHub Actions 自动发布 Go | cubxxw",
+      "canonical": [
+        "https://cubxxw.com/zh/engineering/posts/go-release-tools/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/engineering/posts/go-release-tools/",
+        "zh": "https://cubxxw.com/zh/engineering/posts/go-release-tools/",
+        "x-default": "https://cubxxw.com/engineering/posts/go-release-tools/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 4,
+      "uniqueLocalFragmentTargets": 51,
+      "missingLocalTargets": [],
+      "bodyBytes": 474146,
+      "bodySHA256": "e986e2cf95f9c0bf982ab2c1caf4b32d3f2086e36af75ee2793e87a4e3d3c392",
+      "issues": []
+    },
+    {
+      "label": "cni-en",
+      "url": "https://cubxxw.com/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/",
+      "finalURL": "https://cubxxw.com/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/",
+      "status": 200,
+      "title": "Deep Dive into Kubernetes CNI, CRI, CSI Components | cubxxw",
+      "canonical": [
+        "https://cubxxw.com/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/",
+        "zh": "https://cubxxw.com/zh/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/",
+        "x-default": "https://cubxxw.com/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 4,
+      "uniqueLocalFragmentTargets": 50,
+      "missingLocalTargets": [],
+      "bodyBytes": 192760,
+      "bodySHA256": "a4767e68a5f0edc7cd996a09b152858174de51021762d2df4614ff7f2ce63807",
+      "issues": []
+    },
+    {
+      "label": "cni-zh",
+      "url": "https://cubxxw.com/zh/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/",
+      "finalURL": "https://cubxxw.com/zh/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/",
+      "status": 200,
+      "title": "Kubernetes 的 CNI，CRI，CSI 详解 | cubxxw",
+      "canonical": [
+        "https://cubxxw.com/zh/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/",
+        "zh": "https://cubxxw.com/zh/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/",
+        "x-default": "https://cubxxw.com/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 4,
+      "uniqueLocalFragmentTargets": 50,
+      "missingLocalTargets": [],
+      "bodyBytes": 197093,
+      "bodySHA256": "94e671e76a7a6fdf143b2c4c9c8493c37d9589cc999890c3c034db92adbb1634",
+      "issues": []
+    },
+    {
+      "label": "products-en",
+      "url": "https://cubxxw.com/projects/",
+      "finalURL": "https://cubxxw.com/projects/",
+      "status": 200,
+      "title": "Space · CUBXXW OS | cubxxw",
+      "canonical": [
+        "https://cubxxw.com/projects/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/projects/",
+        "zh": "https://cubxxw.com/zh/projects/",
+        "x-default": "https://cubxxw.com/projects/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 5,
+      "uniqueLocalFragmentTargets": 3,
+      "missingLocalTargets": [],
+      "bodyBytes": 291710,
+      "bodySHA256": "9d75855b8116f22d01f07554e2cfd9aad81f00d53b9c496f54f7c68f5b7205a0",
+      "issues": []
+    },
+    {
+      "label": "products-zh",
+      "url": "https://cubxxw.com/zh/projects/",
+      "finalURL": "https://cubxxw.com/zh/projects/",
+      "status": 200,
+      "title": "空间 · CUBXXW OS | cubxxw",
+      "canonical": [
+        "https://cubxxw.com/zh/projects/"
+      ],
+      "hreflang": {
+        "en": "https://cubxxw.com/projects/",
+        "zh": "https://cubxxw.com/zh/projects/",
+        "x-default": "https://cubxxw.com/projects/"
+      },
+      "robotsMeta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTagAll": [],
+      "robotsGooglebotAllowed": true,
+      "JSONLDSyntaxCount": 5,
+      "uniqueLocalFragmentTargets": 3,
+      "missingLocalTargets": [],
+      "bodyBytes": 328703,
+      "bodySHA256": "f7e9d219f21e7d04dfd0b3541e32d0530149c0cd63f422f3a64d5d71eba82229",
+      "issues": []
+    }
+  ],
+  "sitemap": {
+    "pageLocEntries": 446,
+    "uniquePageLocs": 446,
+    "imageLocEntries": 251,
+    "uniqueImages": 144,
+    "totalLocEntries": 697
+  },
+  "limits": [
+    "ten-page HTTP sample",
+    "same-page fragments only; not all outbound links",
+    "JSON-LD syntax not Google rich-result eligibility",
+    "not Google saved body/title or index/click certification"
+  ],
+  "sourceBinding": {
+    "source": "3f025763d305fbfb1d1a592706566037b73b151c",
+    "published": {
+      "id": "6b14ef6d5e9daeeab2b0a759",
+      "commit_ref": "00625d31182e3ff190ac1244fd2818e5b0f6f6cc",
+      "state": "ready",
+      "published_at": "2026-12-06T05:18:15.256Z"
+    },
+    "files": [
+      {
+        "file": "playwright.daily.config.ts",
+        "sha256": "b9b38cfa4aac659c00f48e39ea65184c72d0faea84a41d9ebafb4794be5db36d",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "tests/daily/live-quality.spec.ts",
+        "sha256": "5a90b7b3203cc5b620a742e4aa28fa0bbb1d2ae942772509aee391e2b419c11e",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "tests/daily/reader-navigation.spec.ts",
+        "sha256": "e78e162c2a11858e9409588da7ed6e31f7ce97d12d06990b5dbc70790a116358",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "content/en/ai-agent/posts/designing-valuable-agent-skills.md",
+        "sha256": "d825bcacf638932ef8340264a516066e8e07126b1a296035b2398b27e2a5f7d2",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "content/zh/ai-agent/posts/designing-valuable-agent-skills.md",
+        "sha256": "c766ac9c5296048db1d7876010585acd51dd371fb8519541add2b64351f0b327",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "content/en/engineering/posts/2026-09-26-figma-figwright-personal-design-system.md",
+        "sha256": "045d165cf86a6b4dddd8eb28e00e3b0647a93505983f7a349753cb5fa29bba60",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "content/zh/engineering/posts/2026-09-26-figma-figwright-personal-design-system.md",
+        "sha256": "7cb06f83042db926cbb028d90f1f14e9e59d790ae8908c2dd0d19de90290444a",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "content/en/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri.md",
+        "sha256": "cf8e261135f435be9224d72e1430843b5c755c11b6b17afa74df0719eea8f413",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "content/zh/engineering/posts/deep-dive-into-the-components-of-kubernetes-cni-csi-cri.md",
+        "sha256": "54747f6d9fd050345f915b41e59260ae78a854d6e64354842957b8fa6581a077",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "assets/js/space/apps.js",
+        "sha256": "f598225d6e087073a2ba44837b63066ec880c6087754ad34bbb209a2a0b1d601",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "data/products.yml",
+        "sha256": "64a9c335cf679a76c83d6bf1d7ec89a2529a39ef96a6579bad108360afe69f1e",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "layouts/section/projects.html",
+        "sha256": "d1a8044fd28f85c8ca6760a03029ec759945cbe22ee5007ac89b224a68444382",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "content/en/growth/posts/combining-github-and-google-workspace-for-project-management.md",
+        "sha256": "ba696e8a1c313951d762f34a5afaf9e13144e64b8ec5c76382978271cfd50c4e",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "content/zh/growth/posts/combining-github-and-google-workspace-for-project-management.md",
+        "sha256": "9c5a37f6b30523ae41fc21d6ec11f5e9b98a451be933ffde5cc578b1626bc072",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "content/en/engineering/posts/go-release-tools.md",
+        "sha256": "14e3bc6f668fc22fa564b8875585ca99c8e24f64d79212a14744bd785f2fac3c",
+        "sourceAndPublishedInputsEqual": true
+      },
+      {
+        "file": "content/zh/engineering/posts/go-release-tools.md",
+        "sha256": "1e8abd08f24b395c7cabac452d3b98049cb44ddf36db4b5961c4d0617d87fc43",
+        "sourceAndPublishedInputsEqual": true
+      }
+    ],
+    "notGoogleStoredByteProof": true
+  }
+}

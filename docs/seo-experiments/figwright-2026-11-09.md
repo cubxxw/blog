@@ -1,5 +1,7 @@
 # Figwright 搜索点击试点
 
+最新续查（2026-12-07）：中文候选T14（11月20—12月3日）14个计划日期的page/query请求均齐，但仅8日返回页面12曝光/1点击，其余6日unknown。唯一返回精确figwright查询1曝光0点击，不能把页面点击分给它或据低样本判增长。英文13日返回297/1，仍缺12月4日。新单URL只读索引PASS、crawl仍11月20日，Google保存body/title版本unknown；候选起点不变，GET463继续In Progress。[当日日报](../daily-quality/2026-12-07.md)、[缺行对账](../daily-quality/evidence/2026-12-07/fig14-gap-summary.json)
+
 最新续查（2026-12-06）：T14日历已结束，final仅到12月2日，中文仍缺3日、英文缺3/4日，不能判效果。候选EN12日均返回261曝光/1点击；ZH13个计划日仅7日返回10/1，6日unknown。滚动28+28与候选期分开，Google保存body/title版本仍unknown，GET463继续In Progress。[当日日报](../daily-quality/2026-12-06.md)、[窗口原数](../daily-quality/evidence/2026-12-06/search-summary.json)
 
 最新续查（2026-11-29）：完整本窗10月29日—11月25日，EN276曝光/1点击、ZH14/1；精确figwright EN185/0、ZH2/0，EN MCP17/0、plugin2/0。候选起点后EN5天返回144/0；ZH6个计划日仅3天返回、合计4/1，另3天unknown。这一次中文页面点击不分配给零点击查询，也不是完整效果窗口。T14/T28日期保持，GET-463继续In Progress；本轮未改试点或重复索引。[当日日报](../daily-quality/2026-11-29.md)、[窗口来源](../daily-quality/evidence/2026-11-29/window-status.json)

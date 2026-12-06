@@ -1,0 +1,66 @@
+{
+  "schema": "formal-evidence-index/1",
+  "root": "/Volumes/AgentArchive/Private/Evidence/TaskRuns/blog-search-quality-20261207",
+  "files": [
+    {
+      "path": "request-provenance.json",
+      "bytes": 80047,
+      "sha256": "7c832819a413faec0582bc96a73b6c9702f12c9cce8c1c81071d633772b0fea7"
+    },
+    {
+      "path": "raw-gsc-manifest.json",
+      "bytes": 2678,
+      "sha256": "9f944e695d2ed0a903a5501c4de4583c0d2670370007326937e1de11a1c69a31"
+    },
+    {
+      "path": "fig14-gap-investigation.json",
+      "bytes": 41264,
+      "sha256": "001452bfb9ed7d45447aa0cba27fba668f014f8f4df949e5aacd370d68355524"
+    },
+    {
+      "path": "inspection-artifact.zip",
+      "bytes": 1191,
+      "sha256": "fc303014323c7421a63524c9b04bb64dd8a19f36173d673f88b03569ecd9ae11"
+    },
+    {
+      "path": "inspection-artifact-receipt.json",
+      "bytes": 871,
+      "sha256": "a8f4159e567170a83b8a669af652aee7ec32dfcd8e0fcfdc7b8766079d582c8e"
+    },
+    {
+      "path": "production-daily-raw.json",
+      "bytes": 103431,
+      "sha256": "865381e5493a3464f20a21cc5352b606a95bcd5f792beb5e48ad0407961dcb84"
+    },
+    {
+      "path": "daily-lab-samples.json",
+      "bytes": 62445,
+      "sha256": "565e7b94e2a6686c15341f3811515c1e66e6816e68e8ee164b1aa45a18c56c94"
+    },
+    {
+      "path": "daily-adapter-contract.json",
+      "bytes": 1359,
+      "sha256": "c0d4a15e2fc3d925968c5180b1b4d0378bdea876241b80e4a80e833e76a23448"
+    },
+    {
+      "path": "daily-command-receipt.json",
+      "bytes": 904,
+      "sha256": "28d86facf5c0dfcf331271ddc1f17194a4c6a12956ca4360cbed2064175fa5ae"
+    },
+    {
+      "path": "external-run-command.json",
+      "bytes": 370,
+      "sha256": "70d0671fac1071f1efc3e73baa217f739bc29dfcaa7b8ca247546fff337df30a"
+    },
+    {
+      "path": "daily-adapter-review.json",
+      "bytes": 6759,
+      "sha256": "fc1963f2ae93f47ab4f0944095ff27c0090bd8e782fc6a37f8c322e13dc2de76"
+    },
+    {
+      "path": "search-data-review.json",
+      "bytes": 12574,
+      "sha256": "3770466f4972ce87cf9cc0020c47b5bae0680e2107d41bdf3390db7a22c110e6"
+    }
+  ]
+}
