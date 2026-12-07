@@ -1,0 +1,81 @@
+{
+  "sourceFile": "data/seo/psi-2026-12-07.json",
+  "fileSHA256": "7cf190c59161e3ceac19ff67fec12f00e058da8c4205cae45eabbe5836b8067a",
+  "fetchedAt": "2026-12-07T18:09:19.174Z",
+  "counts": {
+    "planned": 26,
+    "succeeded": 21,
+    "partial": 0,
+    "failed": 5,
+    "missing": 0,
+    "usable": 21,
+    "duplicate": 0,
+    "unplanned": 0,
+    "byStrategy": {
+      "mobile": {
+        "planned": 13,
+        "succeeded": 10,
+        "partial": 0,
+        "failed": 3,
+        "missing": 0,
+        "usable": 10
+      },
+      "desktop": {
+        "planned": 13,
+        "succeeded": 11,
+        "partial": 0,
+        "failed": 2,
+        "missing": 0,
+        "usable": 11
+      }
+    }
+  },
+  "failures": [
+    {
+      "url": "https://cubxxw.com/about/",
+      "strategy": "mobile",
+      "finalStatus": "failed",
+      "attempts": 1,
+      "reasonCategory": "psi-api-failure",
+      "runtimeError": null
+    },
+    {
+      "url": "https://cubxxw.com/zh/about/",
+      "strategy": "mobile",
+      "finalStatus": "failed",
+      "attempts": 1,
+      "reasonCategory": "psi-api-failure",
+      "runtimeError": null
+    },
+    {
+      "url": "https://cubxxw.com/zh/about/",
+      "strategy": "desktop",
+      "finalStatus": "failed",
+      "attempts": 3,
+      "reasonCategory": "psi-api-failure",
+      "runtimeError": null
+    },
+    {
+      "url": "https://cubxxw.com/projects/",
+      "strategy": "mobile",
+      "finalStatus": "failed",
+      "attempts": 1,
+      "reasonCategory": "psi-api-failure",
+      "runtimeError": null
+    },
+    {
+      "url": "https://cubxxw.com/projects/",
+      "strategy": "desktop",
+      "finalStatus": "failed",
+      "attempts": 3,
+      "reasonCategory": "psi-api-failure",
+      "runtimeError": null
+    }
+  ],
+  "limits": [
+    "Existing offline snapshot; no new PSI collection.",
+    "Source SHA unknown; throttling and screen provenance incomplete.",
+    "No last-good substitution.",
+    "CrUX field availability verified separately; no INP inferred from long tasks."
+  ]
+}

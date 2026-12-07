@@ -1,0 +1,141 @@
+{
+  "samples": [
+    {
+      "project": "desktop",
+      "url": "https://cubxxw.com/",
+      "lcpMs": 1072,
+      "cls": 0.0030508041381835938,
+      "longTaskMs": 80,
+      "observationMs": 4716.5,
+      "loadCompleted": true,
+      "resourceEntries": 22,
+      "navigationTransferBytes": 52417,
+      "navigationEncodedBytes": 52117,
+      "navigationDecodedBytes": 183710
+    },
+    {
+      "project": "desktop",
+      "url": "https://cubxxw.com/zh/",
+      "lcpMs": 712,
+      "cls": 0.015989240010579428,
+      "longTaskMs": 50,
+      "observationMs": 3921.6999999284744,
+      "loadCompleted": true,
+      "resourceEntries": 24,
+      "navigationTransferBytes": 55777,
+      "navigationEncodedBytes": 55477,
+      "navigationDecodedBytes": 189561
+    },
+    {
+      "project": "desktop",
+      "url": "https://cubxxw.com/projects/",
+      "lcpMs": 3592,
+      "cls": 0.011563949584960938,
+      "longTaskMs": 2754,
+      "observationMs": 4554.700000047684,
+      "loadCompleted": true,
+      "resourceEntries": 52,
+      "navigationTransferBytes": 70190,
+      "navigationEncodedBytes": 69890,
+      "navigationDecodedBytes": 291710
+    },
+    {
+      "project": "desktop",
+      "url": "https://cubxxw.com/zh/projects/",
+      "lcpMs": 4212,
+      "cls": 0.005161366330252754,
+      "longTaskMs": 2544,
+      "observationMs": 5461.699999928474,
+      "loadCompleted": true,
+      "resourceEntries": 51,
+      "navigationTransferBytes": 88161,
+      "navigationEncodedBytes": 87861,
+      "navigationDecodedBytes": 328703
+    },
+    {
+      "project": "desktop",
+      "url": "https://cubxxw.com/zh/growth/posts/2025-annual-review/",
+      "lcpMs": 1160,
+      "cls": 0.00615780978732639,
+      "longTaskMs": 250,
+      "observationMs": 4528.300000071526,
+      "loadCompleted": true,
+      "resourceEntries": 27,
+      "navigationTransferBytes": 42711,
+      "navigationEncodedBytes": 42411,
+      "navigationDecodedBytes": 143414
+    },
+    {
+      "project": "mobile",
+      "url": "https://cubxxw.com/",
+      "lcpMs": 380,
+      "cls": 0,
+      "longTaskMs": 62,
+      "observationMs": 3768.7000000476837,
+      "loadCompleted": true,
+      "resourceEntries": 17,
+      "navigationTransferBytes": 52716,
+      "navigationEncodedBytes": 52416,
+      "navigationDecodedBytes": 183710
+    },
+    {
+      "project": "mobile",
+      "url": "https://cubxxw.com/zh/",
+      "lcpMs": 320,
+      "cls": 0,
+      "longTaskMs": 0,
+      "observationMs": 3499.399999976158,
+      "loadCompleted": true,
+      "resourceEntries": 16,
+      "navigationTransferBytes": 55777,
+      "navigationEncodedBytes": 55477,
+      "navigationDecodedBytes": 189561
+    },
+    {
+      "project": "mobile",
+      "url": "https://cubxxw.com/projects/",
+      "lcpMs": 1520,
+      "cls": 0.0183202794590047,
+      "longTaskMs": 1334,
+      "observationMs": 4003.7999999523163,
+      "loadCompleted": true,
+      "resourceEntries": 53,
+      "navigationTransferBytes": 70460,
+      "navigationEncodedBytes": 70160,
+      "navigationDecodedBytes": 291710
+    },
+    {
+      "project": "mobile",
+      "url": "https://cubxxw.com/zh/projects/",
+      "lcpMs": 2372,
+      "cls": 0.0183202794590047,
+      "longTaskMs": 1266,
+      "observationMs": 4678.5,
+      "loadCompleted": true,
+      "resourceEntries": 53,
+      "navigationTransferBytes": 87469,
+      "navigationEncodedBytes": 87169,
+      "navigationDecodedBytes": 328703
+    },
+    {
+      "project": "mobile",
+      "url": "https://cubxxw.com/zh/growth/posts/2025-annual-review/",
+      "lcpMs": 952,
+      "cls": 0,
+      "longTaskMs": 63,
+      "observationMs": 4450.799999952316,
+      "loadCompleted": true,
+      "resourceEntries": 91,
+      "navigationTransferBytes": 42711,
+      "navigationEncodedBytes": 42411,
+      "navigationDecodedBytes": 143414
+    }
+  ],
+  "window": "Cumulative from navigation; requested extra 3000ms after load; observed total window per sample.",
+  "sourceBinding": "Published platform stable before/after; raw source SHA unverified environment string preserved.",
+  "limits": [
+    "Unthrottled natural samples, not Lighthouse, field INP or 3D first-frame.",
+    "Navigation bytes exclude subresource totals; zero transfer does not prove zero network cost.",
+    "Different dates/network/cache/scheduling do not establish causal performance change."
+  ]
+}
