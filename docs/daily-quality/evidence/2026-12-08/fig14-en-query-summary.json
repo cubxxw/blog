@@ -1,0 +1,79 @@
+{
+  "schema": "fig-t14-english-query-evidence/1",
+  "asOf": "2026-12-07T20:01:44.961Z",
+  "page": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+  "candidateWindow": {
+    "start": "2026-11-21",
+    "end": "2026-12-04",
+    "plannedDays": 14
+  },
+  "completeDatePageRequests": 14,
+  "completeQueryPageRequests": 14,
+  "returnedPageDays": 14,
+  "unknownPageDays": [],
+  "pageReturnedMetrics": {
+    "impressions": 324,
+    "clicks": 1
+  },
+  "pageClickDays": [
+    {
+      "date": "2026-11-27",
+      "metrics": {
+        "impressions": 15,
+        "clicks": 1
+      }
+    }
+  ],
+  "returnedQueryPairSubtotal": {
+    "impressions": 201,
+    "clicks": 0
+  },
+  "returnedQueryPairs": [
+    {
+      "query": "figwright",
+      "impressions": 166,
+      "clicks": 0
+    },
+    {
+      "query": "figwright mcp",
+      "impressions": 26,
+      "clicks": 0
+    },
+    {
+      "query": "figwright plugin",
+      "impressions": 3,
+      "clicks": 0
+    },
+    {
+      "query": "figwrite",
+      "impressions": 2,
+      "clicks": 0
+    },
+    {
+      "query": "awdr74100/figwright",
+      "impressions": 1,
+      "clicks": 0
+    },
+    {
+      "query": "figma mcp and playwright",
+      "impressions": 1,
+      "clicks": 0
+    },
+    {
+      "query": "figma mcp playwright",
+      "impressions": 1,
+      "clicks": 0
+    },
+    {
+      "query": "github figwright",
+      "impressions": 1,
+      "clicks": 0
+    }
+  ],
+  "unknownQueryRowDays": [],
+  "GoogleSavedBodyTitle": "unknown",
+  "GoogleInternalAllRowsCoverage": "unknown",
+  "HTTPTransportRetries": "unknown",
+  "attribution": "Page and query-page requests remain separate; missing query rows and anonymous/internal coverage do not support assigning page clicks to a query.",
+  "effectVerdict": "Descriptive candidate T14 observation; not a causal click-growth verdict."
+}

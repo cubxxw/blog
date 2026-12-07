@@ -1,0 +1,66 @@
+{
+  "schema": "formal-evidence-index/1",
+  "root": "/Volumes/AgentArchive/Private/Evidence/TaskRuns/blog-search-quality-20261208",
+  "files": [
+    {
+      "path": "request-provenance.json",
+      "bytes": 80011,
+      "sha256": "a5e708612f07a230c68f7e9ec2c2facd4940b8f68730a71cf455a35544e8f63e"
+    },
+    {
+      "path": "raw-gsc-manifest.json",
+      "bytes": 2773,
+      "sha256": "0f156b9edd0dcc5ba630d53e190b199585891c694268c741b526dda72a8fc299"
+    },
+    {
+      "path": "fig14-en-query-investigation.json",
+      "bytes": 53498,
+      "sha256": "27824f4551b136176c8eefc8aaa0cd5d01d5f09c9b7ee65b449dd1e8fa2c2e70"
+    },
+    {
+      "path": "inspection-artifact.zip",
+      "bytes": 1181,
+      "sha256": "9c4c898431a1651a082ca11ddc7abd24ae671dc3fbd9fc9f99696c172f447654"
+    },
+    {
+      "path": "inspection-artifact-receipt.json",
+      "bytes": 913,
+      "sha256": "1cc1a0d7b1861d488985d64764cc0a94785098afd0f049240d18bb1e70c5b2ee"
+    },
+    {
+      "path": "production-daily-raw.json",
+      "bytes": 101664,
+      "sha256": "5bd9b4bd45f6acb28bea97e80e9496cfa35afcbaeee5d2317a74aa7ddbccc138"
+    },
+    {
+      "path": "daily-lab-samples.json",
+      "bytes": 60440,
+      "sha256": "9b15e779ef1194e3249ae989a71f81d147497e4af64fe91f39b310698cfc82a6"
+    },
+    {
+      "path": "daily-adapter-contract.json",
+      "bytes": 1359,
+      "sha256": "722ebfe6047cf80568630f9afc72e958f814e3b2855edcbbe613c00740c94b83"
+    },
+    {
+      "path": "daily-command-receipt.json",
+      "bytes": 904,
+      "sha256": "ec9a0a0a13738b7f3d2ab7c8faaebb7b0660165aacc3baa19802e0b0cc3b6de5"
+    },
+    {
+      "path": "external-run-command.json",
+      "bytes": 371,
+      "sha256": "269a88b208aad19afc89f72094279e757601878bc98c5715e88c9b2c3500b2ee"
+    },
+    {
+      "path": "daily-adapter-review.json",
+      "bytes": 6709,
+      "sha256": "8fd54160a89161849838ba6d7e90dbc1e5d7e341fe0982a97f4222a01a018daf"
+    },
+    {
+      "path": "search-data-review.json",
+      "bytes": 16923,
+      "sha256": "f8049bd77114edb1a60be0ee21c0433b10e6a3894bafc1fe7fbf577de7fd83ff"
+    }
+  ]
+}

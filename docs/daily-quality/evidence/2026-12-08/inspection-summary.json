@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "sourceSha": "aee170239960e66dca8c621c0142892c594f44e1",
+    "fetchedAt": "2026-12-07T20:05:36.752Z",
+    "property": "sc-domain:cubxxw.com",
+    "languageCode": "en-US",
+    "basis": "Google indexed version only; separate from current HTTP/HTML, not a live test or indexing request",
+    "maxUrls": 25,
+    "maxAttemptsPerRequest": 2,
+    "timeoutMs": 30000,
+    "canaryUrl": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+    "runStatus": "complete",
+    "processError": null
+  },
+  "counts": {
+    "planned": 1,
+    "inspected": 1,
+    "unknown": 0,
+    "blocked": 0
+  },
+  "results": [
+    {
+      "url": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+      "status": "inspected",
+      "httpStatus": 200,
+      "indexStatus": {
+        "verdict": "PASS",
+        "coverageState": "Submitted and indexed",
+        "robotsTxtState": "ALLOWED",
+        "indexingState": "INDEXING_ALLOWED",
+        "pageFetchState": "SUCCESSFUL",
+        "googleCanonical": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+        "userCanonical": "https://cubxxw.com/engineering/posts/2026-09-26-figma-figwright-personal-design-system/",
+        "lastCrawlTime": "2026-11-21T05:08:02Z"
+      },
+      "error": null,
+      "blockedBy": null
+    }
+  ],
+  "artifactReceipt": {
+    "run": {
+      "id": 47907174430,
+      "head_sha": "aee170239960e66dca8c621c0142892c594f44e1",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "html_url": "https://github.com/cubxxw/blog/actions/runs/47907174430",
+      "event": "workflow_dispatch"
+    },
+    "artifact": {
+      "id": 16098284974,
+      "name": "seo-index-inspection-47907174430-1",
+      "size_in_bytes": 1181,
+      "digest": "sha256:9c4c898431a1651a082ca11ddc7abd24ae671dc3fbd9fc9f99696c172f447654"
+    },
+    "zipSHA256": "9c4c898431a1651a082ca11ddc7abd24ae671dc3fbd9fc9f99696c172f447654",
+    "zipBytes": 1181,
+    "APIAndDownloadedZIPDigestMatch": true,
+    "allCRCVerified": true,
+    "fileHashes": {
+      "inspection-json/inspection-process-47907174430-1.json": "5bc55888a94b622a5f5b8e2682a242247d2d541ecefd082fc011568de18bc8bc",
+      "inspection-json/inspection-47907174430-1.json": "110d742d5462d6ac077b6ca5e5195ba1eb05c87cc5b6c32fb19df038075b85f8"
+    }
+  },
+  "limits": [
+    "Single English read-only indexed-version observation at first EN candidate T14 maturity.",
+    "No indexing submission, no ZH repeat, no new scope.",
+    "Not a live URL test or Google saved body/title proof.",
+    "Workflow attempt1 does not prove zero HTTP transport retries."
+  ]
+}
