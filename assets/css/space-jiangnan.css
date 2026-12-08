@@ -108,7 +108,8 @@
 .room-book span { margin-top:5px; font-size:11px; color:#aa9f8c; }
 .room-book-detail__author { margin-top:-6px!important; font-size:12px!important; }
 .room-book-detail__others { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:18px; border-top:1px solid #c9ad7d26; padding-top:14px; }
-.space-object-detail[data-kind="coffee"],.space-object-detail[data-kind="clock"],.space-object-detail[data-kind="vase"],.space-object-detail[data-kind="cat"] { width:fit-content; max-width:340px; padding:14px 20px; }
+.space-object-detail[data-kind="clock"],.space-object-detail[data-kind="vase"],.space-object-detail[data-kind="cat"] { width:fit-content; max-width:340px; padding:14px 20px; }
+.space-object-detail[data-kind="coffee"] { width:min(340px,calc(100% - 32px)); padding:14px 18px 6px; }
 .space-object-detail[data-kind="coffee"] h2,.space-object-detail[data-kind="clock"] h2,.space-object-detail[data-kind="vase"] h2,.space-object-detail[data-kind="cat"] h2 { font-size:16px; margin-bottom:4px; }
 .space-object-detail[data-kind="painting"] { width:300px; max-width:calc(100% - 32px); padding:14px 20px; }
 .space-object-detail[data-kind="painting"] h2 { font-size:16px; margin-bottom:4px; }

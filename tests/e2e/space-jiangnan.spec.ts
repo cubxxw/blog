@@ -171,9 +171,20 @@ test('returning keeps the native workspace connected before the next frame and a
 });
 
 test('real coffee and bookshelf hits open a close view and return to the same camera',async({page})=>{
-  await ready(page);const before=await pose(page);await hit(page,'coffee');await expect(root(page)).toHaveAttribute('data-world-inspect','coffee');
-  await expect(page.locator('[data-room-inspection][data-kind="coffee"]')).toBeVisible();
+  await ready(page);const before=await pose(page);
+  const card=page.locator('.room-coffee-preferences'),canvas=await page.locator('.space-world__canvas').elementHandle();
+  await expect(card).toHaveCount(0);
+  await hit(page,'coffee');await expect(root(page)).toHaveAttribute('data-world-inspect','coffee');
+  await expect(card.getByRole('heading',{name:'我的咖啡'})).toBeVisible();
+  await expect(card).toContainText('冰美式和 Black，有双倍浓缩就更好了。');
+  await expect(card).toContainText('阿拉比卡的 Typica 和越南的 Robusta。');
+  await expect(card).toContainText('大叻那边的咖啡也很好喝。');
   for(const selector of ['.space-cafe__header','.space-world-hud__roam','.space-world-hud__workspace'])await expect(page.locator(selector)).toBeHidden();
+  await card.getByRole('button',{name:'回到咖啡馆'}).click();
+  await expect(card).toHaveCount(0);
+  expect(await pose(page)).toEqual(before);
+  expect(await page.locator('.space-world__canvas').evaluate((element,previous)=>element===previous,canvas)).toBe(true);
+  await hit(page,'coffee');
   await page.keyboard.press('Escape');expect(await pose(page)).toEqual(before);
   // Turn to the opposite wall; this is an actual camera rotation before the hit.
   const target=await point(page,'books');if(target.x<0||target.x>page.viewportSize()!.width){

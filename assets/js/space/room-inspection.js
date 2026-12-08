@@ -4,8 +4,20 @@ const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<'
 const localImage=value=>typeof value==='string'&&value.startsWith('/')&&!value.startsWith('//')?value:'';
 const bookAddress=value=>{if(!value)return '';try{const url=new URL(value,location.origin);return /^https?:$/.test(url.protocol)?url.href:'';}catch{return '';}};
 
-// A light caption stays beside the physical object. The surrounding room owns
-// retreat gestures; there is deliberately no second navigation bar in a close view.
+export function coffeePreferences(zh, {showBack=false}={}){
+ const t=(cn,en)=>zh?cn:en;
+ return `<div class="room-coffee-preferences">
+  <h2 tabindex="-1" data-room-detail-title>${t('我的咖啡','My coffee')}</h2>
+  <dl>
+   <div><dt>${t('常点','My usual order')}</dt><dd>${t('冰美式和 Black，有双倍浓缩就更好了。','I usually order an iced Americano or a Black. A double shot is even better.')}</dd></div>
+   <div><dt>${t('喜欢的豆子','Favorite beans')}</dt><dd>${t('阿拉比卡的 Typica 和越南的 Robusta。','Typica Arabica and Vietnamese Robusta.')}</dd></div>
+  </dl>
+  <p>${t('大叻那边的咖啡也很好喝。','I like the coffee in Đà Lạt, too.')}</p>
+  ${showBack?`<button type="button" data-room-coffee-back>${t('回到咖啡馆','Back to the café')}</button>`:''}
+ </div>`;
+}
+
+// A light caption stays beside the physical object. The room owns retreat gestures.
 export function mountRoomInspection({root,books=[],records=[],zh=true,onInspect,onSelectRecord,onPlayback,onToggleObject}){
  const t=(cn,en)=>zh?cn:en,abort=new AbortController();let current=null;
  const host=document.createElement('section');host.className='space-object-detail';host.dataset.roomInspection='';host.hidden=true;host.setAttribute('aria-label',t('物品近景','Object detail'));
@@ -18,7 +30,9 @@ export function mountRoomInspection({root,books=[],records=[],zh=true,onInspect,
   if(!current){host.hidden=true;host.replaceChildren();return;}
   const family=kind(current);host.hidden=false;host.dataset.kind=family;
   if(family==='clock'){host.hidden=true;return;}
-  if(['records','record','vinyl','speaker'].includes(family)){
+  if(family==='coffee'){
+   host.innerHTML=coffeePreferences(zh,{showBack:true});
+  }else if(['records','record','vinyl','speaker'].includes(family)){
    host.innerHTML=`<div class="room-records">${title(t('选一张，慢慢听。','Choose a record. Stay a while.'))}<div class="room-records__sleeves">${records.map(record=>`<button type="button" class="room-record" data-room-record="${escape(record.id)}" aria-pressed="false"><span class="room-record__cover" style="--record-tint:${escape(record.color||'#58665b')}">${localImage(record.cover)?`<img src="${escape(record.cover)}" alt="" decoding="async">`:''}<span>${escape(record.title)}</span></span><strong>${escape(record.title)}</strong><small>${escape(record.artist)}</small></button>`).join('')}</div><label class="room-records__volume"><span>${t('音箱音量','Speaker volume')}<output data-room-volume-value aria-live="off"></output></span><input type="range" min="0" max="100" step="1" value="60" data-room-volume aria-label="${t('音箱音量','Speaker volume')}"></label><div class="room-records__footer"><button type="button" data-room-playback></button><a href="${zh?'/zh/articles/':'/articles/'}">${t('听着音乐，读一篇','Read with the music')} ↗</a></div></div>`;refreshAudio();
   }else if(['books','spines','book'].includes(family)){
    const id=current.includes(':')?current.slice(current.indexOf(':')+1):null,selected=books.find(book=>book.id===id);
@@ -28,7 +42,7 @@ export function mountRoomInspection({root,books=[],records=[],zh=true,onInspect,
    const art=JIANGNAN_ARTWORK;
    host.innerHTML=`<div class="room-object-caption">${title(t(art.title,art.englishTitle))}<p>${escape(art.artist)} · ${art.year}</p><p>${t('我有想去的地方，也愿意认真走过那些支路。','I have somewhere to go, and I am willing to explore the paths along the way.')}<br><small>${t('个人寄语','A personal reflection')}</small></p><a href="${escape(art.source)}" target="_blank" rel="noopener noreferrer">${t('作品资料','About the artwork')} ↗</a></div>`;
   }else{
-   const captions={coffee:[t('一杯咖啡','A coffee'),t('慢慢喝，雨还会下一会儿。','Take your time. The rain will stay a while.')],espresso:[t('咖啡角','The coffee corner'),t('按一下咖啡机，看一杯浓缩慢慢落下。','Touch the machine and watch the espresso pour.')],clock:[t('木壳摆钟','The walnut clock'),t('摆锤轻轻摇着。','The pendulum moves quietly.')],vase:[t('窗边的一枝','A branch by the window'),''],cat:[t('小猫','The cat'),t('靠近一点，再轻轻摸摸它。','Come closer and give it a gentle touch.')]};
+   const captions={espresso:[t('咖啡角','The coffee corner'),t('按一下咖啡机，看一杯浓缩慢慢落下。','Touch the machine and watch the espresso pour.')],clock:[t('木壳摆钟','The walnut clock'),t('摆锤轻轻摇着。','The pendulum moves quietly.')],vase:[t('窗边的一枝','A branch by the window'),''],cat:[t('小猫','The cat'),t('靠近一点，再轻轻摸摸它。','Come closer and give it a gentle touch.')]};
    const caption=captions[family];if(!caption){host.hidden=true;host.replaceChildren();return;}
    host.innerHTML=`<div class="room-object-caption">${title(caption[0])}${caption[1]?`<p>${escape(caption[1])}</p>`:''}${family==='espresso'?`<button type="button" data-room-brew>${t('按一下咖啡机','Use the espresso machine')}</button>`:''}</div>`;
   }

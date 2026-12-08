@@ -329,6 +329,12 @@
 .space-cafe-inspect__caption { position:absolute; bottom:24px; left:4vw; right:4vw; width:fit-content; max-width:650px; pointer-events:auto; padding:12px 16px; background:#172820e8; color:#faf4e5; border-radius:3px; }
 .space-cafe-inspect__caption p { margin:0; font-size:14px; line-height:1.6; }
 .space .space-cafe-inspect h2 { margin:0 0 8px; color:inherit; font:500 16px/1.5 var(--font-sans,system-ui,sans-serif); }
+.room-coffee-preferences dl { margin:0; }
+.room-coffee-preferences dl div { display:grid; grid-template-columns:5.25rem minmax(0,1fr); gap:10px; padding:8px 0; border-top:1px solid #d1bd962f; }
+.room-coffee-preferences dt { color:#d6c6a9; font-size:12px; line-height:1.65; }
+.room-coffee-preferences dd { margin:0; font-size:14px; line-height:1.55; }
+.space .room-coffee-preferences p { margin:2px 0 0; color:#d6c6a9; font-size:13px; line-height:1.55; }
+.space .room-coffee-preferences button { display:block; padding:6px 0; border:0; border-radius:0; background:none; color:#e4ce9e; font-size:13px; }
 .space-cafe-inspect__caption ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 24px; list-style:none; margin:0; padding:0; max-height:140px; overflow:auto; overscroll-behavior:contain; }
 .space-cafe-inspect__caption li { min-width:0; font-size:14px; line-height:1.5; }
 .space-cafe-inspect__caption strong { display:block; font-weight:500; }

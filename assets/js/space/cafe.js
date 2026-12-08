@@ -1,6 +1,6 @@
 import { cafeTheme, cafeEntryMode } from './cafe.mjs';
 import { mountOnboarding } from './onboarding.js';
-import {mountRoomInspection} from './room-inspection.js';
+import {coffeePreferences,mountRoomInspection} from './room-inspection.js';
 import {createRecordCatalog} from './record-catalog.js';
 import {mountListeningPages} from './listening-pages.js';
 import {createRoomDiagnostics,roomStartupError,waitForRoomWork} from './room-startup.mjs';
@@ -16,16 +16,21 @@ export function mountCafe({root,route,navigation,localeResume,execute,onEnter,be
   const diagnostics=createRoomDiagnostics(root);let startupController,attempt=0;
   let theme='jiangnan',savedMode,mode,desiredMode,world,failed=false,trigger,revision=0,quiet=false,inspectTrigger,catCode='loading',catTravel=false;
   const inspectPanel=root.querySelector('[data-cafe-inspect-panel]');
+  const coffeeCaption=inspectPanel.querySelector('[data-cafe-inspect-coffee]');
   const roomInspection=mountRoomInspection({root,books:catalog.books,records:createRecordCatalog(),zh,
     onInspect:(kind,source)=>inspect(kind,source),onSelectRecord:id=>world?.selectRecord(id),onPlayback:()=>world?.toggleMusic(),onToggleObject:kind=>world?.toggleObject(kind)});
   const listeningPages=mountListeningPages({root,zh,returnFocus:()=>root.querySelector('.space-world__canvas')});
   root.addEventListener('space:readingpage',()=>world?.wake(),{signal:abort.signal});
   function syncInspect(kind){
     if(kind==='reading-seat'||kind==='window')kind=null;
-    if(root.dataset.worldRenderer==='jiangnan')roomInspection.show(kind);else roomInspection.show(null);
+    const jiangnan=root.dataset.worldRenderer==='jiangnan';
+    roomInspection.show(jiangnan?kind:null);
+    coffeeCaption.hidden=jiangnan||kind!=='coffee';
+    if(coffeeCaption.hidden)coffeeCaption.replaceChildren();
+    else coffeeCaption.innerHTML=coffeePreferences(zh);
     const shelf=kind==='books'||kind==='spines',zoom=root.querySelector('[data-cafe-bookzoom]');
     root.querySelector('[data-cafe-booklist-toggle]').setAttribute('aria-expanded','false');root.querySelector('#space-cafe-booklist').hidden=true;
-    inspectPanel.hidden=!kind;root.querySelector('[data-cafe-inspect-coffee]').hidden=kind!=='coffee';root.querySelector('[data-cafe-inspect-books]').hidden=!shelf;root.querySelector('[data-cafe-inspect-cat]').hidden=kind!=='cat';
+    inspectPanel.hidden=!kind;root.querySelector('[data-cafe-inspect-books]').hidden=!shelf;root.querySelector('[data-cafe-inspect-cat]').hidden=kind!=='cat';
     zoom.setAttribute('aria-pressed',String(kind==='spines'));zoom.textContent=kind==='spines'?t('看整个书架','Whole shelf'):t('走近书脊','See spines');
     root.querySelectorAll('[data-cafe-inspect]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cafeInspect===kind||(button.dataset.cafeInspect==='books'&&shelf))));
   }
@@ -199,7 +204,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,onEnter,be
     const target=event.target;
     const detail=target.closest('[data-cafe-inspect]');if(detail)inspect(detail.dataset.cafeInspect,detail);
     const catAction=target.closest('[data-cafe-cat-action]');if(catAction&&catAction.getAttribute('aria-disabled')!=='true')world?.interactCat(catAction.dataset.cafeCatAction);
-    if(target.closest('[data-cafe-inspect-exit]'))restoreInspect();
+    if(target.closest('[data-cafe-inspect-exit],[data-room-coffee-back]'))restoreInspect();
     if(target.closest('[data-cafe-bookzoom]')&&world?.mode==='inspect'){++revision;world.inspect(root.dataset.worldInspect==='spines'?'books':'spines');}
     const booklistToggle=target.closest('[data-cafe-booklist-toggle]');if(booklistToggle){const expanded=booklistToggle.getAttribute('aria-expanded')==='true';booklistToggle.setAttribute('aria-expanded',String(!expanded));root.querySelector('#space-cafe-booklist').hidden=expanded;}
     if(target.closest('[data-cafe-start]'))visit('seat');
