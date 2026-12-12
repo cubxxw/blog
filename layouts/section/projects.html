@@ -140,6 +140,9 @@
   </p>
 
   {{ partial "space/desktop.html" . }}
+  {{- $shelfStyle := resources.Get "css/space-shelf.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $shelfStyle.RelPermalink }}" integrity="{{ $shelfStyle.Data.Integrity }}">
+  <script type="application/json" data-shelf-covers>{{ site.Data.shelf_covers | jsonify | safeJS }}</script>
 
 <template data-product-lab-template>
 <section class="builds" data-product-panel="lab" aria-labelledby="products-title" hidden>

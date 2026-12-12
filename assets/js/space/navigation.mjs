@@ -5,6 +5,7 @@ export const MOBILE_APPS = Object.freeze(['welcome', 'reader', 'products', 'agen
 export function resolveSpaceRoute(hash, products = [], entry = '') {
   const fragment = String(hash || '').replace(/^#/, '') || entry;
   if (fragment === 'product-lab') return { view: 'lab' };
+  if (fragment === 'books') return { view: 'bear', app: 'books', payload: '' };
   if (fragment === 'knowledge') return { view: 'knowledge' };
   const profiles = { about: 'about', identity: 'identity', story: 'story', 'start-here': 'start-here', 'blog-definition': 'start-here', workbench: 'start-here', 'studio-products': 'products', 'studio-road': 'photos', 'tell-me': 'contact' };
   if (Object.hasOwn(profiles, fragment)) {

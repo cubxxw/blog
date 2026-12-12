@@ -239,8 +239,18 @@ function mountDesktop(root) {
     if (app !== 'welcome') completeEntry();
     const previous = state.windows.find(w => w.app === app);
     if(app==='agent' && state.active !== 'agent')companionFocus=publicFocus(state,catalog);
+    // Leave saved windows where the visitor put them. A new shelf fits
+    // the first row of jackets, the toolbar and the book descriptions.
+    let rect;
+    if (!previous && app === 'books') {
+      const {width,height}=stateViewport();
+      const w=Math.min(744,width-48), h=Math.min(622,Math.max(340,height-140));
+      rect={x:Math.round((width-w)/2),y:Math.max(12,Math.round((height-h-100)*.44)),width:w,height:h};
+    } else if (!previous && ['browser','products'].includes(app)) {
+      rect={x:70,y:36,width:860,height:590};
+    }
     // Dock restores the existing document; an explicit payload navigates that app.
-    update({ type:'open',app,payload:app==='agent' ? '' : payload === undefined ? previous?.payload || '' : payload,...(!previous&&['browser','products'].includes(app)?{rect:{x:70,y:36,width:860,height:590}}:{}) });
+    update({ type:'open',app,payload:app==='agent' ? '' : payload === undefined ? previous?.payload || '' : payload,rect });
     if(app==='browser'&&payload!==undefined)apps.navigateBrowser(app,payload);
     if (!state.windows.some(w => w.app === app)) return t('窗口已满。先关闭一个窗口。','Close a window before opening another.');
     if(entering)entering.then(()=>{if(state.active===app)focusWindow(app);});else focusWindow(app);

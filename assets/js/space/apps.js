@@ -1,3 +1,4 @@
+import { mountBookshelf } from './bookshelf.js';
 import { safeURL } from './state.mjs';
 import { mountMedia } from './media.js';
 import { mountAgent } from './agent-panel.js';
@@ -446,7 +447,7 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     else if (win.app === 'photos') media.renderPhotos(host,win.payload,win.id);
     else if (win.app === 'map') media.renderMap(host,win.payload,win.id);
     else if (win.app === 'video') showVideo(host,win.payload,win.id);
-    else if (win.app === 'books') host.innerHTML = `<div class="space-toolbar space-books-toolbar"><span>${t('熊鑫伟 · 自著','Written by Xinwei')}</span>${button('reader',t('文章目录','Writing'))}</div><div class="space-book-grid">${catalog.books.map((b,i) => `<article class="space-book"><div class="space-book__cover"><small class="space-book__number">BEAR / ${String(i+1).padStart(2,'0')}</small><strong>${html(b.title)}</strong><small class="space-book__author">${html(b.author)}</small></div><p>${html(b.description)}</p>${link(b.url,t('阅读《'+b.title+'》','Read '+b.title))}</article>`).join('')}</div>`;
+    else if (win.app === 'books') disposers.set(win.id, mountBookshelf({host, root, catalog, zh}));
     else if (win.app === 'notes') showNotes(host,win.id);
     else if (win.app === 'contact') showContact(host);
     else if (win.app === 'terminal') showTerminal(host);
