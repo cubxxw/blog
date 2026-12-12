@@ -14,6 +14,55 @@
    • The card lifts a hair and casts a soft shadow; the brand accent is
      spent only on the eyebrow + arrow, never a loud full-card border.
 */
+.reading-resume:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-block: 8px;
+  padding-inline: 14px;
+  color: var(--color-accent);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border-inline-start: 2px solid currentColor;
+  font: 500 14px var(--font-body);
+  cursor: pointer;
+}
+.reading-resume:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+.reading-resume span, .reading-stamp time { font: 12px var(--font-mono); }
+.reading-stamp:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 40px auto;
+  color: var(--color-ink-muted);
+  font: 14px var(--font-prose);
+  visibility: hidden;
+}
+.reading-stamp.impressed { visibility: visible; }
+.reading-stamp span {
+  display: grid;
+  justify-items: center;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  color: var(--color-accent);
+  padding: 0 4px 4px;
+  font: bold 10px var(--font-mono);
+  letter-spacing: 1px;
+  transform: rotate(-7deg);
+}
+.reading-stamp svg { width: 38px; height: 34px; }
+@media (prefers-reduced-motion: no-preference) {
+  .reading-stamp.impressed span { animation: bear-stamp 280ms ease-out; }
+  @keyframes bear-stamp {
+    from { opacity: 0; transform: rotate(-11deg) scale(1.2); }
+    68% { transform: rotate(-7deg) scale(.96); }
+  }
+}
+@media print {
+  .reading-resume:not([hidden]), .reading-stamp:not([hidden]) { display: none; }
+}
+
 .paginav {
   --rule: var(--color-rule, rgba(30, 35, 30, 0.08));
   --surface: var(--color-surface-low, #f4f4f2);
