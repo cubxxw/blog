@@ -70,7 +70,7 @@ function pendingCameraController({loading=false}={}) {
   const world = { mode: 'roam', focus: () => world.mode === 'workspace' ? Promise.resolve(true) : move('roam'), start: () => move('roam'), leave: () => move('roam'), outside: () => move('roam') };
   let finishStartup;
   const context = vm.createContext({
-    surface, desktop, root, world, ready: loading?new Promise(resolve=>{finishStartup=resolve;}):Promise.resolve(), dialog: { open: false }, closePicker() {},
+    surface, desktop, root, world, inspectTrigger:null, syncInspect(){}, notify(message){assert.equal(message, 'Synthetic room failure');calls.push('notice');}, ready: loading?new Promise(resolve=>{finishStartup=resolve;}):Promise.resolve(), dialog: { open: false }, closePicker() {},
     diagnostics:{record(){}},cancelRoom(){calls.push('cancel');delete root.dataset.worldLoading;context.world=null;},
     document:{documentElement:{lang:'en'},activeElement:{isConnected:true}},pickerStatus:{},syncCat(){},syncPhotoLight(){},
     createBoot,advanceBoot,performance,AbortController,setTimeout,clearTimeout,window:new EventTarget(),
@@ -122,7 +122,7 @@ test('a Lab return still reaches the ordinary focused workspace if its pending r
   assert.equal(result,undefined);assert.deepEqual(f.calls,[]);
   assert.equal(f.boot.active,true);
   f.finishStartup({failed:true});await entry;
-  assert.equal(result,false,'the real failure fallback supersedes the pending journey');assert.equal(f.root.dataset.cafeMode,'desktop');assert.deepEqual(f.calls,['cancel','focus']);
+  assert.equal(result,false,'the real failure fallback supersedes the pending journey');assert.equal(f.root.dataset.cafeMode,'desktop');assert.deepEqual(f.calls,['cancel','notice','focus']);
   assert.equal(f.boot.active,false);assert.equal(f.panel.hidden,true);
 });
 

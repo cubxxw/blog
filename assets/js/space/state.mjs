@@ -89,6 +89,8 @@ export function reduceWorkspace(state, action, viewport) {
     next.windows = next.windows.filter(win => win.id !== id).concat(w);
   } else if (action.type === 'close') {
     next.windows = next.windows.filter(win => win.id !== id);
+  } else if (action.type === 'minimize-all') {
+    next.windows.forEach(win => { win.minimized = true; });
   } else if (action.type === 'minimize' && w) {
     w.minimized = true;
   } else if (action.type === 'focus' && w && !w.minimized) {

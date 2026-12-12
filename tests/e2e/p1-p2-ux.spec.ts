@@ -93,7 +93,7 @@ test.describe('P1-P2 UX regression', () => {
     await expect(launchpad.locator('[data-launchpad-app]')).toHaveCount(expectedApps.length);
     expect(await launchpad.locator('[data-launchpad-app]').evaluateAll(buttons =>
       buttons.map(button => button.getAttribute('data-launchpad-app')).sort()
-    )).toEqual(expectedApps.toSorted());
+    )).toEqual([...expectedApps].sort());
     for (const button of await launchpad.locator('[data-launchpad-app]').all()) {
       const box = await button.boundingBox();
       expect(box?.width).toBeGreaterThanOrEqual(44);expect(box?.height).toBeGreaterThanOrEqual(44);

@@ -19,9 +19,26 @@ export function browserDestination(value,bookmarks,origin){
  const recursive=local&&/^(?:\/(?:zh|en))?\/projects(?:\/|$)/.test(target.pathname);
  return {kind:!recursive&&(local||project?.embed)?'page':'external',url,title:project?.name||target.hostname,project};
 }
+// Keep the return point on the individual visit. Two visits to the same
+// address can have different scroll positions. Nothing is written to storage.
 export function createBrowserHistory(initial=''){
- let entries=[initial],index=0;
- return {current:()=>entries[index],canBack:()=>index>0,canForward:()=>index<entries.length-1,
-  visit(url){if(url!==entries[index]){entries=entries.slice(0,index+1);entries.push(url);if(entries.length>40)entries.shift();index=entries.length-1;}return entries[index];},
-  back(){index=Math.max(0,index-1);return entries[index];},forward(){index=Math.min(entries.length-1,index+1);return entries[index];}};
+ const entry=url=>({url,scrollTop:0,focusURL:'',title:''});
+ let entries=[entry(initial)],index=0;
+ const current=()=>entries[index].url;
+ return {
+  current,entry:(offset=0)=>entries[index+offset],canBack:()=>index>0,canForward:()=>index<entries.length-1,
+  visit(url){
+   if(url!==current()){
+    entries=entries.slice(0,index+1);entries.push(entry(url));
+    if(entries.length>40)entries.shift();
+    index=entries.length-1;
+   }
+   return current();
+  },
+  // A canonical redirect belongs to the requested page. An extra history
+  // step would send Back straight into the redirect again.
+  replace(url){if(url!==current())entries[index]=entry(url);return current();},
+  back(){index=Math.max(0,index-1);return current();},
+  forward(){index=Math.min(entries.length-1,index+1);return current();}
+ };
 }

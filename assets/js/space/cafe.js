@@ -5,7 +5,7 @@ import {createRecordCatalog} from './record-catalog.js';
 import {mountListeningPages} from './listening-pages.js';
 import {createRoomDiagnostics,roomStartupError,waitForRoomWork} from './room-startup.mjs';
 
-export function mountCafe({root,route,navigation,localeResume,execute,onEnter,beforeVisit,focusDesktop,entryFocusManaged=false}) {
+export function mountCafe({root,route,navigation,localeResume,execute,notify,onEnter,beforeVisit,focusDesktop,entryFocusManaged=false}) {
   const surface=root.querySelector('[data-space-cafe]'),dialog=root.querySelector('[data-cafe-dialog]');
   const catalog=JSON.parse(root.querySelector('[data-cafe-catalog]').textContent),themes=catalog.themes;
   const zh=JSON.parse(root.querySelector('[data-space-catalog]').textContent).language==='zh';
@@ -97,7 +97,10 @@ export function mountCafe({root,route,navigation,localeResume,execute,onEnter,be
     const focused=document.activeElement;
     const selection=typeof focused?.selectionStart==='number'?[focused.selectionStart,focused.selectionEnd,focused.selectionDirection]:null;
     failureFocusManaged=initializing&&entryFocusManaged&&!boot.active;
-    failed=true;++revision;cancelRoom();root.dataset.worldFailed='true';root.dataset.computerView='expanded';syncCat('unavailable');syncPhotoLight();
+    failed=true;++revision;cancelRoom();
+    // The object panel lives outside the WebGL scene and survives disposal.
+    syncInspect(null);delete root.dataset.worldInspect;inspectTrigger=null;
+    root.dataset.worldFailed='true';root.dataset.computerView='expanded';syncCat('unavailable');syncPhotoLight();
     for(const key of ['worldReady','worldMode','worldTravel','worldLoading'])delete root.dataset[key];
     // A completed onboarding cannot display a second failure state. Restore the
     // ordinary DOM workspace immediately, including after context loss.
@@ -105,7 +108,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,onEnter,be
     boot.dismiss();
     pickerStatus.textContent=message;
     root.querySelectorAll('[data-cafe-enter],[data-cafe-start],[data-cafe-outside],[data-cafe-visit]').forEach(button=>{button.disabled=false;});
-    const toast=root.querySelector('[data-space-toast]');toast.textContent=message;toast.hidden=false;
+    notify(message);
     if(!boot.active&&!failureFocusManaged){
       const target=focused?.isConnected&&root.contains(focused)&&!focused.closest('[inert]')&&focused.getClientRects().length&&getComputedStyle(focused).visibility==='visible'?focused:focusDesktop();
       target?.focus({preventScroll:true});

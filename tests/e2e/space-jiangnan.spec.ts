@@ -237,3 +237,16 @@ test('a failed WebGL context restores the ordinary usable workspace',async({page
   await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,type:string,...args:any[]){return /webgl/.test(type)?null:Reflect.apply(get,this,[type,...args]);} as typeof get;});
   await page.goto('/zh/projects/');await expect(root(page)).toHaveAttribute('data-world-failed','true');if(await page.locator('[data-boot-skip]').isVisible())await page.locator('[data-boot-skip]').click();await expect(page.locator('[data-space-dock]')).toBeVisible();await expect(page.locator('.jiangnan-workspace')).toHaveCount(0);
 });
+
+test('losing the graphics context at the coffee machine closes room controls and gives back the desktop',async({page})=>{
+  await ready(page);
+  await hit(page,'coffee');
+  await expect(page.locator('.room-coffee-preferences')).toBeVisible();
+  await page.locator('.space-world__canvas').evaluate(el=>el.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
+  await expect(root(page)).toHaveAttribute('data-world-failed','true');
+  await expect(root(page)).not.toHaveAttribute('data-world-inspect',/.*/);
+  await expect(page.locator('[data-room-inspection]')).toBeHidden();
+  await expect(page.locator('[data-cafe-inspect-panel]')).toBeHidden();
+  await page.locator('[data-space-dock] [data-open="reader"]').click();
+  await expect(page.locator('[data-library-query]')).toBeVisible();
+});

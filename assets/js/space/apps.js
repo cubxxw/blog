@@ -2,6 +2,7 @@ import { safeURL } from './state.mjs';
 import { mountMedia } from './media.js';
 import { mountAgent } from './agent-panel.js';
 import { mountFinderHome } from './finder-home.js';
+import { backChevron, bindCollectionKeys, plainKey } from './finder-navigation.js';
 import { mountBrowser } from './browser.js';
 import { projectHomeHTML } from './project-home.js';
 import { selectLibrary, usesSingleWindow } from './reading-layout.mjs';
@@ -25,12 +26,24 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
   const browserViews = new Map();
   const videoViews = new Map(),readerViews=new Map();
   const media = mountMedia({ catalog, execute, notify });
+  let resetLibrary = null;
+  let libraryOrigin = '';
+  let projectScroll = 0;
   let libraryView = { filter: 'all', query: '', scroll: 0 };
   try {
     const saved = JSON.parse(localStorage.getItem('bear-library:v1') || 'null');
     if (saved && ['all','ai-agent','engineering','growth','favorites'].includes(saved.filter)) libraryView = { filter: saved.filter, query: typeof saved.query === 'string' ? saved.query.slice(0, 200) : '', scroll: Number.isFinite(saved.scroll) ? Math.max(0, Math.min(100000, saved.scroll)) : 0 };
   } catch { /* A reading preference never blocks public content. */ }
   const saveLibrary = () => { try { localStorage.setItem('bear-library:v1', JSON.stringify(libraryView)); } catch {} };
+  function openAllWriting() {
+    // Dock activation resumes the current document. Finder's “All writing”
+    // is an explicit destination, including when a filtered list is open.
+    const mounted = resetLibrary;
+    libraryView = { filter: 'all', query: '', scroll: 0 };
+    libraryOrigin = '';
+    execute('open', { app: 'reader', payload: '' });
+    if (mounted && mounted === resetLibrary) mounted();
+  }
   async function runtimeAvailable(signal) {
     const request=new AbortController(),cancel=()=>request.abort();
     if(signal.aborted)request.abort();else signal.addEventListener('abort',cancel,{once:true});
@@ -66,24 +79,33 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     function choose(control,id,focusID=id) {
       const focused = document.activeElement === control;
       const picker = control.matches('select');
+      if (!selected) projectScroll = host.scrollTop;
       execute('open', { app: 'products', payload: id });
       // Opening an already visible app settles its region focus in a
       // microtask. Keep this choice only while that same navigation owns it.
       queueMicrotask(() => {
         const region = host.closest('[data-space-window]');
-        if (!focused || !host.isConnected || getState().active !== 'products' || !getState().windows.some(win=>win.app==='products'&&win.payload===id) || ![control,region].includes(document.activeElement)) return;
-        const replacement = picker ? host.querySelector('[data-product-select]') : [...host.querySelectorAll('[data-select-product]')].find(button=>button.dataset.selectProduct===focusID);
-        replacement?.focus({preventScroll:true});
+        if (!host.isConnected || getState().active !== 'products' || !getState().windows.some(win=>win.app==='products'&&win.payload===id) || ![control,region].includes(document.activeElement)) return;
+        const replacement = id
+          ? host.querySelector(picker ? '[data-product-select]' : '[data-product-back]')
+          : [...host.querySelectorAll('[data-select-product]')].find(button => button.dataset.selectProduct === focusID);
+        if (focused) replacement?.focus({preventScroll:true});
+        if (!id) replacement?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       });
     }
     if (!selected) {
       host.innerHTML = projectHomeHTML({products,zh,escapeHTML,origin:location.origin});
+      host.scrollTop = projectScroll;
+      bindCollectionKeys(host.querySelector('.space-project-index'), '[data-select-product]', {
+        signal: controller.signal, entry: host.closest('[data-space-window]'),
+        label: item => item.querySelector('strong').textContent,
+      });
       host.querySelectorAll('[data-select-product]').forEach(b => b.addEventListener('click', () => choose(b,b.dataset.selectProduct), {signal:controller.signal}));
       return;
     }
     // The preview mounts on selection. Lazy loading can stall inside the projected window.
-    host.innerHTML = `<div class="space-product-view"><header class="space-work-toolbar"><button type="button" data-product-back>← ${t('返回作品目录','Back to projects')}</button><label class="space-product-picker"><span>${t('作品','Project')}</span><select data-product-select aria-label="${t('选择作品','Choose a project')}">${products.map(p=>`<option value="${html(p.id)}"${p.id===selected.id?' selected':''}>${html(p.name)}</option>`).join('')}</select></label></header><div class="space-product-sheet"><article class="space-product"><p class="space-product__stage">${html(selected.stage)}</p><h2>${html(selected.name)}</h2><p>${html(selected.headline)}</p>${selected.image ? `<img class="space-product__shot" src="${html(selected.image)}" alt="${html(selected.alt)}" decoding="async">` : ''}<p>${html(selected.description)}</p><div class="space-product__links">${link(selected.url,t('打开真实产品','Open the product'),'space-button')}${link(selected.demo,t('测试预览','Try the demo'))}${link(selected.github,t('源码','Source'))}</div>${selected.boundary ? `<p class="space-product__boundary">${t('当前边界：','Current boundary: ')}${html(selected.boundary)}</p>` : ''}${selected.related?.length ? `<h3>${t('从构建到思考','Related writing')}</h3>${selected.related.map(url => { const a = articleByURL(url); return a ? listItem(a,`data-open="reader" data-payload="${html(url)}"`) : ''; }).join('')}` : ''}<nav class="space-product-explore" aria-label="${t('继续探索','Explore more')}"><button type="button" data-open="reader">${t('构建笔记','Build notes')}</button><button type="button" data-open="books">${t('我的书架','Books')}</button></nav></article></div></div>`;
-    host.querySelectorAll('[data-select-product]').forEach(b => b.addEventListener('click', () => choose(b,b.dataset.selectProduct), {signal:controller.signal}));
+    host.scrollTop = 0;
+    host.innerHTML = `<div class="space-product-view"><header class="space-work-toolbar"><button type="button" data-product-back>${backChevron}${t('返回作品目录','Back to projects')}</button><label class="space-product-picker"><span>${t('作品','Project')}</span><select data-product-select aria-label="${t('选择作品','Choose a project')}">${products.map(p=>`<option value="${html(p.id)}"${p.id===selected.id?' selected':''}>${html(p.name)}</option>`).join('')}</select></label></header><div class="space-product-sheet"><article class="space-product"><p class="space-product__stage">${html(selected.stage)}</p><h2>${html(selected.name)}</h2><p>${html(selected.headline)}</p>${selected.image ? `<img class="space-product__shot" src="${html(selected.image)}" alt="${html(selected.alt)}" decoding="async">` : ''}<p>${html(selected.description)}</p><div class="space-product__links">${link(selected.url,t('打开真实产品','Open the product'),'space-button')}${link(selected.demo,t('测试预览','Try the demo'))}${link(selected.github,t('源码','Source'))}</div>${selected.boundary ? `<p class="space-product__boundary">${t('当前边界：','Current boundary: ')}${html(selected.boundary)}</p>` : ''}${selected.related?.length ? `<h3>${t('从构建到思考','Related writing')}</h3>${selected.related.map(url => { const a = articleByURL(url); return a ? listItem(a,`data-open="reader" data-payload="${html(url)}"`) : ''; }).join('')}` : ''}<nav class="space-product-explore" aria-label="${t('继续探索','Explore more')}"><button type="button" data-open="reader" data-payload="">${t('构建笔记','Build notes')}</button><button type="button" data-open="books">${t('我的书架','Books')}</button></nav></article></div></div>`;
     const picker=host.querySelector('[data-product-select]');picker.addEventListener('change',()=>choose(picker,picker.value), {signal:controller.signal});
     const back=host.querySelector('[data-product-back]');back.addEventListener('click',()=>choose(back,'',selected.id), {signal:controller.signal});
     const ask = document.createElement('button'); ask.type='button';ask.className='space-button space-button--secondary';ask.dataset.productAsk='';ask.textContent=t('✳ 聊聊这个产品','✳ Ask about this project');
@@ -97,12 +119,17 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     const queryInput = host.querySelector('[data-library-query]');
     queryInput.maxLength = 200; queryInput.value = libraryView.query;
     const listHost = host.querySelector('[data-library-list]');
+    const controller = new AbortController();
+    host.scrollTop = 0;
+    let returnURL = libraryOrigin;
+    libraryOrigin = '';
     let disposed = false, restoring = true, restoreFrame = 0;
     const windowElement = host.closest('[data-space-window]');
     const layoutObserver = new MutationObserver(scheduleRestore);
     const sizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleRestore) : null;
     function stopRestoring() {
       restoring = false; cancelAnimationFrame(restoreFrame); restoreFrame = 0;
+      returnURL = '';
       layoutObserver.disconnect(); sizeObserver?.disconnect();
       for (const type of ['wheel','touchmove','pointerdown','keydown']) listHost.removeEventListener(type, userReading);
     }
@@ -120,6 +147,10 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
         if (root.querySelector('[data-space-cafe]') && (root.dataset.cafeMode !== 'desktop' || !root.hasAttribute('data-world-ready') && !root.hasAttribute('data-world-failed') || root.hasAttribute('data-world-loading'))) return;
         if (!listHost.clientWidth || !listHost.clientHeight) return;
         listHost.scrollTop = libraryView.scroll;
+        if (returnURL && document.activeElement === windowElement) {
+          const item = [...listHost.children].find(button => button.dataset.payload === returnURL);
+          item?.focus({ preventScroll: true });
+        }
         stopRestoring();
       });
     }
@@ -140,7 +171,13 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     }
     observeRestore();
     root.addEventListener('space:surfacechange', surfaceChanged);
-    disposers.set(windowElement?.dataset.spaceWindow || 'reader', () => { disposed = true; stopRestoring(); root.removeEventListener('space:surfacechange', surfaceChanged); });
+    disposers.set(windowElement?.dataset.spaceWindow || 'reader', () => {
+      disposed = true;
+      resetLibrary = null;
+      controller.abort();
+      stopRestoring();
+      root.removeEventListener('space:surfacechange', surfaceChanged);
+    });
     const draw = () => {
       libraryView.query = queryInput.value; saveLibrary();
       const query = queryInput.value.trim().toLocaleLowerCase();
@@ -172,6 +209,27 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
       host.querySelectorAll('[data-library-filter]').forEach(control => control.setAttribute('aria-pressed', String(control.dataset.libraryFilter === value)));
       draw(); listHost.scrollTop = 0;
     };
+    resetLibrary = () => { queryInput.value = ''; choose('all'); };
+    bindCollectionKeys(listHost, '.space-list-item', { signal: controller.signal, up: queryInput, rows: true });
+    bindCollectionKeys(host.querySelector('.space-library-directory'), '[data-library-filter]', { signal: controller.signal });
+    queryInput.addEventListener('keydown', event => {
+      if (!plainKey(event) || !['ArrowDown', 'Enter'].includes(event.key)) return;
+      const first = listHost.querySelector('.space-list-item');
+      if (!first || (event.key === 'Enter' && !queryInput.value.trim())) return;
+      event.preventDefault();
+      stopRestoring();
+      listHost.scrollTop = 0;
+      if (event.key === 'Enter') first.click();
+      else first.focus({ preventScroll: true });
+    }, { signal: controller.signal });
+    listHost.addEventListener('click', event => {
+      const item = event.target.closest('.space-list-item');
+      if (!item) return;
+      libraryOrigin = item.dataset.payload;
+      // A keyboard user can activate a row before its scroll event is delivered.
+      libraryView.scroll = listHost.scrollTop;
+      saveLibrary();
+    }, { signal: controller.signal });
     queryInput.addEventListener('input', () => { stopRestoring(); libraryView.scroll = 0; draw(); listHost.scrollTop = 0; });
     host.querySelectorAll('[data-library-filter]').forEach(b => b.addEventListener('click', () => choose(b.dataset.libraryFilter)));
     picker.addEventListener('change', () => choose(picker.value));
@@ -181,7 +239,9 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
   async function showReader(host, url, windowID) {
     const article = articleByURL(url);
     if (!article) { showLibrary(host); return; }
-    host.innerHTML = `<article class="space-reading-document"><div class="space-toolbar space-reader-toolbar">${button('reader',t('← 目录','← Library'))}<div class="space-reader-toolbar__source"><button type="button" data-reader-focus aria-pressed="false">${t('专注阅读','Focus')}</button><button type="button" data-reader-favorite></button><details class="space-reader-tools"><summary aria-label="${t('文章工具：原文与助手','Article tools: original and companion')}"><span aria-hidden="true">···</span></summary><div class="space-reader-tools__panel">${link(url,t('阅读原文','Read original'))}<div class="space-reader__ai-actions"></div></div></details></div></div><div class="space-reader__title"><h2>${html(article.title)}</h2><p>${html(article.date)} · ${html(article.section)}</p></div><div class="space-reader__body" data-reader-body><p>${t('正在打开原文…','Opening the article…')}</p></div></article>`;
+    if (url !== libraryOrigin) libraryOrigin = '';
+    host.scrollTop = 0;
+    host.innerHTML = `<article class="space-reading-document"><div class="space-toolbar space-reader-toolbar"><button type="button" class="space-button--secondary space-button" data-open="reader" data-payload="">${backChevron}${t('目录','Library')}</button><div class="space-reader-toolbar__source"><button type="button" data-reader-focus aria-pressed="false">${t('专注阅读','Focus')}</button><button type="button" data-reader-favorite></button><details class="space-reader-tools"><summary aria-label="${t('文章工具：原文与助手','Article tools: original and companion')}"><span aria-hidden="true">···</span></summary><div class="space-reader-tools__panel">${link(url,t('阅读原文','Read original'))}<div class="space-reader__ai-actions"></div></div></details></div></div><div class="space-reader__title"><h2>${html(article.title)}</h2><p>${html(article.date)} · ${html(article.section)}</p></div><div class="space-reader__body" data-reader-body><p>${t('正在打开原文…','Opening the article…')}</p></div></article>`;
     syncFavorite(host, url);
     host.querySelector('[data-reader-favorite]').addEventListener('click', () => execute('favorite', { url }));
     const actions = host.querySelector('.space-reader__ai-actions');
@@ -263,7 +323,7 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function showNotes(host,windowID) {
-    host.innerHTML = `<div class="space-notes"><div class="space-toolbar space-notes__toolbar"><span data-note-save role="status" aria-live="polite"></span><button type="button" data-note-export>${t('导出 .md','Export .md')} ↗</button></div><textarea class="space-note-editor" data-note-editor maxlength="40000" aria-label="${t('你的笔记','Your note')}" placeholder="${t('写下一点想法，下次继续。','Write a little thought. Pick it up next time.')}"></textarea><footer><span>${t('仅此浏览器 · 不会公开','This browser only · never published')}</span><span data-note-count></span></footer><details class="space-note-advanced"><summary>${t('本地开发选项','Local development options')}</summary><div><p data-note-runtime role="status" aria-live="polite">${t('展开后检查本地沙盒连接。','Open to check the local sandbox connection.')}</p><button type="button" data-note-sandbox disabled>${t('保存到沙盒','Save to sandbox')}</button></div></details></div>`;
+    host.innerHTML = `<div class="space-notes"><div class="space-toolbar space-notes__toolbar"><span data-note-save role="status" aria-live="polite"></span><button type="button" data-note-export><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg>${t('导出 .md','Export .md')}</button></div><textarea class="space-note-editor" data-note-editor maxlength="40000" aria-label="${t('你的笔记','Your note')}" placeholder="${t('写下一点想法，下次继续。','Write a little thought. Pick it up next time.')}"></textarea><footer><span>${t('仅此浏览器 · 不会公开','This browser only · never published')}</span><span data-note-count></span></footer><details class="space-note-advanced"><summary>${t('本地开发选项','Local development options')}</summary><div><p data-note-runtime role="status" aria-live="polite">${t('展开后检查本地沙盒连接。','Open to check the local sandbox connection.')}</p><button type="button" data-note-sandbox disabled>${t('保存到沙盒','Save to sandbox')}</button></div></details></div>`;
     const editor = host.querySelector('[data-note-editor]'); editor.value = getState().note;
     const status=host.querySelector('[data-note-save]'),advanced=host.querySelector('.space-note-advanced'),runtimeLabel=host.querySelector('[data-note-runtime]'),sandbox=host.querySelector('[data-note-sandbox]'),controller=new AbortController();
     let disposed=false,checking=false,connected=false,saving=false,sandboxCopy=false;
@@ -379,7 +439,7 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     disposers.get(win.id)?.(); disposers.delete(win.id);
     browserViews.delete(win.id);
     if (win.app === 'welcome') {
-      disposers.set(win.id, mountFinderHome({ root, host, catalog, execute, getState, escapeHTML, icon, payload: win.payload }));
+      disposers.set(win.id, mountFinderHome({ root, host, catalog, execute, openAllWriting, getState, escapeHTML, icon, payload: win.payload }));
     } else if (win.app === 'browser') {const browser=mountBrowser({host,catalog,escapeHTML,payload:win.payload});browserViews.set(win.id,browser);disposers.set(win.id,()=>browser.dispose());}
     else if (win.app === 'products') showProducts(host,win.payload,win.id);
     else if (win.app === 'reader') { if (win.payload && articleByURL(win.payload)) showReader(host,win.payload,win.id); else showLibrary(host,win.payload === 'growth' ? 'growth' : libraryView.filter); }
@@ -393,5 +453,21 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     else if (win.app === 'agent') showAgent(host,win.id,win.payload);
     else if (win.app === 'settings') showSettings(host,win.id);
   }
-  return { render, download, syncFavorite, navigateBrowser(id,url){browserViews.get(id)?.visit(url);},revealAnchor(id,anchor){return readerViews.get(id)?.reveal(anchor);},setVisible(id,visible){videoViews.get(id)?.setVisible(visible);readerViews.get(id)?.setVisible(visible);},dispose(id) { disposers.get(id)?.(); disposers.delete(id);browserViews.delete(id); media.dispose(id); } };
+  return {
+    render, download, syncFavorite,
+    navigateBrowser(id, url) { browserViews.get(id)?.visit(url); },
+    revealAnchor(id, anchor) { return readerViews.get(id)?.reveal(anchor); },
+    setVisible(id, visible) {
+      videoViews.get(id)?.setVisible(visible);
+      readerViews.get(id)?.setVisible(visible);
+    },
+    dispose(id) {
+      if (id === 'reader') libraryOrigin = '';
+      if (id === 'products') projectScroll = 0;
+      disposers.get(id)?.();
+      disposers.delete(id);
+      browserViews.delete(id);
+      media.dispose(id);
+    },
+  };
 }

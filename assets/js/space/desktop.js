@@ -1,10 +1,12 @@
 import { languageDestination, handoffEntryFocus } from './entry.mjs';
 import { mountCafe } from './cafe.js';
 import { mountFullscreen } from './fullscreen.js';
+import { mountDesktopControls } from './desk-controls.js';
 import { mountClassicDesktop } from './classic-desktop.js';
 import { cafeTheme } from './cafe.mjs';
 import { publicFocus } from './companion.mjs';
 import { APPS, createWorkspace, reduceWorkspace, serializeWorkspace, fitRect, planWindowArrangement } from './state.mjs';
+import { mountWindowGestures, maximizedRect, paintWindowRect, resizeHandles, windowViewport } from './window-gestures.mjs';
 import { mountApps, escapeHTML } from './apps.js';
 import { findApplications, searchWorkspace, resultIndex, isEditableTarget, escapeAction, resolveSpaceRoute } from './navigation.mjs';
 import { usesSingleWindow } from './reading-layout.mjs';
@@ -27,14 +29,9 @@ function mountDesktop(root) {
   const labels = catalog.labels, zh = catalog.language === 'zh';
   const t = (cn,en) => zh ? cn : en;
   const layer = root.querySelector('[data-space-windows]');
-  const viewport = () => {
-    const screen=root.querySelector('.jiangnan-workspace');
-    const framed=root.dataset.computerView==='framed'&&root.dataset.cafeMode==='desktop'&&screen;
-    const width=framed?screen.clientWidth:root.clientWidth,height=framed?screen.clientHeight:root.clientHeight;
-    return {width,height:Math.max(240,height-(root.clientWidth<=640?44:32))};
-  };
-  mountClassicDesktop({root,execute,notify});
-  const stateViewport = () => usesSingleWindow(root.clientWidth) ? { width: 10000, height: 10000 } : viewport();
+  const viewport = () => windowViewport(root);
+  mountClassicDesktop({root,execute,notify,closeSystemMenu:closeMenu});
+  const stateViewport = () => windowViewport(root,{durable:true});
   const storageKey = 'bear-space:v1';
   let browserStorage;
   try { browserStorage = window.localStorage; }
@@ -42,6 +39,11 @@ function mountDesktop(root) {
   const store = createWorkspaceStore({storage:browserStorage,key:storageKey,viewport:stateViewport});
   let state = store.load(), saveFailure = store.getStatus().state !== 'ready';
   const nodes = new Map();
+  mountDesktopControls({root, t, getState:()=>state, windowAction(type,id) {
+    completeEntry();
+    update({type,id});
+    focusAppControl(id);
+  }});
   let onboarding = false, cafe, readingFocus = false, readingFocusReturn = null;
   let companionFocus = null;
   const entryURL = new URL(location.href);
@@ -49,7 +51,11 @@ function mountDesktop(root) {
   try { localeResume = localeResume || sessionStorage.getItem('space:locale-resume') === catalog.language; sessionStorage.removeItem('space:locale-resume'); } catch {}
   if (entryURL.searchParams.get('space-resume') === catalog.language) { entryURL.searchParams.delete('space-resume'); history.replaceState(null,'',entryURL.pathname+entryURL.search+entryURL.hash); }
   const completeEntry = () => { onboarding = false; root.removeAttribute('data-onboarding'); try { sessionStorage.setItem('space:visited:v2', 'yes'); } catch {} };
-  let toastTimer, searchIndex = 0, drag = null;
+  let toastTimer, searchIndex = 0;
+  const canMove = id => id!=='agent' && !usesSingleWindow(root.clientWidth) && root.dataset.readingFocus!=='true';
+  const cancelWindowGesture = mountWindowGestures({
+    layer,preview:root.querySelector('[data-space-snap]'),viewport,getState:()=>state,canMove,update,
+  });
   const search = root.querySelector('[data-space-search]');
   const searchInput = root.querySelector('[data-space-search-input]');
   const overview = root.querySelector('[data-space-overview]');
@@ -106,7 +112,8 @@ function mountDesktop(root) {
     return labels[win.app];
   }
   function update(action, redraw = true) {
-    state = reduceWorkspace(state,action,stateViewport());
+    const positioning = action.type==='arrange' || action.type==='geometry';
+    state = reduceWorkspace(state,action,positioning?viewport():stateViewport());
     const saved=persist(); if (redraw) render();
     root.dispatchEvent(new CustomEvent('bear:workspace-change',{ detail:{type:action.type,active:state.active,saved} }));
     return saved;
@@ -141,12 +148,15 @@ function mountDesktop(root) {
     return plan.rectangles.length === 1 ? t('窗口已适应工作区。','Window fitted to the workspace.') : t('窗口已并排。','Windows arranged.');
   }
   function render() {
+    cancelWindowGesture();
     root.dataset.theme = state.theme; root.dataset.wallpaper = state.wallpaper;
     root.dataset.workspaceLayout = usesSingleWindow(root.clientWidth) ? 'single' : 'windows';
     const focusedReader = state.windows.find(win => win.app === 'reader' && readingURLs.has(win.payload) && !win.minimized);
     if (!focusedReader) { readingFocus = false; readingFocusReturn = null; }
     if (readingFocusReturn && readingFocusReturn.payload !== focusedReader?.payload) readingFocusReturn = null;
     root.dataset.readingFocus = String(readingFocus && state.active === focusedReader?.id);
+    const movable = root.dataset.workspaceLayout==='windows' && root.dataset.readingFocus!=='true';
+    const view=viewport(), fullRect=maximizedRect(view);
     for (const [id,entry] of nodes) {
       if (!state.windows.some(w => w.id === id)) { apps.dispose(id); entry.el.remove(); nodes.delete(id); }
     }
@@ -156,15 +166,21 @@ function mountDesktop(root) {
         const el = document.createElement('section'); el.className = 'space-window'; el.dataset.spaceWindow = win.id;
         if(win.app==='agent')el.dataset.companionMode='compact';
         el.setAttribute('role','region'); el.tabIndex = -1;
-        el.innerHTML = `<header class="space-window__bar" data-window-drag><div class="space-window-controls"><button type="button" data-window-action="close" aria-label="${t('关闭窗口','Close window')}"></button><button type="button" data-window-action="minimize" aria-label="${t('最小化窗口','Minimize window')}"></button><button type="button" data-window-action="maximize" aria-label="${t('最大化或恢复窗口','Maximize or restore window')}"></button></div><strong></strong><button class="space-window__layout" type="button" data-window-action="arrange" aria-label="${t('窗口并排','Arrange windows')}">◫</button></header><div class="space-window__body" data-window-body></div><div class="space-resize" data-window-resize="se"></div><div class="space-resize" data-window-resize="e"></div><div class="space-resize" data-window-resize="s"></div>`;
+        el.innerHTML = `<header class="space-window__bar" data-window-drag><div class="space-window-controls"><button type="button" data-window-action="close" aria-label="${t('关闭窗口','Close window')}"></button><button type="button" data-window-action="minimize" aria-label="${t('最小化窗口','Minimize window')}"></button><button type="button" data-window-action="maximize" aria-label="${t('最大化或恢复窗口','Maximize or restore window')}"></button></div><strong></strong><button class="space-window__layout" type="button" data-window-action="arrange" aria-label="${t('窗口并排','Arrange windows')}"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="2.25" y="3.75" width="15.5" height="12.5" rx="2.25"/><path d="M10 4v12"/></svg></button></header><div class="space-window__body" data-window-body></div>${resizeHandles}`;
+        for (const button of el.querySelectorAll('[data-window-action]')) button.title=button.getAttribute('aria-label');
         layer.append(el); entry = { el,payload:null }; nodes.set(win.id,entry);
       }
       const {el} = entry;
       el.hidden = win.minimized || (onboarding && win.app !== 'welcome'); el.dataset.active = String(win.id === state.active);
       el.dataset.app = win.app;
       const name = title(win); el.setAttribute('aria-label',name); el.querySelector('header strong').textContent = name;
-      const rect = win.maximized ? { x:8,y:8,width:viewport().width-16,height:viewport().height-108 } : win.rect;
-      Object.assign(el.style,{ left:'0px',top:'0px',width:`${rect.width}px`,height:`${rect.height}px`,transform:`translate(${rect.x}px,${rect.y}px)`,zIndex:String(10+index) });
+      const maximize = el.querySelector('[data-window-action="maximize"]');
+      maximize.disabled = !movable || win.app==='agent';
+      maximize.title = maximize.disabled ? t('当前布局已占满窗口区域','This layout already fills the workspace')
+        : win.maximized ? t('还原窗口','Restore window') : t('最大化窗口','Maximize window');
+      maximize.setAttribute('aria-label',maximize.title);
+      Object.assign(el.style,{ left:'0px',top:'0px',zIndex:String(10+index) });
+      paintWindowRect(el,win.maximized ? fullRect : fitRect(win.rect,view));
       el.dataset.maximized = String(win.maximized);
       if(entry.rendered&&win.app==='browser'&&entry.payload!==win.payload){apps.navigateBrowser(win.id,win.payload);entry.payload=win.payload;}
       else if (entry.payload !== win.payload || !entry.rendered) {
@@ -300,9 +316,10 @@ function mountDesktop(root) {
     } catch {return t('本地沙盒未响应，命令没有得到确认。','The sandbox did not respond; execution is unconfirmed.');}
   }
   function home(payload='') {
-    const width = root.clientWidth <= 640 ? 1280 : Math.min(1280,viewport().width);
-    const availableHeight=Math.min(800,viewport().height),height = Math.min(500, Math.max(340, availableHeight - 160));
-    update({type:'open',app:'welcome',payload,rect:{x:Math.max(16,(width-840)/2),y:Math.max(30,(availableHeight-height-110)/2),width:Math.min(840,width-48),height}});
+    // Center only a new Finder. Restoring a window keeps its saved geometry.
+    const {width,height} = usesSingleWindow(root.clientWidth) ? {width:1280,height:768} : viewport();
+    const w = Math.min(864,width-48), h = Math.min(584, Math.max(340,height-140));
+    update({type:'open',app:'welcome',payload,rect:{x:(width-w)/2,y:Math.max(12,Math.round((height-h-100)*.44)),width:w,height:h}});
     update({type:'focus',id:'welcome'});
     update({type:'initialized'});
   }
@@ -369,6 +386,7 @@ function mountDesktop(root) {
     if(index>=0){searchIndex=index;items.forEach((button,i)=>button.toggleAttribute('data-selected',i===index));}
   });
   search.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
     const items=[...search.querySelectorAll('[data-search-app]')];
     if (event.key==='ArrowDown'||event.key==='ArrowUp') {
       event.preventDefault();
@@ -402,17 +420,30 @@ function mountDesktop(root) {
     showDialog(launchpad,launchpadInput,menu);
   }
   launchpadInput.addEventListener('input',drawLaunchpad);
-  launchpad.addEventListener('keydown',event=>{
-    const items=[...launchpad.querySelectorAll('[data-launchpad-app]')];
-    if (event.key==='Enter' && event.target===launchpadInput) { event.preventDefault(); items[0]?.click(); }
-    if (event.key==='ArrowDown' && event.target===launchpadInput) { event.preventDefault(); items[0]?.focus(); }
-    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key) && event.target.matches('[data-launchpad-app]')) {
+  function bindGridKeys(dialog,origin,selector) {
+    dialog.addEventListener('keydown',event=>{
+      if(event.defaultPrevented||event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+      if(event.target===origin) {
+        const launch=origin===launchpadInput&&event.key==='Enter';
+        if(!launch&&event.key!=='ArrowDown')return;
+        const first=dialog.querySelector(selector);
+        if(!first)return;
+        event.preventDefault();
+        if(launch)first.click();else first.focus();
+        return;
+      }
+      const item=event.target;
+      if(!item.matches(selector)||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+      const items=[...dialog.querySelectorAll(selector)],index=items.indexOf(item);
+      const columns=getComputedStyle(item.parentElement).gridTemplateColumns.trim().split(/\s+/).length;
       event.preventDefault();
-      const columns=getComputedStyle(root.querySelector('[data-space-launchpad-list]')).gridTemplateColumns.split(' ').length;
-      const step=event.key==='ArrowLeft'?-1:event.key==='ArrowRight'?1:event.key==='ArrowUp'?-columns:columns;
-      items[resultIndex(items.indexOf(event.target),step,items.length)]?.focus();
-    }
-  });
+      if(event.key==='ArrowUp'&&index<columns){origin.focus();return;}
+      const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns,Home:-index,End:items.length-index-1};
+      items[resultIndex(index,steps[event.key],items.length)]?.focus();
+    });
+  }
+  bindGridKeys(launchpad,launchpadInput,'[data-launchpad-app]');
+  bindGridKeys(overview,overview.querySelector('[data-space-overview-close]'),'[data-overview-id]');
   launchpad.addEventListener('click',event=>{
     const app=event.target.closest('[data-launchpad-app]');
     if(app){closeDialog(launchpad,false);open(app.dataset.launchpadApp);}
@@ -425,16 +456,29 @@ function mountDesktop(root) {
   }
   overview.addEventListener('click',event=>{
     const item=event.target.closest('[data-overview-id]');
-    if(item){const w=state.windows.find(w=>w.id===item.dataset.overviewId);closeDialog(overview,false);if(w)open(w.app,w.payload);}
+    if(item){const w=state.windows.find(w=>w.id===item.dataset.overviewId);closeDialog(overview,false);if(w)open(w.app);}
     if(event.target.closest('[data-space-overview-close]')||clickedBackdrop(overview,event))closeDialog(overview);
   });
   function closeMenu(restore=false){const wasOpen=!menuPanel.hidden;menuPanel.hidden=true;menu.setAttribute('aria-expanded','false');if(restore&&wasOpen)menu.focus({preventScroll:true});}
-  function toggleMenu(){menuPanel.hidden=!menuPanel.hidden;menu.setAttribute('aria-expanded',String(!menuPanel.hidden));if(!menuPanel.hidden)menuPanel.querySelector('button')?.focus({preventScroll:true});}
-  menu.addEventListener('keydown',event=>{if(event.key==='ArrowDown'){event.preventDefault();if(menuPanel.hidden)toggleMenu();else menuPanel.querySelector('button')?.focus();}});
+  const menuItems=()=>[...menuPanel.querySelectorAll('button:not(:disabled),a[href]')].filter(item=>!item.hidden&&item.getClientRects().length);
+  function openMenu(edge=0) {
+    menuPanel.hidden=false;
+    menu.setAttribute('aria-expanded','true');
+    menuItems().at(edge)?.focus();
+  }
+  function toggleMenu(){if(menuPanel.hidden)openMenu();else closeMenu(true);}
+  menu.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey)return;
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();openMenu(event.key==='ArrowUp'?-1:0);}
+  });
   menuPanel.addEventListener('keydown',event=>{
-    const items=[...menuPanel.querySelectorAll('button,a')].filter(item=>!item.hidden&&!item.disabled&&item.getClientRects().length);
-    if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();items[resultIndex(items.indexOf(document.activeElement),event.key==='ArrowDown'?1:-1,items.length)]?.focus();}
-    if(event.key==='Home'||event.key==='End'){event.preventDefault();items[event.key==='Home'?0:items.length-1]?.focus();}
+    if(event.defaultPrevented||event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey)return;
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+    const items=menuItems(), index=items.indexOf(document.activeElement);
+    if(!items.length)return;
+    event.preventDefault();
+    const next=event.key==='Home'?0:event.key==='End'?-1:event.key==='ArrowDown'?(index+1)%items.length:index<=0?-1:index-1;
+    items.at(next)?.focus();
   });
   let menuPointerDown=false;
   menuPanel.addEventListener('pointerdown',()=>{menuPointerDown=true;});
@@ -456,54 +500,18 @@ function mountDesktop(root) {
     if(target.closest('[data-space-arrange]')){closeMenu();execute('arrange');}
     if(target.closest('[data-space-export]')){closeMenu();execute('export');}
     if(target.closest('[data-space-home]')){closeMenu();home();}
-    if(target.closest('[data-space-show-desktop]')){completeEntry();closeMenu();for(const w of state.windows)update({type:'minimize',id:w.id});}
+    if(target.closest('[data-space-show-desktop]')){
+      completeEntry();closeMenu();
+      if(state.windows.some(win=>!win.minimized))update({type:'minimize-all'});
+      const first=layer.querySelector('[data-mac-desktop-icons] button:not(:disabled)');
+      if(first?.getClientRects().length) first.focus({preventScroll:true});
+      if(layer.ownerDocument.activeElement!==first) menu.focus({preventScroll:true});
+      return;
+    }
     if(target.closest('[data-space-overview-trigger]'))showOverview();
     if(target.closest('[data-space-search-trigger]'))showSearch();
     if(target.closest('[data-space-launchpad-trigger]'))showLaunchpad();
   });
-  root.addEventListener('dblclick',event=>{const bar=event.target.closest('[data-window-drag]');if(bar&&!event.target.closest('button'))update({type:'maximize',id:bar.closest('[data-space-window]').dataset.spaceWindow});});
-  layer.addEventListener('pointerdown',event=>{
-    if(event.button!==0)return;
-    const el=event.target.closest('[data-space-window]');if(!el)return;
-    const id=el.dataset.spaceWindow;
-    if(state.active!==id)update({type:'focus',id});
-    if(id==='agent')return;
-    const resize=event.target.closest('[data-window-resize]');
-    const bar=event.target.closest('[data-window-drag]');
-    if(usesSingleWindow(root.clientWidth)||root.dataset.readingFocus==='true'||(!resize&&!bar)||event.target.closest('button,a')||isEditableTarget(event.target))return;
-    const w=state.windows.find(w=>w.id===id);if(w.maximized)return;
-    event.preventDefault(); const control=resize||bar;control.setPointerCapture(event.pointerId);
-    drag={id,el,control,kind:resize?resize.dataset.windowResize:'move',x:event.clientX,y:event.clientY,rect:{...w.rect},next:{...w.rect},snap:null};el.dataset.dragging='true';
-  });
-  layer.addEventListener('focusin',event=>{
-    const el=event.target.closest('[data-space-window]');
-    if(el&&state.active!==el.dataset.spaceWindow)update({type:'focus',id:el.dataset.spaceWindow});
-  });
-  layer.addEventListener('pointermove',event=>{
-    if(!drag)return;
-    const screen=root.querySelector('.space-spatial-screen');
-    const bounds=screen?.getBoundingClientRect();
-    const ratio=bounds?.width / viewport().width || 1;
-    const dx=(event.clientX-drag.x)/ratio,dy=(event.clientY-drag.y)/ratio;
-    const rect={...drag.rect};
-    if(drag.kind==='move'){rect.x+=dx;rect.y+=dy;}
-    else {if(drag.kind.includes('e'))rect.width+=dx;if(drag.kind.includes('s'))rect.height+=dy;}
-    drag.next=fitRect(rect,viewport());
-    Object.assign(drag.el.style,{width:`${drag.next.width}px`,height:`${drag.next.height}px`,transform:`translate(${drag.next.x}px,${drag.next.y}px)`});
-    const preview=root.querySelector('[data-space-snap]');
-    const pointerX=(event.clientX-(bounds?.left||0))/ratio,pointerY=(event.clientY-(bounds?.top||0))/ratio-(root.clientWidth<=640?44:32);
-    drag.snap=drag.kind==='move'?(pointerX<25?'left':pointerX>viewport().width-25?'right':pointerY<49?'max':null):null;
-    preview.hidden=!drag.snap;
-    if(drag.snap){preview.style.left=drag.snap==='right'?'calc(50% + 4px)':'8px';preview.style.width=drag.snap==='max'?'calc(100% - 16px)':'calc(50% - 12px)';}
-  });
-  function finishDrag(cancel=false){
-    if(!drag)return;const d=drag;drag=null;delete d.el.dataset.dragging;root.querySelector('[data-space-snap]').hidden=true;
-    if(cancel){render();return;}
-    if(d.snap==='max')update({type:'maximize',id:d.id});
-    else if(d.snap){const width=(viewport().width-24)/2;update({type:'geometry',id:d.id,rect:{x:d.snap==='left'?8:width+16,y:8,width,height:viewport().height-112}});}
-    else update({type:'geometry',id:d.id,rect:d.next});
-  }
-  layer.addEventListener('pointerup',()=>finishDrag());layer.addEventListener('pointercancel',()=>finishDrag(true));
   document.addEventListener('pointerdown',event=>{if(!event.target.closest('.space-menu,[data-space-menu-trigger]'))closeMenu();});
   document.addEventListener('keydown',event=>{
     if(event.defaultPrevented||document.body.classList.contains('search-palette-open'))return;
@@ -531,13 +539,24 @@ function mountDesktop(root) {
       return;
     }
     if(search.open||launchpad.open||overview.open||!menuPanel.hidden)return;
-    if(!editing&&(event.key==='p'||event.key==='/')){event.preventDefault();showSearch();}
+    if(!editing&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&(event.key==='p'||event.key==='/')){
+      // A page owns typing during the handoff to its embedded document too.
+      // Keep the explicit workspace search shortcut available in browser chrome.
+      if(event.target.closest('[data-space-browser][data-browser-view="page"]'))return;
+      event.preventDefault();showSearch();
+    }
     if(!editing&&event.altKey&&event.key==='Tab'){event.preventDefault();showOverview();}
-    if(!editing&&event.altKey&&event.key.startsWith('Arrow')){event.preventDefault();const w=state.windows.find(w=>w.id===state.active);if(w)update({type:'geometry',id:w.id,rect:{...w.rect,x:w.rect.x+(event.key==='ArrowRight'?20:event.key==='ArrowLeft'?-20:0),y:w.rect.y+(event.key==='ArrowDown'?20:event.key==='ArrowUp'?-20:0)}});}
+    if(!editing&&event.altKey&&event.key.startsWith('Arrow')&&canMove(state.active)){
+      const w=state.windows.find(w=>w.id===state.active);
+      if(!w||w.maximized)return;
+      event.preventDefault();
+      const rect=fitRect(w.rect,viewport());
+      update({type:'geometry',id:w.id,rect:{...rect,x:rect.x+(event.key==='ArrowRight'?20:event.key==='ArrowLeft'?-20:0),y:rect.y+(event.key==='ArrowDown'?20:event.key==='ArrowUp'?-20:0)}});
+    }
   });
   let resizeTimer;
-  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{finishDrag(true);update({type:'viewport'});},100);});
-  root.addEventListener('space:surfacechange',()=>{finishDrag(true);update({type:'viewport'});});
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{update({type:'viewport'});},100);});
+  root.addEventListener('space:surfacechange',render);
   window.addEventListener('storage',event=>{if((event.key===storageKey||event.key===null)&&event.newValue!==store.getStatus().lastWrite){const localEditing=root.contains(document.activeElement)&&isEditableTarget(document.activeElement);if(localEditing){notify(t('另一个标签页更新了工作区。当前输入保留；保存时会核对并保留冲突副本。','Another tab updated the workspace. Your input remains; saving checks and preserves conflicting copies.'));return;}persist();const note=nodes.get('notes');if(note)note.rendered=false;const contact=nodes.get('contact');if(contact)contact.rendered=false;render();root.dispatchEvent(new CustomEvent('bear:workspace-change',{detail:{type:'storage',active:state.active,saved:!saveFailure}}));}});
   function syncPlayerVisibility(){for(const win of state.windows)apps.setVisible(win.id,!document.hidden&&!root.hidden&&root.dataset.cafeMode==='desktop'&&!win.minimized&&(!usesSingleWindow(root.clientWidth)||win.id===state.active));}
   const mediaVisibility=new MutationObserver(syncPlayerVisibility);mediaVisibility.observe(root,{attributes:true,attributeFilter:['hidden','data-cafe-mode']});
@@ -547,11 +566,12 @@ function mountDesktop(root) {
   function setView(view,writeHash=true){
     knowledgeGeneration++;knowledgePending=false;
     delete productRoot.dataset.knowledgeView;
-    const isLab=view==='lab';
+    const isLab=view==='lab',returning=root.hidden&&!isLab;
     if(isLab){cafe?.enterDesktop();completeEntry();render();closeMenu();for(const dialog of [search,launchpad,overview])if(dialog.open)closeDialog(dialog,false);}
     if(isLab&&!lab){productRoot.append(productRoot.querySelector('[data-product-lab-template]').content.cloneNode(true));lab=productRoot.querySelector('[data-product-panel="lab"]');lab.addEventListener('click',event=>{if(event.target.closest('[data-bks-enter]'))openKnowledge();});}
     productRoot.dataset.productView=isLab?'lab':'bear';root.hidden=isLab;if(lab)lab.hidden=!isLab;
     document.body.classList.toggle('products-view-bear',!isLab);document.body.classList.toggle('products-view-lab',isLab);
+    if(returning)render();
     productRoot.querySelectorAll('[data-product-view-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.productViewButton===(isLab?'lab':'bear'))));
     productRoot.querySelector('[data-product-view-status]').textContent=isLab?'Product Lab':t('CUBXXW OS 工作区','CUBXXW OS workspace');
     if(lab){lab.querySelector('[data-bks-host]').hidden=true;lab.querySelectorAll('.builds-main,.builds-footer,.builds-hero,[data-bks-entry]').forEach(el=>el.hidden=false);}
@@ -610,9 +630,9 @@ function mountDesktop(root) {
   applyHash(localeResume || resumeCafe);
   const initialTarget=entryRoute.app&&!localeResume&&!resumeCafe?nodes.get(entryRoute.app)?.el:null,initialOrigin=document.activeElement;
   const entryFocusManaged=Boolean(initialTarget);
-  cafe = mountCafe({ root, route:entryRoute, navigation:navigationType, localeResume, execute, entryFocusManaged,
+  cafe = mountCafe({ root, route:entryRoute, navigation:navigationType, localeResume, execute, notify, entryFocusManaged,
     onEnter:()=>{completeEntry();render();},
-    beforeVisit:()=>{closeMenu();for(const dialog of [search,launchpad,overview])if(dialog.open)closeDialog(dialog,false);},
+    beforeVisit:()=>{cancelWindowGesture();closeMenu();for(const dialog of [search,launchpad,overview])if(dialog.open)closeDialog(dialog,false);},
     focusDesktop:()=>nodes.get(state.active)?.el || menu
   });
   const focusEntryURL=location.href;

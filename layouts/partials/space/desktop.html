@@ -83,13 +83,13 @@
   <footer class="space-bottom">
     <nav class="space-dock" data-space-dock aria-label="{{ if $zh }}应用 Dock{{ else }}Application Dock{{ end }}">
       {{ range slice "welcome" "reader" "browser" "products" "photos" "notes" "settings" }}
-      <button type="button" data-open="{{ . }}"{{ if index $mobileLabels . }} data-mobile-destination="{{ . }}"{{ end }} aria-label="{{ index $labels . }}" title="{{ index $labels . }}">{{ partial "space/icon.html" . }}<span class="space-dock__label">{{ index $labels . }}</span>{{ with index $mobileLabels . }}<span class="space-dock__mobile-label">{{ . }}</span>{{ end }}<i class="space-dock__dot" aria-hidden="true"></i></button>
+      <button type="button" data-open="{{ . }}" aria-haspopup="menu"{{ if index $mobileLabels . }} data-mobile-destination="{{ . }}"{{ end }} aria-label="{{ index $labels . }}">{{ partial "space/app-icon.html" . }}<span class="space-dock__label">{{ index $labels . }}</span>{{ with index $mobileLabels . }}<span class="space-dock__mobile-label">{{ . }}</span>{{ end }}<i class="space-dock__dot" aria-hidden="true"></i></button>
       {{ end }}
     </nav>
   </footer>
   <template data-space-icons>{{ range slice "welcome" "browser" "products" "reader" "photos" "map" "books" "video" "notes" "contact" "terminal" "agent" "settings" }}<span data-app-icon="{{ . }}">{{ partial "space/icon.html" . }}</span>{{ end }}</template>
   <dialog class="space-search" data-space-search aria-label="{{ if $zh }}搜索工作区{{ else }}Search workspace{{ end }}">
-    <header><span aria-hidden="true">⌕</span><input type="search" data-space-search-input aria-controls="space-search-results" aria-describedby="space-search-status" placeholder="{{ if $zh }}打开应用，或者找一篇文章…{{ else }}Open an app, or find something to read…{{ end }}" aria-label="{{ if $zh }}搜索词{{ else }}Search query{{ end }}"><button type="button" data-space-search-close aria-label="{{ if $zh }}关闭搜索{{ else }}Close search{{ end }}">Esc</button></header>
+    <header><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></span><input type="search" data-space-search-input aria-controls="space-search-results" aria-describedby="space-search-status" placeholder="{{ if $zh }}打开应用，或者找一篇文章…{{ else }}Open an app, or find something to read…{{ end }}" aria-label="{{ if $zh }}搜索词{{ else }}Search query{{ end }}"><button type="button" data-space-search-close aria-label="{{ if $zh }}关闭搜索{{ else }}Close search{{ end }}">Esc</button></header>
     <p class="space-sr-only" id="space-search-status" data-space-search-status role="status" aria-live="polite"></p><div id="space-search-results" data-space-search-results></div><footer>↑ ↓ {{ if $zh }}选择{{ else }}select{{ end }} &nbsp; ↵ {{ if $zh }}打开{{ else }}open{{ end }}<span>BEAR / SPOTLIGHT</span></footer>
   </dialog>
   <dialog class="space-launchpad" data-space-launchpad aria-labelledby="space-launchpad-title">

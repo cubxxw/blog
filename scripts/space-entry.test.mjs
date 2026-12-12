@@ -61,8 +61,11 @@ test('automatic failure recovery preserves existing focus ownership and releases
   const photoSync=source.slice(source.indexOf('  function syncPhotoLight('),source.indexOf("  root.addEventListener('space:roomobjects'"));
   for(const active of [false,true]){
     const other={},button={disabled:true},light={hidden:false,setAttribute(){}},toast={},focusCalls=[],document={activeElement:other},root={dataset:{worldLoading:'true'},contains:()=>false,querySelectorAll:selector=>selector==='[data-cafe-photo-light]'?[light]:[button],querySelector:()=>toast};
-    const context={disposed:false,failed:false,initializing:true,entryFocusManaged:true,failureFocusManaged:false,revision:0,theme:'jiangnan',t:cn=>cn,world:{dispose(){}},cancelRoom(){button.disabled=false;},root,document,boot:{active,dismiss(){this.active=false;}},pickerStatus:{},syncCat(){},setMode(){},onEnter(){},focusDesktop:()=>({focus(){focusCalls.push('fallback');}}),getComputedStyle:()=>({visibility:'visible'})};
+    root.dataset.worldInspect='coffee';
+    const context={inspectTrigger:button,shown:'coffee',syncInspect(kind){context.shown=kind;},notify(message){toast.textContent=message;},disposed:false,failed:false,initializing:true,entryFocusManaged:true,failureFocusManaged:false,revision:0,theme:'jiangnan',t:cn=>cn,world:{dispose(){}},cancelRoom(){button.disabled=false;},root,document,boot:{active,dismiss(){this.active=false;}},pickerStatus:{},syncCat(){},setMode(){},onEnter(){},focusDesktop:()=>({focus(){focusCalls.push('fallback');}}),getComputedStyle:()=>({visibility:'visible'})};
     vm.runInNewContext(photoSync+failure+`\nfailWorld('offline');`,context);
+    assert.equal(toast.textContent,'offline');
+    assert.equal(root.dataset.worldInspect,undefined);assert.equal(context.shown,null);assert.equal(context.inspectTrigger,null);
     assert.equal(context.failureFocusManaged,!active);assert.equal(root.dataset.worldFailed,'true');assert.equal(button.disabled,false);assert.equal(document.activeElement,other);assert.deepEqual(focusCalls,active?['fallback']:[]);
     assert.equal(light.hidden,true,'an unavailable scene must not offer a lighting switch');
     assert.equal(context.boot.active,false,'failure must leave a usable workspace without an extra recovery click');
