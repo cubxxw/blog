@@ -1,4 +1,4 @@
-import { labelJacket, catalogue, featured, shelfUrl, embedCode, projectFrom, resolveShelf } from './shelf-data.js';
+import { labelJacket, catalogue, shelfUrl, embedCode, projectFrom, resolveShelf } from './shelf-data.js';
 
 const zh = document.documentElement.lang === 'zh';
 const t = (cn, en) => zh ? cn : en;
@@ -50,7 +50,7 @@ function cover(book) {
   return binding;
 }
 
-function displayBooks(books) {
+function displayBooks(books, target = main) {
   const group = node('div','classics');
   if (books.length <= 4) group.classList.add('collection');
   for (const book of books) {
@@ -60,7 +60,7 @@ function displayBooks(books) {
     item.append(cover(book),node('strong','',displayTitle(book)),node('small','',book.author.split(' · ')[0]));
     group.append(item);
   }
-  main.append(group);
+  target.append(group);
 }
 function title(text, subtitle) {
   const lead = node('div','lead');
@@ -253,12 +253,8 @@ async function route(event) {
     current = result;
     document.title = current.title + ' · Leafhour';
     if (current.mode === 'own') {
-      const section = node('div','section-head');
-      const heading = node('h2','',t('Leafhour 公版选读','Leafhour classics'));
-      heading.append(node('small','',featured.length));
-      section.append(heading,link(t('单独打开','Open separately')+' ↗','#leafhour'));
-      main.append(section);
-      displayBooks(featured);
+      const grid = originals.querySelector('.shelf-grid');
+      if (!grid.querySelector('.classics')) displayBooks(current.books.slice(own.length), grid);
     } else {
       const by = current.mode === 'project' ? current.byline : '';
       title(current.title,[by, current.books.length + t(' 本',current.books.length === 1 ? ' book' : ' books')].filter(Boolean).join('  ·  '));

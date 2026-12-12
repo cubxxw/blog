@@ -31,6 +31,7 @@ test('author and featured shelves resolve in either language without contacting 
     const author = await resolveShelf(base, {own});
     assert.equal(author.mode,'own');
     assert.equal(author.zh,zh);
+    assert.deepEqual(author.books.slice(1),featured);
     assert.equal(author.books[0].cover,home+own[0].cover);
     const classics = await resolveShelf(shelfUrl(zh,'leafhour'));
     assert.equal(classics.mode,'leafhour');

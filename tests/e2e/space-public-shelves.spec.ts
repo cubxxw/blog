@@ -12,7 +12,7 @@ for (const width of [320, 1440]) {
       expect(await fits()).toBe(true);
       await page.getByRole('button',{name:'分享',exact:true}).click();
       const sheet = page.getByRole('dialog');
-      await expect(sheet.locator('leafhour-shelf li')).toHaveCount(4);
+      await expect(sheet.locator('leafhour-shelf li')).toHaveCount(10);
       await page.keyboard.press('Escape');
       await page.getByRole('link',{name:/创建书架/}).click();
       await page.getByLabel('书架名').fill('湖畔 <b>与茶</b>');

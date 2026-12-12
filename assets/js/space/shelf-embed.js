@@ -114,7 +114,7 @@ function volume(book, source, {zh, mode}) {
   const cover = node('span', '', 'cover');
   const jacket = node('span', title, 'jacket');
   const image = allowed(book.cover, 'cover');
-  const own = mode === 'own';
+  const own = mode === 'own' && book.original;
   if (image) {
     const img = node('img');
     img.alt = '';
