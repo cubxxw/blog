@@ -12,6 +12,10 @@ const byId = new Map(catalogue.map(b => [b.id, b]));
 export const featured = ['meditations', 'walden', 'book-of-tea', 'zhuangzi-zh', 'tao-te-ching-zh', 'alice']
   .map(id => byId.get('gutenberg-' + id));
 
+export function defaultBooks(originals) {
+  return [...originals.map(book => ({...book, original:true})), ...featured];
+}
+
 function label(value, limit) {
   if (typeof value !== 'string' || [...value].length > limit ||
       /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/u.test(value)) invalid();
@@ -95,7 +99,7 @@ export async function resolveShelf(src, {signal, origin = localOrigin(), own} = 
   }
   if (!Array.isArray(own) || !own.length) invalid();
   return {zh, mode:'own', title:zh ? '熊鑫伟的书架' : 'Xinwei’s bookshelf', byline:zh ? '熊鑫伟' : 'Xinwei Xiong',
-    books:own.map(b => ({...b, cover:new URL(b.cover, url).href}))};
+    books:defaultBooks(own.map(b => ({...b, cover:new URL(b.cover, url).href})))};
 }
 
 // Leafhour illustrations reserve space for a language-specific title. Use

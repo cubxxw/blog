@@ -47,9 +47,9 @@ test('upgrading an existing embed uses only bundled public metadata and keeps th
   assert.equal(embed.firstElementChild, fallback);
   assert.equal(shadow.querySelector('li a').href, 'https://vietnam.cubxxw.com/');
   assert.equal(shadow.querySelector('.jacket').textContent,'越南');
-  assert.equal(shadow.querySelectorAll('img').length,1);
-  assert.equal(shadow.querySelector('li:last-child a').href,base);
-  assert.equal(shadow.querySelector('li:last-child .jacket').textContent,'<img onerror="attack()">');
+  assert.equal(shadow.querySelectorAll('img').length,7);
+  assert.equal(shadow.querySelector('li:nth-child(2) a').href,base);
+  assert.equal(shadow.querySelector('li:nth-child(2) .jacket').textContent,'<img onerror="attack()">');
 });
 
 test('featured covers link directly to Leafhour and keyboard navigation stays inside the shelf', async () => {

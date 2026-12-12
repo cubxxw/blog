@@ -1,4 +1,4 @@
-import { labelJacket, featured, shelfUrl, embedCode, openProject } from './shelf-data.js';
+import { labelJacket, defaultBooks, featured, shelfUrl, embedCode, openProject } from './shelf-data.js';
 import { safeURL } from './state.mjs';
 import { plainKey } from './finder-navigation.js';
 
@@ -26,10 +26,8 @@ export function mountBookshelf({host,root,catalog,zh}) {
   host.classList.add('space-shelf');
   host.innerHTML=`
     <div class="space-books-toolbar">
-      <div class="shelf-switch" role="group" aria-label="${t('切换书架','Choose a shelf')}">
-        <button type="button" data-shelf-mode="own">${t('自著','My books')}</button>
-        <button type="button" data-shelf-mode="leafhour">Leafhour</button>
-      </div>
+      <span class="shelf-count"></span>
+      <button type="button" data-shelf-back hidden>‹ ${t('我的书架','My bookshelf')}</button>
       <div class="shelf-actions">
         ${button('writing',t('文章目录','Writing'),'data-open="reader" data-payload=""')}
         ${button('share',t('分享书架','Share shelf'),'data-shelf-action="share" aria-expanded="false"')}
@@ -56,16 +54,15 @@ export function mountBookshelf({host,root,catalog,zh}) {
     </form>
     <div class="shelf-collection"></div>`;
   find('[data-shelf-create]').href=shelfUrl(zh,'create');
-  const collection=find('.shelf-collection'),switcher=find('.shelf-switch');
+  const collection=find('.shelf-collection'),back=find('[data-shelf-back]'),count=find('.shelf-count');
   const share=find('[data-shelf-panel="share"]'),form=find('form'),input=form.querySelector('input');
   const field=share.querySelector('textarea'),feedback=share.querySelector('.shelf-feedback');
   const status=form.querySelector('.shelf-feedback'),submit=form.querySelector('[type="submit"]');
-  const tabs=()=>[...switcher.querySelectorAll('button')];
-  const name=()=>mode==='project'?project.title:mode==='leafhour'?'Leafhour':t('熊鑫伟 · 自著','Books by Xinwei Xiong');
+  const name=()=>mode==='project'?project.title:mode==='leafhour'?'Leafhour':t('熊鑫伟的书架','Xinwei’s bookshelf');
   const current=()=>mode==='project'?project:null;
   const modeKey=()=>mode==='project'?'leafhour':mode;
   const builtinLinks=new Map([true,false].flatMap(language=>['own','leafhour'].map(type=>[shelfUrl(language,type),type])));
-  const selected=()=>switcher.querySelector('[aria-pressed="true"]');
+  const selected=()=>mode==='own'?find('[data-open="reader"]'):back;
 
   // Text and destinations can originate in another person's public shelf.
   // Never interpolate those into markup or trust a link protocol.
@@ -116,21 +113,17 @@ export function mountBookshelf({host,root,catalog,zh}) {
     if(shelf) {
       project=shelf;
       positions.delete('project');
-      if(!find('[data-shelf-mode="project"]')) {
-        const tab=doc.createElement('button');
-        tab.type='button';tab.dataset.shelfMode='project';tab.textContent=t('已打开','Opened');
-        switcher.append(tab);
-      }
-      find('[data-shelf-mode="project"]').title=project.title;
     }
     mode=next;
-    for(const tab of tabs())tab.setAttribute('aria-pressed',String(tab.dataset.shelfMode===mode));
-    const own=mode==='own', books=own?catalog.books:current()?.books||featured;
+    const own=mode==='own', books=own?defaultBooks(catalog.books):current()?.books||featured;
+    back.hidden=own;
+    count.hidden=!own;
+    count.textContent=t(books.length+' 本',books.length+' books');
     const list=doc.createElement('div');
     list.className=own?'space-book-grid':'shelf-covers';
     list.setAttribute('aria-label',name());
     list.setAttribute('role','group');
-    for(const book of books)list.append(bookElement(book,own));
+    for(const book of books)list.append(bookElement(book,own && book.original));
     collection.replaceChildren();
     if(current()) {
       const header=doc.createElement('header'),heading=doc.createElement('h2');
@@ -230,9 +223,8 @@ export function mountBookshelf({host,root,catalog,zh}) {
   listen(host,'click',event=>{
     const target=event.target.closest('button');
     if(!target)return;
-    if(target.dataset.shelfMode) {
-      closePanel();
-      if(target.dataset.shelfMode!==mode)render(target.dataset.shelfMode);
+    if(target===back) {
+      closePanel();render('own');selected().focus({preventScroll:true});
     }else if(target.dataset.shelfAction)togglePanel(target);
     else if(target.hasAttribute('data-shelf-cancel'))closePanel(true);
     else if(target.dataset.shelfCopy)shareShelf(target.dataset.shelfCopy);
@@ -248,24 +240,23 @@ export function mountBookshelf({host,root,catalog,zh}) {
     if(event.key==='Escape'&&activePanel) {
       event.preventDefault();closePanel(true);return;
     }
-    const tab=event.target.closest('[data-shelf-mode]'),link=event.target.closest('a.shelf-link');
-    if((!tab&&!link)||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
-    const group=tab?tabs():[...collection.querySelectorAll('a.shelf-link')];
-    const index=group.indexOf(tab||link);
-    const cols=tab?group.length:win.getComputedStyle(link.parentElement.parentElement).gridTemplateColumns.split(/\s+/).length;
+    const link=event.target.closest('a.shelf-link');
+    if(!link||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+    const group=[...collection.querySelectorAll('a.shelf-link')];
+    const index=group.indexOf(link);
+    const cols=win.getComputedStyle(link.parentElement.parentElement).gridTemplateColumns.split(/\s+/).length;
     let target;
     switch(event.key){
       case 'ArrowLeft':target=group[index-1];break;
       case 'ArrowRight':target=group[index+1];break;
-      case 'ArrowUp':target=tab?null:group[index-cols]||selected();break;
-      case 'ArrowDown':target=tab?find('a.shelf-link'):group[index+cols];break;
+      case 'ArrowUp':target=group[index-cols]||selected();break;
+      case 'ArrowDown':target=group[index+cols];break;
       case 'Home':target=group[0];break;
       case 'End':target=group.at(-1);break;
       default:return;
     }
     if(!target)return;
     event.preventDefault();
-    if(target.dataset.shelfMode&&tab)target.click();
     target.focus();
   });
   listen(root,'bear:workspace-change',()=>{if(host.closest('[hidden],[data-active="false"]'))closePanel();});

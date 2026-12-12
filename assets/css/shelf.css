@@ -36,8 +36,9 @@ h1{font:550 clamp(37px,4.8vw,58px)/1.28 var(--serif);letter-spacing:.015em;overf
 .section-head a{font-size:14px;color:var(--green);font-weight:500}
 h2{font-size:19px;font-weight:600;letter-spacing:.01em}
 h2 small{margin-left:9px;font:400 14px/1.5 system-ui;color:var(--dim);font-variant-numeric:tabular-nums}
-.originals,.classics,.picker,.fields{display:grid;gap:36px clamp(22px,4vw,64px);grid-template-columns:repeat(4,minmax(0,1fr))}
-#volumes{padding-bottom:48px;border-bottom:1px solid var(--line);margin-bottom:34px}
+.shelf-grid,.classics,.picker,.fields{display:grid;gap:36px clamp(22px,4vw,64px);grid-template-columns:repeat(4,minmax(0,1fr))}
+.shelf-grid > :is(.originals,.classics){display:contents}
+.shelf-grid .binding{aspect-ratio:2/3}
 .volume{min-width:0;display:block;border-radius:4px;overflow-wrap:anywhere}
 .binding{
   isolation:isolate;display:block;position:relative;overflow:hidden;aspect-ratio: .708;width:100%;border-radius:2px 6px 6px 2px;
@@ -125,7 +126,7 @@ output{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
   .brand{font-size:21px;gap:4px}
   .brand svg{width:21px}
   .word{font-size:15px}
-  .originals{grid-template-columns:1fr 1fr;gap:32px 6vw}
+  .shelf-grid{grid-template-columns:1fr 1fr;gap:32px 6vw}
   .classics{grid-template-columns:repeat(3,minmax(0,1fr))}
   #volumes>h1,.lead{margin:40px 0 22px}
   .section-head{margin-bottom:16px}

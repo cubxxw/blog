@@ -48,8 +48,7 @@
 <main id="main-content" tabindex="-1">
   <section id="volumes">
     <h1>{{ if $zh }}熊鑫伟的书架{{ else }}Xinwei’s bookshelf{{ end }}</h1>
-    <div class="section-head"><h2>{{ if $zh }}自著{{ else }}Written by Xinwei{{ end }}<small>{{ len $books }}</small></h2>
-    <a href="#leafhour">{{ if $zh }}公版选读{{ else }}Leafhour classics{{ end }} ↗</a></div>
+    <div class="shelf-grid">
     <div class="originals">
       {{ range $i, $book := $books }}
       <a class="volume" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
@@ -60,6 +59,7 @@
         <span class="note">{{ if $zh }}阅读《{{ .title }}》{{ else }}Read {{ .title }}{{ end }} ↗</span>
       </a>
       {{ end }}
+    </div>
     </div>
   </section>
   <div id="shelf"></div>

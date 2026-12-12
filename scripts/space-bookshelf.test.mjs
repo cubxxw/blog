@@ -51,17 +51,18 @@ for(const zh of [true,false])test(`the ${zh?'Chinese':'English'} shelf preserves
   }
   assert.equal(f.find('.space-books-toolbar [data-open="reader"]').getAttribute('data-payload'),'');
   assert.equal(f.find('[data-shelf-create]').href,shelfUrl(zh,'create'));
-  const tab=f.find('[data-shelf-mode="own"]');
-  tab.focus();f.key('ArrowRight',{isComposing:true});assert.equal(f.doc.activeElement,tab);
+  assert.equal(f.find('.shelf-switch'),null);
+  assert.equal(f.all('.space-book-grid .shelf-link').length,4+featured.length);
+  const fourth=cards.at(-1).querySelector('a');
+  fourth.focus();f.key('ArrowRight',{isComposing:true});assert.equal(f.doc.activeElement,fourth);
   f.key('ArrowRight');
-  assert.equal(f.doc.activeElement,f.find('[data-shelf-mode="leafhour"]'));
   const volumes=f.all('.shelf-volume a');assert.equal(volumes.length,featured.length);
   for(const [i,link] of volumes.entries()){
     assert.equal(link.querySelector('strong').textContent,zh?featured[i].title:featured[i].originalTitle);
     assert.equal(link.href,featured[i].url);assert.equal(link.target,'_blank');assert.ok(link.relList.contains('noopener'));
     assert.equal(link.querySelector('img').src,featured[i].cover);
   }
-  f.key('ArrowDown');assert.equal(f.doc.activeElement,volumes[0]);
+  assert.equal(f.doc.activeElement,volumes[0]);
   f.key('End');assert.equal(f.doc.activeElement,volumes.at(-1));
   volumes[0].querySelector('img').dispatchEvent(new f.window.Event('error'));
   assert.equal(volumes[0].querySelector('img'),null);assert.ok(volumes[0].querySelector('strong').textContent);
@@ -73,21 +74,23 @@ test('sharing follows the current collection and does not turn link metadata int
   f.click('[data-shelf-action="share"]');
   f.click('[data-shelf-copy="link"]');await tick();
   assert.equal(writes[0],shelfUrl(true,'own'));
-  f.click('[data-shelf-mode="leafhour"]');f.click('[data-shelf-action="share"]');
   f.click('[data-shelf-copy="embed"]');await tick();
-  assert.equal(writes[1],embedCode(true,'leafhour'));
+  assert.equal(writes[1],embedCode(true,'own'));
   const url=shelfUrl(false,'leafhour',shelf);
   f.open(url);await tick();
   assert.equal(f.find('.shelf-collection h2').textContent,shelf.title);
   assert.equal(f.find('.shelf-collection header p').textContent,shelf.byline);
   assert.equal(f.find('script,b'),null);
-  assert.equal(f.doc.activeElement,f.find('[data-shelf-mode="project"]'));
+  assert.equal(f.doc.activeElement,f.find('[data-shelf-back]'));
   assert.equal(f.all('.shelf-volume').length,shelf.ids.length);
   f.click('[data-shelf-action="share"]');f.click('[data-shelf-copy="embed"]');await tick();
   assert.equal(writes[2],embedCode(true,'leafhour',shelf));
   f.click('[data-shelf-system]');await tick();
   assert.deepEqual(shares,[{url:shelfUrl(true,'leafhour',shelf),title:shelf.title}]);
   assert.equal(f.doc.activeElement,f.find('[data-shelf-action="share"]'));
+  f.click('[data-shelf-back]');
+  assert.equal(f.all('.space-book-grid .shelf-link').length,10);
+  assert.equal(f.find('[data-shelf-back]').hidden,true);
 });
 
 test('clipboard denial and missing system sharing still allow manual copying and Escape restores focus',async t=>{
@@ -123,6 +126,6 @@ test('disposing the app prevents a late public response from rendering or steali
   f.dispose();assert.equal(signal.aborted,true);
   resolve({ok:true,json:async()=>({project:{...shelf,id}})});
   await tick();
-  assert.equal(f.find('[data-shelf-mode="project"]'),null);
+  assert.equal(f.find('[data-shelf-back]').hidden,true);
   assert.equal(f.all('.space-book').length,4);
 });
