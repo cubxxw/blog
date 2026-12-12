@@ -20,23 +20,7 @@
               {{ $d.hero.nameEn }} <span class="hp-accent">{{ $d.hero.nameLast }}</span>.
             </span>
             <span class="hp-hero-chibi" aria-hidden="true">
-              <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M22 95 Q22 70 50 70 Q78 70 78 95 Z" fill="#FAF8F6"/>
-                <ellipse cx="50" cy="68" rx="9" ry="3" fill="#E8DCCA" opacity="0.6"/>
-                <circle cx="50" cy="44" r="22" fill="#FFE4C4"/>
-                <path d="M28 42 Q28 22 50 20 Q72 22 72 42 Q72 36 64 32 Q56 28 50 30 Q44 28 36 32 Q28 36 28 42 Z" fill="#2B1810"/>
-                <circle cx="32" cy="26" r="5" fill="#2B1810"/>
-                <circle cx="68" cy="26" r="5" fill="#2B1810"/>
-                <circle cx="32" cy="26" r="2.5" fill="#8B5A3C"/>
-                <circle cx="68" cy="26" r="2.5" fill="#8B5A3C"/>
-                <circle cx="42" cy="46" r="2.4" fill="#2B1810"/>
-                <circle cx="58" cy="46" r="2.4" fill="#2B1810"/>
-                <circle cx="42.7" cy="45.4" r="0.8" fill="#FFFFFF"/>
-                <circle cx="58.7" cy="45.4" r="0.8" fill="#FFFFFF"/>
-                <circle cx="38" cy="52" r="2.2" fill="#FFB3A1" opacity="0.6"/>
-                <circle cx="62" cy="52" r="2.2" fill="#FFB3A1" opacity="0.6"/>
-                <path d="M46 54 Q50 58 54 54" stroke="#2B1810" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-              </svg>
+              {{ partial "bear-portrait.html" . }}
             </span>
           </span>
           <span class="hp-hero-name-zh">{{ if $isZh }}{{ $d.hero.nameZh }} · {{ $d.hero.nickZh }}{{ else }}熊 · {{ $d.hero.nickZh }}{{ end }}</span>
@@ -167,7 +151,7 @@
       </div>
 
       {{- /* ── Channel Rail — category selector on top; panels below swap.
-             Hover (fine pointers) / ‹ › arrows / ←→ keys tune the channel;
+             Click / ‹ › arrows / ←→ keys tune the channel;
              clicking the active tab enters that section page. ── */}}
       {{- $langPages := where site.RegularPages "Lang" $lang }}
       {{- $allPosts  := (where $langPages "Section" "in" site.Params.mainSections).ByDate.Reverse }}
@@ -252,10 +236,13 @@
               <div class="hp-book-cover-sub">{{ if $isZh }}{{ .subtitleZh }}{{ else }}{{ .subtitleEn }}{{ end }}</div>
             </div>
             <div class="hp-book-cover-foot"><span>VOL.{{ .volume }}</span><span>BEAR · {{ .year }}</span></div>
+            {{- with index site.Data.shelf_covers .id }}
+              <img class="hp-book-photo" src="{{ . | relURL }}" loading="lazy" decoding="async" alt="">
+            {{- end }}
           </div>
           <div class="hp-book-info">
-            <div class="hp-book-stamp">{{ .stamp }}</div>
-            <div class="hp-book-meta"><strong>FIELD NOTES</strong><span>·</span><span>{{ .coords }}</span></div>
+            <div class="hp-book-stamp">{{ if $isZh }}{{ .placeZh }}{{ else }}{{ .placeEn }}{{ end }} · {{ .trip }}</div>
+            <div class="hp-book-meta"><strong>FIELD NOTES</strong><span>·</span><span>{{ if $isZh }}{{ .countryZh }}{{ else }}{{ .countryEn }}{{ end }}</span></div>
             <h3 class="hp-book-title">{{ if $isZh }}{{ .titleZh }}{{ else }}{{ .titleEn }}{{ end }}</h3>
             <div class="hp-book-zh">{{ .titleZh }} · {{ .subtitleEn }}</div>
             <p class="hp-book-excerpt">"{{ if $isZh }}{{ .excerptZh }}{{ else }}{{ .excerptEn }}{{ end }}"</p>
@@ -1196,7 +1183,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
 </script>
 
 <script>
-/* ── Channel Rail — hover / arrows / ←→ keys tune the channel; the sliding
+/* ── Channel Rail — click / arrows / ←→ keys tune the channel; the sliding
    pill indicator tracks the active tab; panels crossfade with a height FLIP.
    Tabs are plain <a> links (no-JS = native navigation): clicking an INACTIVE
    tab selects it instead (covers touch), clicking the ACTIVE tab falls
@@ -1216,8 +1203,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
   var nextBtn = document.getElementById('hp-rail-next');
   if (tabs.length !== panels.length || tabs.length < 2) return;
 
-  var active = 0, hoverTimer = null, settleTimer = null, hoverArm = -1;
-  var fine    = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var active = 0, settleTimer = null;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -1263,12 +1249,16 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
     }
 
     // Swap panels with a height FLIP + staggered entrance.
+    // Retarget from the current visual height, even during rapid switches.
     var h0 = wrapEl.offsetHeight;
+    clearTimeout(settleTimer);
+    wrapEl.classList.remove('is-animating');
+    wrapEl.style.height = '';
     panels[prev].hidden = true;
     panels[prev].classList.remove('is-active', 'is-entering');
     var p = panels[i];
     p.hidden = false;
-    p.classList.add('is-active');
+    p.classList.add('is-active', 'was-selected');
     // Scroll-reveal marks cards .is-revealed lazily; a panel hidden at load
     // never intersected, so force-reveal its children or they stay invisible.
     [].forEach.call(p.querySelectorAll('.hp-post-card, .hp-posts-list-row'), function(el) {
@@ -1281,35 +1271,19 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
       wrapEl.classList.add('is-animating');
       wrapEl.style.height = h1 + 'px';
       p.classList.add('is-entering');
-      clearTimeout(settleTimer);
       settleTimer = setTimeout(function() {
         wrapEl.style.height = '';
         wrapEl.classList.remove('is-animating');
         p.classList.remove('is-entering');
-      }, 520);
+      }, 300);
     }
   }
 
   tabs.forEach(function(t, i) {
     t.addEventListener('click', function(e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (i !== active) { e.preventDefault(); switchTo(i); }
       // active tab: fall through → navigate into the column
-    });
-    // Hover-to-tune uses pointermove, NOT pointerenter: when a switch
-    // reflows/scrolls the track, a tab sliding under a RESTING cursor fires
-    // pointerenter (→ endless self-advancing loop) but never pointermove.
-    // Only genuine pointer motion over a tab arms the dwell timer.
-    t.addEventListener('pointermove', function(e) {
-      if (!fine.matches || e.pointerType === 'touch') return;
-      if (i === active) { hoverArm = -1; clearTimeout(hoverTimer); return; }
-      if (hoverArm === i) return;
-      hoverArm = i;
-      clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(function() { hoverArm = -1; switchTo(i); }, 140);
-    });
-    t.addEventListener('pointerleave', function() {
-      if (hoverArm === i) hoverArm = -1;
-      clearTimeout(hoverTimer);
     });
   });
 

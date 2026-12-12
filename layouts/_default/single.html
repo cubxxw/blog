@@ -39,6 +39,12 @@
         {{ .Title }}
       </h1>
       {{ $compactMeta }}
+      {{ if and $content (eq .Type "posts") }}
+        <button hidden type="button" class="reading-resume" data-revision="{{ substr (sha256 .RawContent) 0 12 }}">
+          {{ if eq .Lang "zh" }}上次读到这里{{ else }}Continue reading{{ end }}
+          <span></span>
+        </button>
+      {{ end }}
       {{- if .Description }}
       <p class="post-description">
         {{ .Description }}
@@ -79,6 +85,14 @@
       {{- partial "anchored_headings.html" $content -}}
       {{- else }}{{ $content | safeHTML }}{{ end }}
     </div>
+    {{ if eq .Type "posts" }}
+      <div class="reading-stamp" hidden>
+        <span aria-hidden="true">{{ partial "bear-portrait.html" . }} BEAR</span>
+        {{ if eq .Lang "zh" }}读至此处{{ else }}Read to the end{{ end }}
+        <time></time>
+      </div>
+      <script defer src="{{ "js/reading-place.js" | relURL }}?v={{ readFile "static/js/reading-place.js" | sha256 }}"></script>
+    {{ end }}
     {{- $useDropCap := or (eq .Section "growth") (eq .Section "travel") -}}
     {{- if isset .Params "dropcap" -}}
       {{- $useDropCap = .Params.dropcap -}}

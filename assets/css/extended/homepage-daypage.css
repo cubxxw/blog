@@ -314,6 +314,7 @@ body.dark .hp-topbar { background: rgba(28, 25, 22, 0.85); }
   margin: 16px 0 0;
 }
 
+.hp-hero-bio:lang(zh) { text-wrap: balance; }
 .hp-hero-bio strong { color: var(--fg-primary); font-weight: 600; }
 
 /* Editorial statement under the author's name. */
@@ -407,13 +408,14 @@ body.dark .hp-topbar { background: rgba(28, 25, 22, 0.85); }
   width: 44px;
   height: 44px;
   border-radius: 8px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   color: var(--fg-muted);
-  background: var(--surface-white);
+  background: transparent;
   transition: color 150ms, border-color 150ms, background 150ms;
 }
-.hp-social-icon:hover { color: var(--fg-primary); border-color: var(--border-default); background: var(--accent-soft); }
-.hp-social-icon svg { width: 16px; height: 16px; }
+.hp-social-icon:hover,
+.hp-social-icon:focus-visible { color: var(--fg-primary); border-color: var(--border-default); background: var(--accent-soft); }
+.hp-social-icon svg { width: 17px; height: 17px; }
 
 /* ============================================================
    BEAR AI — orbital interface
@@ -1177,6 +1179,7 @@ body.dark .hp-topbar { background: rgba(28, 25, 22, 0.85); }
 .hp-post-card.hp-featured .hp-post-meta .hp-cat { background: rgba(93, 48, 0, 0.12); }
 
 .hp-post-title {
+  text-wrap: balance;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 18px;
@@ -1357,7 +1360,7 @@ body.dark .hp-topbar { background: rgba(28, 25, 22, 0.85); }
 /* ============================================================
    CHANNEL RAIL — category dial above the posts panels.
    A sunken segmented track; a white pill (the indicator) glides
-   under the active tab. Hover / ‹ › arrows / ←→ keys tune the
+   under the active tab. Click / ‹ › arrows / ←→ keys tune the
    channel; clicking the active tab enters that section.
    ============================================================ */
 .hp-rail {
@@ -1402,8 +1405,8 @@ body.dark .hp-topbar { background: rgba(28, 25, 22, 0.85); }
   pointer-events: none;
 }
 .hp-rail.is-ready .hp-rail-indicator {
-  transition: transform 380ms cubic-bezier(0.3, 0.7, 0.25, 1),
-              width 380ms cubic-bezier(0.3, 0.7, 0.25, 1);
+  transition: transform 240ms cubic-bezier(0.3, 0.7, 0.25, 1),
+              width 240ms cubic-bezier(0.3, 0.7, 0.25, 1);
 }
 
 .hp-rail-tab {
@@ -1430,8 +1433,7 @@ body.dark .hp-topbar { background: rgba(28, 25, 22, 0.85); }
 }
 /* The active channel reads bigger — via transform ONLY. Nothing here may
    change layout (no weight/padding/width steps): with space-between, any
-   width change reflows every tab, sliding one under a resting cursor and
-   re-triggering hover-switch — a self-oscillating carousel. */
+   width change reflows the tabs and moves the target under the pointer. */
 .hp-rail-tab.is-active {
   color: var(--fg-primary);
   transform: scale(1.07);
@@ -1545,22 +1547,27 @@ body.dark .hp-topbar { background: rgba(28, 25, 22, 0.85); }
 .hp-channel-panels { position: relative; }
 .hp-channel-panels.is-animating {
   overflow: hidden;
-  transition: height 420ms cubic-bezier(0.3, 0.7, 0.25, 1);
+  transition: height 240ms cubic-bezier(0.3, 0.7, 0.25, 1);
 }
 
 @keyframes hpChannelIn {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(5px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.hp-channel-panel.is-entering .hp-post-card,
+/* The initial scroll reveal lasts longer than a channel switch. Do not
+   replay it when showing an already selected panel or ending its animation. */
+.hp-channel-panel.was-selected :is(.hp-post-card,.hp-posts-list-row).is-revealed {
+  animation: none;
+}
+.hp-channel-panel.was-selected.is-entering .hp-post-card.is-revealed,
 .hp-channel-panel.is-entering .hp-posts-list,
 .hp-channel-panel.is-entering .hp-channel-empty {
-  animation: hpChannelIn 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: hpChannelIn 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
-.hp-channel-panel.is-entering .hp-post-card:nth-child(2) { animation-delay: 55ms; }
-.hp-channel-panel.is-entering .hp-post-card:nth-child(3) { animation-delay: 110ms; }
-.hp-channel-panel.is-entering .hp-posts-list { animation-delay: 150ms; }
+.hp-channel-panel.was-selected.is-entering .hp-post-card.is-revealed:nth-child(2) { animation-delay: 20ms; }
+.hp-channel-panel.was-selected.is-entering .hp-post-card.is-revealed:nth-child(3) { animation-delay: 40ms; }
+.hp-channel-panel.is-entering .hp-posts-list { animation-delay: 60ms; }
 
 /* Empty channel (defensive — shouldn't normally render) */
 .hp-channel-empty {
@@ -1589,7 +1596,7 @@ body.dark .hp-topbar { background: rgba(28, 25, 22, 0.85); }
   .hp-rail-tab.is-active .hp-rail-tab-icon { transform: none; }
   .hp-rail-arrow:active { transform: none; }
   .hp-channel-panels.is-animating { transition: none; }
-  .hp-channel-panel.is-entering .hp-post-card,
+  .hp-channel-panel.was-selected.is-entering .hp-post-card.is-revealed,
   .hp-channel-panel.is-entering .hp-posts-list,
   .hp-channel-panel.is-entering .hp-channel-empty { animation: none; }
 }
@@ -1617,6 +1624,7 @@ body.dark .hp-topbar { background: rgba(28, 25, 22, 0.85); }
 .hp-book:hover { border-color: var(--accent-border); box-shadow: 0 6px 24px rgba(93, 48, 0, 0.1); transform: translateY(-2px); }
 
 .hp-book-cover {
+  position: relative;
   width: 90px;
   min-width: 90px;
   aspect-ratio: 2/3;
@@ -1631,6 +1639,24 @@ body.dark .hp-topbar { background: rgba(28, 25, 22, 0.85); }
 }
 
 .hp-book:hover .hp-book-cover { transform: rotate(0deg); }
+
+.hp-book-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.hp-book:is(:hover, :focus-visible) .hp-book-photo { opacity: 1; }
+@media (hover: none) {
+  .hp-book-photo { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-book, .hp-book-cover, .hp-book-photo { transition: none; }
+  .hp-book:hover, .hp-book .hp-book-cover { transform: none; }
+}
 
 .hp-book-cover-vietnam { background: linear-gradient(135deg, #C4833A 0%, #8B4513 60%, #5C2D0C 100%); }
 .hp-book-cover-angkor  { background: linear-gradient(135deg, #6B7280 0%, #4B5563 60%, #374151 100%); }

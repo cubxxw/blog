@@ -897,6 +897,19 @@ body:not(.dark) #sun {
     color: #b6a692;
 }
 
+.search-palette__result-preview:lang(zh) {
+    font-style: normal;
+}
+
+.search-palette__result-link mark {
+    color: inherit;
+    background: linear-gradient(transparent 66%, rgba(184, 122, 38, 0.24) 66%);
+}
+
+.dark .search-palette__result-link mark {
+    background: linear-gradient(transparent 66%, rgba(237, 182, 99, 0.28) 66%);
+}
+
 .search-palette__result-footer {
     display: flex;
     align-items: center;

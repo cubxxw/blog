@@ -6,7 +6,7 @@ hero:
   mottoZh: "记录我做过的项目，和一路上的思考"
   mottoEn: "Projects I've worked on, and thoughts along the way"
   bioEn: "I openly document <strong>AI workflows</strong>, real projects, and engineering judgment, alongside long-term writing on <strong>growth, philosophy, and life</strong>."
-  bioZh: "这里公开我的 <strong>AI 工作流</strong>、真实项目与工程方法，也记录关于<strong>个人成长、哲学与人生</strong>的长期思考。"
+  bioZh: "这里公开我的 <strong>AI 工作流</strong>、<span class='hp-keep-word'>真实项目</span>与<span class='hp-keep-word'>工程方法</span>，也记录关于<strong><span class='hp-keep-word'>个人成长</span>、<span class='hp-keep-word'>哲学与人生</span></strong>的<span class='hp-keep-word'>长期思考</span>。"
   footerBioEn: "Xinwei Xiong. An open archive of AI systems, engineering practice, projects, growth, and philosophy."
   footerBioZh: "熊鑫伟的公开实践与思想档案。记录 AI 系统、工程方法、真实项目、个人成长与哲学。"
   siteVersion: "v3.0"
@@ -58,9 +58,12 @@ books:
     titleZh: "越南"
     subtitleEn: "Field Notes from the Mekong"
     subtitleZh: "湄公河随笔"
-    year: 2024
-    stamp: "2024 · 越南"
-    coords: "10.7769° N · 106.7009° E"
+    year: 2025
+    placeZh: 岘港
+    placeEn: Da Nang
+    trip: "2025.07–09"
+    countryZh: 越南
+    countryEn: Vietnam
     chapters: 9
     pages: 184
     cities: 7
@@ -74,9 +77,12 @@ books:
     titleZh: "吴哥窟"
     subtitleEn: "Stones, Roots & Empire"
     subtitleZh: "石头、树根与帝国"
-    year: 2024
-    stamp: "2024 · 柬埔寨"
-    coords: "13.4125° N · 103.8670° E"
+    year: 2026
+    placeZh: 塔普伦寺
+    placeEn: Ta Prohm
+    trip: "2026.03"
+    countryZh: 柬埔寨
+    countryEn: Cambodia
     chapters: 8
     pages: 156
     cities: 3

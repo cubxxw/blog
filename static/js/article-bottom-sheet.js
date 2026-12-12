@@ -6,7 +6,7 @@
   var FAB_HIDE_BOTTOM = 80;    // px from bottom — hide fab near footer
   var SWIPE_CLOSE = 80;        // px downward swipe to close
 
-  var fab, sheet, overlay, tabs, panels;
+  var fab, sheet, overlay, tabs, panels, toc;
   var lastFocused = null;
   var overflowBefore = null;
 
@@ -30,6 +30,13 @@
       tabs: tabs, panels: panels, tabClass: 'abs-tab--active', panelPrefix: 'abs-panel-'
     });
 
+    toc = sheet.querySelector('#abs-panel-toc');
+    if (toc) {
+      // Capture before the footer's per-link smooth-scroll handler.
+      toc.addEventListener('click', jumpToHeading, true);
+      // ArticleTabs toggles hidden for pointer and keyboard tab changes.
+      new MutationObserver(syncToc).observe(toc, { attributeFilter: ['hidden'] });
+    }
     initDragToClose();
 
     // Keyboard: Escape closes the sheet; Tab is trapped inside it while open
@@ -71,6 +78,65 @@
       closeForLayout: function () { closeSheet('layout'); }
     };
     document.dispatchEvent(new CustomEvent('article:sheet-ready'));
+  }
+
+  function articleHeading(hash) {
+    if (!hash || hash.length < 2) return null;
+    var id = hash.slice(1);
+    try { id = decodeURIComponent(id); } catch (_) { return null; }
+    var heading = document.getElementById(id);
+    return heading && heading.matches('h1,h2,h3,h4,h5,h6') && heading.closest('.article-main') ? heading : null;
+  }
+
+  // Leave a little paper above the heading, clear of the sticky header.
+  function readingLine() {
+    return Math.min(104, Math.max(76, window.innerHeight * 0.12));
+  }
+
+  function syncToc() {
+    if (!toc || toc.hidden || !sheet.classList.contains('abs--open')) return;
+    var scroller = toc.parentElement;
+    var current = null;
+    var line = readingLine() + 2;
+    toc.querySelectorAll('.abs-toc-item > a[href^="#"]').forEach(function (link) {
+      var heading = articleHeading(link.hash);
+      if (heading && heading.getBoundingClientRect().top <= line) current = link;
+    });
+    var previous = toc.querySelector('[aria-current="location"]');
+    if (previous) previous.removeAttribute('aria-current');
+    if (!current) { scroller.scrollTop = 0; return; }
+    current.setAttribute('aria-current', 'location');
+    // Centre within the tray only. scrollIntoView can also move the page.
+    var box = current.getBoundingClientRect();
+    scroller.scrollTop += box.top - scroller.getBoundingClientRect().top - (scroller.clientHeight - box.height) / 2;
+  }
+
+  function jumpToHeading(e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var link = e.target.closest('.abs-toc-item > a[href^="#"]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    var heading = articleHeading(link.hash);
+    if (!heading) return;
+    e.preventDefault();
+    closeSheet('toc');
+    if (articleHeading(location.hash) !== heading) history.pushState(history.state, '', link.hash);
+    if (!heading.hasAttribute('tabindex')) {
+      heading.tabIndex = -1;
+      heading.addEventListener('blur', function () { heading.removeAttribute('tabindex'); }, { once: true });
+    }
+    heading.focus({ preventScroll: true });
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    heading.classList.remove('anchor-target-flash');
+    var distance = heading.getBoundingClientRect().top - readingLine();
+    window.scrollTo({
+      top: window.scrollY + distance,
+      behavior: !reduced && Math.abs(distance) < window.innerHeight ? 'smooth' : 'instant'
+    });
+    if (!reduced) {
+      heading.classList.add('anchor-target-flash');
+      clearTimeout(heading.__flashTimer);
+      heading.__flashTimer = setTimeout(function () { heading.classList.remove('anchor-target-flash'); }, 1200);
+    }
   }
 
   /* ── Hide the FAB in the end-of-article zone ──────────────────
@@ -199,6 +265,7 @@
     overlay.classList.add('abs-overlay--visible');
     fab.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
+    syncToc();
     // Move focus into the dialog so keyboard / screen-reader users land
     // inside it; the active tab is the natural entry point.
     var activeTab = sheet.querySelector('.abs-tab--active') || tabs[0];
@@ -222,7 +289,7 @@
     sheet.dispatchEvent(new CustomEvent('article:sheet-close', {bubbles:true, detail:{reason:reason || 'user'}}));
     setTimeout(onScroll, 260);
     // Return focus to the control that opened the sheet.
-    if (reason === 'layout') { lastFocused = null; return; }
+    if (reason === 'layout' || reason === 'toc') { lastFocused = null; return; }
     if (lastFocused && lastFocused.focus && lastFocused.getClientRects().length && !lastFocused.closest('[hidden],[inert]') && getComputedStyle(lastFocused).visibility !== 'hidden') {
       try { lastFocused.focus({ preventScroll: true }); } catch (e) { lastFocused.focus(); }
     } else {

@@ -54,6 +54,18 @@ for (const lang of ['en', 'zh']) {
       assert.deepEqual(rendered, legacy.search(tail, { limit: 10 }).map(row => row.item.permalink));
       assert.equal(options.includeMatches, false, 'the UI does not consume character match ranges');
       assert.ok(actual.every(row => !Object.hasOwn(row, 'matches')));
+      assert.equal(dom.window.document.querySelector('[href="/tail/"] mark').textContent, tail);
+      const query = 'a{1}';
+      dom.window.Fuse.prototype.search = () => [{ item: {
+        title: 'Braces', permalink: '/literal/', content: 'x &ndash; a{1} &#34; &lt;img&gt;'
+      }}];
+      input.value = query;
+      input.dispatchEvent(new dom.window.Event('input'));
+      await new Promise(resolve => setTimeout(resolve, 350));
+      const result = dom.window.document.querySelector('[href="/literal/"]');
+      assert.equal(result.querySelector('mark').textContent, query);
+      assert.match(result.textContent, /x – a\{1\} " <img>/);
+      assert.equal(result.querySelector('img'), null);
     } finally {
       dom.window.close();
     }

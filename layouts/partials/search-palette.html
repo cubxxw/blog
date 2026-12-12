@@ -90,7 +90,7 @@
 
     <div class="search-palette__meta">
       <span id="search-result-summary" aria-live="polite" aria-atomic="true" hidden>
-        {{ if $isZh }}找到 <span id="search-result-count">0</span> 条结果{{ else }}Found <span id="search-result-count">0</span> results{{ end }}
+        <span id="search-result-label">{{ if $isZh }}找到{{ else }}Found{{ end }}</span> <span id="search-result-count">0</span> {{ if $isZh }}条结果{{ else }}results{{ end }}
       </span>
       <a class="search-palette__full-link" id="search-full-link" href="{{ "search/" | absLangURL }}">
         {{ if $isZh }}完整搜索 →{{ else }}Full search →{{ end }}

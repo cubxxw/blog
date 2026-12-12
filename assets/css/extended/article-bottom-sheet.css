@@ -285,28 +285,50 @@ body.dark .article-bottom-sheet {
 .abs-toc-nav ul {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
 }
 
 .abs-toc-item a {
   display: block;
-  font-size: 0.8rem;
+  min-height: 44px;
+  font-size: 0.875rem;
   line-height: 1.5;
-  padding: 0.35rem 0.5rem;
+  padding: 0.7rem 0.75rem;
+  overflow-wrap: anywhere;
   color: var(--color-ink-muted, #5e5e63);
   text-decoration: none;
-  border-radius: 2px;
+  border-radius: 0 6px 6px 0;
   border-left: 2px solid transparent;
   transition: color 120ms ease;
 }
 
-.abs-toc-item a:hover {
-  color: var(--color-accent, #2e352e);
-  border-left-color: var(--color-accent, #2e352e);
+.abs-toc-item--h1 a,
+.abs-toc-item--h2 a {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
-.abs-toc-item--h3 a { padding-left: 1rem; }
-.abs-toc-item--h4 a { padding-left: 1.5rem; }
+.abs-toc-item a[aria-current="location"] {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+  color: var(--color-accent, #2e352e);
+  border-left-color: currentColor;
+}
+
+.abs-toc-item a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abs-toc-item a:hover { color: var(--color-accent); }
+}
+
+.abs-toc-item--h3 a { padding-left: 1.5rem; }
+.abs-toc-item--h4 a { padding-left: 2.25rem; }
+.abs-toc-item--h5 a { padding-left: 3rem; }
+.abs-toc-item--h6 a { padding-left: 3.75rem; }
 
 /* ── AI panel ────────────────────────────────────────────────── */
 .abs-ai-panel {

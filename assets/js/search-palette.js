@@ -3,6 +3,7 @@
   const input = palette?.querySelector('.search-palette__input');
   const resultsList = document.getElementById('search-results-list');
   const resultCount = document.getElementById('search-result-count');
+  const resultLabel = document.getElementById('search-result-label');
   const resultSummary = document.getElementById('search-result-summary');
   const indexRetry = document.getElementById('search-index-retry');
   const emptyMsg = document.getElementById('search-empty');
@@ -323,8 +324,8 @@
             { name: 'section', weight: 0.02 }
           ],
           threshold: 0.3,
-          // Results render plain titles/previews; unused character ranges
-          // otherwise add work across every full-text field on each query.
+          // Local highlights only need the displayed results, not match
+          // ranges across every full-text field in the index.
           includeMatches: false,
           minMatchCharLength: 1,
           ignoreLocation: true,
@@ -742,6 +743,51 @@
     }
   }
 
+  function markHit(text, literal) {
+    const hit = literal?.exec(text);
+    if (!hit) return escapeHtml(text);
+    return escapeHtml(text.slice(0, hit.index)) + '<mark>' + escapeHtml(hit[0]) + '</mark>' +
+      escapeHtml(text.slice(hit.index + hit[0].length));
+  }
+
+  function resultExcerpt(item, literal) {
+    let text = String(item.content || '');
+    let hit = literal?.exec(text);
+    let clippedStart = false, clippedEnd = false;
+    if (hit) {
+      // Hugo's plain-text index can still contain named and numeric entities.
+      // Decode only a small window, treating any literal angle brackets as text.
+      const left = Math.max(0, hit.index - 64), right = hit.index + hit[0].length + 192;
+      clippedStart = left > 0;
+      clippedEnd = right < text.length;
+      const windowText = text.slice(left, right);
+      if (windowText.includes('&')) {
+        const template = document.createElement('template');
+        template.innerHTML = windowText.replace(/</g, '&lt;');
+        text = template.content.textContent;
+      } else text = windowText;
+      hit = literal.exec(text);
+    }
+    if (!hit) {
+      clippedStart = clippedEnd = false;
+      // Hugo summaries may contain HTML. Read only the inert text.
+      const template = document.createElement('template');
+      template.innerHTML = item.summary || '';
+      text = template.content.textContent.replace(/\s+/g, ' ').trim();
+      hit = literal?.exec(text);
+    }
+    // Keep the hit near the start of the two-line mobile preview.
+    const index = hit?.index || 0;
+    const room = Math.min(isZh ? 12 : 24, 80 - (hit?.[0].length || 0));
+    const start = Math.max(0, index - room);
+    let lead = text.slice(start, index).replace(/^[\uDC00-\uDFFF]/, '');
+    if (start && !isZh && /\S/.test(text[start - 1])) lead = lead.replace(/^\S+\s+/, '');
+    const from = index - lead.split(/[。！？\n]|[.!?]\s+/).pop().trimStart().length;
+    const excerpt = Array.from(text.slice(from, from + 160)).slice(0, 80).join('');
+    return (from || clippedStart ? '…' : '') + excerpt +
+      (clippedEnd || from + excerpt.length < text.length ? '…' : '');
+  }
+
   // Execute search
   function doSearch(query) {
     if (!isOpen || query !== (input?.value || '')) return;
@@ -753,20 +799,19 @@
     }
     input?.setAttribute('aria-busy', 'false');
     if (!query.trim()) {showLocalStatus('idle'); return;}
-    const results = searchWithFallback(query, 10);
+    const limit = 10;
+    const results = searchWithFallback(query, limit);
     renderedQuery = query.trim(); resultCount.textContent = results.length;
+    if (resultLabel) resultLabel.textContent = results.length === limit
+      ? (isZh ? '显示' : 'Showing') : (isZh ? '找到' : 'Found');
     if (results.length === 0) {showLocalStatus('empty'); return;}
     showLocalStatus('results'); input?.setAttribute('aria-expanded', 'true');
-    const stripHtml = (html) => {
-      const tmp = document.createElement('div');
-      tmp.innerHTML = html;
-      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
-    };
+    const literal = renderedQuery.length <= 80
+      ? new RegExp(renderedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu') : null;
     resultsList.innerHTML = results.map((r, i) => {
       const item = r.item;
       const date = item.date || '';
-      const rawPreview = item.summary ? stripHtml(item.summary) : '';
-      const preview = rawPreview.length > 80 ? rawPreview.substring(0, 80) + '…' : rawPreview;
+      const preview = resultExcerpt(item, literal);
       const tags = Array.isArray(item.tags) ? item.tags.slice(0, 3) : [];
       const tagsHtml = tags.length
         ? `<span class="search-palette__result-meta">${tags.map(t => `<span class="search-palette__result-tag">${escapeHtml(t)}</span>`).join('')}</span>`
@@ -782,8 +827,8 @@
       <li class="search-palette__result" role="presentation">
         <a class="search-palette__result-link" id="${optionId}" role="option"
            aria-selected="false" tabindex="-1" href="${escapeHtml(safeHref(item.permalink))}">
-          <span class="search-palette__result-title">${escapeHtml(item.title)}</span>
-          ${preview ? `<span class="search-palette__result-preview">${escapeHtml(preview)}</span>` : ''}
+          <span class="search-palette__result-title">${markHit(item.title || '', literal)}</span>
+          ${preview ? `<span class="search-palette__result-preview">${markHit(preview, literal)}</span>` : ''}
           ${metaRow}
         </a>
       </li>`;
