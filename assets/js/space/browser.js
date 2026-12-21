@@ -47,6 +47,17 @@ function restoreScroll(child,top){
  else scroller.scrollTop=top;
 }
 
+// Both the browser and the smaller project view use the same frame policy.
+export function websiteFrame(document,url,title,allowPopups=true){
+ const frame=document.createElement('iframe');
+ frame.title=title;
+ frame.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin'+(allowPopups?' allow-popups allow-popups-to-escape-sandbox':''));
+ frame.referrerPolicy='no-referrer';
+ frame.setAttribute('allow',"autoplay 'none'; camera 'none'; microphone 'none'; geolocation 'none'");
+ frame.src=url;
+ return frame;
+}
+
 export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
  const document=host.ownerDocument,window=document.defaultView,origin=window.location.origin;
  const zh=catalog.language==='zh',t=(cn,en)=>zh?cn:en,abort=new window.AbortController();
@@ -139,9 +150,8 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
    setStatus(t('此站点在独立标签页中浏览，房间的音乐会继续。','Browse this website in its own tab. The room keeps playing.'));sync();return;
   }
   shell.dataset.browserView='page';loading(true);
-  const frame=document.createElement('iframe');frame.className='space-browser__page';frame.title=t('浏览网页：','Website: ')+destination.title;
-  frame.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox');
-  frame.referrerPolicy='no-referrer';frame.setAttribute('allow',"autoplay 'none'; camera 'none'; microphone 'none'; geolocation 'none'");
+  const frame=websiteFrame(document,destination.url,t('浏览网页：','Website: ')+destination.title,Boolean(destination.project)||new URL(destination.url).origin===origin);
+  frame.className='space-browser__page';
   frameEvents=new window.AbortController();
   const {signal}=frameEvents;
   let firstLoad=true,documentEvents;
@@ -154,7 +164,10 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
    setStatus(destination.title===hostname?hostname:destination.title+' · '+hostname);
    // A cross-origin document owns its navigation. Only track our own blog.
    const child=frame.contentDocument;
-   if(!child||child.location.origin!==origin)return;
+   if(!child||child.location.origin!==origin){
+    setStatus(hostname+t(' · 无法显示时请在右上角用新标签页打开',' · If unavailable, open in a new tab at the top right'));
+    return;
+   }
    const actual=browserDestination(child.location.href,bookmarks,origin);
    if(actual.kind==='invalid')return;
    if(initial)history.replace(actual.url);else history.visit(actual.url);
@@ -173,6 +186,16 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
    else entry.scrollTop=view.scrollY;
    documentEvents=new window.AbortController();
    const options={signal:documentEvents.signal};
+   // Don't boot another 3D room while waiting for the nested page's load.
+   child.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.('a[href]');
+    if(!link||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return;
+    const next=browserDestination(link.href,bookmarks,origin);
+    if(next.kind!=='external'||new URL(next.url).origin!==origin)return;
+    event.preventDefault();
+    visit(next.url);
+   },options);
    child.addEventListener('scroll',()=>{
     if(frame.contentDocument===child&&child.location.href===entry.url)entry.scrollTop=view.scrollY;
    },{...options,passive:true});
@@ -213,7 +236,7 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
   // Cross-origin failures are opaque, so keep a real escape to the website.
   setStatus(t('正在打开 ','Opening ')+destination.title+'…');
   loadingTimer=setTimeout(()=>setStatus(t('连接比平常慢，可以在右上角用新标签页继续打开。','Taking longer than usual. You can open this website in a new tab at the top right.')),12000);
-  frame.src=destination.url;content.replaceChildren(frame);sync();
+  content.replaceChildren(frame);sync();
  }
  function visit(value,{newTab=false,refresh=false,link}={}){
   const destination=browserDestination(value,bookmarks,origin);

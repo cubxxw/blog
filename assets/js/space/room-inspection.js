@@ -18,7 +18,7 @@ export function coffeePreferences(zh, {showBack=false}={}){
 }
 
 // A light caption stays beside the physical object. The room owns retreat gestures.
-export function mountRoomInspection({root,books=[],records=[],zh=true,onInspect,onSelectRecord,onPlayback,onToggleObject}){
+export function mountRoomInspection({root,drawers=[],books=[],records=[],zh=true,onInspect,onSelectRecord,onPlayback,onToggleObject}){
  const t=(cn,en)=>zh?cn:en,abort=new AbortController();let current=null,shelf=null,brewing=false;
  const host=document.createElement('section');host.className='space-object-detail';host.dataset.roomInspection='';host.hidden=true;host.setAttribute('aria-label',t('物品近景','Object detail'));
  root.append(host);
@@ -26,16 +26,55 @@ export function mountRoomInspection({root,books=[],records=[],zh=true,onInspect,
  const kind=action=>String(action||'').split(':')[0];
  function title(text){return `<h2 tabindex="-1" data-room-detail-title>${escape(text)}</h2>`;}
  function bookCard(book){return `<button type="button" class="room-book" data-room-book="${escape(book.id)}"><strong>${escape(book.title)}</strong><span>${escape(book.author)}</span></button>`;}
+ function recordPlayer(){
+  const sleeves=records.map(record=>{
+   const label=escape(record.title),cover=localImage(record.cover);
+   return `<button type="button" class="room-record" data-room-record="${escape(record.id)}" aria-label="${label}" title="${label}" aria-pressed="false" style="--record-tint:${escape(record.color||'#354f49')}">
+    <span class="room-record__disc" aria-hidden="true"></span>
+    <span class="room-record__cover" aria-hidden="true"><span>${label}</span>${cover?`<img src="${escape(cover)}" alt="" decoding="async">`:''}</span>
+   </button>`;
+  }).join('');
+  const volume=t('音箱音量','Speaker volume');
+  return `<div class="room-records">
+   <div class="room-records__sleeves">${sleeves}</div>
+   <div class="room-records__transport">
+    <button type="button" data-room-playback></button>
+    <div aria-live="polite">${title('')}<small data-room-artist></small></div>
+    <span class="room-records__meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <button type="button" data-room-player-close aria-label="${t('收起播放器','Close player')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+   </div>
+   <p data-room-playback-status class="room-records__status" role="status" hidden></p>
+   <div class="room-records__footer">
+    <label class="room-records__volume">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg>
+     <input type="range" min="0" max="100" step="1" value="60" data-room-volume aria-label="${volume}">
+     <output data-room-volume-value aria-live="off"></output>
+    </label>
+    <a href="${zh?'/zh/articles/':'/articles/'}">${t('听着音乐，读一篇','Read with the music')} ↗</a>
+   </div>
+  </div>`;
+ }
  function render(){
   if(!current){host.hidden=true;host.replaceChildren();shelf=null;return;}
   host.scrollTop=0;
   const family=kind(current);host.hidden=false;host.dataset.kind=family;
   if(!['books','spines','book'].includes(family))shelf=null;
   if(family==='clock'){host.hidden=true;host.replaceChildren();return;}
-  if(family==='coffee'){
+  if(family==='drawer'){
+   const drawer=drawers.find(d=>current==='drawer:'+d.app);
+   if(!drawer){host.hidden=true;host.replaceChildren();return;}
+   const app=escape(drawer.app);
+   host.innerHTML=`<div class="room-drawer">
+    <header>${title(drawer.title)}<button type="button" data-drawer-close aria-label="${t('关上抽屉','Close drawer')}">×</button></header>
+    ${drawer.items.map((item,i)=>`<button type="button" data-open="${app}" data-payload="${escape(item.payload)}"><small>0${i+1}</small><span>${escape(item.label)}</span></button>`).join('')}
+    <button type="button" data-open="${app}" data-payload="">${escape(drawer.all)} →</button>
+   </div>`;
+  }else if(family==='coffee'){
    host.innerHTML=coffeePreferences(zh,{showBack:true});
   }else if(['records','record','vinyl','speaker'].includes(family)){
-   host.innerHTML=`<div class="room-records">${title(t('选一张，慢慢听。','Choose a record. Stay a while.'))}<div class="room-records__sleeves">${records.map(record=>`<button type="button" class="room-record" data-room-record="${escape(record.id)}" aria-pressed="false"><span class="room-record__cover" aria-hidden="true" style="--record-tint:${escape(record.color||'#58665b')}">${localImage(record.cover)?`<img src="${escape(record.cover)}" alt="" decoding="async">`:`<span>${escape(record.title)}</span>`}</span><strong>${escape(record.title)}</strong><small>${escape(record.artist)}</small></button>`).join('')}</div><label class="room-records__volume"><span>${t('音箱音量','Speaker volume')}<output data-room-volume-value aria-live="off"></output></span><input type="range" min="0" max="100" step="1" value="60" data-room-volume aria-label="${t('音箱音量','Speaker volume')}"></label><div class="room-records__footer"><button type="button" data-room-playback></button><a href="${zh?'/zh/articles/':'/articles/'}">${t('听着音乐，读一篇','Read with the music')} ↗</a></div></div>`;refreshAudio();
+   host.innerHTML=recordPlayer();
+   for(const image of host.querySelectorAll('.room-record img'))image.addEventListener('error',()=>image.remove(),{once:true});
+   refreshAudio();
   }else if(['books','spines','book'].includes(family)){
    const id=current.includes(':')?current.slice(current.indexOf(':')+1):null,selected=books.find(book=>book.id===id);
    if(selected){const url=bookAddress(selected.url);host.innerHTML=`<article class="room-book-detail" data-room-book-detail><button type="button" class="room-book-detail__back" data-room-shelf><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"/></svg>${t('书架','Bookshelf')}</button>${title(selected.title)}<p class="room-book-detail__author">${escape(selected.author)}</p>${selected.note?`<p>${escape(selected.note)}</p>`:''}${url?`<a href="${escape(url)}" target="_blank" rel="noopener">${t('打开这本书','Open this book')} ↗</a>`:''}<div class="room-book-detail__others">${books.filter(book=>book.id!==id).slice(0,4).map(bookCard).join('')}</div></article>`;}
@@ -60,20 +99,30 @@ export function mountRoomInspection({root,books=[],records=[],zh=true,onInspect,
   button.textContent=brewing?t('停止萃取','Stop brewing'):t('开始萃取','Start brewing');
  }
  function refreshAudio(){
-  const state=audio();host.querySelectorAll('[data-room-record]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.roomRecord===state.trackId));button.dataset.playing=String(button.dataset.roomRecord===state.trackId&&state.playing);});
-  const playback=host.querySelector('[data-room-playback]');if(playback){
-   const phase=root.dataset.roomSound,quiet=root.dataset.environmentPaused==='true',loading=phase==='wanted'&&!quiet;
-   playback.textContent=state.playing?t('暂停音乐','Pause music'):loading?t('取消载入','Cancel loading'):phase==='error'?t('重试播放','Retry playback'):t('播放音乐','Play music');
-   playback.setAttribute('aria-pressed',String(state.playing));playback.setAttribute('aria-busy',String(loading));playback.disabled=quiet;
-   let status=host.querySelector('[data-room-playback-status]');
-   if(!status){status=document.createElement('p');status.dataset.roomPlaybackStatus='';status.className='room-records__status';status.setAttribute('role','status');playback.parentElement.after(status);}
-   status.textContent=quiet?t('安静模式已开启，关闭后可播放。','Turn off quiet mode to play music.'):loading?t('正在载入音乐…','Loading music…'):phase==='error'?t('音乐未能载入，请重试。','Music could not load. Please retry.'):phase==='blocked'?t('点按播放，开启声音。','Press play to enable sound.'):state.playing&&state.volume===0?t('音箱已静音，可调高音量。','The speaker is muted. Raise the volume to listen.'):'';
-   status.hidden=!status.textContent;
+  const playback=host.querySelector('[data-room-playback]');
+  if(!playback)return;
+  const state=audio(),track=records.find(item=>item.id===state.trackId)||records[0];
+  host.querySelectorAll('[data-room-record]').forEach(button=>{
+   const selected=button.dataset.roomRecord===track?.id;
+   button.setAttribute('aria-pressed',String(selected));
+   button.dataset.playing=String(selected&&state.playing);
+  });
+  const heading=host.querySelector('[data-room-detail-title]');
+  if(heading.textContent!==track?.title){
+   heading.textContent=track?.title||'';
+   host.querySelector('[data-room-artist]').textContent=track?.artist||'';
   }
+  const phase=root.dataset.roomSound,quiet=root.dataset.environmentPaused==='true',loading=phase==='wanted'&&!quiet;
+  playback.textContent=state.playing?t('暂停音乐','Pause music'):loading?t('取消载入','Cancel loading'):phase==='error'?t('重试播放','Retry playback'):t('播放音乐','Play music');
+  playback.setAttribute('aria-pressed',String(state.playing));playback.setAttribute('aria-busy',String(loading));playback.disabled=quiet;
+  playback.dataset.phase=loading?'loading':state.playing?'playing':'paused';
+  const status=host.querySelector('[data-room-playback-status]');
+  status.textContent=quiet?t('安静模式已开启，关闭后可播放。','Turn off quiet mode to play music.'):loading?t('正在载入音乐…','Loading music…'):phase==='error'?t('音乐未能载入，请重试。','Music could not load. Please retry.'):phase==='blocked'?t('点按播放，开启声音。','Press play to enable sound.'):state.playing&&state.volume===0?t('音箱已静音，可调高音量。','The speaker is muted. Raise the volume to listen.'):'';
+  status.hidden=!status.textContent;
   // Update the existing range in place: playback completion and gain changes
   // can arrive during a drag, when replacing its DOM would lose pointer/focus.
   const slider=host.querySelector('[data-room-volume]'),output=host.querySelector('[data-room-volume-value]');
-  if(slider){const percent=String(Math.round(state.volume*100));if(slider.value!==percent)slider.value=percent;slider.setAttribute('aria-valuetext',percent+'%');if(output)output.value=percent+'%';}
+  if(slider){const percent=String(Math.round(state.volume*100));slider.style.setProperty('--volume',percent+'%');if(slider.value!==percent)slider.value=percent;slider.setAttribute('aria-valuetext',percent+'%');if(output)output.value=percent+'%';}
  }
  host.addEventListener('input',event=>{const slider=event.target.closest('[data-room-volume]');if(slider)root.dispatchEvent(new CustomEvent('space:roomvolume',{detail:{volume:slider.valueAsNumber/100}}));},{signal:abort.signal});
  host.addEventListener('click',event=>{

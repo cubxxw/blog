@@ -21,7 +21,7 @@
   {{- $related := slice -}}
   {{- range .related }}{{ with site.GetPage . }}{{ $related = $related | append .RelPermalink }}{{ end }}{{ end -}}
   {{- range where site.RegularPages "Params.product" .id }}{{ $related = $related | append .RelPermalink }}{{ end -}}
-  {{- $products = $products | append (dict "id" .id "name" .name "description" (cond $zh .desc_zh .desc_en) "headline" (cond $zh .headline_zh .headline_en) "stage" (cond $zh .stage_zh .stage_en) "url" (partial "products/url.html" (dict "product" . "lang" $.Lang)) "embed" (.browser_embed | default false) "github" .github "demo" (.demo | default "") "featured" (.featured | default false) "image" (cond $shot.exists $shot.path "") "alt" $shot.alt "mark" .mark "color" .color "related" ($related | uniq) "boundary" (cond $zh (.boundary_zh | default "") (.boundary_en | default ""))) -}}
+  {{- $products = $products | append (dict "id" .id "name" .name "description" (cond $zh .desc_zh .desc_en) "headline" (cond $zh .headline_zh .headline_en) "stage" (cond $zh .stage_zh .stage_en) "url" (partial "products/url.html" (dict "product" . "lang" $.Lang)) "browserURL" (.browser_url | default "") "embed" (.browser_embed | default false) "github" .github "demo" (.demo | default "") "featured" (.featured | default false) "image" (cond $shot.exists $shot.path "") "alt" $shot.alt "mark" .mark "color" .color "related" ($related | uniq) "boundary" (cond $zh (.boundary_zh | default "") (.boundary_en | default ""))) -}}
 {{- end -}}
 {{- $photos := slice
  (dict "id" "kumano" "image" "/images/about/journey/06-kumano.webp" "thumb" "/images/about/journey/06-kumano-480.webp" "title" (cond $zh "熊野古道" "Kumano Kodo") "place" (cond $zh "日本 · 熊野古道" "Kumano Kodo, Japan") "region" "japan")

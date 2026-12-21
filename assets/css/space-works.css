@@ -1,15 +1,7 @@
 /* Work sits on one surface; the room and product evidence carry the identity. */
-.space-work-entry { position:absolute; z-index:8; pointer-events:auto; left:clamp(24px,4vw,64px); bottom:clamp(32px,7vh,76px); display:flex; flex-wrap:wrap; align-items:center; gap:8px 24px; max-width:calc(100% - 48px); padding:12px 20px; color:#f5ead5; background:#211b13ed; border-bottom:1px solid #c7ad7c; }
-.space-work-entry>span { font:12px/1.5 var(--font-mono,monospace); }
-.space .space-work-entry button { min-height:44px; padding:8px 0; color:inherit; background:none; border:0; border-radius:0; font:500 16px/1.5 Georgia,'Songti SC',serif; }
-.space-work-entry button:last-child { font-size:13px; }
-.space-work-entry :focus-visible { outline:2px solid #f5ead5; outline-offset:4px; }
-.space[data-boot-state="loading"] .space-work-entry { visibility:hidden; }
-.space[data-world-inspect] .space-work-entry,.space[data-world-travel="true"] .space-work-entry { visibility:hidden; }
 .space[data-environment-paused="true"] .space-cafe__footer { visibility:hidden; }
 .space[data-environment-paused="true"] .space-cafe__brand span { display:none; }
 .space[data-environment-paused="true"] .space-cafe__utilities { gap:8px; }
-.space[data-environment-paused="true"] .space-work-entry { background:#211b13; }
 .space .space-project-gallery { padding:clamp(18px,4vw,40px); }
 .space .space-project-gallery__head { padding:0 0 24px; align-items:flex-start; border-bottom:0; }
 .space .space-project-gallery__head button { min-height:44px; background:none; border:0; border-radius:0; }
@@ -41,9 +33,6 @@
 .space [data-app="products"]>.space-window__bar::before { display:none; }
 .space [data-app="products"] .space-window-controls button { min-width:36px; min-height:36px; }
 @media(max-width:640px) {
- .space-work-entry { left:16px; right:16px; bottom:max(24px,env(safe-area-inset-bottom)); max-width:none; gap:4px 20px; padding:10px 16px; }
- .space-work-entry>span { flex-basis:100%; }
- .space .space-work-entry button { font-size:15px; }
  .space .space-project-gallery__head { flex-direction:column; gap:8px; }
  .space .space-project-index .space-project-card__main { flex-direction:column; align-items:stretch; gap:18px; }
  .space-project-card[data-project-featured="true"] .space-project-card__actions { margin-left:0; }
@@ -60,9 +49,6 @@
  .space-project-card[data-project-featured="true"] .space-project-card__actions { margin-left:0; }
  .space .space-project-gallery__head { flex-direction:column; gap:8px; }
 }
-.space:not([data-world-renderer="jiangnan"]) .space-work-entry { bottom:160px; }
-@media(max-width:640px) { .space:not([data-world-renderer="jiangnan"]) .space-work-entry { bottom:264px; } }
-@media(max-height:500px) { .space:not([data-world-renderer="jiangnan"]) .space-work-entry { top:92px; bottom:auto; } }
 
 .space .space-work-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; padding:8px 24px; border-bottom:1px solid var(--sp-line); }
 .space .space-work-toolbar>button { min-height:44px; padding:8px 0; background:none; border:0; color:var(--sp-ink); font-size:14px; }
@@ -82,4 +68,35 @@
  .space .space-product-sheet .space-product { padding:8px 22px 16px; }
  .space .space-product-sheet .space-product__stage { margin:0 0 4px; }
  .space .space-product-sheet .space-product h2 + p { margin-top:4px; }
+}
+
+.space-project-card:has(.space-project-card__picture) .space-project-card__actions { margin-left:calc(53% + 28px); }
+.space .space-project-index .space-project-card__picture img { width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; object-position:center top; }
+.space .space-product-sheet .space-product { max-width:none; padding:14px 20px 32px; }
+.space-product__heading,.space-product__address { display:flex; align-items:center; gap:12px; color:var(--sp-muted); font-size:13px; }
+.space .space-product__heading h2 { margin:0; font:500 23px/1.35 Georgia,'Songti SC',serif; color:var(--sp-ink); }
+.space-product__preview { margin-top:12px; border:1px solid var(--sp-line); border-radius:8px; overflow:hidden; }
+.space-product__address { padding:0 12px; border-bottom:1px solid var(--sp-line); }
+.space-product__address span { margin-right:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.space .space-product__address :is(a,button) { padding:0 3px; border:0; min-height:44px; font-size:13px; color:var(--sp-accent); display:inline-flex; align-items:center; background:none; }
+.space .space-spatial-screen .space-product-sheet .space-product__address button { min-height:44px; }
+.space-product__canvas[data-live="true"] { position:relative; aspect-ratio:16/10; overflow:hidden; }
+.space-product__canvas[data-live="true"] .space-product__shot { position:absolute; inset:0; height:100%; object-fit:contain; object-position:top; }
+.space-product__canvas[data-live="true"]:not([aria-busy]) .space-product__shot { visibility:hidden; }
+.space-product__canvas[aria-busy] iframe { opacity:0; pointer-events:none; }
+.space-product__canvas iframe {
+  display:block; position:absolute; inset:0; border:0; background:white;
+  width:calc(100% / var(--preview-scale,1)); height:calc(100% / var(--preview-scale,1)); max-width:none;
+  transform:scale(var(--preview-scale,1)); transform-origin:top left;
+}
+.space .space-product__canvas .space-product__shot { width:100%; max-height:none; margin:0; border:0; border-radius:0; }
+@container (max-width:600px) {
+ .space-project-card:has(.space-project-card__picture) .space-project-card__actions { margin-left:0; }
+ .space .space-product-sheet .space-product { padding:12px 10px 30px; }
+ .space-product__canvas[data-live="true"] { aspect-ratio:auto; height:clamp(300px,55vh,580px); }
+ .space-product__address { gap:6px; padding:0 8px; }
+ .space .space-work-toolbar { padding:4px 10px; gap:8px; flex-wrap:nowrap; }
+ .space .space-work-toolbar>button { white-space:nowrap; }
+ .space .space-work-toolbar .space-product-picker { min-width:0; }
+ .space-work-toolbar .space-product-picker>span { display:none; }
 }

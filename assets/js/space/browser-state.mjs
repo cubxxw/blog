@@ -3,21 +3,26 @@ import {safeURL} from './state.mjs';
 export function browserBookmarks(products,origin){
  const seen=new Set();
  return (products||[]).flatMap(product=>{
-  const url=safeURL(product.url||product.github,origin);
+  const url=safeURL(product.browserURL||product.url||product.github,origin);
   if(!url||seen.has(product.id))return [];
   seen.add(product.id);return [{...product,url,host:new URL(url).hostname,embed:product.embed===true}];
  });
 }
 export function browserDestination(value,bookmarks,origin){
  const raw=String(value||'');
- if(/[\u0000-\u001f\\]/.test(raw)||raw.startsWith('//'))return {kind:'invalid'};
- const text=raw.trim();if(!text)return {kind:'home',url:'',title:''};
+ if(/[\u0000-\u001f\\]/.test(raw))return {kind:'invalid'};
+ const text=raw.trim();if(text.startsWith('//'))return {kind:'invalid'};if(!text)return {kind:'home',url:'',title:''};
  const input=/^[a-z][\w+.-]*:/i.test(text)||text.startsWith('/')?text:'https://'+text;
- const url=safeURL(input,origin);if(!url)return {kind:'invalid'};
- const target=new URL(url),project=bookmarks.find(p=>new URL(p.url).origin===target.origin);
+ let url=safeURL(input,origin);if(!url)return {kind:'invalid'};
+ const target=new URL(url);
+ const project=bookmarks.find(p=>p.url===url)||bookmarks.find(p=>p.url!==p.github&&new URL(p.url).origin===target.origin);
+ if(project?.browserURL&&target.pathname==='/'&&!target.search&&!target.hash)url=project.url;
  const local=target.origin===new URL(origin).origin;
- const recursive=local&&/^(?:\/(?:zh|en))?\/projects(?:\/|$)/.test(target.pathname);
- return {kind:!recursive&&(local||project?.embed)?'page':'external',url,title:project?.name||target.hostname,project};
+ const recursive=(local||['cubxxw.com','www.cubxxw.com'].includes(target.hostname))&&/^(?:\/(?:zh|en))?\/projects(?:\/|$)/.test(target.pathname);
+ // A manually entered HTTPS address can run in the sandbox. Catalog sites
+ // that explicitly disallow framing keep a separate, working destination.
+ const embeddable=local||(!project&&target.protocol==='https:')||project?.embed;
+ return {kind:!recursive&&embeddable?'page':'external',url,title:project?.name||target.hostname,project};
 }
 // Keep the return point on the individual visit. Two visits to the same
 // address can have different scroll positions. Nothing is written to storage.

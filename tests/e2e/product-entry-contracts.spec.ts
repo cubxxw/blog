@@ -22,7 +22,7 @@ for(const entry of [
     await expect(products).toHaveAttribute('aria-label',entry.label);
     await expect(space.locator('[data-space-window="products"]')).toBeVisible();
     await expect.poll(()=>products.evaluate(el=>el.contains(document.activeElement))).toBe(true);
-    await expect(products.locator('[data-product-home] [data-select-product]')).toHaveCount(10);
+    await expect(products.locator('[data-product-home] [data-select-product]')).toHaveCount(11);
     const tormie=products.locator('[data-project-card="tormie"]');
     await expect(tormie.locator('[data-select-product="tormie"]')).toHaveCount(1);
     await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('href','https://tormie.com/');
@@ -31,6 +31,9 @@ for(const entry of [
     await products.locator('[data-select-product="pile-in"]').click();
     const pileIn = products.locator('.space-product');
     await expect(pileIn.getByRole('heading', {name: 'Pile In', exact: true})).toBeVisible();
+    await expect(pileIn.locator('iframe')).toHaveAttribute('src','https://pilein.im/');
+    await pileIn.locator('[data-product-toggle]').click();
+    await expect(pileIn.locator('iframe')).toHaveCount(0);
     const preview = pileIn.locator('.space-product__shot');
     await expect(preview).toHaveAttribute('alt', /Pile In/);
     await preview.scrollIntoViewIfNeeded();

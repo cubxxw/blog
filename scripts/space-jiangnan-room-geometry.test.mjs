@@ -12,6 +12,7 @@ function canvas() {
   const canvas = {width:0, height:0};
   let pixels;
   const context = new Proxy({
+    measureText(text){return {width:text.length*24};},
     createImageData(w,h) {return {data:new Uint8ClampedArray(w*h*4), width:w,height:h};},
     getImageData(x,y,w,h) {return pixels || this.createImageData(w,h);},
     putImageData(value) {pixels=value;},
@@ -43,7 +44,9 @@ let disposed = false;
 const records = [{id:'night-jazz',title:'夜雨爵士',cover:'/images/local-jazz.webp'}, {id:'quiet-piano',title:'Piano after rain'}, {id:'blue-hour',title:'Blue hour'}];
 const catalogSource = await readFile(new URL('../layouts/partials/space/desktop.html',import.meta.url),'utf8');
 const photos = [...catalogSource.matchAll(/dict "id" "([^"]+)" "image" "([^"]+)" "thumb" "([^"]+)"/g)].map(([,id,image,thumb])=>({id,image,thumb}));
-const room = buildJiangnanRoom({scene:new THREE.Scene(), pbr:{bind(){}}, resources, textures, wake(){},
+const drawers=['products','photos','reader'].map(app=>({app,title:app,items:[{label:app}]}));
+let still=true;
+const room = buildJiangnanRoom({drawers,isStill:()=>still,scene:new THREE.Scene(), pbr:{bind(){}}, resources, textures, wake(){},
   books:[{id:'real-book',title:'一本真实的书'}], records, photos, isDisposed:()=>disposed});
 room.group.updateMatrixWorld(true);
 const action = object => {for (let n=object;n;n=n.parent) if(n.userData.action) return n.userData.action;return null;};
@@ -54,6 +57,25 @@ function rayHit(from,to) {
     return hit.object.visible && (hit.object.userData.action || !m?.transparent || m.opacity > .5);
   });
 }
+
+test('each handle pulls its own tray forward, exposing a pickable paper, then closes',t=>{
+  still=false;t.after(()=>{still=true;});
+  room.update(0);
+  let time=0;
+  for(const {app} of drawers){
+    const handle='drawer:'+app,paper='paper:'+app+':0',target=room.targets[handle];
+    assert.equal(action(rayHit([target[0],target[1],-.6],target).object),handle);
+    const tray=room.group.getObjectByName(handle);
+    const closed=tray.position.z;
+    room.setDrawer(handle);room.update(time+=.08);
+    assert.ok(tray.position.z>closed&&tray.position.z<closed+.5);
+    room.update(time+=2);room.group.updateMatrixWorld(true);
+    assert.ok(tray.position.z>closed+.5);
+    assert.equal(action(rayHit([1.62,target[1]+.72,-.76],room.targets[paper]).object),paper);
+    room.setDrawer(null);room.update(time+=2);room.group.updateMatrixWorld(true);
+    assert.ok(Math.abs(closed-tray.position.z)<.00001);
+  }
+});
 
 test('the working screen stays in place and the photograph moves off the desk onto the wall', () => {
   assert.deepEqual(room.screen, {position:[.8,1.16,-2.05],width:.8,height:.5});
@@ -401,7 +423,13 @@ test('light switches change the actual local lights and emitters, while mechanis
   assert.deepEqual(room.snapshotObjects().shelfEmitters,originalEmitters,'shelf lamps must retain their distinct brightness after switching');
   room.update(0); room.setAudioState({playing:false,wanted:true,trackId:'blue-hour'}); room.update(.1);
   assert.equal(room.snapshotObjects().platterRotation,0); assert.equal(room.snapshotObjects().labelId,'blue-hour');
+  const pickup=room.group.getObjectByName('pickup-arm');
+  const sleeve=id=>room.group.getObjectByName('record-sleeve-'+id);
+  assert.ok(pickup.rotation.y>0);
+  assert.ok(sleeve('blue-hour').position.y>sleeve('night-jazz').position.y);
   room.setAudioState({playing:true,trackId:'night-jazz'}); room.toggleObject('espresso'); room.update(.2);
+  assert.equal(pickup.rotation.y,0);
+  assert.ok(sleeve('night-jazz').position.y>sleeve('blue-hour').position.y);
   const moving=room.snapshotObjects();
   assert.ok(moving.platterRotation>0); assert.notEqual(moving.rotorAngle,0); assert.notEqual(moving.pendulumRotation,0);
   assert.equal(moving.brewVisible,true);

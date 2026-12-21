@@ -8,7 +8,7 @@ import {createRoomDiagnostics,roomStartupError,waitForRoomWork} from './room-sta
 export function mountCafe({root,route,navigation,localeResume,execute,notify,onEnter,beforeVisit,focusDesktop,entryFocusManaged=false}) {
   const surface=root.querySelector('[data-space-cafe]'),dialog=root.querySelector('[data-cafe-dialog]');
   const catalog=JSON.parse(root.querySelector('[data-cafe-catalog]').textContent),themes=catalog.themes;
-  const zh=JSON.parse(root.querySelector('[data-space-catalog]').textContent).language==='zh';
+  const library=JSON.parse(root.querySelector('[data-space-catalog]').textContent),zh=library.language==='zh';
   const t=(cn,en)=>zh?cn:en,choices=root.querySelector('[data-cafe-choices]');
   const pickerStatus=root.querySelector('[data-cafe-picker-status]');
   const desktop=[root.querySelector('[data-space-windows]'),root.querySelector('.space-bottom'),root.querySelector('.space-menu')];
@@ -17,7 +17,17 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   let theme='jiangnan',savedMode,mode,desiredMode,world,failed=false,trigger,revision=0,quiet=false,inspectTrigger,catCode='loading',catTravel=false;
   const inspectPanel=root.querySelector('[data-cafe-inspect-panel]');
   const coffeeCaption=inspectPanel.querySelector('[data-cafe-inspect-coffee]');
-  const roomInspection=mountRoomInspection({root,books:catalog.books,records:createRecordCatalog(),zh,
+  // The small paper collection and its keyboard controls share public catalog IDs.
+  const drawers=[
+    {app:'products',title:t('产品名片','Product cards'),all:t('全部作品','All projects'),
+      items:['leafhour','tormie','pile-in','solo-compass'].map(id=>library.products?.find(p=>p.id===id)).filter(Boolean)
+        .map(p=>({payload:p.id,label:p.name,subtitle:new URL(p.url,location.origin).hostname}))},
+    {app:'photos',title:t('旅行相片','Travel prints'),all:t('全部照片','All photos'),
+      items:(library.photos||[]).slice(0,4).map(p=>({payload:p.id,label:p.title,image:p.thumb}))},
+    {app:'reader',title:t('最近的文章','Recent writing'),all:t('全部文章','All writing'),
+      items:(library.articles||[]).slice(0,2).map(p=>({payload:p.url,label:p.title,subtitle:p.date}))},
+  ];
+  const roomInspection=mountRoomInspection({root,drawers,books:catalog.books,records:createRecordCatalog(),zh,
     onInspect:(kind,source)=>inspect(kind,source),onSelectRecord:id=>world?.selectRecord(id),onPlayback:()=>world?.toggleMusic(),onToggleObject:kind=>world?.toggleObject(kind)});
   const listeningPages=mountListeningPages({root,zh,returnFocus:()=>root.querySelector('.space-world__canvas')});
   root.addEventListener('space:readingpage',()=>world?.wake(),{signal:abort.signal});
@@ -126,7 +136,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
       const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
       let module;try{module=await import(config.module);}catch(error){throw roomStartupError('module-load',error);}
       if(!current())return null;
-      world=module.createCafeWorld({root,theme,catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,mapleAsset:catalog.mapleAsset,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:async()=>{if(await enterDesktop())execute('open',{app:'notes'});},onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
+      world=module.createCafeWorld({root,theme,drawers,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,mapleAsset:catalog.mapleAsset,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:async()=>{if(await enterDesktop())execute('open',{app:'notes'});},onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
         onFailure:error=>{if(current()){diagnostics.record(error);failWorld(t('场景已暂停，工作区仍可使用。','The room has paused. Your workspace is available.'));}},
         onDiagnostic:code=>{if(current())diagnostics.record(code);},
         onBootStage:stage=>{if(current())boot.event(stage);},
@@ -165,7 +175,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     pickerStatus.textContent='';dialog.showModal();choices.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
   }
   async function inspect(kind,source){
-    if((!['coffee','books','spines','cat','records','vinyl','clock','vase','espresso','reading-seat','window','painting'].includes(kind)&&!kind.startsWith('book:'))||mode!=='cafe'||failed||boot.active)return false;
+    if((!['coffee','books','spines','cat','records','vinyl','speaker','clock','vase','espresso','reading-seat','window','painting'].includes(kind)&&!kind.startsWith('book:')&&!drawers.some(d=>kind==='drawer:'+d.app))||mode!=='cafe'||failed||boot.active)return false;
     if(kind==='cat'&&root.dataset.catLoaded!=='true')return false;
     const current=++revision;inspectTrigger=source;await ready;if(current!==revision||disposed||!world)return false;
     const ownsFocus=document.activeElement===source,pending=world.inspect(kind);
@@ -207,7 +217,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     const target=event.target;
     const detail=target.closest('[data-cafe-inspect]');if(detail)inspect(detail.dataset.cafeInspect,detail);
     const catAction=target.closest('[data-cafe-cat-action]');if(catAction&&catAction.getAttribute('aria-disabled')!=='true')world?.interactCat(catAction.dataset.cafeCatAction);
-    if(target.closest('[data-cafe-inspect-exit],[data-room-coffee-back]'))restoreInspect();
+    if(target.closest('[data-cafe-inspect-exit],[data-room-coffee-back],[data-room-player-close],[data-drawer-close]'))restoreInspect();
     if(target.closest('[data-cafe-bookzoom]')&&world?.mode==='inspect'){++revision;world.inspect(root.dataset.worldInspect==='spines'?'books':'spines');}
     const booklistToggle=target.closest('[data-cafe-booklist-toggle]');if(booklistToggle){const expanded=booklistToggle.getAttribute('aria-expanded')==='true';booklistToggle.setAttribute('aria-expanded',String(!expanded));root.querySelector('#space-cafe-booklist').hidden=expanded;}
     if(target.closest('[data-cafe-start]'))visit('seat');

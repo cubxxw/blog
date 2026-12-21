@@ -194,3 +194,25 @@ test('books restore shelf position and focus while record navigation leaves play
   view.show(null);view.show('books');view.focus();assert.equal(view.element.scrollTop,0);
   assert.equal(document.activeElement.textContent,'The bookshelf');view.dispose();
 });
+
+test('the speaker and deck share a player that keeps song titles when art fails',t=>{
+  const {root,CustomEvent}=inspectionFixture(t);
+  const records=[{id:'a',title:'First',cover:'/records/a.webp'},{id:'b',title:'Second',cover:'/records/b.webp'}];
+  const view=mountRoomInspection({root,records,zh:false});
+  for(const kind of ['speaker','vinyl']){
+    Object.assign(root.dataset,{roomTrack:'a',roomSound:'wanted'});
+    view.show(kind);
+    const first=root.querySelector('[data-room-record="a"]');
+    first.querySelector('img').dispatchEvent(new CustomEvent('error'));
+    assert.equal(first.querySelector('img'),null);
+    assert.equal(first.textContent.trim(),'First');
+    assert.equal(first.dataset.playing,'false');
+    Object.assign(root.dataset,{roomTrack:'b',roomSound:'playing'});
+    root.dispatchEvent(new CustomEvent('space:roomaudio'));
+    assert.equal(root.querySelector('[data-room-detail-title]').textContent,'Second');
+    assert.equal(root.querySelector('[data-playing="true"]').dataset.roomRecord,'b');
+    assert.equal(root.querySelector('[data-room-playback]').dataset.phase,'playing');
+    assert.ok(root.querySelector('[data-room-player-close]'));
+  }
+  view.dispose();
+});

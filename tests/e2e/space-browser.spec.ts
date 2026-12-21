@@ -81,16 +81,16 @@ test('the Mac browser has real project bookmarks, address navigation and site hi
  await page.route('https://leafhour.com/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><title>Leafhour controlled test</title></head><body><h1>Controlled Leafhour fixture</h1><button onclick="this.textContent=\'Reading\'">Read a book</button></body></html>'}));
  await desk(page);const rain=(await rainSource(page))!,music=(await roomAudioSources(page)).find(s=>!s.stopped&&Math.abs(s.duration-100)>.05)!;
  await app(page,'browser');const browser=page.locator('[data-space-browser]');await expect(browser).toHaveAttribute('data-browser-view','home');
- await expect(browser.locator('[data-browser-bookmark]')).toHaveCount(10);await expect(browser.locator('[data-browser-bookmark="leafhour"]')).toHaveAttribute('href','https://leafhour.com/');
+ await expect(browser.locator('[data-browser-bookmark]')).toHaveCount(11);await expect(browser.locator('[data-browser-bookmark="leafhour"]')).toHaveAttribute('href','https://leafhour.com/en');
  const tormie=browser.locator('[data-browser-bookmark="tormie"]');await expect(tormie).toHaveCount(1);await expect(tormie).toHaveAttribute('href','https://tormie.com/');await expect(tormie).toHaveAttribute('target','_blank');await expect(tormie).toHaveAttribute('rel',/noopener/);await capture(page,'browser-home');
  if(page.viewportSize()!.width>640){const last=(await browser.locator('[data-browser-bookmark]').last().boundingBox())!,content=(await browser.locator('[data-browser-content]').boundingBox())!;expect(last.y+last.height).toBeLessThanOrEqual(content.y+content.height+1);}
- await browser.locator('[data-browser-bookmark="leafhour"]').click();await expect(browser).toHaveAttribute('data-browser-view','page');await expect(browser.locator('iframe')).toHaveAttribute('src','https://leafhour.com/');
+ await browser.locator('[data-browser-bookmark="leafhour"]').click();await expect(browser).toHaveAttribute('data-browser-view','page');await expect(browser.locator('iframe')).toHaveAttribute('src','https://leafhour.com/en');
  const frame=page.frameLocator('.space-browser__page');await expect(frame.getByRole('heading')).toHaveText('Controlled Leafhour fixture');await clickInWebPage(page,frame.getByRole('button',{name:'Read a book'}));await expect(frame.getByRole('button')).toHaveText('Reading');
  if(page.viewportSize()!.width>640){
   for(const view of ['expanded','framed']){await page.locator('[data-mac-menu="view"]').click();await page.locator(`[data-mac-panel="view"] [data-computer-display="${view}"]`).click();await expect(frame.getByRole('button')).toHaveText('Reading');}
  }
  await expectRoomAttributes(page,{'data-world-mode':'workspace'});
- const address=browser.locator('[data-browser-address]');await address.fill('javascript:alert(1)');await address.press('Enter');await expect(address).toHaveAttribute('aria-invalid','true');await expect(browser.locator('iframe')).toHaveAttribute('src','https://leafhour.com/');
+ const address=browser.locator('[data-browser-address]');await address.fill('javascript:alert(1)');await address.press('Enter');await expect(address).toHaveAttribute('aria-invalid','true');await expect(browser.locator('iframe')).toHaveAttribute('src','https://leafhour.com/en');
  await browser.locator('[data-browser-back]').click();await expect(browser).toHaveAttribute('data-browser-view','home');await browser.locator('[data-browser-forward]').click();await expect(browser).toHaveAttribute('data-browser-view','page');
  await browser.locator('[data-browser-home]').click();const popupPromise=page.waitForEvent('popup');await browser.locator('[data-browser-bookmark="talent-signal"]').click();const popup=await popupPromise;await expect(popup).toHaveURL('https://gettalentsignal.com/');await popup.close();
  await expect(browser).toHaveAttribute('data-browser-view','home');await expectRoomAttributes(page,{'data-world-mode':'workspace'});
@@ -99,19 +99,23 @@ test('the Mac browser has real project bookmarks, address navigation and site hi
  expect((await rainSource(page))!.id).toBe(rain.id);expect((await roomAudioSources(page)).some(s=>s.id===music.id&&!s.stopped)).toBe(true);expect(errors).toEqual([]);
 });
 
-test('the room opens a named work in one action and Companion stays on demand',async({page})=>{
+test('the desk drawer opens a live website from a physical card and Companion stays on demand',async({page})=>{
  await page.goto('/zh/projects/');
  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-ready','true',{timeout:30_000});
- const entry=page.locator('.space-work-entry');await expect(entry).toBeVisible();
- await entry.locator('[data-payload="leafhour"]').click();
+ await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
+ await expect(page.locator('.space-work-entry')).toHaveCount(0);
+ await hitRoomObject(page,'drawer:products');
+ await expect(page.locator('.room-drawer [data-payload="leafhour"]')).toBeVisible();
+ await hitRoomObject(page,'paper:products:0');
  const work=page.locator('[data-space-window="products"]');await expect(work.locator('.space-product h2')).toHaveText('Leafhour');
+ await expect(work.locator('iframe')).toHaveAttribute('src','https://leafhour.com/en');
  await expect(work.locator('.space-product-directory')).toHaveCount(0);await expect(work.locator('[data-product-select]')).toHaveValue('leafhour');
  await expect(page.locator('[data-space-dock] [data-open="agent"]')).toHaveCount(0);
  await page.locator('[data-space-menu-trigger]').click();await page.locator('.space-menu [data-open="agent"]').click();
  await expect(page.locator('[data-space-window="agent"] [data-agent-input]')).toBeVisible();
 });
 
-test('alternate-scene work actions stay clear of the footer and roaming controls',async({page})=>{
+test('alternate scenes also keep the room free of the floating work strip',async({page})=>{
  await page.goto('/zh/projects/');
  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-ready','true',{timeout:30_000});
  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
@@ -120,24 +124,15 @@ test('alternate-scene work actions stay clear of the footer and roaming controls
  // Match the existing scene-handoff contract: commit follows the new first frame.
  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-theme','zen',{timeout:30_000});
  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
- const entry=page.locator('.space-work-entry');await expect(entry).toBeVisible();
- const coverage=await entry.evaluate(el=>{
-  const visible=(node:Element)=>{const s=getComputedStyle(node),b=node.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&b.width>0&&b.height>0;};
-  const peers=[...document.querySelectorAll('.space-cafe__footer,.space-world-hud__roam button')].filter(visible);
-  return [...el.querySelectorAll('button')].map(button=>{
-   const a=button.getBoundingClientRect(),center=document.elementFromPoint(a.x+a.width/2,a.y+a.height/2);
-   return {name:button.textContent,hit:!!center&&button.contains(center),inside:a.left>=0&&a.right<=innerWidth&&a.top>=0&&a.bottom<=innerHeight,overlaps:peers.filter(node=>{const b=node.getBoundingClientRect();return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;}).length};
-  });
- });
- for(const action of coverage){expect(action.inside,action.name||'work action').toBe(true);expect(action.hit,action.name||'work action').toBe(true);expect(action.overlaps,action.name||'work action').toBe(0);}
- await entry.locator('[data-payload=""]').click();await expect(page.locator('[data-product-home]')).toBeVisible();
+ await expect(page.locator('.space-work-entry')).toHaveCount(0);
+ await expect(page.locator('.space-cafe__header [data-cafe-picker]')).toBeVisible();
 });
 
 test('the project directory exposes previews and direct website actions before opening details',async({page})=>{
- await desk(page);await app(page,'products');const gallery=page.locator('[data-product-home]');await expect(gallery.locator('[data-project-card]')).toHaveCount(10);await expect(gallery.locator('[data-project-featured="true"]')).toHaveCount(1);await expect(gallery.locator('[data-project-featured="true"] img')).toHaveCount(1);await expect(gallery.locator('[data-select-product]')).toHaveCount(10);
+ await desk(page);await app(page,'products');const gallery=page.locator('[data-product-home]');await expect(gallery.locator('[data-project-card]')).toHaveCount(11);await expect(gallery.locator('[data-project-featured="true"]')).toHaveCount(1);await expect(gallery.locator('[data-project-featured="true"] img')).toHaveCount(1);await expect(gallery.locator('[data-select-product]')).toHaveCount(11);
  const tormie=gallery.locator('[data-project-card="tormie"]');await expect(tormie.locator('[data-select-product="tormie"]')).toHaveCount(1);await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('href','https://tormie.com/');await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('target','_blank');await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('rel',/noopener/);await capture(page,'project-gallery');
  const card=gallery.locator('[data-project-card="leafhour"]');await card.locator('[data-select-product]').click();await expect(page.locator('.space-product h2')).toHaveText('Leafhour');await page.locator('[data-product-back]').click();await expect(card.locator('[data-select-product]')).toBeFocused();
- await card.locator('[data-open="browser"]').click();await expect(page.locator('[data-space-browser]')).toHaveAttribute('data-browser-view','page');await expect(page.locator('.space-browser__page')).toHaveAttribute('src','https://leafhour.com/');
+ await card.locator('[data-open="browser"]').click();await expect(page.locator('[data-space-browser]')).toHaveAttribute('data-browser-view','page');await expect(page.locator('.space-browser__page')).toHaveAttribute('src','https://leafhour.com/en');
  await page.locator('[data-browser-home]').click();await app(page,'products');await card.locator('[data-open="browser"]').click();await expect(page.locator('[data-space-browser]')).toHaveAttribute('data-browser-view','page');
  await app(page,'products');const popupPromise=page.waitForEvent('popup');await gallery.locator('[data-project-card="talent-signal"] .space-project-card__actions a').first().click();const popup=await popupPromise;await expect(popup).toHaveURL('https://gettalentsignal.com/');await popup.close();await expectRoomAttributes(page,{'data-world-mode':'workspace'});
 });

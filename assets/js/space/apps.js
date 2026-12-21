@@ -4,7 +4,7 @@ import { mountMedia } from './media.js';
 import { mountAgent } from './agent-panel.js';
 import { mountFinderHome } from './finder-home.js';
 import { backChevron, bindCollectionKeys, plainKey } from './finder-navigation.js';
-import { mountBrowser } from './browser.js';
+import { mountBrowser, websiteFrame } from './browser.js';
 import { projectHomeHTML } from './project-home.js';
 import { selectLibrary, usesSingleWindow } from './reading-layout.mjs';
 import { mountReadingTools, mountExcerptShelf } from './reading-tools.js';
@@ -104,9 +104,83 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
       host.querySelectorAll('[data-select-product]').forEach(b => b.addEventListener('click', () => choose(b,b.dataset.selectProduct), {signal:controller.signal}));
       return;
     }
-    // The preview mounts on selection. Lazy loading can stall inside the projected window.
     host.scrollTop = 0;
-    host.innerHTML = `<div class="space-product-view"><header class="space-work-toolbar"><button type="button" data-product-back>${backChevron}${t('返回作品目录','Back to projects')}</button><label class="space-product-picker"><span>${t('作品','Project')}</span><select data-product-select aria-label="${t('选择作品','Choose a project')}">${products.map(p=>`<option value="${html(p.id)}"${p.id===selected.id?' selected':''}>${html(p.name)}</option>`).join('')}</select></label></header><div class="space-product-sheet"><article class="space-product"><p class="space-product__stage">${html(selected.stage)}</p><h2>${html(selected.name)}</h2><p>${html(selected.headline)}</p>${selected.image ? `<img class="space-product__shot" src="${html(selected.image)}" alt="${html(selected.alt)}" decoding="async">` : ''}<p>${html(selected.description)}</p><div class="space-product__links">${link(selected.url,t('打开真实产品','Open the product'),'space-button')}${link(selected.demo,t('测试预览','Try the demo'))}${link(selected.github,t('源码','Source'))}</div>${selected.boundary ? `<p class="space-product__boundary">${t('当前边界：','Current boundary: ')}${html(selected.boundary)}</p>` : ''}${selected.related?.length ? `<h3>${t('从构建到思考','Related writing')}</h3>${selected.related.map(url => { const a = articleByURL(url); return a ? listItem(a,`data-open="reader" data-payload="${html(url)}"`) : ''; }).join('')}` : ''}<nav class="space-product-explore" aria-label="${t('继续探索','Explore more')}"><button type="button" data-open="reader" data-payload="">${t('构建笔记','Build notes')}</button><button type="button" data-open="books">${t('我的书架','Books')}</button></nav></article></div></div>`;
+    const url=safeURL(selected.browserURL||selected.url,location.origin);
+    const live=selected.embed&&url;
+    const shot=selected.image&&safeURL(selected.image,location.origin);
+    const snapshot=shot?`<img class="space-product__shot" src="${html(shot)}" alt="${html(selected.alt||selected.name)}" decoding="async">`:'';
+    const sourceOnly=selected.url===selected.github;
+    host.innerHTML = `<div class="space-product-view">
+     <header class="space-work-toolbar">
+      <button type="button" data-product-back>${backChevron}${t('返回作品目录','Back to projects')}</button>
+      <label class="space-product-picker"><span>${t('作品','Project')}</span><select data-product-select aria-label="${t('选择作品','Choose a project')}">
+       ${products.map(p=>`<option value="${html(p.id)}"${p.id===selected.id?' selected':''}>${html(p.name)}</option>`).join('')}
+      </select></label>
+     </header>
+     <div class="space-product-sheet"><article class="space-product">
+      <div class="space-product__heading"><h2>${html(selected.name)}</h2><span>${html(selected.stage)}</span></div>
+      <div class="space-product__preview">
+       <div class="space-product__address">
+        <span>${live?html(new URL(url).hostname):t('项目快照','Project snapshot')}</span>
+        ${live?`<button type="button" data-product-toggle>${t('查看快照','Snapshot')}</button>`:''}
+        ${link(url,sourceOnly?t('源码','Source'):t('官网','Website'))}
+       </div>
+       <div class="space-product__canvas">${snapshot}</div>
+      </div>
+      <p>${html(selected.description)}</p>
+      <div class="space-product__links">
+       ${live?button('browser',t('在内置浏览器打开','Open in Browser'),url):''}
+       ${link(selected.url,sourceOnly?t('查看仓库','View repository'):t('打开官网','Open website'),'space-button')}
+       ${link(selected.demo,t('体验演示','Try the demo'))}${sourceOnly?'':link(selected.github,t('源码','Source'))}
+      </div>
+      ${selected.boundary?`<p class="space-product__boundary">${html(selected.boundary)}</p>`:''}
+      ${selected.related?.length?`<h3>${t('从构建到思考','Related writing')}</h3>${selected.related.map(url=>{const a=articleByURL(url);return a?listItem(a,`data-open="reader" data-payload="${html(url)}"`):'';}).join('')}`:''}
+      <nav class="space-product-explore" aria-label="${t('继续探索','Explore more')}"><button type="button" data-open="reader" data-payload="">${t('构建笔记','Build notes')}</button><button type="button" data-open="books">${t('我的书架','Books')}</button></nav>
+     </article></div></div>`;
+    const surface=host.querySelector('.space-product__canvas');
+    if(live){
+      // Mount just the chosen site. Give it a desktop viewport at smaller
+      // window sizes, switching to its responsive layout on phones.
+      const toggle=host.querySelector('[data-product-toggle]');
+      const update=()=>{
+        const width=surface.clientWidth;
+        const scale=width<510?1:Math.min(1,width/1120);
+        surface.style.setProperty('--preview-scale',String(scale));
+      };
+      const resize=new ResizeObserver(update);
+      resize.observe(surface);update();
+      controller.signal.addEventListener('abort',()=>resize.disconnect(),{once:true});
+      let revealTimer;
+      controller.signal.addEventListener('abort',()=>clearTimeout(revealTimer),{once:true});
+      function preview(showPage){
+        clearTimeout(revealTimer);
+        surface.dataset.live=String(showPage);
+        surface.querySelector('iframe')?.remove();
+        surface.removeAttribute('aria-busy');
+        toggle.textContent=t('浏览官网','Live site');
+        if(!showPage)return;
+        const frame=websiteFrame(host.ownerDocument,url,selected.name+t(' 官网',' homepage'));
+        // Keep the local image visible during the initial request.
+        surface.setAttribute('aria-busy','true');
+        toggle.textContent=t('取消加载','Cancel loading');
+        frame.inert=true;
+        function reveal(){
+          clearTimeout(revealTimer);
+          if(frame.parentNode!==surface)return;
+          surface.removeAttribute('aria-busy');
+          frame.inert=false;
+          toggle.textContent=t('查看快照','Snapshot');
+        }
+        // Cross-origin pages can be usable long before load (fonts, video).
+        // Limit the cover time without cancelling the site's requests.
+        revealTimer=setTimeout(reveal,5000);
+        frame.addEventListener('load',reveal,{once:true});
+        surface.append(frame);
+      }
+      toggle.hidden=!shot;
+      toggle.addEventListener('click',()=>preview(surface.dataset.live!=='true'),{signal:controller.signal});
+      preview(true);
+    }else if(!shot)host.querySelector('.space-product__preview').remove();
     const picker=host.querySelector('[data-product-select]');picker.addEventListener('change',()=>choose(picker,picker.value), {signal:controller.signal});
     const back=host.querySelector('[data-product-back]');back.addEventListener('click',()=>choose(back,'',selected.id), {signal:controller.signal});
     const ask = document.createElement('button'); ask.type='button';ask.className='space-button space-button--secondary';ask.dataset.productAsk='';ask.textContent=t('✳ 聊聊这个产品','✳ Ask about this project');

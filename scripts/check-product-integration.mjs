@@ -126,8 +126,11 @@ for (const route of routes) {
     }
   }
 
+  // The Chinese homepage forbids framing. Only the in-window preview uses
+  // Leafhour's English address. Keep every ordinary product link localized.
+  const localizedHTML = html.replace('"browserURL":"https://leafhour.com/en"', '');
   for (const value of route.forbidden ?? []) {
-    if (html.includes(value)) {
+    if (localizedHTML.includes(value)) {
       failures.push(`${path.relative(root, route.file)} must not serve the other locale's asset: ${value}`);
     }
   }
@@ -224,10 +227,13 @@ for (const lang of ["en", "zh"]) {
 }
 
 const screenshots = [
-  { file: "tormie.jpg", label: "Tormie" },
+  { file: "tormie-home.webp", label: "Tormie" },
+  { file: "roamorrow-home.webp", label: "Roamorrow" },
+  { file: "tapacross.jpg", label: "TapAcross" },
+  { file: "agent-diff-guard.webp", label: "Agent Diff Guard" },
   { file: "leafhour.jpg", label: "Leafhour (zh)" },
   { file: "leafhour-en.jpg", label: "Leafhour (en)" },
-  { file: "talent-signal.jpg", label: "capri (earlier Talent Signal interface)" },
+  { file: "capri-home.webp", label: "capri" },
   { file: "imstage-zh.jpg", label: "IMStage (zh)" },
   { file: "imstage-en.jpg", label: "IMStage (en)" },
   { file: "pile-in-group.webp", label: "Pile In" },
