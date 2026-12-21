@@ -13,7 +13,7 @@ function mountIndependentRoomAudio({root,assets,zh,defaultEnabled=false,embedded
   const credits=document.createElement('details');credits.className='space-room-credits';
   const escape=value=>String(value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
   const musicCredits=tracks.map(track=>`<p><a href="${escape(track.source||'https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100137')}" target="_blank" rel="noopener">${escape(track.titleEn||track.title)} · ${escape(track.artist||'Kevin MacLeod')}</a> · <a href="${escape(track.licenseUrl||'https://creativecommons.org/licenses/by/4.0/')}" target="_blank" rel="noopener">${escape(track.license||'CC BY 4.0')}</a></p>`).join('');
-  credits.innerHTML=`<summary>${t('声音来源','Sound credits')}</summary><div>${musicCredits}<p>${t('音乐：压缩编码、音量调整，移除首尾静音，首尾交叠循环。唱片封面使用作者的旅行照片。','Music: re-encoded, level adjusted, edge silence trimmed, overlapping loop boundary. Record sleeves use the author’s travel photographs.')}</p><p><a href="https://commons.wikimedia.org/wiki/File:Distant_storm_in_the_city_(5).flac" target="_blank" rel="noopener">${t('雨声：Matucha · Distant storm in the city (5)','Rain: Matucha · Distant storm in the city (5)')}</a></p><p><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · ${t('截取，首尾交叠循环','Excerpted; overlapping loop boundary')}</p></div>`;
+  credits.innerHTML=`<summary>${t('声音来源','Sound credits')}</summary><div>${musicCredits}<p>${t('音乐：压缩编码、音量调整，移除首尾静音，首尾交叠循环。唱片封面由 AI 生成。','Music: re-encoded, level adjusted, edge silence trimmed, overlapping loop boundary. AI-generated sleeve illustrations.')}</p><p><a href="https://commons.wikimedia.org/wiki/File:Distant_storm_in_the_city_(5).flac" target="_blank" rel="noopener">${t('雨声：Matucha · Distant storm in the city (5)','Rain: Matucha · Distant storm in the city (5)')}</a></p><p><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · ${t('截取，首尾交叠循环','Excerpted; overlapping loop boundary')}</p></div>`;
   if(!embedded){root.querySelector('.space-cafe__utilities')?.prepend(sound);root.querySelector('.space-cafe__footer')?.append(credits);}
   const volumeKey='space:cafe:music-volume:v1';let volume=.6;
   try{const saved=localStorage.getItem(volumeKey),value=Number(saved);if(saved!==null&&saved.trim()!==''&&Number.isFinite(value)&&value>=0&&value<=1)volume=value;}catch{}
@@ -122,7 +122,7 @@ function mountIndependentRoomAudio({root,assets,zh,defaultEnabled=false,embedded
   document.addEventListener('visibilitychange',visibility,{signal:abort.signal});
   const observer=new MutationObserver(visibility);observer.observe(root,{attributes:true,attributeFilter:['hidden']});
   sync();queueMicrotask(()=>{if(!disposed)visibility();});
-  return {toggle,selectTrack,setVolume,setPerspective,tracks,snapshot,credits,get state(){return snapshot();},
+  return {toggle,selectTrack,setVolume,setPerspective,tracks,snapshot,credits,musicSpectrum:()=>music.audio.spectrum(),get state(){return snapshot();},
     setRainLevel(value){
       if(disposed||!Number.isFinite(value))return;
       const next=Math.round(Math.max(0,Math.min(1,value))*1000)/1000;if(next===rainLevel)return;

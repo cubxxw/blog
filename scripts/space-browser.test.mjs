@@ -12,13 +12,13 @@ test('the browser is a real registered application that restores one durable win
  assert.equal(state.windows.length,1);assert.equal(state.active,'browser');
  assert.equal(createWorkspace(serializeWorkspace(state)).windows[0].app,'browser');
 });
-test('the start page uses valid product destinations and embeds only explicitly allowed project origins',()=>{
+test('HTTPS addresses open in the browser without inheriting another site\'s identity',()=>{
  assert.ok(model?.browserBookmarks&&model?.browserDestination);
  const marks=model.browserBookmarks(products,origin);assert.equal(marks.length,3);
  assert.equal(model.browserDestination('leafhour.com/read',marks,origin).kind,'page');
  assert.equal(model.browserDestination('https://gettalentsignal.com',marks,origin).kind,'external');
- assert.equal(model.browserDestination('https://leafhour.com.evil.test',marks,origin).kind,'external');
- assert.equal(model.browserDestination('https://unlisted.test',marks,origin).kind,'external');
+ assert.equal(model.browserDestination('https://leafhour.com.evil.test',marks,origin).project,undefined);
+ assert.equal(model.browserDestination('https://unlisted.test',marks,origin).kind,'page');
  assert.equal(model.browserDestination('/zh/articles/',marks,origin).kind,'page');
  assert.equal(model.browserDestination('/zh/projects/?vista=image',marks,origin).kind,'external','do not recursively render another room');
  assert.equal(model.browserDestination('',marks,origin).kind,'home');
@@ -34,4 +34,12 @@ test('browser history supports home, back, forward, branching and duplicate navi
  h.visit('https://leafhour.com/');h.visit('https://imstage.org/');assert.equal(h.back(),'https://leafhour.com/');assert.equal(h.canForward(),true);
  h.visit('https://roamorrow.com/');assert.equal(h.canForward(),false);
  h.visit('https://roamorrow.com/');assert.equal(h.back(),'https://leafhour.com/');assert.equal(h.back(),'');assert.equal(h.back(),'');assert.equal(h.forward(),'https://leafhour.com/');
+});
+
+test('a frame-specific homepage leaves other pages and the public catalog unchanged',()=>{
+ const item={id:'reader',url:'https://reader.test/',browserURL:'https://reader.test/en',embed:true};
+ const bookmarks=model.browserBookmarks([item],origin);
+ assert.equal(model.browserDestination(item.url,bookmarks,origin).url,item.browserURL);
+ assert.equal(model.browserDestination('reader.test/notes',bookmarks,origin).url,'https://reader.test/notes');
+ assert.equal(item.url,'https://reader.test/');
 });

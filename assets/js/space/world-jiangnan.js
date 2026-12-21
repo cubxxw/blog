@@ -23,7 +23,7 @@ import {createJiangnanDoorExcursion,jiangnanDoorPoses} from './jiangnan-door-sta
 import {createJiangnanDoorFade} from './jiangnan-door-fade.mjs';
 import {createPracticalLightRamp} from './jiangnan-practical-light.mjs';
 
-export function createCafeWorld({root,onComputer,onPhoto,onDetail,onInspect,onCat,onFailure,onTravel,onReturn,onNotebook,onDiagnostic,isBlocked=()=>false,materialBase,books=[]}) {
+export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDetail,onInspect,onCat,onFailure,onTravel,onReturn,onNotebook,onDiagnostic,isBlocked=()=>false,materialBase,books=[]}) {
   const abort=new AbortController(),resources=new Set(),textures=new Set(),anchors=[];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),zh=document.documentElement.lang.startsWith('zh'),t=(cn,en)=>zh?cn:en;
   let renderer,css,scene,camera,host,workspace,cssObject,pbr,room,exterior,audio,resident,objectControls,computerExpand,observer,blockedObserver,hiddenObserver,depthBlur,roomLights,stopWeather,magicClock;
@@ -164,7 +164,7 @@ export function createCafeWorld({root,onComputer,onPhoto,onDetail,onInspect,onCa
     return new Promise(resolve=>{moving={from:{...from},to:{...to},motion,elapsed:0,started:visible()?performance.now():null,duration:motion.duration,finish,resolve};wake();});
   }
   const entry=()=>root.clientWidth<700?jiangnanLook([-.90,1.18,-.05],[.40,1.16,-1.94],root.clientWidth<350?58:56):Number.isFinite(worldRenderBudget(renderer.getContext()).maxPixels)?jiangnanLook([2.25,1.14,1.25],[.20,1.15,-1.65],THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(34))/camera.aspect))):jiangnanLook([1.20,1.34,1.65],[-.30,1.18,-1.40],Math.min(48,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(42.5))/camera.aspect))));
-  function resetInspection(){magicClock?.hide();inspection=null;delete root.dataset.worldInspect;onInspect?.(null);}
+  function resetInspection(){if(inspection?.kind.startsWith('drawer:'))room.setDrawer(null);magicClock?.hide();inspection=null;delete root.dataset.worldInspect;onInspect?.(null);}
   function syncDoorStill(){const still=excursion.setStill(quiet||reduced.matches);doorFade.update(0);root.dataset.roomDoorStill=String(still);doorPanel?.classList.toggle('space-cafe-door--still',still);}
   function start({animate=true,focus=false}={}){abandonDoorExcursion();returnInspection=null;resetInspection();if(workspace.dataset.surface!=='monitor')attachMonitor();syncMode('roam');const pending=travel(entry(),animate?850:0);if(focus)renderer.domElement.focus({preventScroll:true});return pending;}
   function focus(animate=true){
@@ -186,13 +186,14 @@ export function createCafeWorld({root,onComputer,onPhoto,onDetail,onInspect,onCa
   }
   function leave(){abandonDoorExcursion();const previous=document.activeElement,rest=returnInspection;returnInspection=null;resetInspection();attachMonitor();syncMode(rest?'inspect':'roam');if(rest){inspection=rest;root.dataset.worldInspect=rest.kind;onInspect?.(rest.kind);if(rest.kind==='clock')magicClock?.show();}const pending=travel(returnPose,800);pending.then(()=>{if(!disposed&&[previous,document.body].includes(document.activeElement))renderer.domElement.focus({preventScroll:true});});return pending;}
   function outside(){abandonDoorExcursion();resetInspection();if(workspace.dataset.surface!=='monitor')attachMonitor();syncMode('roam');return travel(jiangnanLook([-.65,1.55,-2.08],[0,1.1,-20],62),1000);}
-  const detailFamily=kind=>kind.startsWith('book:')?'books':kind.startsWith('record:')||kind==='vinyl'?'records':kind==='spines'?'books':kind;
+  const detailFamily=kind=>kind.startsWith('drawer:')||kind.startsWith('paper:')?'drawer':kind.startsWith('book:')?'books':kind.startsWith('record:')||kind==='vinyl'||kind==='speaker'?'records':kind==='spines'?'books':kind;
   function inspect(kind){
     const family=detailFamily(kind);
-    if(!['coffee','books','records','clock','vase','espresso','cat','window','painting'].includes(family)||isBlocked()||!['roam','inspect'].includes(mode))return Promise.resolve(false);
+    if(!['coffee','books','records','drawer','clock','vase','espresso','cat','window','painting'].includes(family)||isBlocked()||!['roam','inspect'].includes(mode))return Promise.resolve(false);
     if(family==='cat'&&!resident?.loaded)return Promise.resolve(false);
     if(family!=='clock')magicClock?.hide();
     if(!inspection)inspection={pose:{...pose},kind};else inspection.kind=kind;
+    if(family==='drawer'||drawers.length)room.setDrawer(family==='drawer'?kind:null);
     syncMode('inspect');root.dataset.worldInspect=kind;onInspect?.(kind);
     if(family==='cat')resident.attend(pose);
     if(family==='clock')magicClock.show();
@@ -207,7 +208,20 @@ export function createCafeWorld({root,onComputer,onPhoto,onDetail,onInspect,onCa
     }
     if(family==='coffee')return jiangnanLook([targets.coffee[0]-.35,targets.coffee[1]+.34,targets.coffee[2]+.93],targets.coffee,39);
     if(family==='books')return jiangnanLook([portrait?-1.05:-1.48,1.15,-.6],targets[kind]||targets.books,kind==='books'?49:38);
-    if(family==='records')return jiangnanLook([portrait?-.8:-1.35,1.46,-.4],targets.vinyl,portrait?61:48);
+    if(family==='drawer'){
+      const [x,y]=targets[kind];
+      const narrow=camera.aspect<1.15;
+      const aim=narrow?[x,y-.105,-1.17]:[x+.09,y,-1.19];
+      const fov=Math.max(37,Math.atan(.305/(.84*camera.aspect))*360/Math.PI);
+      return jiangnanLook([x+.08,y+.72,-.76],aim,fov);
+    }
+    if(family==='records'){
+      // Leave the lower part of the frame for the controls. Fit the horn and
+      // the rack across a narrow viewport without clipping the turntable.
+      const distance=Math.max(1.58,Math.min(2.55,2.56/camera.aspect));
+      const fov=Math.max(51,Math.atan(1.14/((distance-.15)*camera.aspect))*360/Math.PI);
+      return jiangnanLook([-2.82+distance,1.78,-.51],[-2.82,portrait ? .50 : .83,-.53],fov);
+    }
     if(family==='espresso')return jiangnanLook([-1.4,1.48,-1.55],targets.espresso,portrait?59:45);
     if(family==='clock')return jiangnanLook([-.60,1.35,-1.65],[.2,3,-20],portrait?65:52);
     return jiangnanLook([targets.vase[0]-.23,targets.vase[1]+.35,targets.vase[2]+1.38],targets.vase,portrait?54:39);
@@ -363,7 +377,26 @@ export function createCafeWorld({root,onComputer,onPhoto,onDetail,onInspect,onCa
     // That same opening click must not immediately count as an outside click.
     if(source===renderer.domElement&&(['computer','seat','photo','notebook'].includes(kind)||kind.startsWith('photo:')))ignoreOpeningClick=true;
     if(kind==='computer'||kind==='seat')onComputer?.();
-    else if(kind==='speaker')toggleMusic();
+    else if(kind.startsWith('drawer:')){
+      if(inspection?.kind===kind)restoreInspection();
+      else onDetail?.(kind,source);
+    }
+    else if(kind.startsWith('paper:')){
+      const [,app,index]=kind.split(':');
+      const item=drawers.find(d=>d.app===app)?.items[index];
+      if(item&&inspection?.kind==='drawer:'+app&&!moving){ignoreOpeningClick=true;onPaper?.(app,item.payload);}
+    }
+    else if(kind==='speaker'){
+      toggleMusic();
+      // Keep the keyboard menu's quick toggle in place. A tap on the horn
+      // also brings the player into reach, without a second camera flight.
+      if(inspection?.kind==='speaker')restoreInspection();
+      else if(source===renderer.domElement&&!quiet&&detailFamily(inspection?.kind||'')!=='records')onDetail?.('speaker',source);
+    }
+    else if(kind==='vinyl'){
+      if(root.dataset.roomSound!=='playing'&&root.dataset.roomSound!=='wanted'&&!quiet)toggleMusic();
+      onDetail?.(kind,source);
+    }
     else if(['lamp','fan','shelf-light','photo-light'].includes(kind))toggleObject(kind);
     else if(kind==='notebook')onNotebook?.();
     else if(kind==='photo'||kind.startsWith('photo:')){const id=kind==='photo'?photos[0]?.id:kind.slice(6);if(photos.some(photo=>photo.id===id))onPhoto?.(id);}
@@ -373,7 +406,10 @@ export function createCafeWorld({root,onComputer,onPhoto,onDetail,onInspect,onCa
     else if(kind==='cat'||kind==='cat-bed'){
       interactCat(jiangnanCatAction(resident?.snapshot(),pose,{inspecting:mode==='inspect'&&inspection?.kind==='cat'}));
     }
-    else if(kind?.startsWith('record:')){selectRecord(kind.slice(7));onDetail?.('records',source);}
+    else if(kind?.startsWith('record:')){
+      selectRecord(kind.slice(7));
+      if(detailFamily(inspection?.kind||'')!=='records')onDetail?.('records',source);
+    }
     else if(kind==='espresso'){toggleObject(kind);onDetail?.(kind,source);}
     else if(kind)onDetail?.(kind,source);
   }
@@ -403,6 +439,11 @@ export function createCafeWorld({root,onComputer,onPhoto,onDetail,onInspect,onCa
   function objectLabel(kind){
     if(!kind)return '';
     if(kind==='window'&&roomView()||kind==='clock'&&inspection?.kind==='clock')return t('回到咖啡馆','Back to the café');
+    if(kind.startsWith('paper:')){
+      const [,app,index]=kind.split(':');
+      return drawers.find(d=>d.app===app)?.items[index]?.label||'';
+    }
+    if(kind.startsWith('drawer:')&&inspection?.kind===kind)return t('关上抽屉','Close drawer');
     if(kind.startsWith('photo:'))return photos.find(item=>item.id===kind.slice(6))?.title||'';
     if(kind.startsWith('book:'))return books.find(item=>item.id===kind.slice(5))?.title||'';
     if(kind.startsWith('record:'))return records.find(item=>item.id===kind.slice(7))?.title||'';
@@ -534,6 +575,18 @@ export function createCafeWorld({root,onComputer,onPhoto,onDetail,onInspect,onCa
     try{renderer.shadowMap.enabled=false;exterior.group.visible=false;capture.position.set(.1,1.45,-.2);scene.add(capture);capture.update(renderer,scene);const env=generator.fromCubemap(cube.texture);resources.add(env);room.group.traverse(o=>{const list=Array.isArray(o.material)?o.material:[o.material];for(const material of list)if(material?.isMeshStandardMaterial){material.envMap=env.texture;material.envMapIntensity=.35;material.needsUpdate=true;}});}catch{/* Direct practical lights remain usable without reflections. */}
     finally{capture.removeFromParent();cube.dispose();generator.dispose();exterior.group.visible=true;renderer.shadowMap.enabled=shadows;renderer.shadowMap.needsUpdate=true;}
   }
+  // Sample five bands on the existing room clock, never on a separate timer.
+  const bandEdges=[1,3,6,12,24,64];
+  function updatePlayerMeter(){
+    const bins=audio?.musicSpectrum();
+    if(!bins)return;
+    const bars=root.querySelectorAll('.room-records__meter i');
+    bars.forEach((bar,index)=>{
+      let peak=0;
+      for(let bin=bandEdges[index];bin<bandEdges[index+1];bin++)peak=Math.max(peak,bins[bin]);
+      bar.style.transform='scaleY('+Math.max(.09,peak/255).toFixed(2)+')';
+    });
+  }
   function tick(stamp){
     frame=0;if(disposed||!visible())return;
     const framed=mode==='workspace'&&workspace.dataset.surface==='computer';
@@ -568,7 +621,10 @@ export function createCafeWorld({root,onComputer,onPhoto,onDetail,onInspect,onCa
     const windowButton=objectControls.querySelector('[data-room-object="window"]'),windowText=day.rain>.1?t('看看窗外的雨','Watch the rain'):t('看看窗外的风景','Look out the window');
     if(windowButton.textContent!==windowText)windowButton.textContent=windowText;
     if(resident){resident.update(delta,{interactionSeconds:elapsed,breathingSeconds:elapsed,ambient:environmentActive,active:environmentActive&&(mode==='roam'||roomView()||inspection?.kind==='clock'),interactive:environmentActive&&mode==='inspect'&&resident.pending});publishResident();}
-    if(frames%3===0)publishObjects();
+    if(frames%3===0){
+      publishObjects();
+      if(environmentActive&&inspection&&detailFamily(inspection.kind)==='records'&&root.dataset.roomSound==='playing')updatePlayerMeter();
+    }
     const readyMaps=Number(root.dataset.worldPbrMaps)>=5||performance.now()-startTime>2200;
     // Asset callbacks and the existing material timer wake this pending frame.
     // Do not spend software-GPU work on a scene that cannot yet finish boot.
@@ -622,6 +678,7 @@ export function createCafeWorld({root,onComputer,onPhoto,onDetail,onInspect,onCa
       ['photo',t('查看相框里的照片','View the framed photograph')],
       ['speaker',t('播放或暂停音响','Play or pause the speaker')],
       ['records',t('挑选一张唱片','Choose a record')],
+      ...drawers.map(d=>['drawer:'+d.app,t('打开抽屉 · ','Open drawer · ')+d.title]),
       ['lamp',t('开关桌灯','Switch the desk lamp')],
       ['photo-light',t('开关照片墙照明','Switch the photo wall light')],
       ['fan',t('开关风扇','Switch the fan')],
@@ -654,7 +711,7 @@ export function createCafeWorld({root,onComputer,onPhoto,onDetail,onInspect,onCa
     pbr=createWorldMaterials({base:materialBase,renderer,resources,textures,isDisposed:()=>disposed,wake,root});
     roomLights=createJiangnanRoomLights({THREE,scene});
     photos=JSON.parse(root.querySelector('[data-space-catalog]').textContent).photos||[];
-    room=buildJiangnanRoom({scene,pbr,resources,textures,wake,photos,books,records,zh,shadowSize:budget.shadowSize,isDisposed:()=>disposed,buildDoor:buildJiangnanDoor,createLightRamp:createPracticalLightRamp,isStill:()=>quiet||reduced.matches});Object.assign(targets,room.targets);root.dataset.worldTargets=JSON.stringify(targets);publishObjects(true);
+    room=buildJiangnanRoom({scene,pbr,resources,textures,wake,photos,books,records,drawers,zh,shadowSize:budget.shadowSize,isDisposed:()=>disposed,buildDoor:buildJiangnanDoor,createLightRamp:createPracticalLightRamp,isStill:()=>quiet||reduced.matches});Object.assign(targets,room.targets);root.dataset.worldTargets=JSON.stringify(targets);publishObjects(true);
     magicClock=mountMagicClock({root,zh,getTime:()=>roomTime.at(),onGrab:()=>{clockReturn=null;roomTime.hold();syncRoomTime();},onTravel:travelRoomTime,onCommit:()=>{roomTime.commit();syncRoomTime();},onPresent:returnPresent,onClose:restoreInspection});
     resident=createJiangnanResident({scene,wake,grounding:room.catSupport,onChange:code=>{root.dataset.catState=code;onCat?.(code);wake();}});resident.ready.then(loaded=>{if(disposed)return;publishResident();onCat?.(loaded?'ready':'unavailable');wake();});
     const nightAssets=JSON.parse(root.querySelector('[data-cafe-catalog]').textContent).night,vistaMode=new URLSearchParams(location.search).get('vista')==='geometry'?'geometry':'image';

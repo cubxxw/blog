@@ -46,7 +46,12 @@ test('the physical speaker starts blocked music on the first click and pauses on
  await ready(page);await expect.poll(async()=>JSON.parse((await root(page).getAttribute('data-world-targets'))!).speaker).toBeTruthy();
  await expect(root(page)).toHaveAttribute('data-room-ambient','blocked');await expect(root(page)).toHaveAttribute('data-room-sound','paused');
  await hit(page,'speaker');await expect(root(page)).toHaveAttribute('data-room-ambient','playing',{timeout:15000});await expect(root(page)).toHaveAttribute('data-room-sound','playing');const rain=(await rainSource(page))!;
+ await expect(root(page)).toHaveAttribute('data-world-inspect','speaker');
+ const sleeves=page.locator('.room-record__cover img');
+ await expect.poll(()=>sleeves.evaluateAll(images=>images.filter(image=>(image as HTMLImageElement).naturalWidth>0).length)).toBe(3);
+ await expect(page.locator('.room-record[data-playing="true"]')).toHaveCount(1);
  await hit(page,'speaker');await expect(root(page)).toHaveAttribute('data-room-sound','paused');expect((await rainSource(page))!.id).toBe(rain.id);
+ await expect(page.locator('.room-records')).toBeHidden();
  await page.keyboard.press('Control+k');await page.locator('[data-space-search-close]').click();if(await page.locator('.jiangnan-computer-expand').isVisible())await page.locator('.jiangnan-computer-expand').click();await page.locator('[data-space-menu-trigger]').click();await page.locator('.space-menu [data-cafe-visit]').click();await expect(root(page)).toHaveAttribute('data-room-sound','paused');expect((await rainSource(page))!.id).toBe(rain.id);
 });
 

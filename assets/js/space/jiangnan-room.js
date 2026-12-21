@@ -11,7 +11,7 @@ import { JIANGNAN_WINDOW, JIANGNAN_DESK, JIANGNAN_WORK_CHAIR, JIANGNAN_READING_C
 
 // Furniture is built in metres. The live desktop belongs to the world runtime;
 // this module supplies its physical display, cabinetry and the surrounding room.
-export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photos = [], books = [], records = [], zh = true, isDisposed, shadowSize = 1536, buildDoor = null, createLightRamp = null, isStill = () => true }) {
+export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photos = [], books = [], records = [], drawers = [], zh = true, isDisposed, shadowSize = 1536, buildDoor = null, createLightRamp = null, isStill = () => true }) {
   const group = new THREE.Group();
   group.name = 'jiangnan-private-room';
   scene.add(group);
@@ -334,7 +334,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     g.translate(0,0,-.018);g.rotateX(-Math.PI/2);return g;
   }),deskTimber,deskX,JIANGNAN_DESK.topY-.0225,deskZ,desk);
   top.name='aged-elm-desk-top';grainAlong(top,'x',JIANGNAN_DESK.width,deskDepth,0,true);
-  const deskJoinery = [], deskHandles = [], drawerGaps = [];
+  const deskJoinery = [];
   for(const z of [-2.22,-1.535])deskJoinery.push(grainAlong(box(deskX,.682,z,1.91,.064,.046,chairTimber,desk,.004),'x',1.91,.064));
   for(const z of [-2.20,-1.56]){
     const leg=grainAlong(cylinder(-.125,.365,z,.027,.72,chairTimber,desk,.043,4),'y',.72,.067);
@@ -342,13 +342,78 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   }
   deskJoinery.push(grainAlong(box(-.125,.25,deskZ,.038,.043,.68,chairTimber,desk,.003),'z',.68,.043));
   deskJoinery.push(grainAlong(box(-.125,.683,deskZ,.050,.066,.73,chairTimber,desk,.004),'z',.73,.066));
-  // A dark recessed carcass makes the drawer reveals read as joinery.
-  drawerGaps.push(box(1.54,.389,-1.89,.495,.61,.68,seam,desk,.004));
+  // A hollow carcass leaves the trays free to slide past the desk apron.
+  box(1.54,.389,-2.22,.48,.61,.018,seam,desk,.002);
   for(const x of [1.29,1.79])deskJoinery.push(grainAlong(box(x,.394,-1.89,.031,.627,.70,chairTimber,desk,.004),'y',.627,.70));
-  for (let i = 0; i < 3; i++) {
-    deskJoinery.push(grainAlong(box(1.54,.193+i*.194,-1.54,.466,.171,.028,chairTimber,desk,.003),'x',.466,.171,i*.027));
-    drawerGaps.push(box(1.54,.226+i*.194,-1.522,.118,.012,.008,seam,desk,.002));
-    deskHandles.push(grainAlong(box(1.54,.218+i*.194,-1.513,.127,.009,.022,windowTimber,desk,.002),'x',.127,.022));
+  const trays=[];
+  const inks=['#274d42','#994623','#344b6a','#7c562c'];
+  for (let row=0;row<3;row++) {
+    const collection=drawers[row], y=.581-row*.194;
+    const action='drawer:'+(collection?.app||['products','photos','reader'][row]);
+    const tray=makeGroup(action,1.54,y,-1.54,desk,action);
+    targets[action]=[1.54,y,-1.52];
+    trays.push(tray);
+    grainAlong(box(0,0,0,.466,.171,.028,chairTimber,tray,.003),'x',.466,.171,row*.027);
+    box(0,-.074,-.324,.439,.014,.62,joineryTimber,tray,.002);
+    box(0,-.01,-.628,.44,.138,.012,joineryTimber,tray,.002);
+    for(const x of [-.215,.215])box(x,-.01,-.32,.012,.138,.614,joineryTimber,tray,.002);
+    box(0,-.064,-.32,.417,.003,.605,darkLinen,tray,.001);
+    box(0,.022,.018,.118,.014,.008,seam,tray,.002);
+    box(0,.016,.028,.13,.01,.026,brass,tray,.002);
+    if(!collection)continue;
+    const plaque=canvasTexture(384,88,(c,w,h)=>{
+      c.fillStyle='#e1ca99';c.fillRect(0,0,w,h);c.fillStyle='#382312';c.textAlign='center';
+      c.font='bold 42px Georgia, serif';c.fillText(collection.title,w/2,57,w-24);
+    });
+    box(0,-.024,.016,.144,.036,.006,brass,tray,.002);
+    mesh(geometry('drawer-label',()=>new THREE.PlaneGeometry(.134,.030)),material('#fff',.9,{map:plaque}),0,-.024,.0195,tray);
+    collection.items.forEach((item,i)=>{
+      const wide=collection.app==='reader',x=wide?0:(i%2?1:-1)*.101,z=-.303+(wide?i:Math.floor(i/2))*.165;
+      const id='paper:'+collection.app+':'+i;
+      const card=makeGroup(id,x,-.018,z,tray,id);
+      card.rotation.y=[.04,-.052,-.028,.055][i];
+      const width=wide ? .376 : .183;
+      box(0,-.024,0,width,.045,.144,paper,card,.002);
+      const map=canvasTexture(wide?1024:512,400,(c,w,h)=>{
+        const ink=inks[i];
+        c.fillStyle='#fff3d6';c.fillRect(0,0,w,h);
+        c.fillStyle=ink;c.fillRect(0,0,w,15);
+        c.font='bold 34px Georgia, serif';c.fillText('0'+(i+1),32,68);
+        c.beginPath();c.arc(w-56,54,18,0,Math.PI*2);c.fill();
+        c.font=wide?'bold 49px Georgia, serif':'bold 83px Georgia, serif';
+        const text=Array.from(item.label);
+        if(wide){
+          let line='',baseline=155;
+          for(const ch of text){
+            if(c.measureText(line+ch).width>w-72){c.fillText(line,36,baseline);line='';baseline+=62;if(baseline>280)break;}
+            line+=ch;
+          }
+          if(line)c.fillText(line,36,baseline,w-72);
+        }else c.fillText(item.label,32,225,w-64);
+        c.fillRect(32,311,w-64,2);c.font='32px Georgia, serif';c.fillText(item.subtitle||'',32,360,w-64);
+      });
+      const print=mesh(geometry('drawer-print-'+width,()=>new THREE.PlaneGeometry(width,.144)),material('#fff',.89,{map,emissiveMap:map,emissive:'#ffffff',emissiveIntensity:.28}),0,0,0,card);
+      print.rotation.x=-Math.PI/2;
+      targets[id]=[1.54+x,y-.018,-1.54+.539+z];
+      if(item.image?.startsWith('/')&&!item.image.startsWith('//'))new THREE.TextureLoader().load(item.image,texture=>{
+        const image=texture.image;texture.dispose();if(isDisposed?.())return;
+        const c=map.image.getContext('2d'),scale=Math.max(476/image.width,316/image.height);
+        c.drawImage(image,(image.width-476/scale)/2,(image.height-316/scale)/2,476/scale,316/scale,18,18,476,316);
+        c.fillStyle='#fcf4df';c.fillRect(0,334,512,66);c.fillStyle='#49331d';c.font='32px Georgia, serif';c.fillText(item.label,22,378,470);
+        map.needsUpdate=true;wake();
+      });
+    });
+  }
+  let openDrawer=null,drawerTime;
+  function slideDrawers(time){
+    const dt=Math.max(0,time-(drawerTime??time));
+    drawerTime=time;
+    for(const tray of trays){
+      const target=tray.name===openDrawer?-1.001:-1.54;
+      const remaining=target-tray.position.z;
+      if(remaining)shadowDirty=true;
+      tray.position.z+=isStill()||Math.abs(remaining)<.0001?remaining:remaining*(1-Math.exp(-8*dt));
+    }
   }
   const endGrain = finish.endgrain();
   const endWood = material('#ffffff', .89, { map: endGrain, bumpMap: endGrain, bumpScale: .00018 });
@@ -357,7 +422,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     end.rotation.y = x < deskX ? -Math.PI / 2 : Math.PI / 2;
   }
   for(const x of [1.33,1.74])for(const z of [-2.20,-1.64])deskJoinery.push(grainAlong(cylinder(x,.045,z,.020,.08,chairTimber,desk,.023,4),'y',.08,.046));
-  batch(deskJoinery); batch(deskHandles); batch(drawerGaps);
+  batch(deskJoinery);
   const repairShape=new THREE.Shape();
   repairShape.moveTo(-.020,-.042);repairShape.lineTo(.020,-.042);repairShape.lineTo(.007,0);repairShape.lineTo(.020,.042);repairShape.lineTo(-.020,.042);repairShape.lineTo(-.007,0);repairShape.closePath();
   const repair=mesh(keep(new THREE.ShapeGeometry(repairShape)),material('#665e4f',.84),-.10,JIANGNAN_DESK.topY+.0003,-1.91,desk);
@@ -796,7 +861,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   }
   const aluminum = material('#a8a99e', .29, { metalness: .76, envMapIntensity: .65 });
   // A serviceable walnut plinth, machined silver deck and isolated feet sit on
-  // the counter. Only the platter rotates; the arm and controls stay fixed.
+  // the counter. The pickup pivots independently from the platter.
   const record = makeGroup('walnut-silver-record-player', -2.82, 1.015, -.50, cabinet, 'vinyl');
   // Aim at the physical platter, not the air above its near edge. A shallow
   // ray through that old point continued into a different record sleeve.
@@ -821,11 +886,12 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   cylinder(0, .023, 0, .053, .0015, labelMaterial, platter, .053, 48);
   cylinder(0, .030, 0, .003, .012, aluminum, platter, .003, 12);
   cylinder(.145, .067, -.19, .028, .045, brass, record);
-  const counterweight = cylinder(.154, .101, -.242, .021, .050, aluminum, record, .021, 32); counterweight.rotation.x = Math.PI / 2;
+  const pickup = makeGroup('pickup-arm', .145, .09, -.19, record);
+  const counterweight = cylinder(.009, .011, -.052, .021, .050, aluminum, pickup, .021, 32); counterweight.rotation.x = Math.PI / 2;
   ring(.145, .086, -.19, .026, .004, black, record).rotation.x = Math.PI / 2;
-  tube([[.145, .09, -.19], [.16, .10, -.10], [.105, .09, .10], [.075, .082, .17]], .005, aluminum, record, 22);
-  box(.073, .079, .18, .018, .018, .043, black, record, .004);
-  tube([[.072, .070, .19], [.070, .064, .197]], .0013, brass, record, 2);
+  tube([[0, 0, 0], [.015, .01, .09], [-.040, 0, .29], [-.070, -.008, .36]], .005, aluminum, pickup, 22);
+  box(-.072, -.011, .37, .018, .018, .043, black, pickup, .004);
+  tube([[-.073, -.020, .38], [-.075, -.026, .387]], .0013, brass, pickup, 2);
   tube([[.20, .06, -.14], [.20, .10, -.14], [.215, .105, -.15]], .0025, aluminum, record, 6);
   const speedKnob = cylinder(.251, .006, -.19, .016, .014, aluminum, record, .016, 24); speedKnob.rotation.z = Math.PI / 2;
   const startKnob = cylinder(.251, .006, .24, .010, .010, aluminum, record, .010, 20); startKnob.rotation.z = Math.PI / 2;
@@ -930,7 +996,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   cylinder(0, .379, 0, .077, .010, darkWood, grinder, .074, 32);
   box(.096, .172, 0, .096, .032, .044, aluminum, grinder, .005);
   // A shallow sleeve rack presents real catalog choices independently of the
-  // turntable. A generated cover remains legible when a local photo is absent.
+  // turntable. The type-only sleeve also works offline if the art fails to load.
   const sleeveRack = makeGroup('selectable-record-sleeve-rack', -3.075, .967, -1.12, cabinet, 'records');
   targets.records = [-2.99, 1.16, -1.12];
   box(.025, .012, 0, .16, .023, 1.03, joineryTimber, sleeveRack, .004);
@@ -939,21 +1005,19 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   const coverColors = ['#253c42', '#75563c', '#52616b', '#68705a', '#684e4b'];
   const labelMaps = new Map();
   for (let i = 0; i < albums.length; i++) {
-    const album = albums[i], dz = albums.length === 1 ? 0 : -.35 + i / (albums.length - 1) * .70;
+    const album = albums[i], dz = albums.length === 1 ? 0 : .35 - i / (albums.length - 1) * .70;
     const action = 'record:' + album.id;
     const sleeve = makeGroup('record-sleeve-' + album.id, .010 + i * .008, .185, dz, sleeveRack, action);
     sleeve.rotation.z = -.10; sleeve.rotation.y = -.035 + i * .025;
     box(0, 0, 0, .008, .31, .31, paper, sleeve, .001);
     const coverMap = canvasTexture(512, 512, (c, w, h) => {
-      c.fillStyle = coverColors[i % coverColors.length]; c.fillRect(0, 0, w, h);
+      c.fillStyle = album.color || coverColors[i % coverColors.length]; c.fillRect(0, 0, w, h);
       const gradient = c.createLinearGradient(0, h * .28, w, h);
       gradient.addColorStop(0, '#b2ad8830'); gradient.addColorStop(1, '#15282b80');
       c.fillStyle = gradient; c.fillRect(18, 18, w - 36, h - 36);
       c.strokeStyle = '#d7ccb165'; c.lineWidth = 2; c.strokeRect(17, 17, w - 34, h - 34);
       c.fillStyle = '#e3dac5'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '35px Georgia, serif';
-      const chars = [...String(album.title)];
-      const lines = chars.length > 14 ? [chars.slice(0, 14).join(''), chars.slice(14, 28).join('')] : [chars.join('')];
-      lines.forEach((line, n) => c.fillText(line, w / 2, 108 + n * 48, w - 56));
+      c.fillText(String(album.title), w / 2, 116, w - 56);
       c.fillStyle = '#0e272880';
       c.beginPath(); c.moveTo(0, h * .68);
       for (let p = 0; p <= 20; p++) c.lineTo(p / 20 * w, h * (.70 + Math.sin(p * .39 + i) * .10));
@@ -965,27 +1029,23 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     face.rotation.y = Math.PI / 2; face.castShadow = false;
     const markerMaterial = material('#806c47', .56, {metalness:.3});
     const marker = box(.110, -.136, 0, .008, .009, .18, markerMaterial, sleeve, .001); marker.castShadow = false;
-    recordSelections.push({ id: album.id, material: markerMaterial });
+    recordSelections.push({ id: album.id, material: markerMaterial, sleeve });
     targets[action] = [-3.055 + i * .008, 1.152, -1.12 + dz];
     labelMaps.set(album.id, canvasTexture(256, 256, (c, w, h) => {
-      c.fillStyle = coverColors[i % coverColors.length]; c.fillRect(0, 0, w, h);
+      c.fillStyle = album.color || coverColors[i % coverColors.length]; c.fillRect(0, 0, w, h);
       c.strokeStyle = '#d3c5a1'; c.lineWidth = 2; c.beginPath(); c.arc(w / 2, h / 2, 112, 0, Math.PI * 2); c.stroke();
       c.fillStyle = '#eee4cc'; c.textAlign = 'center'; c.font = '19px Georgia, serif';
       c.fillText(String(album.title), w / 2, 86, 188); c.font = '14px Georgia, serif'; c.fillText('33⅓', w / 2, 183);
     }));
-    // Covers may come from the existing local photo catalog, never a new
-    // third-party request. This callback participates in world disposal.
+    // Share the print with the panel. The canvas remains owned by the room.
     if (typeof album.cover === 'string' && /^\/(?!\/)/.test(album.cover)) new THREE.TextureLoader().load(album.cover, texture => {
-      if (isDisposed?.()) { texture.dispose(); return; }
-      texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4; textures.add(texture);
-      const canvas = coverMap.image, c = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
-      const ratio = texture.image.width / texture.image.height;
-      const side = ratio > 1 ? texture.image.height : texture.image.width;
-      c.drawImage(texture.image, (texture.image.width - side) / 2, (texture.image.height - side) / 2, side, side, 0, 0, w, h);
-      c.fillStyle = '#1020258c'; c.fillRect(0, 0, w, 124);
-      c.fillStyle = '#eee4cc'; c.font = '33px Georgia, serif'; c.textAlign = 'center'; c.fillText(String(album.title), w / 2, 76, w - 36);
+      const image = texture.image;
+      texture.dispose();
+      if (isDisposed?.()) return;
+      const canvas = coverMap.image, side = Math.min(image.width, image.height);
+      canvas.getContext('2d').drawImage(image, (image.width-side)/2, (image.height-side)/2, side, side, 0, 0, canvas.width, canvas.height);
       coverMap.needsUpdate = true; wake();
-    }, undefined, () => {});
+    });
   }
   // A short stack of well-thumbed paperbacks breaks the shelf's regularity.
   for (let i = 0; i < 3; i++) {
@@ -1194,7 +1254,19 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     buckets.forEach(batch);
   }
 
-  let labelId;
+  let labelId, recordTime, needle = 0;
+  function moveRecords(time, playing) {
+    const dt = Math.max(0, time - (recordTime ?? time));
+    recordTime = time;
+    const blend = isStill() ? 1 : 1 - Math.exp(-10 * dt);
+    needle += (Number(playing) - needle) * blend;
+    pickup.rotation.y = .40 * (1 - needle);
+    pickup.rotation.x = -.065 * (1 - needle) - .045 * Math.sin(needle * Math.PI);
+    for (const {id, sleeve} of recordSelections) {
+      const height = id === labelId ? .215 : .185;
+      sleeve.position.y += (height - sleeve.position.y) * blend;
+    }
+  }
   const applyRecordLabel = id => {
     if (id === labelId || !labelMaps.has(id)) return;
     labelId = id; labelMaterial.map = labelMaps.get(id); labelMaterial.color.set('#ffffff'); labelMaterial.needsUpdate = true;
@@ -1253,6 +1325,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     targets,
     resources,
     soundTarget,
+    setDrawer(action){openDrawer=action;wake();},
     door,
     screen: { position: [...JIANGNAN_TARGETS.computer], width: .80, height: .50 },
     // While a practical is gliding or the leaf is still swinging, the one
@@ -1310,6 +1383,8 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
       brewStream.visible = state.espresso; brewSteam.visible = state.espresso;
       pendulum.rotation.z = state.pendulumAngle;
       if(day){roomClockSeconds=day.seconds;setClockHands(0);}else setClockHands(state.steamPhase);
+      slideDrawers(time);
+      moveRecords(time, state.playing);
       platter.rotation.y = state.platterAngle;
     }
   };

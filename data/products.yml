@@ -15,11 +15,13 @@ products:
     stack: Next.js · SwiftUI · TypeScript
     color: rust
     mark: CA
+    image_zh: /images/products/capri-home.webp
+    image_en: /images/products/capri-home.webp
+    image_alt_zh: capri 官网首页
+    image_alt_en: capri homepage
     url: https://gettalentsignal.com
     github: https://github.com/getyak/capir
     demo: https://gettalentsignal.com/demo
-    image_alt_zh: capri 前身 Talent Signal 的早期首页截图，展示产品主张与证据关系图
-    image_alt_en: An earlier Talent Signal homepage, before the capri rebrand, showing the product claim and an evidence map
     question_zh: 一张聊天截图能否留下值得记住的背景，让下一次交流接得上，并让新回复更新同一件未完事项？
     question_en: Can a shared screenshot preserve useful context for the next conversation and let a later reply update the same unfinished thing?
     boundary_zh: 公开演示使用合成案例；真实工作空间需申请，完整接续体验仍在验证。确认事实和授权外部发送是两个独立决定。
@@ -48,6 +50,7 @@ products:
     mark: LH
     url: https://leafhour.com
     browser_embed: true
+    browser_url: https://leafhour.com/en
     url_en: https://leafhour.com/en
     github: https://github.com/getyak/leafhour
     demo: https://leafhour.com/read?book=gutenberg-alice
@@ -66,8 +69,8 @@ products:
     name: Tormie
     stage_zh: TestFlight 测试
     stage_en: TestFlight beta
-    headline_zh: 留下此刻，回来接着聊。
-    headline_en: Your life, in good company.
+    headline_zh: 随手记下，随时追问。
+    headline_en: Notes you can talk to.
     os_thesis_zh: 保留原始记录，让后来的理解有据可查。
     os_thesis_en: Keep the original. Make later understanding inspectable.
     desc_zh: 用语音、文字和照片记录日常，把原始记录带回持续的对话。原文、转写与 AI 解读分开保留，理解有来源，也能由自己纠正。
@@ -78,10 +81,12 @@ products:
     color: sage
     mark: TO
     image_position: center
+    image_zh: /images/products/tormie-home.webp
+    image_en: /images/products/tormie-home.webp
+    image_alt_zh: Tormie 官网的笔记问答示例和河岸插画
+    image_alt_en: Tormie homepage with a sample chat above a riverside illustration
     url: https://tormie.com
     demo: https://tormie.com/#demo
-    image_alt_zh: Tormie 真实官网首屏，折纸伙伴与 Your life, in good company. 标题并置
-    image_alt_en: The live Tormie homepage with its folded-paper companion beside the headline Your life, in good company.
     question_zh: 随手留下的记录，能否在之后的对话中帮助自己形成理解，同时保留原话和纠正的余地？
     question_en: Can an everyday record help a later conversation make sense of an experience while preserving the original words and room for correction?
     boundary_zh: iOS 正在 TestFlight 测试；官网演示使用合成内容，申请不等于立即获得邀请。私人记录不进入公开演示，AI 解读需要自行核对。
@@ -105,6 +110,7 @@ products:
     color: cobalt
     mark: PI
     url: https://pilein.im/
+    browser_embed: true
     demo: https://pilein.im/#demo
     github: https://github.com/getyak/pile-in
     image_zh: /images/products/pile-in-group.webp
@@ -148,8 +154,8 @@ products:
 
   - id: solo-compass
     name: Roamorrow
-    stage_zh: TestFlight 准备中
-    stage_en: TestFlight prep
+    stage_zh: 在线地图
+    stage_en: Live web map
     headline_zh: 找到自己的方向，在路上也能自在生活。
     headline_en: Find your way. Feel at home.
     os_thesis_zh: AI 缩小选择，路线仍由你决定。
@@ -161,11 +167,15 @@ products:
     stack: SwiftUI · MapKit · Supabase
     color: cobalt
     mark: RM
+    image_zh: /images/products/roamorrow-home.webp
+    image_en: /images/products/roamorrow-home.webp
+    image_alt_zh: Roamorrow 在线旅行地图首页
+    image_alt_en: Roamorrow web map homepage
     url: https://roamorrow.com
     browser_embed: true
     github: https://github.com/getyak/roamorrow
-    boundary_zh: iOS 仍处于 TestFlight 准备阶段；地点信息与 AI 建议需要结合来源和当地实际情况核对。
-    boundary_en: The iOS app remains in TestFlight preparation. Check place information and AI suggestions against their sources and local conditions.
+    boundary_zh: 地点信息与 AI 建议需要结合来源和当地实际情况核对。
+    boundary_en: Check place information and AI suggestions against their sources and local conditions.
     related:
       - /growth/posts/metacognitive-transformation-review
       - /growth/posts/2026-07-14-what-remains-when-taken-apart
@@ -175,8 +185,33 @@ products:
     todo:
       - { zh: 地图优先的核心体验, en: Map-first core experience, done: true }
       - { zh: Solo Score 场所评分体系, en: Solo Score rating system, done: true }
-      - { zh: TestFlight 内测, en: TestFlight beta, done: false }
+      - { zh: 网页版地图, en: Web map, done: true }
       - { zh: 多语言与离线地图, en: i18n & offline maps, done: false }
+
+  - id: tapacross
+    name: TapAcross
+    stage_zh: 开源
+    stage_en: Open source
+    headline_zh: 说一句话，操作 Mac 或手边的 iPhone。
+    headline_en: One menu bar for your Mac and iPhone.
+    os_thesis_zh: 在电脑和手机之间接着做手头的事。
+    os_thesis_en: Keep working across your Mac and iPhone.
+    desc_zh: 从 Mac 菜单栏打字或说话，操作当前窗口或通过 USB 连接的 iPhone。可以在手机上翻评论，再回到电脑上挑一段视频。
+    desc_en: Type or speak from the Mac menu bar to control the active window or a USB-connected iPhone. Browse comments on the phone, then choose a video on the Mac.
+    audience_zh: Mac 与 iPhone 用户
+    audience_en: Mac and iPhone users
+    stack: Swift · Rust · Codex CLI
+    color: sage
+    mark: TA
+    url: https://github.com/getyak/tapacross
+    github: https://github.com/getyak/tapacross
+    demo: https://www.youtube.com/watch?v=YRlOMhvTTZY
+    image_alt_zh: TapAcross 在 Mac 和 iPhone 之间切换操作的演示
+    image_alt_en: TapAcross demo switching between a Mac and an iPhone
+    boundary_zh: 需在 Mac 上授权控制。操作真机需要 USB 连接和 Xcode。
+    boundary_en: Requires control permissions on the Mac. Controlling a physical iPhone requires USB and Xcode.
+    related: []
+    tags: [agent, macos, ios]
 
   - id: daypage
     name: DayPage
@@ -193,7 +228,7 @@ products:
     stack: SwiftUI · Kotlin · Next.js · MCP
     color: amber
     mark: DP
-    url: https://daypage.cubxxw.com
+    url: https://github.com/getyak/daypage
     github: https://github.com/getyak/daypage
     boundary_zh: 各客户端仍在持续开发，能力不完全一致；AI 编译结果需要回到原始记录核对。
     boundary_en: Clients are still evolving and do not all offer the same capabilities. Check AI-compiled pages against the original captures.
@@ -224,7 +259,7 @@ products:
     stack: Python · Next.js · REST API · MCP
     color: sage
     mark: TP
-    url: https://telepace.cubxxw.com
+    url: https://github.com/getyak/telepace-next
     github: https://github.com/getyak/telepace-next
     boundary_zh: 评测需要明确用例、权威来源和人工校准；访谈只用于补齐已识别的证据缺口。
     boundary_en: Evaluations need explicit cases, authoritative evidence, and human calibration. Interviews collect only the evidence needed to close identified gaps.
@@ -255,7 +290,7 @@ products:
     stack: Next.js · Hono · LangGraph
     color: coral
     mark: VA
-    url: https://apply.cubxxw.com
+    url: https://github.com/getyak/apply-agent
     github: https://github.com/getyak/apply-agent
     boundary_zh: 职业事实需本人审阅；不会编造经历、保存招聘平台密码或绕过验证码，最终提交保留在你的浏览器里。
     boundary_en: You review career facts. The system does not invent experience, store job-platform passwords, bypass CAPTCHAs, or submit applications for you.
@@ -286,6 +321,10 @@ products:
     stack: Bun · TypeScript · Git · MCP
     color: cobalt
     mark: DG
+    image_zh: /images/products/agent-diff-guard.webp
+    image_en: /images/products/agent-diff-guard.webp
+    image_alt_zh: Agent Diff Guard 的审查概览
+    image_alt_en: Agent Diff Guard review overview
     url: https://github.com/cubxxw/agent-diff-guard
     github: https://github.com/cubxxw/agent-diff-guard
     boundary_zh: 目前从源码运行；token 与成本按日志估算，守门检查不能替代完整代码审查。

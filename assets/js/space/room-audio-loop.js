@@ -60,7 +60,7 @@ export function createRoomLoopAudio() {
     function release(entry){
       if(!sources.delete(entry))return;
       if(source===entry){elapsed=time();source=null;}
-      entry.node.onended=null;entry.node.disconnect();entry.gain.disconnect();entry.node.buffer=null;
+      entry.node.onended=null;entry.node.disconnect();entry.gain.disconnect();entry.meter?.disconnect();entry.node.buffer=null;
       if(ended&&!sources.size){clearTimeout(cleanupTimer);loops.delete(loop);}
     }
     function load(){
@@ -80,6 +80,19 @@ export function createRoomLoopAudio() {
     }
     const loop={
       get paused(){return !source;},get currentTime(){return time();},get duration(){return buffer?.duration||0;},
+      // Tap the music gain only when the player is visible. This unconnected
+      // analyser output cannot double the sound or include the outdoor rain.
+      spectrum(){
+        if(!source||!context.createAnalyser)return null;
+        if(!source.meter){
+          const meter=context.createAnalyser();
+          meter.fftSize=512;meter.smoothingTimeConstant=.64;
+          source.bins=new Uint8Array(meter.frequencyBinCount);
+          source.gain.connect(meter);source.meter=meter;
+        }
+        source.meter.getByteFrequencyData(source.bins);
+        return source.bins;
+      },
       setVolume(value,seconds=.5){
         if(ended||disposed||!Number.isFinite(value))return;
         volume=Math.max(0,Math.min(2,value));

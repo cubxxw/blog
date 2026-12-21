@@ -253,3 +253,25 @@ test('history stores separate, bounded return points and drops stale forward ent
  for(let n=0;n<50;++n)history.back();
  assert.equal(history.current(),'/10');
 });
+
+test('an HTTPS address outside the catalog gets a sandboxed page and a separate exit',t=>{
+ const {input,submit,frame,get}=fixture(t);
+ input('example.org/visit');submit();
+ const page=frame();
+ assert.equal(page.src,'https://example.org/visit');
+ assert.equal(page.referrerPolicy,'no-referrer');
+ assert.doesNotMatch(page.getAttribute('sandbox'),/allow-popups|allow-top-navigation/);
+ assert.equal(get('external').href,page.src);
+ get('back').click();assert.equal(frame(),null);
+});
+
+test('a local room link exits the frame before starting another renderer',t=>{
+ const {browser,frame,load,get}=fixture(t);
+ browser.visit('/zh/');load();
+ const child=frame().contentDocument;
+ const link=child.createElement('a');link.href='/zh/projects/#studio-products';
+ child.append(link);link.click();
+ assert.equal(frame(),null);
+ assert.equal(get('external').href,'https://blog.test/zh/projects/#studio-products');
+ get('back').click();assert.equal(frame().src,'https://blog.test/zh/');
+});
