@@ -1,7 +1,13 @@
 # Social card source assets
 
-`paper.png` is the opaque 1200×630 editorial background. All text is rendered
+`paper.png` is the opaque 1200×630 editorial background. Article titles are rendered
 by Hugo's `images.Text` in `layouts/partials/seo/social-image.html`.
+
+`jiangnan-cafe.png` is an ImageGen illustration based on the Jiangnan room
+in the local `/projects/` build at `7075e03b`. Both project indexes use it
+through `social.image`, with localized `social.title` and `social.alt`.
+Keep the artwork free of text. Check the 1200×630 output at 514 and 320 px
+wide with the platform title over the lower left edge of the desk.
 
 The bundled **Noto Sans SC SemiBold** font prevents missing Chinese glyphs on
 Linux builders. It is a static weight-600 instance of Google Fonts' variable

@@ -19,7 +19,12 @@ test('native identity cards localize home/about and keep per-article title cards
   const layout='{{ $r := partial "seo/social-image.html" . }}{{ dict "url" $r.url "width" $r.width "height" $r.height "alt" $r.alt | jsonify | safeHTML }}';
   fs.writeFileSync(path.join(root,'layouts/index.html'),layout);
   fs.writeFileSync(path.join(root,'layouts/_default/single.html'),layout);
+  fs.writeFileSync(path.join(root,'layouts/_default/list.html'),layout);
   for(const lang of ['zh','en']) {
+    const projects = `content/${lang}/projects`;
+    fs.mkdirSync(path.join(root, projects), {recursive:true});
+    fs.copyFileSync(path.join(repo, projects, '_index.md'), path.join(root, projects, '_index.md'));
+    fs.writeFileSync(path.join(root, projects, 'test.md'), '---\ntitle: Project post\n---\n');
     fs.writeFileSync(path.join(root,`content/${lang}/about.md`),'---\ntitle: About\nlayout: about\n---\n');
     fs.mkdirSync(path.join(root,`content/${lang}/engineering/posts`),{recursive:true});
     fs.writeFileSync(path.join(root,`content/${lang}/engineering/posts/test.md`),'---\ntitle: A meaningful article title\n---\n');
@@ -34,7 +39,15 @@ test('native identity cards localize home/about and keep per-article title cards
   const article=read('zh/engineering/posts/test/index.html');
   assert.notEqual(article.url,zh.url); assert.match(article.url,/paper_hu_/); assert.equal(article.alt,'A meaningful article title');
   assert.notEqual(read('custom/index.html').url,en.url);
-  for(const result of [zh,en,article,read('custom/index.html')]) {
+  const cafe = read('projects/index.html');
+  const cafeZh = read('zh/projects/index.html');
+  assert.equal(cafe.url, cafeZh.url, 'both languages share the same text-free illustration');
+  assert.match(cafe.alt, /cat/i);
+  assert.match(cafeZh.alt, /猫/);
+  const post = read('projects/test/index.html');
+  assert.notEqual(post.url, cafe.url);
+  assert.equal(post.alt, 'Project post');
+  for(const result of [zh,en,article,cafe,post,read('custom/index.html')]) {
     assert.deepEqual([result.width,result.height],[1200,630]);
     const file=path.join(root,'public',new URL(result.url).pathname);
     assert.ok(fs.existsSync(file));

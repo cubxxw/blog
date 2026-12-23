@@ -51,4 +51,5 @@
     {{- $image = (resources.Get "social/paper.png").Filter (images.Overlay ($custom.Fill "1200x630 center png") 0 0) -}}
   {{- end -}}
 {{- end -}}
-{{- return (dict "url" $image.Permalink "width" $image.Width "height" $image.Height "type" $image.MediaType.Type "alt" $title "resource" $image) -}}
+{{- $alt := .Params.social.alt | default $title | plainify -}}
+{{- return (dict "url" $image.Permalink "width" $image.Width "height" $image.Height "type" $image.MediaType.Type "alt" $alt "resource" $image) -}}

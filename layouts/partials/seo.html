@@ -13,6 +13,7 @@
      UTF-8 bytes, so a short CJK title was incorrectly treated as 50+ chars. */ -}}
 {{- $titleCore := cond (gt (strings.RuneCount $baseTitle) 50) (printf "%s…" (substr $baseTitle 0 50)) $baseTitle -}}
 {{- $title := cond .IsHome site.Title (printf "%s%s | %s" $titleCore $pagerSuffix $shortTitle) -}}
+{{- with .Params.social.title -}}{{- $title = printf "%s%s" . $pagerSuffix -}}{{- end -}}
 {{- $taxonomyDesc := "" -}}
 {{- if eq .Kind "taxonomy" -}}
   {{- $taxonomyDesc = cond (eq .Language.Lang "zh") "探索 cubxxw 博客的所有话题。" (printf "Browse all topics on cubxxw blog.") -}}
