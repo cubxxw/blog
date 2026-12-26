@@ -5000,6 +5000,14 @@
       "mode": "draft",
       "providerId": "em_0c1zgq7gmc8gwtj1eva49s7370",
       "completedAt": "2026-11-27T07:16:57.637Z"
+    },
+    "[\"zh\",\"https://cubxxw.com/zh/growth/posts/2026-annual-review/\"]": {
+      "language": "zh",
+      "url": "https://cubxxw.com/zh/growth/posts/2026-annual-review/",
+      "status": "pending",
+      "attemptId": "a82b3211-fcbb-461f-b6e4-ad1b34a7a029",
+      "at": "2026-12-26T13:39:52.047Z",
+      "mode": "draft"
     }
   }
 }
