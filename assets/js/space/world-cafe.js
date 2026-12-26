@@ -11,7 +11,7 @@ import { forestEdge, createWorldNature } from './world-nature.js';
 import { addLivedDetails, arrangeTable, placeSettings } from './world-props.js';
 import { buildGardenPlace, buildRainStreet, MOORING, sailcloth, syncCafeThemeLights } from './world-places.js';
 import { cafeAtmosphere, streetLight, streetRain, valleyMist, waterLight } from './world-weather.js';
-import { CAFE_LIGHT, sampleWater, waterDetail, groundLevel, distantRidgePlan } from './world-landscape.mjs';
+import { CAFE_LIGHT, DECK_TOP, sampleWater, waterDetail, groundLevel, distantRidgePlan } from './world-landscape.mjs';
 import { createForestGround, createCafeWaterGeometry, addGroundTufts, groundMossPlans } from './world-ground.js';
 
 // Read the actual tessellated surface rather than the analytic height field:
@@ -354,8 +354,8 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     syncCafeThemeLights({sun,ambient,pendants:pendantLights,room,dayReflections},id);
     skyMaterial.uniforms.top.value.set(id==='rain'?'#203f51':id==='coast'?'#8abfcb':'#9ebec1');
     skyMaterial.uniforms.bottom.value.set(id==='rain'?'#83958e':'#e6e5cf');
-    box(0,-.18,-8,13,.16,6,oak,outdoors);
-    for(let x=-6.3;x<6.5;x+=.3)box(x,-.088,-8,.014,.003,6,walnut,outdoors).castShadow=false;
+    box(0,DECK_TOP-.08,-8,13,.16,6,oak,outdoors);
+    for(let x=-6.3;x<6.5;x+=.3)box(x,DECK_TOP,-8,.009,.003,6,walnut,outdoors).castShadow=false;
     const groundSurface=createForestGround({theme:id,parent:outdoors,pbr,owner:environmentResources});
     if(id==='coast'||id==='lake') {
       makeWater(id==='coast'?'#4c9d9f':'#748f81',160,100,0,-65);

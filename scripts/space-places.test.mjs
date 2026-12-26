@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import * as THREE from '../assets/js/vendor/three.module.min.js';
-import {CAFE_LIGHT} from '../assets/js/space/world-landscape.mjs';
+import {CAFE_LIGHT,DECK_TOP} from '../assets/js/space/world-landscape.mjs';
 
 async function places(file='world-places.js'){const {build}=createRequire(import.meta.url)('esbuild'),cwd=new URL('../',import.meta.url).pathname,result=await build({entryPoints:[path.join(cwd,'assets/js/space',file)],bundle:true,write:false,format:'cjs',platform:'node',external:['three']}),module={exports:{}};new Function('require','module','exports',result.outputFiles[0].text)(()=>THREE,module,module.exports);return module.exports;}
 
@@ -37,6 +37,24 @@ test('the six terrace skies share one dome and the street owns a disposable rain
 });
 
 async function terrain(){const {build}=createRequire(import.meta.url)('esbuild'),cwd=new URL('../',import.meta.url).pathname,result=await build({entryPoints:[path.join(cwd,'assets/js/space/world-ground.js')],bundle:true,write:false,format:'cjs',platform:'node',external:['three']}),module={exports:{}};new Function('require','module','exports',result.outputFiles[0].text)(()=>THREE,module,module.exports);return module.exports;}
+test('every terrain triangle under the terrace clears the boards through all six scene changes',async()=>{
+  const {createForestGround}=await terrain();
+  for(const theme of ['rain','garden','zen','coast','lake','mountain']){
+    const parent=new THREE.Group(),owner=new Set();
+    const {geometry}=createForestGround({theme,parent,owner,pbr:{ground:m=>m}});
+    const p=geometry.attributes.position,indices=geometry.index.array;
+    let checked=0;
+    for(let i=0;i<indices.length;i+=3){
+      const ids=[indices[i],indices[i+1],indices[i+2]];
+      if(ids.every(j=>p.getX(j)<-6.5)||ids.every(j=>p.getX(j)>6.5)||
+         ids.every(j=>p.getZ(j)<-11)||ids.every(j=>p.getZ(j)>-5))continue;
+      for(const j of ids)assert.ok(p.getY(j)<DECK_TOP-.01,theme+' deck clearance');
+      checked++;
+    }
+    assert.ok(checked>0);
+    clear(owner,parent);
+  }
+});
 function statistics(group){let triangles=0;const batches=new Set();group.traverse(object=>{if(!object.isMesh)return;triangles+=(object.geometry.index?.count||object.geometry.attributes.position.count)/3*(object.isInstancedMesh?object.count:1);batches.add(object.geometry.uuid+':'+object.material.uuid+':'+object.castShadow);});return {triangles,batches:batches.size};}
 function clear(owner,group){group.traverse(object=>{if(object.isInstancedMesh)object.dispose();});for(const resource of owner)resource.dispose();}
 
