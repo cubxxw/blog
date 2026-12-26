@@ -65,7 +65,7 @@ maturity: budding
 
 五月在老挝，这个差别变得更清楚了。
 
-万荣让我很开心。进溶洞时，四周黑得只能靠手电照路；琅勃拉邦清晨的早市与布施，那么缓慢，却也让我愿意停留。后来在万象，生活逐渐形成了熟悉的模式，明明还有可以做的事情，有时却感到有些空。以前我可能会把这种状态理解成又需要一个新的地方，继续寻找足够新奇的事物。可是回看五月，熟悉的人、一起看书晒太阳，以及静静度过一个下午，也曾给我很高的幸福感。
+四月底在琅勃拉邦，清晨的早市与布施那么缓慢，却让我愿意停留。五月初到了万荣，钻进溶洞时，四周黑得只能靠手电照路，那几天让我很开心。后来在万象，生活逐渐形成了熟悉的模式，明明还有可以做的事情，有时却感到有些空。以前我可能会把这种状态理解成又需要一个新的地方，继续寻找足够新奇的事物。可是回看五月，熟悉的人、一起看书晒太阳，以及静静度过一个下午，也曾给我很高的幸福感。
 
 ![万荣的溶洞洞口，外面的光照出人的剪影](/images/posts/2026/laos/cave-mouth-silhouette.jpg)
 
@@ -232,4 +232,8 @@ Leafhour 也来自类似的张力。十月记录里，我担心 AI 让理解一�
 - [Tormie 标签检索修复及合成查询实验](https://github.com/getyak/tormie/pull/184)
 - [Tormie 输入框处理偏好简化](https://github.com/getyak/tormie/pull/191)
 - [Leafhour 本地听书模型生命周期修复](https://github.com/getyak/leafhour/pull/648)
+- [Tormie macOS 发布记录](https://github.com/getyak/tormie/releases/tag/mac-v0.2.56)
+- [Leafhour 发布记录](https://github.com/getyak/leafhour/releases)
+- [Roamorrow 开源仓库](https://github.com/getyak/roamorrow)
+- [Pile In 发布记录](https://github.com/getyak/pile-in/releases)
 - [Tormie CLI 文档](https://github.com/getyak/tormie/blob/main/packages/cli/README.md)
