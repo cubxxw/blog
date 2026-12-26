@@ -10,10 +10,12 @@
     const saved = localStorage.getItem('space:cafe:theme:v2');
     if (['jiangnan', 'zen', 'garden', 'coast', 'mountain', 'lake', 'rain'].includes(saved)) theme = saved;
   } catch {}
+  if (source.dataset) source.dataset.loadingRoom = theme;
   for (const href of [config.workspace, config.module, config.vendor, theme === 'jiangnan' ? config.jiangnan : config.spatial]) {
     if (!href) continue;
     const link = document.createElement('link');
     link.rel = 'modulepreload';
+    link.fetchPriority = 'high';
     link.href = href;
     document.head.append(link);
   }

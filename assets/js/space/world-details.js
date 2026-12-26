@@ -58,7 +58,16 @@ export function createCafeDetails({resources,textures,isDisposed,wake,latteAsset
   }
   function tableBook(x,supportSurfaceY,z,parent,variant=0){
     const own=books.map((b,i)=>b.own?i:-1).filter(i=>i>=0),index=own[variant%own.length];if(index===undefined)return;
-    const spec={book:books[index],index,height:.26,thickness:.023,width:.18},volume=book(spec,parent);volume.children.forEach(child=>{child.position.y-=spec.height/2;});volume.rotation.set(0,variant?-.12:.15,-Math.PI/2);volume.position.set(x,supportSurfaceY+CUP.epsilon+spec.thickness/2,z);return volume;
+    const spec={book:books[index],index,height:.26,thickness:.023,width:.18};
+    const volume=book(spec,parent);
+    volume.children.forEach(child=>{child.position.y-=spec.height/2;});
+    // A short linen tail projects from the page block, never over the title.
+    const ribbon=add(volume,board,material(new THREE.MeshStandardMaterial({color:'#b09054',roughness:.96})));
+    ribbon.scale.set(.0015,.046,.013);
+    ribbon.position.set(0,-spec.height/2-.003,.044);
+    volume.rotation.set(0,Math.PI/2+(variant?-.12:.15),-Math.PI/2);
+    volume.position.set(x,supportSurfaceY+CUP.epsilon+spec.thickness/2,z);
+    return volume;
   }
   return {cup,bookshelf,tableBook};
 }

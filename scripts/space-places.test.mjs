@@ -3,12 +3,105 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import * as THREE from '../assets/js/vendor/three.module.min.js';
-import {CAFE_LIGHT} from '../assets/js/space/world-landscape.mjs';
+import {CAFE_LIGHT,DECK_TOP} from '../assets/js/space/world-landscape.mjs';
 
-async function places(){const {build}=createRequire(import.meta.url)('esbuild'),cwd=new URL('../',import.meta.url).pathname,result=await build({entryPoints:[path.join(cwd,'assets/js/space/world-places.js')],bundle:true,write:false,format:'cjs',platform:'node',external:['three']}),module={exports:{}};new Function('require','module','exports',result.outputFiles[0].text)(()=>THREE,module,module.exports);return module.exports;}
+async function places(file='world-places.js'){const {build}=createRequire(import.meta.url)('esbuild'),cwd=new URL('../',import.meta.url).pathname,result=await build({entryPoints:[path.join(cwd,'assets/js/space',file)],bundle:true,write:false,format:'cjs',platform:'node',external:['three']}),module={exports:{}};new Function('require','module','exports',result.outputFiles[0].text)(()=>THREE,module,module.exports);return module.exports;}
+
+test('the six terrace skies share one dome and the street owns a disposable rain buffer',async()=>{
+  const {cafeAtmosphere,streetRain}=await places('world-weather.js');
+  const scene=new THREE.Scene(),skyDome=new THREE.Mesh(new THREE.SphereGeometry(180)),sun=new THREE.DirectionalLight();
+  const resources=new Set(),environment=new Set();
+  const select=cafeAtmosphere({scene,skyDome,sun,resources});
+  const veil=scene.getObjectByName('terrace sky haze');
+  assert.equal(veil.geometry,skyDome.geometry);
+  const colors=new Set();
+  for(const id of ['zen','garden','coast','lake','mountain','rain','zen']){
+    select(id);
+    assert.equal(veil.visible,id!=='rain');
+    assert.ok(scene.fog.near<scene.fog.far);
+    colors.add(scene.fog.color.getHex());
+  }
+  assert.equal(colors.size,6);
+  assert.equal(resources.size,1);
+  const rain=streetRain(()=>.45,environment);
+  assert.ok(rain.isLineSegments);
+  assert.ok(environment.has(rain.material)&&environment.has(rain.geometry));
+  const {position,tail}=rain.geometry.attributes;
+  assert.equal(position.count,tail.count);
+  for(let i=0;i<position.count;i+=2){
+    assert.equal(tail.getX(i),0);
+    assert.equal(tail.getX(i+1),1);
+    assert.equal(position.getY(i),position.getY(i+1));
+  }
+  for(const resource of [...resources,...environment,skyDome.geometry,skyDome.material])resource.dispose();
+});
+
 async function terrain(){const {build}=createRequire(import.meta.url)('esbuild'),cwd=new URL('../',import.meta.url).pathname,result=await build({entryPoints:[path.join(cwd,'assets/js/space/world-ground.js')],bundle:true,write:false,format:'cjs',platform:'node',external:['three']}),module={exports:{}};new Function('require','module','exports',result.outputFiles[0].text)(()=>THREE,module,module.exports);return module.exports;}
+test('every terrain triangle under the terrace clears the boards through all six scene changes',async()=>{
+  const {createForestGround}=await terrain();
+  for(const theme of ['rain','garden','zen','coast','lake','mountain']){
+    const parent=new THREE.Group(),owner=new Set();
+    const {geometry}=createForestGround({theme,parent,owner,pbr:{ground:m=>m}});
+    const p=geometry.attributes.position,indices=geometry.index.array;
+    let checked=0;
+    for(let i=0;i<indices.length;i+=3){
+      const ids=[indices[i],indices[i+1],indices[i+2]];
+      if(ids.every(j=>p.getX(j)<-6.5)||ids.every(j=>p.getX(j)>6.5)||
+         ids.every(j=>p.getZ(j)<-11)||ids.every(j=>p.getZ(j)>-5))continue;
+      for(const j of ids)assert.ok(p.getY(j)<DECK_TOP-.01,theme+' deck clearance');
+      checked++;
+    }
+    assert.ok(checked>0);
+    clear(owner,parent);
+  }
+});
 function statistics(group){let triangles=0;const batches=new Set();group.traverse(object=>{if(!object.isMesh)return;triangles+=(object.geometry.index?.count||object.geometry.attributes.position.count)/3*(object.isInstancedMesh?object.count:1);batches.add(object.geometry.uuid+':'+object.material.uuid+':'+object.castShadow);});return {triangles,batches:batches.size};}
 function clear(owner,group){group.traverse(object=>{if(object.isInstancedMesh)object.dispose();});for(const resource of owner)resource.dispose();}
+
+test('the two curved sail panels sit on opposite sides of the mast and converge at the head',async()=>{
+  const {sailcloth}=await places(),sails=sailcloth();
+  const p=sails.attributes.position,n=sails.attributes.normal;
+  assert.ok(sails.index.count/3<=1000);
+  assert.equal(sails.attributes.color.count,p.count);
+  for(const side of [-1,1]){
+    const panel=Array.from({length:p.count},(_,i)=>i).filter(i=>Math.sign(p.getX(i))===side);
+    const foot=panel.filter(i=>p.getY(i)<.2);
+    const head=panel.filter(i=>p.getY(i)>3);
+    assert.ok(foot.length>5&&head.length>0);
+    assert.ok(head.every(i=>Math.abs(p.getX(i))<.55));
+    assert.ok(foot.some(i=>Math.abs(p.getX(i))>1.5));
+    assert.ok(foot.some(i=>p.getZ(i)>.3));
+    for(const i of panel)assert.ok(Math.abs(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))-1)<.001);
+  }
+  sails.dispose();
+});
+
+test('rain reflections are a disposable batch tied to lit rooms, with dry door panels and an alley backdrop',async()=>{
+  const {buildRainStreet}=await places(),{streetLight}=await places('world-weather.js');
+  const {createForestGround}=await terrain(),parent=new THREE.Group(),owner=new Set();
+  const ground=createForestGround({theme:'rain',parent,owner,pbr:{ground:m=>m}});
+  const street=buildRainStreet({parent,owner,pbr:{bind:m=>m},ground});
+  const lit=street.getObjectsByProperty('name','rain room back').filter(m=>m.material.emissive.getHex()!==0);
+  assert.equal(street.getObjectsByProperty('name','rain door base').length,7);
+  const awnings=street.getObjectsByProperty('name','rain canopy');
+  const shelves=street.getObjectsByProperty('name','shop shelf');
+  assert.ok(awnings.length&&shelves.length&&street.getObjectByName('rain balcony'));
+  for(const shelf of shelves){
+    const canopy=awnings.find(m=>Math.abs(m.position.x-shelf.position.x)<m.scale.x/2);
+    assert.ok(canopy&&canopy.position.y>shelf.position.y&&canopy.position.z>shelf.position.z);
+  }
+  const ray=new THREE.Raycaster(new THREE.Vector3(1.5,1.52,-20),new THREE.Vector3(0,0,-1));
+  parent.updateMatrixWorld(true);
+  assert.ok(ray.intersectObjects(street.getObjectsByProperty('name','back street')).length);
+  const light=streetLight(street,owner);
+  assert.ok(owner.has(light.geometry)&&owner.has(light.material));
+  assert.equal(light.material.depthWrite,false);
+  const sources=light.geometry.attributes.source;
+  const nRoad=Array.from({length:sources.count},(_,i)=>sources.getZ(i)).filter(Boolean).length;
+  assert.equal(nRoad,lit.filter(w=>w.position.y<3).length*4);
+  assert.equal(sources.count-nRoad,lit.length*4);
+  clear(owner,parent);
+});
 
 test('garden wall has a real full-depth moon opening and bamboo leaf bases remain attached to their branch sprays',async()=>{
   const {buildGardenPlace}=await places(),{createForestGround}=await terrain(),parent=new THREE.Group(),owner=new Set(),ground=createForestGround({theme:'garden',parent,owner,pbr:{ground:m=>m}}),keys=[],bamboo=Array.from({length:28},(_,i)=>({x:7+(i%4)*.7,z:-13-Math.floor(i/4),height:3.6+(i%3)*.3})),group=buildGardenPlace({parent,owner,pbr:{bind(m,key){keys.push(key);return m;}},bamboo,ground});parent.updateMatrixWorld(true);

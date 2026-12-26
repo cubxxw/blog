@@ -5,6 +5,20 @@ const source=fs.readFileSync(sourcePath,'utf8').replace("from 'three'",`from '${
 const {buildJiangnanExterior}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 function make(continuationAsset,synchronous,software=false,dayVistaAsset=null){let dead=false,wakes=0;const requests=[],resources=new Set(),textures=new Set(),original=THREE.TextureLoader.prototype.load;THREE.TextureLoader.prototype.load=function(url,load,p,error){const texture=new THREE.Texture(),r={url,load,error,texture,releases:0};texture.addEventListener('dispose',()=>r.releases++);requests.push(r);if(requests.length===2&&synchronous)r[synchronous](texture);return texture;};let result;try{result=buildJiangnanExterior({scene:new THREE.Scene(),pbr:{bind(){}},resources,textures,vistaAsset:'/original.webp',dayVistaAsset,continuationAsset,vistaMode:'image',software,wake(){wakes++;},isDisposed:()=>dead});result.loadOptional();}finally{THREE.TextureLoader.prototype.load=original;}return{result,resources,textures,requests,photo:requests[0],extra:requests[1],material:result.group.getObjectByName('photographic environment study').material,get wakes(){return wakes;},dispose(){dead=true;for(const r of resources)r.dispose?.();for(const t of textures)t.dispose();}};}
 const original=make(null);original.photo.load(original.photo.texture);const primaryOwnership={resources:original.resources.size,textures:original.textures.size};original.dispose();
+test('clear weather stops uploading the rain buffer and a later shower resumes it',()=>{
+ const b=make(null);try{
+  const rain=b.result.group.getObjectByName('outside heavy rainfall');
+  const position=rain.geometry.attributes.position;
+  b.result.update(0,{rain:1});
+  const version=position.version;
+  b.result.update(1,{rain:0});
+  assert.equal(rain.visible,false);
+  assert.equal(position.version,version);
+  b.result.update(2,{rain:1});
+  assert.equal(rain.visible,true);
+  assert.equal(position.version,version+1);
+ }finally{b.dispose();}
+});
 test('the photographic room does not construct the previous town while its image loads',()=>{
  const b=make(null);try{
   assert.equal(b.result.vistaMode,'loading');

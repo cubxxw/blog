@@ -64,10 +64,46 @@ test('the actual cup and book raycasts enter the same detail views; a drag retai
 });
 
 test('six scene changes and both detail views preserve the original Notes node, draft and selection through the live workspace',async({page})=>{
+  const renderErrors:string[]=[];
+  page.on('console',message=>{
+    if(message.type()==='error'&&/WebGLProgram|shader error|WebGL: INVALID/i.test(message.text()))renderErrors.push(message.text().slice(0,400));
+  });
   await reserveWorldJourney(page,120_000);
   await page.setViewportSize({width:1440,height:900});await ready(page);await enterWorkspace(page);await page.locator('[data-space-dock] [data-open="notes"]').click();const editor=page.locator('[data-note-editor]'),original=await editor.elementHandle(),draft='Coffee on the table.\nContinue this same notebook.';await editor.fill(draft);await editor.evaluate((el:HTMLTextAreaElement)=>el.setSelectionRange(3,18,'backward'));const selection=await editor.evaluate((el:HTMLTextAreaElement)=>[el.selectionStart,el.selectionEnd,el.selectionDirection]);
   await page.locator('.space-world-hud [data-cafe-visit]').click();await settled(page,'roam');const before=await pose(page);await inspect(page,'coffee');await exit(page).click();await samePose(page,before);await inspect(page,'books');await page.keyboard.press('Escape');await samePose(page,before);
-  for(const id of ['zen','garden','coast','mountain','lake','rain']){await page.locator('.space-cafe__utilities [data-cafe-picker]').click();const choice=page.locator('[data-cafe-dialog]').locator(`button[data-cafe-theme="${id}"]`);await expect(choice).toHaveCount(1);await choice.click();await expect(root(page)).toHaveAttribute('data-world-theme',id);await expect(page.locator('[data-cafe-dialog]')).not.toHaveAttribute('open');}
+  const seats=new Set<string>();
+  for(const id of ['zen','garden','coast','mountain','lake','rain']){
+    await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
+    const choice=page.locator('[data-cafe-dialog]').locator(`button[data-cafe-theme="${id}"]`);
+    await expect(choice).toHaveCount(1);
+    await choice.click();
+    await expect(root(page)).toHaveAttribute('data-world-theme',id);
+    await expect(page.locator('[data-cafe-dialog]')).not.toHaveAttribute('open');
+    await frames(page);
+    await expect(root(page).locator('canvas.space-world__canvas')).toHaveCount(1);
+    expect(renderErrors,id).toEqual([]);
+    const seat=await pose(page);
+    seats.add(JSON.stringify(seat));
+    const book=await point(page,[-.37,.809,1.5]);
+    await page.mouse.click(book.x,book.y);
+    await settled(page,'inspect');
+    await expect(root(page)).toHaveAttribute('data-world-inspect','books');
+    await page.keyboard.press('Escape');
+    await samePose(page,seat);
+  }
+  expect(seats.size).toBe(6);
+  await page.mouse.move(650,420);
+  await page.mouse.down();
+  await page.mouse.move(725,447,{steps:5});
+  await page.mouse.up();
+  await frames(page);
+  const turned=await pose(page);
+  expect(seats.has(JSON.stringify(turned))).toBe(false);
+  await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
+  await page.locator('[data-cafe-dialog] button[data-cafe-theme="garden"]').click();
+  await expect(root(page)).toHaveAttribute('data-world-theme','garden');
+  await frames(page);
+  await samePose(page,turned);
   await page.locator('[data-cafe-enter]').click();await settled(page,'workspace');expect(await editor.evaluate((el,old)=>el===old,original)).toBe(true);await expect(editor).toHaveValue(draft);expect(await editor.evaluate((el:HTMLTextAreaElement)=>[el.selectionStart,el.selectionEnd,el.selectionDirection])).toEqual(selection);
 });
 

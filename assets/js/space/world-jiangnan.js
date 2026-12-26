@@ -140,6 +140,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     screenBounds();surfaceChanged();restoreFocus();workspaceScroll.restore(workspace);
   }
   function showComputer(view=computerView()){
+    workspace.querySelector('.jiangnan-resting-clock')?.remove();
     root.dataset.computerView=view;
     if(view==='framed'){applyPose(framedPose());attachComputer();}
     else attachDesktop();
@@ -163,7 +164,12 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     const motion=createJiangnanCameraMove(from,to,{route:jiangnanWindowRoute(from,to),duration,velocity});
     return new Promise(resolve=>{moving={from:{...from},to:{...to},motion,elapsed:0,started:visible()?performance.now():null,duration:motion.duration,finish,resolve};wake();});
   }
-  const entry=()=>root.clientWidth<700?jiangnanLook([-.90,1.18,-.05],[.40,1.16,-1.94],root.clientWidth<350?58:56):Number.isFinite(worldRenderBudget(renderer.getContext()).maxPixels)?jiangnanLook([2.25,1.14,1.25],[.20,1.15,-1.65],THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(34))/camera.aspect))):jiangnanLook([1.20,1.34,1.65],[-.30,1.18,-1.40],Math.min(48,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(42.5))/camera.aspect))));
+  function entry(aspect=camera.aspect){
+    const lens=halfWidth=>THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(halfWidth))/aspect));
+    if(aspect<.88)return jiangnanLook([-1.06,1.20,.36],[.39,1.18,-2.06],Math.min(66,Math.max(49,lens(15.6))));
+    if(Number.isFinite(worldRenderBudget(renderer.getContext()).maxPixels))return jiangnanLook([2.25,1.14,1.25],[.20,1.15,-1.65],lens(34));
+    return jiangnanLook([1.20,1.34,1.65],[-.13,1.18,-1.40],Math.min(55,Math.max(42,lens(36.5))));
+  }
   function resetInspection(){if(inspection?.kind.startsWith('drawer:'))room.setDrawer(null);magicClock?.hide();inspection=null;delete root.dataset.worldInspect;onInspect?.(null);}
   function syncDoorStill(){const still=excursion.setStill(quiet||reduced.matches);doorFade.update(0);root.dataset.roomDoorStill=String(still);doorPanel?.classList.toggle('space-cafe-door--still',still);}
   function start({animate=true,focus=false}={}){abandonDoorExcursion();returnInspection=null;resetInspection();if(workspace.dataset.surface!=='monitor')attachMonitor();syncMode('roam');const pending=travel(entry(),animate?850:0);if(focus)renderer.domElement.focus({preventScroll:true});return pending;}
@@ -206,7 +212,10 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       const close=family==='cat'?resident.view(camera.aspect):jiangnanArtworkView(camera.aspect);
       return jiangnanLook(close.position,close.target,close.fov);
     }
-    if(family==='coffee')return jiangnanLook([targets.coffee[0]-.35,targets.coffee[1]+.34,targets.coffee[2]+.93],targets.coffee,39);
+    if(family==='coffee'){
+      const [x,y,z]=targets.coffee;
+      return jiangnanLook([x-.09,y+.44,z+.88],[x+.02,y-(portrait?.058:0),z],portrait?43:38);
+    }
     if(family==='books')return jiangnanLook([portrait?-1.05:-1.48,1.15,-.6],targets[kind]||targets.books,kind==='books'?49:38);
     if(family==='drawer'){
       const [x,y]=targets[kind];
@@ -498,7 +507,17 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
   }
   function resize(){
     if(disposed||!renderer)return;const width=root.clientWidth||innerWidth,height=root.clientHeight||innerHeight;
+    const original=entry();
+    const atEntry=p=>p&&Object.keys(original).every(key=>Math.abs(p[key]-original[key])<1e-6);
     camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setPixelRatio(worldPixelRatio(width,height,devicePixelRatio,worldRenderBudget(renderer.getContext())));renderer.setSize(width,height);css.setSize(width,height);
+    // Recompose an untouched opening shot on rotation, including its stored
+    // return point. A visitor who already moved keeps their own viewpoint.
+    if(atEntry(returnPose))returnPose=entry();
+    for(const saved of [inspection,returnInspection,doorReturn,doorReturn?.inspection]){
+      if(atEntry(saved?.pose))saved.pose=entry();
+    }
+    if(atEntry(moving?.to))retargetTravel(entry());
+    else if(mode==='roam'&&!moving&&atEntry(pose))applyPose(entry());
     if(workspace?.dataset.surface==='desktop')Object.assign(workspace.style,{width:width+'px',height:height+'px'});
     else if(workspace?.dataset.surface==='computer'){applyPose(framedPose());screenBounds();}
     else if(mode==='excursion'&&excursion.phase!=='returning'){
@@ -615,7 +634,13 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       hover.advance(delta);renderPose(hover.view(pose));
     }
     if(clockReturn){const progress=Math.min(1,(stamp-clockReturn.at)/1400),eased=progress*progress*(3-2*progress);roomTime.travelTo(clockReturn.from+clockReturn.span*eased+(stamp-clockReturn.at)/1000*10,{persist:false});if(progress===1){roomTime.returnNow();clockReturn=null;}}
-    const day=roomTime.at();room.update(environmentTime,day);if(room.shadowRefresh?.())renderer.shadowMap.needsUpdate=true;exterior.update(environmentTime,{...day,still:quiet||reduced.matches,windowFocus:roomView()});roomLights.update(day);magicClock?.update(day);
+    const day=roomTime.at();
+    room.update(environmentTime,day);
+    const windowMoved=roomLights.update(day);
+    const windowKey=roomLights.moon;
+    if(room.shadowRefresh?.(windowKey?.castShadow?windowKey.shadow:null)||windowMoved)renderer.shadowMap.needsUpdate=true;
+    exterior.update(environmentTime,{...day,still:quiet||reduced.matches,windowFocus:roomView()});
+    magicClock?.update(day);
     if(standbyClock?.isConnected&&standbyClock.textContent!==day.label)standbyClock.textContent=day.label;
     root.dataset.roomTime=JSON.stringify({...day,rate:10});resident?.setRoutine(day.catRoutine);
     const windowButton=objectControls.querySelector('[data-room-object="window"]'),windowText=day.rain>.1?t('看看窗外的雨','Watch the rain'):t('看看窗外的风景','Look out the window');
@@ -623,7 +648,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     if(resident){resident.update(delta,{interactionSeconds:elapsed,breathingSeconds:elapsed,ambient:environmentActive,active:environmentActive&&(mode==='roam'||roomView()||inspection?.kind==='clock'),interactive:environmentActive&&mode==='inspect'&&resident.pending});publishResident();}
     if(frames%3===0){
       publishObjects();
-      if(environmentActive&&inspection&&detailFamily(inspection.kind)==='records'&&root.dataset.roomSound==='playing')updatePlayerMeter();
+      if(environmentActive&&mode==='inspect'&&inspection&&detailFamily(inspection.kind)==='records'&&root.dataset.roomSound==='playing')updatePlayerMeter();
     }
     const readyMaps=Number(root.dataset.worldPbrMaps)>=5||performance.now()-startTime>2200;
     // Asset callbacks and the existing material timer wake this pending frame.
@@ -709,7 +734,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     css=new CSS3DRenderer();css.domElement.className='space-world__css';css.domElement.style.pointerEvents='none';host.append(css.domElement);
     root.dataset.worldRenderer='jiangnan';root.dataset.worldTheme='jiangnan';root.dataset.worldTargets=JSON.stringify(targets);root.dataset.worldPbrMaps='0';root.dataset.worldTravel='false';
     pbr=createWorldMaterials({base:materialBase,renderer,resources,textures,isDisposed:()=>disposed,wake,root});
-    roomLights=createJiangnanRoomLights({THREE,scene});
+    roomLights=createJiangnanRoomLights({THREE,scene,resources,software});
     photos=JSON.parse(root.querySelector('[data-space-catalog]').textContent).photos||[];
     room=buildJiangnanRoom({scene,pbr,resources,textures,wake,photos,books,records,drawers,zh,shadowSize:budget.shadowSize,isDisposed:()=>disposed,buildDoor:buildJiangnanDoor,createLightRamp:createPracticalLightRamp,isStill:()=>quiet||reduced.matches});Object.assign(targets,room.targets);root.dataset.worldTargets=JSON.stringify(targets);publishObjects(true);
     magicClock=mountMagicClock({root,zh,getTime:()=>roomTime.at(),onGrab:()=>{clockReturn=null;roomTime.hold();syncRoomTime();},onTravel:travelRoomTime,onCommit:()=>{roomTime.commit();syncRoomTime();},onPresent:returnPresent,onClose:restoreInspection});
@@ -724,10 +749,20 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     const viewport=document.createElement('div');viewport.className='jiangnan-workspace__viewport';workspace.append(viewport);
     for(const node of [root.querySelector('[data-space-windows]'),root.querySelector('[data-space-snap]'),root.querySelector('.space-bottom'),root.querySelector('.space-menu')]){const anchor=document.createComment('jiangnan workspace return');node.before(anchor);anchors.push([node,anchor]);viewport.append(node);}
     computerExpand=document.createElement('button');computerExpand.type='button';computerExpand.className='jiangnan-computer-expand';computerExpand.dataset.computerDisplay='expanded';computerExpand.textContent=t('放大屏幕','Enlarge screen');root.append(computerExpand);
-    attachMonitor();const catalog=JSON.parse(root.querySelector('[data-cafe-catalog]').textContent);
+    attachMonitor();
+    // Phone Finder uses a tall single-window layout. Until the first visit,
+    // give the physical 16:10 display the same clock as the wall instead of
+    // squeezing that layout into the case. The live app nodes stay mounted.
+    if(root.dataset.worldScreenPreview==='live'){
+      standbyClock=document.createElement('time');
+      standbyClock.className='jiangnan-resting-clock';
+      standbyClock.textContent=roomTime.at().label;
+      workspace.append(standbyClock);
+    }
+    const catalog=JSON.parse(root.querySelector('[data-cafe-catalog]').textContent);
     firstFrame.then(painted=>{if(!painted||disposed)return;exterior.loadOptional();audio=mountRoomAudio({root,assets:{...catalog.night,ambience:catalog.night.rain||catalog.night.ambience},tracks:records,zh,defaultEnabled:true,independentAmbience:true,backgroundPlayback:true,initialQuiet:quiet,embedded:true,onStateChange:state=>{room.setAudioState?.(state);publishObjects();root.dispatchEvent(new CustomEvent('space:roomaudio',{detail:state}));wake();}});stopWeather=watchJiangnanWeather(roomTime,day=>{audio.setRainLevel(day.rain);root.dataset.roomTime=JSON.stringify({...day,rate:10});wake();});if(audio.credits)root.querySelector('[data-mac-panel="help"]')?.append(audio.credits);});
     listen(root,'click',event=>{const button=event.target.closest('[data-computer-display]');if(button)changeComputerView(button.dataset.computerDisplay);});
-    if(outsideButton)outsideButton.textContent=t('去窗边看看 ↗','Look out the window ↗');onCat?.('loading');
+    if(outsideButton)outsideButton.textContent=t('去窗边看看 ↗','Window view ↗');onCat?.('loading');
     listen(renderer.domElement,'pointerdown',event=>{
       if(drag||isBlocked()||!['roam','inspect'].includes(mode)||event.button!==0||event.isPrimary===false||touchPoints.size>1)return;
       picker.clear();renderer.domElement.removeAttribute('title');hover.hold();

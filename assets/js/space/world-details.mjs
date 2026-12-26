@@ -31,6 +31,20 @@ export function wrapBookText(text,measure,maxWidth){
   if(line)lines.push(line.trim());return lines;
 }
 
+// Look past the near book and coffee through the open doors. Both objects
+// remain reachable in portrait, without standing inside the chair or table.
+const tableFrame=(x,y,z,aimX,aimY)=>Object.freeze({
+  position:Object.freeze([x,y,z]),target:Object.freeze([aimX,aimY,1.4]),fov:54
+});
+export const TABLE_VIEWS=Object.freeze({
+  garden:tableFrame(-.31,1.52,3.04,-.22,1.09),
+  zen:tableFrame(-.47,1.52,3.05,-.275,1.068),
+  coast:tableFrame(-.43,1.51,3.01,-.181,1.09),
+  mountain:tableFrame(-.06,1.64,3.15,-.18,1.15),
+  lake:tableFrame(-.19,1.56,3.19,-.183,1.146),
+  rain:tableFrame(.21,1.42,3.01,-.17,1.06)
+});
+
 // One shared tabletop profile: x/z scale supplies the .50/.55 m radii, while
 // the 70 mm board and 3.5 mm vertical edge remain in world metres.
 export function tabletopProfile(){

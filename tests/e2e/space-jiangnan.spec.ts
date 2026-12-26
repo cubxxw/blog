@@ -139,6 +139,50 @@ test('walking and dragging change position and angle with different near/far par
   expect(Math.abs((await pose(page)).yaw-b.yaw)).toBeGreaterThan(.2);
 });
 
+test('the entry reframes on rotation until a visitor chooses their own angle',async({page})=>{
+  const portrait={width:390,height:844},landscape={width:844,height:390};
+  await page.setViewportSize(portrait);
+  await ready(page);
+  const initial=await pose(page);
+  await expect(page.locator('.jiangnan-resting-clock')).toBeVisible();
+  for(const name of ['computer','lamp','coffee']){
+    const p=await point(page,name);
+    expect(p.x).toBeGreaterThan(0);expect(p.x).toBeLessThan(portrait.width);
+    expect(p.y).toBeGreaterThan(0);expect(p.y).toBeLessThan(portrait.height);
+  }
+  await page.setViewportSize(landscape);
+  await expect.poll(async()=>(await pose(page)).x).not.toBe(initial.x);
+  await page.setViewportSize(portrait);
+  await expect.poll(()=>pose(page)).toEqual(initial);
+  await hit(page,'computer');
+  await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');
+  await expect(page.locator('.jiangnan-resting-clock')).toHaveCount(0);
+  await back(page);
+  await page.mouse.move(170,640);await page.mouse.down();await page.mouse.move(265,640,{steps:5});await page.mouse.up();
+  await expect.poll(async()=>(await pose(page)).yaw).not.toBe(initial.yaw);
+  const chosen=await pose(page);
+  await page.setViewportSize(landscape);
+  await afterPaint(page);
+  expect(await pose(page)).toEqual(chosen);
+});
+
+test('rotation during the return flight lands at the new opening view',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:390,height:844});
+  await ready(page);
+  const portrait=await pose(page);
+  await page.setViewportSize({width:844,height:390});
+  await expect.poll(async()=>(await pose(page)).x).not.toBe(portrait.x);
+  await page.locator('[data-room-object="coffee"]').evaluate((button:HTMLElement)=>button.click());
+  await expect(root(page)).toHaveAttribute('data-world-mode','inspect');
+  await expect(root(page)).toHaveAttribute('data-world-travel','false');
+  await page.keyboard.press('Escape');
+  await expect(root(page)).toHaveAttribute('data-world-travel','true');
+  await page.setViewportSize({width:390,height:844});
+  await expect(root(page)).toHaveAttribute('data-world-travel','false');
+  await expect.poll(()=>pose(page)).toEqual(portrait);
+});
+
 test('the physical Mac opens the same real desktop and returning retains the editor and selection',async({page})=>{
   await ready(page);await expect(page.locator('.jiangnan-workspace[data-surface="monitor"]')).toBeVisible();
   await hit(page,'computer');await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');

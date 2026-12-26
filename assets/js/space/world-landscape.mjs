@@ -17,11 +17,24 @@ export function ridgeGrid({x=0,z=0,width=190,depth=46,height=1,seed=1,columns=12
   for(let r=0;r<=rows;r++)for(let c=0;c<=columns;c++){const xx=x+(c/columns-.5)*width,zz=z+(r/rows-.5)*depth,i=r*(columns+1)+c;positions.set([xx,-.45+Math.max(0,ridgeHeight(xx,zz-z,seed)+.45)*Math.sin(r/rows*Math.PI)**1.2*height,zz],i*3);uv.set([xx/8,zz/8],i*2);if(c<columns&&r<rows){const a=i,b=i+1,d=i+columns+1,e=d+1;indices.push(a,d,b,b,d,e);}}
   return {positions,uv,indices:new Uint32Array(indices),triangles:columns*rows*2};
 }
-export function distantRidgePlan(theme,row,index){const low=Math.min(...row.map(r=>r.x-r.width/2)),high=Math.max(...row.map(r=>r.x+r.width/2));return {x:(low+high)/2,z:-(theme==='mountain'?115:theme==='lake'?105:100)-index*32,width:high-low+index*12,depth:60,height:Math.min(.8,row.reduce((sum,r)=>sum+r.height,0)/row.length/36),seed:17+index*19};}
+export function distantRidgePlan(theme,row,index){
+  const low=Math.min(...row.map(r=>r.x-r.width/2)),high=Math.max(...row.map(r=>r.x+r.width/2));
+  const mean=row.reduce((sum,r)=>sum+r.height,0)/row.length;
+  const depthScale=theme==='mountain'||theme==='lake' ? (index===0 ? .91 : 1.42) : 1;
+  return {x:(low+high)/2,z:-(theme==='mountain'?115:theme==='lake'?105:100)-index*32,
+    width:high-low+index*12,depth:60,height:Math.min(.8,mean/36)*depthScale,seed:17+index*19};
+}
 export function shoreZ(x,theme='lake'){return (theme==='coast'?-18:-18.8)+Math.sin(x*.17+.8)*2.2+Math.sin(x*.049-1.2)*3.1+field(x*.22,0,34)*.7;}
 export function shoreGridZ(x,row,rows,theme){const edge=shoreZ(x,theme),boundary=Math.round(rows*.55);return row<=boundary?-100+(edge+100)*(row/boundary):edge+(6-edge)*Math.pow((row-boundary)/(rows-boundary),1.65);}
 function shoreSlope(x){const u=x*.22,i=Math.floor(u),t=u-i;return Math.cos(x*.17+.8)*2.2*.17+Math.cos(x*.049-1.2)*3.1*.049+(hash(i+1,0,34)-hash(i,0,34))*2*6*t*(1-t)*.22*.7;}
+// Keep a full tessellation cell of clearance outside the deck. Triangles at
+// the edge can otherwise bring distant raised ground through the boards.
+export const DECK_TOP=-.066;
 export function groundLevel(x,z,theme='zen'){
+  const terrain=terrainHeight(x,z,theme);
+  return Math.abs(x)<=8.5&&z>=-13&&z<=-3 ? Math.min(terrain,DECK_TOP-.02) : terrain;
+}
+function terrainHeight(x,z,theme){
   if(theme==='lake'||theme==='coast'){const distance=z-shoreZ(x,theme),inland=smooth((distance-7)/7)*smooth((-z-10)/5);return -.18+smooth(distance/5)*.08-smooth(-distance/6)*1.6+inland*(field(x*.09,z*.09,41)*.23+field(x*.22,z*.22,18)*.05);}
   const away=smooth((Math.abs(x+.4)-.9)/1.8)*smooth((-z-10)/5),hummock=field(x*.075,z*.075,38)*.36+field(x*.18,z*.18,29)*.08;const soil=-.1+smooth((-z-10)/6)*(field(x*.19,z*.19,51)*.11+field(x*.65,z*.65,13)*.025-.035)+(theme==='rain'?0:away*hummock);
   if(theme==='zen'||theme==='garden'){const basin=Math.hypot((x-3.6)/2.4,(z+13.5)/1.95);return soil-.18*(1-smooth((basin-.75)/.4));}return soil;

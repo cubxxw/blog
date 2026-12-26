@@ -5,7 +5,7 @@ import { buildJiangnanFloor } from './jiangnan-floor.mjs';
 import { createCatSupport, createCushionSampler } from './jiangnan-cat-grounding.mjs';
 import { createTimberFinish } from './jiangnan-timber-finish.mjs';
 import { createTimberSampler } from './jiangnan-timber-sampling.mjs';
-import { createTablePool, JIANGNAN_TABLE_LIGHT } from './jiangnan-lighting.mjs';
+import { createTablePool, groundFurnishings, JIANGNAN_TABLE_LIGHT } from './jiangnan-lighting.mjs';
 import { JIANGNAN_ARTWORK } from './jiangnan-artwork.mjs';
 import { JIANGNAN_WINDOW, JIANGNAN_DESK, JIANGNAN_WORK_CHAIR, JIANGNAN_READING_CHAIR, JIANGNAN_CAT_BED, JIANGNAN_WORKSTATION, JIANGNAN_PHOTO_WALL } from './jiangnan-layout.mjs';
 
@@ -300,6 +300,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   });
   const rug = material('#c1b89d', 1, { map: rugMap, bumpMap: rugMap, bumpScale: .001 });
   const rugBody=box(-.05, .014, .42, 4.55, .018, 2.50, rug, group, .006);rugBody.castShadow=false;
+  groundFurnishings({ THREE, canvasTexture, floor:planks, rug:rugBody, bed:JIANGNAN_CAT_BED, chair:JIANGNAN_WORK_CHAIR });
   // Fine cotton leaves the actual hem, bends down over its edge and settles
   // on the boards. Instances keep the dense, uneven ends to one draw call.
   const fringeCotton=material('#827b67',1);
@@ -353,7 +354,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     const tray=makeGroup(action,1.54,y,-1.54,desk,action);
     targets[action]=[1.54,y,-1.52];
     trays.push(tray);
-    grainAlong(box(0,0,0,.466,.171,.028,chairTimber,tray,.003),'x',.466,.171,row*.027);
+    grainAlong(box(0,0,0,.466,.191,.028,chairTimber,tray,.003),'x',.466,.191,row*.027);
     box(0,-.074,-.324,.439,.014,.62,joineryTimber,tray,.002);
     box(0,-.01,-.628,.44,.138,.012,joineryTimber,tray,.002);
     for(const x of [-.215,.215])box(x,-.01,-.32,.012,.138,.614,joineryTimber,tray,.002);
@@ -366,7 +367,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
       c.font='bold 42px Georgia, serif';c.fillText(collection.title,w/2,57,w-24);
     });
     box(0,-.024,.016,.144,.036,.006,brass,tray,.002);
-    mesh(geometry('drawer-label',()=>new THREE.PlaneGeometry(.134,.030)),material('#fff',.9,{map:plaque}),0,-.024,.0195,tray);
+    mesh(geometry('drawer-label',()=>new THREE.PlaneGeometry(.134,.030)),material('#fff',.9,{map:plaque,emissiveMap:plaque,emissive:'#fff2d5',emissiveIntensity:.10}),0,-.024,.0195,tray);
     collection.items.forEach((item,i)=>{
       const wide=collection.app==='reader',x=wide?0:(i%2?1:-1)*.101,z=-.303+(wide?i:Math.floor(i/2))*.165;
       const id='paper:'+collection.app+':'+i;
@@ -411,7 +412,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     for(const tray of trays){
       const target=tray.name===openDrawer?-1.001:-1.54;
       const remaining=target-tray.position.z;
-      if(remaining)shadowDirty=true;
+      if(remaining)geometryDirty=true;
       tray.position.z+=isStill()||Math.abs(remaining)<.0001?remaining:remaining*(1-Math.exp(-8*dt));
     }
   }
@@ -438,7 +439,11 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   }
   for (let i = 0; i < 11; i++) {const weave = ring(0, -.16 + i * .032, 0, .182 + i * .002, .0022, basketMat, basket); weave.rotation.x = Math.PI / 2; basketWeave.push(weave);}
   batch(basketWeave);
-  for (let i = 0; i < 3; i++) { const page = box(-.07 + i * .054, .20 + i * .01, 0, .10, .10, .006, paper, basket, .001); page.rotation.set(.35, .15, -.2 + i * .25); }
+  // Folded proofs lean against the inside of the basket, resting on its base.
+  for (let i = 0; i < 3; i++) {
+    const sheet = box(-.052 + i * .062, .032, .042, .126, .414, .004, paper, basket, .001);
+    sheet.rotation.set(.42, -.14 + i * .16, -.24 + i * .22);
+  }
 
   const closeChairFoot=(object,center,radius,supportY)=>{
     const g=object.geometry,p=g.attributes.position;
@@ -568,6 +573,18 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   deskChair.userData.action='seat';targets.seat=[JIANGNAN_WORK_CHAIR.x,JIANGNAN_WORK_CHAIR.seatY+.004,JIANGNAN_WORK_CHAIR.z];
   const catBed=makeGroup('walnut-cat-nest',JIANGNAN_CAT_BED.x,0,JIANGNAN_CAT_BED.z,group,'cat-bed');
   const bedLinen=material('#eadbc0',.98,{map:linenMap,bumpMap:linenMap,bumpScale:.0012});
+  // Follow the resident across the curved linen. The floor and rug have
+  // their own contact planes below this cushion and cannot darken its top.
+  const catPosition = {value:new THREE.Vector2(10, 10)};
+  bedLinen.onBeforeCompile = shader => {
+    shader.uniforms.catPosition = catPosition;
+    shader.vertexShader = 'varying vec2 bedXZ;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nbedXZ=(modelMatrix*vec4(transformed,1.)).xz;');
+    shader.fragmentShader = 'varying vec2 bedXZ; uniform vec2 catPosition;\n' +
+      shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 local=(bedXZ-catPosition)/vec2(.215,.133);
+      diffuseColor.rgb*=1.-.88*exp(-dot(local,local));`);
+  };
   const bedWool=material('#bba180',1,{map:linenMap,bumpMap:linenMap,bumpScale:.002});
   const trayGeometry=geometry('cat-nest-carved-tray',()=>{
     const g=new THREE.LatheGeometry([[0,.008],[.91,.008],[1,.035],[1,.15],[.96,.164],[.925,.14],[.915,.056],[0,.056]].map(([r,y])=>new THREE.Vector2(r,y)),72);
@@ -675,7 +692,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   targets.lamp=[...JIANGNAN_WORKSTATION.lampTarget];
   lathe([[0,-.002],[.102,-.002],[.107,.006],[.103,.028],[.075,.040],[.026,.046],[.018,.074],[.018,.31],[.026,.329]],brass,0,0,0,lamp).name='lamp-foot-support';
   ring(0, .014, 0, .104, .002, agedBrass, lamp).rotation.x = Math.PI / 2;
-  const shadeMat = material('#f0d6ac', .48, { emissive: '#ffc880', emissiveIntensity: .47, side: THREE.DoubleSide });
+  const shadeMat = material('#ecd8b4', .52, { emissive: '#ffbc69', emissiveIntensity: 1.2, side: THREE.DoubleSide });
   const shade = lathe([[.029, .447], [.078, .445], [.125, .429], [.161, .401], [.184, .361], [.190, .328], [.185, .314], [.168, .310], [.165, .324], [.159, .350], [.137, .381], [.105, .401], [.056, .416], [.029, .416]], shadeMat, 0, 0, 0, lamp, 64);
   shade.castShadow = false;
   ring(0, .314, 0, .182, .003, ivory, lamp).rotation.x = Math.PI / 2;
@@ -684,7 +701,29 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   const taskLight = new THREE.PointLight('#ffd29a', JIANGNAN_TABLE_LIGHT.diffuse, 3.1, 2);
   taskLight.name = 'table-opal-diffuse'; taskLight.position.set(0, .313, 0); lamp.add(taskLight);
   const lampPool = createTablePool({ THREE, lamp, resources, shadowSize });
-  tube([[0, .02, .08], [-.10, .02, .24], [-.15, .014, .44], [-.16, -.26, .47]], .003, black, lamp, 18);
+  const opalHalo = canvasTexture(128, 128, c => {
+    const gradient = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gradient.addColorStop(0, '#fff');
+    gradient.addColorStop(.30, '#ffffff85');
+    gradient.addColorStop(.58, '#ffffff23');
+    gradient.addColorStop(1, '#ffffff00');
+    c.fillStyle = gradient;
+    c.fillRect(0, 0, 128, 128);
+  });
+  const halo = new THREE.Sprite(keep(new THREE.SpriteMaterial({
+    map: opalHalo, color: '#ffb05a', transparent:true, blending:THREE.AdditiveBlending,
+    opacity:shadeMat.emissiveIntensity*.34, depthWrite:false, toneMapped:false
+  })));
+  halo.position.set(0, .36, 0);
+  halo.scale.set(1.32, .97, 1);
+  halo.raycast = () => {};
+  halo.name = 'opal-lamp-halo';
+  lamp.add(halo);
+  // Thread the cord behind the desktop to the outlet under the sill.
+  tube([[0,.016,-.09],[.018,.004,-.15],[.041,.002,-.212],[.045,-.018,-.243],
+    [.03,-.23,-.28],[.042,-.426,-.346],[.064,-.44,-.447]],.003,black,lamp,32).name='lamp-cord';
+  box(.064,-.44,-.474,.078,.084,.017,ivory,lamp,.006);
+  box(.064,-.44,-.454,.035,.029,.036,black,lamp,.005).name='lamp-plug';
 
   // A full-height, fine timber lattice turns the former paper-window bay
   // into a domestic memory board. The plaster stays solid behind it.
@@ -706,9 +745,9 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   const photoEmitter=material('#e3cfaa',.5,{emissive:'#ffe1ad',emissiveIntensity:.62});
   const photoDiffuser=box(0,-.037,.182,.572,.006,.029,photoEmitter,photoLamp,.001);
   photoDiffuser.name='photo-light-diffuser';photoDiffuser.castShadow=false;
-  const photoLight=new THREE.DirectionalLight('#ffe2b8',1.35);
+  const photoLight=new THREE.SpotLight('#ffdb9c',3.3,2.5,1.02,.73,.4);
   photoLight.name='photo-gallery-wash';photoLight.position.set(0,-.035,.20);
-  photoLight.target.position.set(0,-.80,-.62);photoLamp.add(photoLight,photoLight.target);
+  photoLight.target.position.set(0,-.89,-.34);photoLamp.add(photoLight,photoLight.target);
   const printPaper=material('#e8dfce',.97),printFrames=[walnut,ash,material('#a89679',.94)],photoImages=new Map();
   function fitPrint(view,texture){
     const ratio=texture.image.width/texture.image.height,inset=view.small?.025:.095,maxW=view.mount?.imageWidth??view.width-inset,maxH=view.mount?.imageHeight??view.height-inset;
@@ -769,16 +808,53 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   const coffee=makeGroup('hand-thrown-coffee-cup',...JIANGNAN_WORKSTATION.coffee,group,'coffee');
   const cupProfile = [[.032, -.074], [.050, -.070], [.057, -.053], [.064, .048], [.064, .062], [.061, .067], [.057, .062], [.056, .046], [.050, -.045], [.034, -.053]];
   lathe(cupProfile, ceramic, 0, 0, 0, coffee);
-  const handle = ring(.067, .003, 0, .036, .009, ceramic, coffee, Math.PI * 1.64); handle.rotation.set(0, 0, -.82); handle.scale.x = .75;
+  const handle = tube([[.058,.034,0],[.088,.042,0],[.104,.029,0],[.102,.004,0],[.086,-.019,0],[.055,-.031,0]],.008,ceramic,coffee,32,14);
+  handle.name = 'coffee-loop-handle';
+  ring(0, .063, 0, .061, .002, material('#8a6244',.43),coffee).rotation.x = Math.PI/2;
   cylinder(0, .043, 0, .055, .003, material('#392b1d', .25), coffee, .055, 48);
   const crema = ring(-.009, .046, -.004, .030, .0017, material('#b69b69', .47), coffee, Math.PI * 1.7); crema.rotation.x = Math.PI / 2;
-  cylinder(0,-.076,0,.094,.011,ceramic,coffee,.098).name='coffee-saucer';
+  cylinder(0,-.077,0,.094,.014,ceramic,coffee,.098).name='coffee-saucer';
   ring(0, -.069, 0, .075, .0025, ceramic, coffee).rotation.x = Math.PI / 2;
-  tube([[.07, -.066, .058], [.12, -.065, .053], [.145, -.064, .05]], .003, brass, coffee, 10);
-  const spoon = sphere(.15, -.063, .05, .012, brass, coffee); spoon.scale.set(.7, .16, 1.45);
-  const steamMaterial = basic('#c3c4b2', { transparent: true, opacity: .13, depthWrite: false });
-  const steam = makeGroup('coffee-steam', 0, .07, 0, coffee);
-  for (let i = 0; i < 3; i++) tube([[i * .014 - .015, 0, 0], [i * .014 - .018, .04, .006], [i * .014 - .008, .09, -.003], [i * .014 - .012, .14, .004]], .0015, steamMaterial, steam, 18).castShadow = false;
+  tube([[.064,-.066,.058],[.078,-.067,.057],[.116,-.077,.053],[.14,-.081,.05]],.003,brass,coffee,16);
+  const spoon = sphere(.153,-.082,.049,.012,brass,coffee);
+  spoon.name='coffee-spoon'; spoon.scale.set(1.5,.16,.93);
+  contact(0,-.0836,0,.27,.26,coffee);
+  contact(.153,-.0836,.049,.054,.038,coffee);
+  // Vapour rises in a narrow column and diffuses above the rim. Only the two
+  // small, depth-tested quads use this shader. No screen-space filter.
+  const steamPhase = { value:0 };
+  const steamMaterial = keep(new THREE.ShaderMaterial({
+    uniforms:{ phase:steamPhase }, transparent:true, depthWrite:false,
+    vertexShader:`varying vec2 vUv;
+      void main(){
+        vUv=uv;
+        vec4 center=modelViewMatrix*vec4(0.,0.,0.,1.);
+        center.xy+=vec2(position.x*length(modelMatrix[0].xyz),uv.y*length(modelMatrix[1].xyz));
+        gl_Position=projectionMatrix*center;
+      }`,
+    fragmentShader:`varying vec2 vUv; uniform float phase;
+      float wisp(float seed){
+        float y=vUv.y, t=y*7.-phase*1.35+seed;
+        float bend=sin(t+sin(1.7*t)*.38)*(.04+.09*y)+.08*sin(seed+y*4.);
+        float d=(vUv.x-.5-bend)/(.043+.12*y);
+        return exp(-d*d)*(.72+.28*sin(t*1.83+seed));
+      }
+      void main(){
+        float alpha=(wisp(0.)+wisp(2.5)+wisp(4.8))*.16;
+        alpha*=smoothstep(0.,.1,vUv.y)*(1.-smoothstep(.14,1.,vUv.y));
+        gl_FragColor=vec4(.98,.91,.79,alpha);
+        #include <colorspace_fragment>
+      }`
+  }));
+  function steamAt(parent,name,x,y,z,width,height) {
+    const vapour=mesh(geometry('steam',()=>new THREE.PlaneGeometry(1,1)),steamMaterial,x,y,z,parent);
+    vapour.scale.set(width,height,1);
+    vapour.name=name;
+    vapour.castShadow=vapour.receiveShadow=false;
+    vapour.raycast=()=>{};
+    return vapour;
+  }
+  steamAt(coffee,'coffee-steam',0,.05,0,.19,.24);
 
   // A low sideboard keeps the whole counter within reach. The open library
   // bay has a recessed back, shelf pins and framed door joinery beside it.
@@ -834,19 +910,45 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     cabinet.add(light, light.target); shelfLights.push(light);
   }
   const palette = ['#77694e', '#52645b', '#a4946e', '#736f5e', '#5b6654', '#90795e', '#4d5957', '#a28765', '#7a765f', '#3e5652'];
+  const spineDimensions = i => ({ h:.29 + (i * 7 % 5) * .018, t:.064 + i % 3 * .013 });
   const bookAtlas = canvasTexture(1024, 1024, (c) => {
     for (let i = 0; i < 10; i++) {
       const x = i * 100; c.fillStyle = palette[i]; c.fillRect(x, 0, 100, 1024);
       c.fillStyle = '#c2b394'; c.fillRect(x + 10, 59, 80, 4); c.fillRect(x + 10, 946, 80, 3);
-      const title = String(books[i]?.title || ''), chars = [...title].slice(0, 16);
-      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ece3cb'; c.font = '34px Georgia, serif';
-      chars.forEach((char, j) => c.fillText(char, x + 50, 135 + j * 43));
-      c.font = '18px Georgia, serif'; c.fillStyle = '#d6cdb4'; c.fillText(String(i + 1).padStart(2, '0'), x + 50, 886);
+      // Compensate for the different thickness of each binding so glyphs
+      // land square on the actual book, not on the 100 x 1024 texture strip.
+      const title = String(books[i]?.title || ''), {h,t} = spineDimensions(i);
+      const stretch = 1024*t/(100*h), length = 714/stretch;
+      c.save(); c.translate(x+50,0); c.scale(1,stretch);
+      c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#fff2d3';
+      if (zh) {
+        const chars = [...title], step = Math.min(51,length/Math.max(chars.length,1));
+        c.font = '500 '+Math.floor(step*.82)+'px "Songti SC",serif';
+        chars.forEach((char,j)=>c.fillText(char,0,112/stretch+(j+.5)*step));
+      } else {
+        c.save(); c.translate(0,112/stretch); c.rotate(Math.PI/2);
+        c.textAlign='left'; c.font='bold 35px Georgia,serif';
+        const words=title.split(' '), lines=[title];
+        if (c.measureText(title).width>length && words.length>1) {
+          c.font='bold 28px Georgia,serif';
+          let best=Infinity;
+          for (let i=1;i<words.length;i++) {
+            const a=words.slice(0,i).join(' '), b=words.slice(i).join(' ');
+            const width=Math.max(c.measureText(a).width,c.measureText(b).width);
+            if (width<best) { best=width; lines[0]=a; lines[1]=b; }
+          }
+        }
+        lines.forEach((line,j)=>c.fillText(line,0,(j-(lines.length-1)/2)*34,length));
+        c.restore();
+      }
+      c.font='18px Georgia,serif'; c.fillStyle='#d6cdb4';
+      c.fillText(String(i+1).padStart(2,'0'),0,886/stretch);
+      c.restore();
     }
   });
-  const spineMaterial = material('#e5dfcc', .93, { map: bookAtlas });
+  const spineMaterial = material('#e5dfcc', .93, { map: bookAtlas, emissiveMap:bookAtlas, emissive:'#ffe8bf', emissiveIntensity:.16 });
   for (let i = 0; i < 10; i++) {
-    const h = .29 + (i * 7 % 5) * .018, t = .064 + i % 3 * .013, z = -1.16 + i * .105;
+    const {h,t} = spineDimensions(i), z = -1.16 + i * .105;
     const action = books[i]?.id ? 'book:' + books[i].id : 'books';
     const book = makeGroup('travel-book-' + (i + 1), -2.725, .506 + h / 2, z, cabinet, action);
     if (books[i]?.id) targets[action] = [-2.568, .506 + h / 2, z];
@@ -968,9 +1070,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   cylinder(.282,.118,0,.0195,.0015,material('#4b2e1c',.37),espresso,.0195,28);
   tube([[.260,.174,0],[.260,.150,0],[.282,.140,0],[.282,.134,0]], .0035, stainless, espresso, 8);
   const brewStream = cylinder(.282,.126,0,.0015,.023,material('#533820',.44),espresso,.0013,8);brewStream.name = 'espresso-brew-stream';brewStream.visible = false;
-  const brewSteam = makeGroup('espresso-cup-steam', .282, .126, 0, espresso);
-  const brewSteamMaterial = basic('#d3cab6', {transparent:true, opacity:.15, depthWrite:false});
-  for (let i = 0; i < 2; i++) tube([[i * .01, 0, 0], [-.009 + i * .013, .035, .002], [.006 + i * .006, .079, -.005]], .0015, brewSteamMaterial, brewSteam, 12).castShadow = false;
+  const brewSteam = steamAt(espresso,'espresso-cup-steam',.282,.126,0,.073,.10);
   brewSteam.visible = false;
   // The separate grinder has a clear hopper, beans and a short dosing chute.
   const grinder = makeGroup('ribbed-coffee-grinder', -2.84, .967, -1.66, cabinet, 'espresso');
@@ -1108,7 +1208,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     c.fillStyle = '#423827'; c.font = '43px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI * 2; c.fillText(String(i), w / 2 + Math.sin(a) * 179, h / 2 - Math.cos(a) * 179); }
   });
-  const clockDial = mesh(geometry('pendulum-clock-dial', () => new THREE.CircleGeometry(.133, 64)), material('#ffffff', .86, {map:dialMap}), 0, .172, .081, clock);
+  const clockDial = mesh(geometry('pendulum-clock-dial', () => new THREE.CircleGeometry(.133, 64)), material('#ffffff', .86, {map:dialMap,emissiveMap:dialMap,emissive:'#ffe8be',emissiveIntensity:.11}), 0, .172, .081, clock);
   clockDial.castShadow = false;
   clockBrass.push(ring(0, .172, .083, .137, .004, agedBrass, clock));
   const clockEpoch = Date.now(), clockAtLoad = new Date(clockEpoch);
@@ -1206,10 +1306,12 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
       c.fillStyle = i % 5 ? '#4b493526' : '#e2d5b74a'; c.beginPath(); c.arc(x, y, i % 7 ? .48 : 1.15, 0, Math.PI * 2); c.fill();
     }
   });
-  const stoneware = material('#c8bfa6', .74, { map: glazeMap, bumpMap: glazeMap, bumpScale: .00065 });
+  const stoneware = material('#46696a', .76, { map: glazeMap, bumpMap: glazeMap, bumpScale: .00065 });
   const branches=makeGroup('wild-olive-in-stoneware',...JIANGNAN_WORKSTATION.vase,group,'vase');
   targets.vase=[...JIANGNAN_WORKSTATION.vaseTarget];
-  lathe([[.055, 0], [.076, .014], [.105, .064], [.108, .120], [.086, .181], [.044, .211], [.042, .235], [.048, .241], [.040, .245], [.034, .237], [.035, .218], [.066, .188]], stoneware, 0, 0, 0, branches, 48);
+  contact(0,-.0016,0,.275,.25,branches);
+  const shoulder = new THREE.SplineCurve([[.055,-.002],[.076,.014],[.105,.064],[.108,.120],[.086,.176],[.049,.212],[.042,.235]].map(p=>new THREE.Vector2(...p)));
+  lathe([...shoulder.getPoints(30).map(p=>p.toArray()),[.048,.241],[.040,.245],[.034,.237],[.035,.218],[.066,.188]], stoneware, 0, 0, 0, branches, 56);
   const branchWood = material('#65533a', .96);
   const branchPaths = [
     [[0, .18, 0], [-.040, .37, -.008], [-.115, .54, .005], [-.237, .658, .012]],
@@ -1286,10 +1388,11 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     shelfLights.forEach((light, index) => lightRamp.seed('shelf:' + index, light.intensity));
     shelfBulbs.forEach((emitter, index) => lightRamp.seed('emitter:' + index, emitter.emissiveIntensity));
   }
-  let shadowDirty = false;
+  let shadowDirty = false, geometryDirty = false;
   let lightClock;
   const catSupport=createCatSupport({THREE,floor:planks,rug:rugBody}),floorSample=catSupport.sample;
   const cushionSample=createCushionSampler(THREE,catCushion);
+  catSupport.contact=(x,z)=>catPosition.value.set(x,z);
   catSupport.sample=(x,z)=>Math.max(floorSample(x,z),cushionSample(x,z));
   const writePracticals = ({ table, pool, shade, photo, photoGlow, shelves, emitters }) => {
     if (taskLight.intensity !== table || lampPool.intensity !== pool ||
@@ -1298,6 +1401,8 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     lampPool.intensity = pool;
     lampPool.visible = pool > 0;
     shadeMat.emissiveIntensity = shade;
+    halo.material.opacity = shade * .34;
+    halo.visible = shade > 0;
     photoLight.intensity = photo;
     photoEmitter.emissiveIntensity = photoGlow;
     shelfLights.forEach((light, index) => { light.intensity = shelves[index]; });
@@ -1311,8 +1416,8 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     writePracticals({
       table: ramp('table', state.lamp ? JIANGNAN_TABLE_LIGHT.diffuse : 0),
       pool: ramp('pool', state.lamp ? JIANGNAN_TABLE_LIGHT.pool : 0),
-      shade: ramp('shade', state.lamp ? .47 : 0),
-      photo: ramp('photo', state['photo-light'] ? 1.35 : 0),
+      shade: ramp('shade', state.lamp ? 1.2 : 0),
+      photo: ramp('photo', state['photo-light'] ? 3.3 : 0),
       photoGlow: ramp('photo-emitter', state['photo-light'] ? .62 : 0),
       shelves: shelfLights.map((light, index) => ramp('shelf:' + index, state['shelf-light'] ? light.userData.baseIntensity : 0)),
       emitters: shelfBulbs.map((emitter, index) => ramp('emitter:' + index, state['shelf-light'] ? shelfEmitterLevels[index] : 0))
@@ -1328,14 +1433,16 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     setDrawer(action){openDrawer=action;wake();},
     door,
     screen: { position: [...JIANGNAN_TARGETS.computer], width: .80, height: .50 },
-    // While a practical is gliding or the leaf is still swinging, the one
-    // shadow pass keeps up; once settled it stays untouched.
-    shadowRefresh() {
+    // Refresh the local light while a practical or the door is moving.
+    shadowRefresh(windowShadow) {
       const dirty = shadowDirty || Boolean(lightRamp?.pending);
       shadowDirty = false;
       // Consume the leaf's dirty latch even when another practical is dirty.
       const doorDirty = door?.shadowRefresh?.() ?? Boolean(door?.moving);
-      return dirty || doorDirty;
+      const moved = geometryDirty || doorDirty;
+      geometryDirty = false;
+      if (moved && windowShadow) windowShadow.needsUpdate = true;
+      return dirty || moved;
     },
     toggleObject(kind) {
       const state = objects.toggle(kind);
@@ -1376,10 +1483,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
       const state = objects.snapshot();
       rotor.rotation.z = -state.fanPhase;
       head.rotation.y = -.22 + Math.sin(state.fanPhase * .017) * .11;
-      steam.rotation.y = Math.sin(state.steamPhase * .32) * .12;
-      steam.scale.y = .90 + Math.sin(state.steamPhase * .65) * .10;
-      brewSteam.rotation.y = Math.sin(state.steamPhase * .67) * .23;
-      brewSteam.scale.y = .9 + Math.sin(state.steamPhase * 2.6) * .12;
+      steamPhase.value = state.steamPhase;
       brewStream.visible = state.espresso; brewSteam.visible = state.espresso;
       pendulum.rotation.z = state.pendulumAngle;
       if(day){roomClockSeconds=day.seconds;setClockHands(0);}else setClockHands(state.steamPhase);

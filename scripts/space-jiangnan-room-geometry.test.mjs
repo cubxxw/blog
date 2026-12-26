@@ -68,12 +68,33 @@ test('each handle pulls its own tray forward, exposing a pickable paper, then cl
     const tray=room.group.getObjectByName(handle);
     const closed=tray.position.z;
     room.setDrawer(handle);room.update(time+=.08);
+    const keyShadow={needsUpdate:false};
+    assert.equal(room.shadowRefresh(keyShadow),true);
+    assert.equal(keyShadow.needsUpdate,true);
     assert.ok(tray.position.z>closed&&tray.position.z<closed+.5);
     room.update(time+=2);room.group.updateMatrixWorld(true);
     assert.ok(tray.position.z>closed+.5);
     assert.equal(action(rayHit([1.62,target[1]+.72,-.76],room.targets[paper]).object),paper);
     room.setDrawer(null);room.update(time+=2);room.group.updateMatrixWorld(true);
     assert.ok(Math.abs(closed-tray.position.z)<.00001);
+  }
+});
+
+test('rug and floor share contact shading in room coordinates without replacing their own UVs',()=>{
+  const surfaces=[];
+  room.group.traverse(object=>{if(object.material?.aoMap)surfaces.push(object);});
+  assert.equal(surfaces.length,2);
+  assert.equal(surfaces[0].material.aoMap,surfaces[1].material.aoMap);
+  assert.equal(surfaces[0].material.aoMap.channel,1);
+  for(const surface of surfaces){
+    const {uv,uv1,position}=surface.geometry.attributes;
+    assert.ok(uv&&uv1&&uv!==uv1);
+    assert.equal(position.count,uv1.count);
+    for(let i=0;i<position.count;i+=67){
+      const p=new THREE.Vector3().fromBufferAttribute(position,i).applyMatrix4(surface.matrix);
+      assert.ok(Math.abs((uv1.getX(i)-.5)*6.6-p.x)<.00001);
+      assert.ok(Math.abs((.5-uv1.getY(i))*4.9-.3-p.z)<.00001);
+    }
   }
 });
 
@@ -100,10 +121,18 @@ test('the centred desk physically supports the complete workstation at its lower
     assert.ok(hit, key+' has no desk beneath it');assert.ok(Math.abs(hit.point.y-.76)<.001);
   }
   for(const name of ['mac-foot-support','coffee-saucer','lamp-foot-support','handscooped-elm-seat'])assert.ok(room.group.getObjectByName(name),name);
-  for(const name of ['mac-foot-support','coffee-saucer','lamp-foot-support']) {
+  for(const name of ['mac-foot-support','coffee-saucer','coffee-spoon','lamp-foot-support']) {
     const base=new THREE.Box3().setFromObject(room.group.getObjectByName(name));
     assert.ok(base.min.y>=.757&&base.min.y<=.767,name+' must rest on the desk');
   }
+});
+
+test('the lamp cord passes behind the desk and terminates inside its plug',()=>{
+  const cord=room.group.getObjectByName('lamp-cord');
+  const end=cord.geometry.parameters.path.getPoint(1).applyMatrix4(cord.matrixWorld);
+  assert.ok(end.z<JIANGNAN_DESK.backZ);
+  const plug=room.group.getObjectByName('lamp-plug');
+  assert.ok(new THREE.Box3().setFromObject(plug).containsPoint(end));
 });
 
 test('a front-sided seat catches the near outer rim, and its entry target hits physical chair wood',()=>{
@@ -385,8 +414,12 @@ test('the table lamp owns the single local shadow and turns off its complete lig
   assert.ok(hit&&action(hit.object)!=='lamp'&&hit.distance>.3&&hit.point.y>=.759&&hit.point.y<.80,
     `downward beam obstruction: ${JSON.stringify({name:hit?.object.name,action:action(hit?.object),point:hit?.point.toArray()})}`);
   const lit=room.snapshotObjects();
+  const halo=room.group.getObjectByName('opal-lamp-halo');
+  assert.ok(halo.visible&&halo.material.opacity>0&&halo.material.depthTest);
   try {
     room.toggleObject('lamp');
+    assert.equal(halo.visible,false);
+    assert.equal(halo.material.opacity,0);
     const dark=room.snapshotObjects();
     assert.equal(light.intensity,0);assert.equal(light.visible,false);
     assert.equal(dark.tablePool,0);assert.equal(dark.tablePoolVisible,false);
