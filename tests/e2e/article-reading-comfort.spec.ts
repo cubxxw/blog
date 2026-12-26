@@ -100,3 +100,89 @@ test('a slow Chinese font cannot displace an established reading position', asyn
     await page.unrouteAll({ behavior: 'wait' });
   }
 });
+
+// Regression: WebKit's "pretty" line breaking balances entire CJK paragraphs,
+// leaving conspicuously uneven margins. This fixture uses the real article
+// stylesheet and separates long prose from intentionally balanced headings.
+test('Chinese prose fills its reading measure without balancing every line', async ({ page }) => {
+  const annual = '/zh/growth/posts/2026-annual-review/';
+  await page.goto(annual, { waitUntil: 'domcontentloaded' });
+
+  // Keep the user's failing paragraphs as stable test data instead of making
+  // the assertion depend on their future copy edits in the published article.
+  await page.locator('.post-content').evaluate(el => {
+    const text = '六月回国之后，我仍然会迷茫。我会寻找一个更好的职业方向、产品方向，或者寻找一个更能解释自己的框架。一件事情总是可以先研究得更透彻，再做决定。五月的经历却给了我一个相反的提醒：不行动，选择的代价就永远只是抽象推演。';
+    const paragraph = document.createElement('p');
+    paragraph.dataset.wrapRegression = 'paragraph';
+    paragraph.textContent = text;
+    const list = document.createElement('ul');
+    const item = document.createElement('li');
+    item.dataset.wrapRegression = 'list';
+    item.textContent = text;
+    list.append(item);
+    const definition = document.createElement('dl');
+    const term = document.createElement('dt');
+    term.textContent = '阅读';
+    const dd = document.createElement('dd');
+    dd.dataset.wrapRegression = 'definition';
+    dd.textContent = text;
+    definition.append(term, dd);
+    const token = document.createElement('p');
+    token.dataset.wrapRegression = 'long-token';
+    token.textContent = '中文与 English： https://example.com/' + 'unbroken'.repeat(35);
+    el.append(paragraph, list, definition, token);
+  });
+  for (const width of [320, 375, 402, 430, 768, 1440]) {
+    await page.setViewportSize({ width, height: 874 });
+    await page.evaluate(() => document.fonts.ready);
+    const metrics = await page.locator('[data-wrap-regression]').evaluateAll(nodes => nodes.map(node => {
+      const paragraph = node as HTMLElement;
+      const style = getComputedStyle(paragraph);
+      const fontSize = parseFloat(style.fontSize);
+      const bounds = paragraph.getBoundingClientRect();
+      const range = document.createRange();
+      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+      const lines: { center: number; right: number }[] = [];
+      while (walker.nextNode()) {
+        const text = walker.currentNode as Text;
+        for (let i = 0; i < text.length; i++) {
+          range.setStart(text, i);
+          range.setEnd(text, i + 1);
+          const rect = range.getBoundingClientRect();
+          if (!rect.width) continue;
+          const center = (rect.top + rect.bottom) / 2;
+          // Group by visual line, allowing fallback fonts with different
+          // ascent/descent to share a line without fabricating line endings.
+          const existing = lines.find(line => Math.abs(line.center - center) < fontSize * 0.65);
+          if (existing) existing.right = Math.max(existing.right, rect.right);
+          else lines.push({ center, right: rect.right });
+        }
+      }
+      lines.sort((a, b) => a.center - b.center);
+      return {
+        kind: paragraph.dataset.wrapRegression,
+        wrapStyle: style.getPropertyValue('text-wrap-style'),
+        wrapMode: style.getPropertyValue('text-wrap-mode'),
+        fontSize,
+        available: paragraph.clientWidth,
+        overflow: paragraph.scrollWidth - paragraph.clientWidth,
+        gaps: lines.slice(0, -1).map(line => bounds.left + paragraph.clientWidth - line.right),
+      };
+    }));
+    expect(metrics).toHaveLength(4);
+    for (const m of metrics) {
+      expect(m.wrapStyle, width + 'px ' + m.kind).toBe('auto');
+      expect(m.wrapMode).toBe('wrap');
+      expect(m.available).toBeLessThanOrEqual(width);
+      expect(m.overflow).toBeLessThanOrEqual(1);
+      expect(m.gaps.length, 'Must exercise actual multi-line layout').toBeGreaterThan(0);
+      // CJK prohibited line starts/ends can legitimately leave a glyph or two.
+      // The final line is naturally ragged and intentionally not checked.
+      if (m.kind !== 'long-token') {
+        for (const gap of m.gaps) expect(gap, width + 'px ' + m.kind).toBeLessThanOrEqual(2 * m.fontSize + 2);
+      }
+    }
+  }
+  await expect(page.locator('.post-title')).toHaveCSS('text-wrap-style', 'balance');
+  await expect(page.locator('.post-content h2').first()).toHaveCSS('text-wrap-style', 'pretty');
+});
