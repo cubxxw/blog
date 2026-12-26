@@ -41,7 +41,7 @@ export const TABLE_VIEWS=Object.freeze({
   zen:tableFrame(-.47,1.52,3.05,-.275,1.068),
   coast:tableFrame(-.43,1.51,3.01,-.181,1.09),
   mountain:tableFrame(-.06,1.64,3.15,-.18,1.15),
-  lake:tableFrame(-.19,1.54,3.27,-.183,1.13),
+  lake:tableFrame(-.19,1.56,3.19,-.183,1.146),
   rain:tableFrame(.21,1.42,3.01,-.17,1.06)
 });
 

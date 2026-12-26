@@ -762,7 +762,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     const catalog=JSON.parse(root.querySelector('[data-cafe-catalog]').textContent);
     firstFrame.then(painted=>{if(!painted||disposed)return;exterior.loadOptional();audio=mountRoomAudio({root,assets:{...catalog.night,ambience:catalog.night.rain||catalog.night.ambience},tracks:records,zh,defaultEnabled:true,independentAmbience:true,backgroundPlayback:true,initialQuiet:quiet,embedded:true,onStateChange:state=>{room.setAudioState?.(state);publishObjects();root.dispatchEvent(new CustomEvent('space:roomaudio',{detail:state}));wake();}});stopWeather=watchJiangnanWeather(roomTime,day=>{audio.setRainLevel(day.rain);root.dataset.roomTime=JSON.stringify({...day,rate:10});wake();});if(audio.credits)root.querySelector('[data-mac-panel="help"]')?.append(audio.credits);});
     listen(root,'click',event=>{const button=event.target.closest('[data-computer-display]');if(button)changeComputerView(button.dataset.computerDisplay);});
-    if(outsideButton)outsideButton.textContent=t('去窗边看看 ↗','Look out the window ↗');onCat?.('loading');
+    if(outsideButton)outsideButton.textContent=t('去窗边看看 ↗','Window view ↗');onCat?.('loading');
     listen(renderer.domElement,'pointerdown',event=>{
       if(drag||isBlocked()||!['roam','inspect'].includes(mode)||event.button!==0||event.isPrimary===false||touchPoints.size>1)return;
       picker.clear();renderer.domElement.removeAttribute('title');hover.hold();

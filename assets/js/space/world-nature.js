@@ -13,13 +13,14 @@ export function forestEdge(theme,owner) {
   ctx.fillRect(94,22,4,298);
   for(let i=0;i<130;i++){
     const t=random(),y=14+t*263,sign=i%2?1:-1;
-    const spread=alpine ? .035+t*.81 : Math.sin(.32+t*2.8);
+    const spread=alpine ? .005+t*.91 : Math.sin(.32+t*2.8);
     const width=spread*sign*(28+random()*56);
     ctx.fillStyle=['#8d9586','#afb6a5','#ced1be','#eef1dd'][i%4];
     for(let j=0;j<65;j++){
       const u=j/65,x=96+u*width+random()*9-4;
       const size=1+(1-u)*6+random()*5;
-      ctx.fillRect(x,y+u*spread*22+random()*size*1.3,size*.72,size);
+      const tip=alpine ? Math.min(1,.06+t*5) : 1;
+      ctx.fillRect(96+(x-96)*tip,y+u*spread*22+random()*size*1.3,size*.72*tip,size);
     }
   }
   const map=new THREE.CanvasTexture(canvas);
@@ -34,7 +35,7 @@ export function forestEdge(theme,owner) {
   }
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-  const material=new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide,alphaTest:.36});
+  const material=new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide,alphaTest:.36,fog:!alpine});
   owner.add(map);
   owner.add(geometry);
   owner.add(material);
@@ -42,16 +43,26 @@ export function forestEdge(theme,owner) {
   edge.name='distant tree line';
   const pivot=new THREE.Object3D(),color=new THREE.Color(),fog=new THREE.Color('#c0d1bf');
   for(let i=0;i<edge.count;i++){
-    const row=i%3,x=random()*126-63,z=-45-row*15-random()*12;
+    const row=i%3,x=random()*126-63;
+    // The trail opens onto a saddle, with nearer wooded spurs on both sides.
+    // Sample in world space so that a whole stand shares the same slope.
+    const stand=alpine ? field(x*.084,row*.73,14) : 0;
+    const clearing=alpine ? Math.exp(-((x-3*row+2)**2)/78) : 0;
+    const z=-45-row*15-random()*12+(alpine ? 9+stand*7-clearing*11 : 0);
     const crest=field(x*.055,row,38)*.72+field(x*.15,row,61)*.28;
     const height=(alpine?2.02:3.24)+row*.32+random()*1.45+crest*2.9;
     pivot.position.set(x,-.75,z);
     pivot.rotation.set((random()-.5)*.12,random()*Math.PI,(random()-.5)*.16);
-    const scale=Math.max(1.65,height)*(alpine&&row===0 ? .78 : 1);
+    const scale=alpine ? Math.max(1.82+row*.59,height+.28+stand*2.1-clearing*1.65) : Math.max(1.65,height);
     pivot.scale.set((.75+random()*.3)*scale,scale,scale);
     pivot.updateMatrix();
     edge.setMatrixAt(i,pivot.matrix);
-    color.set(alpine?'#28484a':'#3c482e').lerp(fog,.062+row*.12+random()*.074);
+    // Bake aerial perspective into the distant crowns once. The mountain
+    // already has a bank of valley mist in front of the trees.
+    if(alpine){
+      const haze=Math.max(.012,Math.min(.27,(-z-32)*.0038+random()*.032));
+      color.set(stand>0 ? '#273932' : '#39473b').lerp(fog,haze);
+    }else color.set('#3c482e').lerp(fog,.062+row*.12+random()*.074);
     edge.setColorAt(i,color);
   }
   return edge;
