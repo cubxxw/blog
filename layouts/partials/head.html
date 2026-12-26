@@ -57,6 +57,7 @@
 {{- $isArticlesLibrary := and (eq .Kind "section") (eq .Section "articles") -}}
 {{- $isProjectsLanding := and (eq .Kind "section") (eq .Section "projects") -}}
 {{- if $isProjectsLanding }}
+{{- partial "space/preload.html" . -}}
 {{- /* Opt in before the workspace stylesheet in the body arrives. The
      browser determines cross-document transition eligibility at reveal. */}}
 <style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:160ms}}</style>

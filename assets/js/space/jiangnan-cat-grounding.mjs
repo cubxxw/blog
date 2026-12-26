@@ -95,6 +95,7 @@ export function createCatGrounder({THREE,model,anchor,shadow,owned,support}){
     }
     if(Number.isFinite(target))height=height===null||!(dt>0)?target:Math.max(THREE.MathUtils.lerp(height,target,1-Math.exp(-dt*10)),target);
     anchor.position.y=height??0;
+    support.contact?.(anchor.position.x,anchor.position.z);
     shadow.position.y=support.floorY+.0002-anchor.position.y;rugShadow.position.y=support.rugY+.0002-anchor.position.y;
     rugShadow.visible=anchor.position.x+radius>bounds.minX&&anchor.position.x-radius<bounds.maxX&&anchor.position.z+radius>bounds.minZ&&anchor.position.z-radius<bounds.maxZ;
   }

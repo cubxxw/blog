@@ -40,7 +40,14 @@
 .space[data-world-renderer="jiangnan"][data-world-mode="workspace"][data-computer-view="framed"] .space-world__canvas { pointer-events:none; }
 .space[data-world-renderer="jiangnan"][data-world-mode="workspace"] .jiangnan-guidance { display:none; }
 .space[data-world-renderer="jiangnan"] .jiangnan-workspace { border:0; border-radius:0; box-shadow:none; }
-.space[data-world-renderer="jiangnan"] .jiangnan-workspace[data-surface="monitor"] { position:absolute; pointer-events:none; overflow:clip; filter:brightness(.75) saturate(.78); }
+.space[data-world-renderer="jiangnan"] .jiangnan-workspace[data-surface="monitor"] { position:absolute; pointer-events:none; overflow:clip; filter:brightness(.66) saturate(.78); }
+.jiangnan-resting-clock { display:none; }
+.jiangnan-workspace[data-surface="monitor"] .jiangnan-workspace__viewport { isolation:isolate; }
+.space[data-workspace-layout="single"] .jiangnan-workspace[data-surface="monitor"] .jiangnan-resting-clock {
+  position:absolute; inset:0; z-index:200; display:flex; align-items:flex-end; padding:74px 84px;
+  background:linear-gradient(transparent 40%,#102e36a6),#34534f url('/images/space/landscape.svg') center/cover no-repeat;
+  color:#fff5d8; font:400 150px/1 Georgia,serif; text-shadow:0 3px 18px #162d30;
+}
 .space[data-world-renderer="jiangnan"][data-world-screen-preview="live"] .jiangnan-workspace[data-surface="monitor"] :is(.space-window-layer,.space-bottom) { visibility:visible; }
 .space[data-world-renderer="jiangnan"] .jiangnan-workspace[data-surface="computer"] { position:absolute; z-index:30; pointer-events:auto; overflow:visible; filter:none; }
 .jiangnan-workspace__viewport { position:absolute; inset:0; overflow:hidden; }
@@ -269,11 +276,15 @@
 .space[data-world-renderer="jiangnan"] .space-cafe__header { display:none; }
 .space[data-world-renderer="jiangnan"][data-world-mode="roam"][data-cafe-mode="cafe"] .space-cafe__header { display:flex; top:max(20px,env(safe-area-inset-top)); right:max(20px,env(safe-area-inset-right)); left:auto; }
 .space[data-world-renderer="jiangnan"] .space-cafe__brand { display:none; }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities { gap:6px; margin:0; }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities button { min-width:44px; min-height:44px; padding:0 12px; border-color:transparent; border-radius:22px; color:#fff3db; background:transparent; backdrop-filter:none; text-shadow:0 1px 3px #100b07,0 0 10px #100b07; font-size:12px; }
+.space[data-world-renderer="jiangnan"] .space-cafe__utilities {
+  gap:2px; margin:0; padding:2px; border-radius:24px; background:#101a1cd4;
+  box-shadow:inset 0 0 0 1px #f6e2bf33,0 3px 12px #09111329;
+}
+.space[data-world-renderer="jiangnan"] .space-cafe__utilities button { min-width:44px; min-height:44px; padding:0 12px; border-color:transparent; border-radius:22px; color:#fff3db; background:transparent; backdrop-filter:none; font-size:13px; }
+.space[data-world-renderer="jiangnan"] .space-cafe__utilities button:hover { background:#fff3db20; }
 .space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-quiet][aria-pressed="true"] { color:#2a2015; background:#e5d6b8; border-color:#e5d6b8; text-shadow:none; }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-photo-light] { gap:7px; border:1px solid #d8c39b45; background:#231c16a6; color:#d5c4a8; text-shadow:none; transition:background .2s,color .2s,border-color .2s; }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-photo-light][aria-pressed="true"] { color:#ffe4ad; border-color:#e8c78970; background:#59432cba; }
+.space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-photo-light] { gap:7px; color:#d5c4a8; transition:background .2s,color .2s,border-color .2s; }
+.space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-photo-light][aria-pressed="true"] { color:#ffda95; background:#59432c; }
 .space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-photo-light]:hover { border-color:#f2d3a2; background:#624c35d6; }
 .space[data-world-renderer="jiangnan"] [data-cafe-photo-light] .photo-light-rays { opacity:0; transition:opacity .2s; }
 .space[data-world-renderer="jiangnan"] [data-cafe-photo-light][aria-pressed="true"] .photo-light-rays { opacity:1; }
@@ -283,7 +294,8 @@
 @media(max-width:640px) {
   .space[data-world-renderer="jiangnan"][data-world-mode="roam"][data-cafe-mode="cafe"] .space-cafe__header { top:max(12px,env(safe-area-inset-top)); right:max(16px,env(safe-area-inset-right)); }
 }
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .space[data-world-renderer="jiangnan"] .space-cafe__utilities button { background:#211b13; backdrop-filter:none; border-color:#cdb68c; } }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .space[data-world-renderer="jiangnan"] .space-cafe__utilities { background:#172022; } }
+@media(prefers-contrast:more) { .space[data-world-renderer="jiangnan"] .space-cafe__utilities button { border-color:#cdb68c; } }
 
 /* A paper index beside the open drawer also provides full-size touch targets. */
 .space-object-detail[data-kind="drawer"] {

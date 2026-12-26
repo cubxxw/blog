@@ -20,10 +20,18 @@ vec3 mcEnvironment(vec3 dayPhoto,vec3 nightPhoto,vec3 direction,vec2 uv,float da
  vec3 sky=mix(blue,amber,horizon*sunset*.91);sky=mix(sky,rose,horizon*dawn*.58);
  vec3 cloudLight=mix(vec3(.72,.78,.82),vec3(1.0,.54,.28),sunset*.74);cloudLight=mix(cloudLight,vec3(.88,.64,.53),dawn*.38);
  sky=mix(sky,cloudLight,cloud*(.50+rainfall*.20));
- vec3 lit=dayPhoto*mix(vec3(1.),vec3(1.15,.74,.48),golden*.64);
+ // Keep the stone, foliage and roofs distinct in the long, low light.
+ vec3 lit=dayPhoto*mix(vec3(.92,1.,1.04),vec3(1.34,.77,.42),golden);
+ float bank=exp(-pow(abs(uv.y-.51)/.24,2.));
+ float scatter=bank*(.36+.64*cloud);
+ lit+=scatter*mix(vec3(.034,.055,.061),vec3(.28,.095,.027),golden);
  lit=mix(lit,sky,skyMask*.84);
  vec3 storm=mix(vec3(.014,.024,.047),vec3(.055,.071,.11),cloud);
  vec3 night=mix(nightPhoto,storm,skyMask*.72)+skyMask*lightning*vec3(.12,.17,.25);
+ // Cool the wet slate, keeping windows and their reflections amber.
+ float lamps=smoothstep(.035,.30,night.r-night.b);
+ night*=mix(vec3(.69,.95,.92),vec3(1.32,1.02,.78),lamps);
+ night+=vec3(.008,.021,.023)*scatter;
  vec3 color=mix(night,lit,daylight);
  float alignment=dot(normalize(direction),sunDirection),disk=smoothstep(cos(sunRadius*1.12),cos(sunRadius*.86),alignment);
  float halo=exp(-(1.-alignment)/max(.000001,sunRadius*sunRadius*9.));
@@ -517,9 +525,17 @@ void main(){
       poseLimb(arm.upper,shoulder,elbow);poseLimb(arm.fore,elbow,hand);arm.hand.position.copy(hand);
     }
     waterUniforms.time.value=seconds;waterUniforms.boat.value.copy(boat.position);mistMaterial.uniforms.time.value=seconds;glassRain.uniforms.time.value=seconds;skyMaterial.uniforms.time.value=seconds;
+    if(!rain.visible)return;
+    const wind=.065+Math.sin(seconds*.09)*.055;
     for(let i=0;i<count;i++){
-      const drop=drops[i],y=frac((drop.y-seconds*drop.speed)/14)*14-.5,wind=Math.sin(seconds*.09)*.055,x=drop.x+Math.sin(seconds*.23+drop.z)*.08;
-      rainPositions.set([x,y,drop.z,x+.065+wind,y+drop.length,drop.z+.025],i*6);
+      const drop=drops[i],y=frac((drop.y-seconds*drop.speed)/14)*14-.5,x=drop.x+Math.sin(seconds*.23+drop.z)*.08;
+      const base=i*6;
+      rainPositions[base]=x;
+      rainPositions[base+1]=y;
+      rainPositions[base+2]=drop.z;
+      rainPositions[base+3]=x+wind;
+      rainPositions[base+4]=y+drop.length;
+      rainPositions[base+5]=drop.z+.025;
     }
     rainGeometry.attributes.position.needsUpdate=true;
   }

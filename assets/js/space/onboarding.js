@@ -5,6 +5,7 @@ export function mountOnboarding({root,enabled,onReveal}) {
   const status=panel.querySelector('[data-boot-status]'),skip=panel.querySelector('[data-boot-skip]');
   const progress=panel.querySelector('[data-boot-progress]'),count=panel.querySelector('[data-boot-count]');
   const scene=panel.querySelector('[data-boot-scene]');
+  const title=panel.querySelector('[data-boot-title]');
   const zh=document.documentElement.lang.startsWith('zh'),t=(cn,en)=>zh?cn:en;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const controller=new AbortController();let timer,disposed=false,sceneId=root.dataset.cafeTheme||'jiangnan';
@@ -21,6 +22,10 @@ export function mountOnboarding({root,enabled,onReveal}) {
   function paint(){
     root.dataset.bootStage=String(state.stage);
     scene.textContent=sceneId;
+    if(title)for(const art of panel.querySelectorAll('[data-boot-art]')){
+      art.hidden=art.dataset.bootArt!==sceneId;
+      if(!art.hidden&&title.textContent!==art.dataset.title)title.textContent=art.dataset.title;
+    }
     progress.value=state.stage;
     count.textContent=String(state.stage);
     panel.querySelectorAll('[data-boot-step]').forEach((line,i)=>{
@@ -34,7 +39,7 @@ export function mountOnboarding({root,enabled,onReveal}) {
     skip.hidden=state.finished;
     skip.disabled=state.finished;
     skip.textContent=t('打开工作区','Open workspace');
-    const messages=[t('正在载入场景引擎…','Loading the scene engine…'),t('正在初始化房间与个人工作区…','Initializing the room and personal workspace…'),t('正在提交第一帧画面…','Painting the first scene frame…'),t('画面已就绪，正在进入。','First frame ready. Entering your space.')];
+    const messages=[t('正在载入场景…','Loading the scene…'),t('正在准备工作区…','Preparing your workspace…'),t('正在绘制房间…','Drawing the room…'),t('准备好了。','Ready.')];
     const message=state.failed?t('场景暂时无法启动，可以直接打开工作区。','The room is unavailable. You can open the workspace.'):messages[state.stage];
     if(status.textContent!==message)status.textContent=message;
     if(state.finished)reveal();
@@ -62,6 +67,8 @@ export function mountOnboarding({root,enabled,onReveal}) {
     if(disposed)return;
     clearTimeout(timer);state=createBoot(performance.now(),{reduced:reduced.matches});sceneId=nextScene;
     panel.querySelectorAll('[data-boot-time]').forEach(time=>{time.textContent='';});
+    const log=panel.querySelector('.space-boot__log');
+    if(log)log.open=false;
     panel.hidden=false;root.dataset.bootState='loading';
     paint();panel.focus({preventScroll:true});
   }

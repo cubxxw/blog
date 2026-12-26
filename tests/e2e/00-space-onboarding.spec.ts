@@ -32,6 +32,10 @@ for(const language of ['zh','en'])test(`the default personal room boots visibly 
     await expect(page.locator('[data-boot-skip]')).toBeVisible();
     await expect(page.locator('[data-boot-skip]')).toBeEnabled();
     await expect(page.locator('[data-boot-scene]')).toHaveText('jiangnan');
+    await expect(page.locator('[data-boot-title]')).toHaveText(language==='zh'?'江南夜雨':'Jiangnan at Night');
+    await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','jiangnan');
+    await page.locator('.space-boot__log summary').click();
+    await expect(page.locator('[data-boot-step]').first()).toBeVisible();
     await expect(page.locator('[data-boot-progress]')).toHaveAttribute('value','0');
     expect(await page.locator('[data-space-boot]').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
     if(evidence){await fs.mkdir(evidence,{recursive:true});await page.screenshot({path:path.join(evidence,`${test.info().project.name}-${language}-terminal.png`)});}
@@ -49,6 +53,8 @@ test('the centered loader stays visible until a real scene frame',async({page})=
   await page.goto('/zh/projects/');
   try {
     await expect(page.locator('[data-space-boot]')).toBeVisible();
+    await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','zen');
+    await expect(page.locator('[data-boot-title]')).toHaveText('禅庭');
     await expect(page.locator('[data-boot-skip]')).toBeVisible();
     await expect(page.locator('[data-boot-step]').first()).toHaveAttribute('data-state','current');
     await expect(page.locator(root)).not.toHaveAttribute('data-world-ready','true');
@@ -67,6 +73,8 @@ test('changing renderer keeps the terminal visible until the replacement room pa
   await page.locator('button[data-cafe-theme="jiangnan"]').click();
   try{
     await expect(page.locator('[data-space-boot]')).toBeVisible();
+    await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','jiangnan');
+    await expect(page.locator('[data-boot-title]')).toHaveText('江南夜雨');
     await expect(page.locator('[data-boot-skip]')).toBeVisible();
     await expect(page.locator('[data-boot-step]').first()).toHaveAttribute('data-state','current');
   }finally{release();}
