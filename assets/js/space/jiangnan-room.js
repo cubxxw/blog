@@ -439,7 +439,11 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   }
   for (let i = 0; i < 11; i++) {const weave = ring(0, -.16 + i * .032, 0, .182 + i * .002, .0022, basketMat, basket); weave.rotation.x = Math.PI / 2; basketWeave.push(weave);}
   batch(basketWeave);
-  for (let i = 0; i < 3; i++) { const page = box(-.07 + i * .054, .20 + i * .01, 0, .10, .10, .006, paper, basket, .001); page.rotation.set(.35, .15, -.2 + i * .25); }
+  // Folded proofs lean against the inside of the basket, resting on its base.
+  for (let i = 0; i < 3; i++) {
+    const sheet = box(-.052 + i * .062, .032, .042, .126, .414, .004, paper, basket, .001);
+    sheet.rotation.set(.42, -.14 + i * .16, -.24 + i * .22);
+  }
 
   const closeChairFoot=(object,center,radius,supportY)=>{
     const g=object.geometry,p=g.attributes.position;
@@ -715,7 +719,11 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   halo.raycast = () => {};
   halo.name = 'opal-lamp-halo';
   lamp.add(halo);
-  tube([[0, .02, .08], [-.10, .02, .24], [-.15, .014, .44], [-.16, -.26, .47]], .003, black, lamp, 18);
+  // Thread the cord behind the desktop to the outlet under the sill.
+  tube([[0,.016,-.09],[.018,.004,-.15],[.041,.002,-.212],[.045,-.018,-.243],
+    [.03,-.23,-.28],[.042,-.426,-.346],[.064,-.44,-.447]],.003,black,lamp,32).name='lamp-cord';
+  box(.064,-.44,-.474,.078,.084,.017,ivory,lamp,.006);
+  box(.064,-.44,-.454,.035,.029,.036,black,lamp,.005).name='lamp-plug';
 
   // A full-height, fine timber lattice turns the former paper-window bay
   // into a domestic memory board. The plaster stays solid behind it.
@@ -805,10 +813,13 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   ring(0, .063, 0, .061, .002, material('#8a6244',.43),coffee).rotation.x = Math.PI/2;
   cylinder(0, .043, 0, .055, .003, material('#392b1d', .25), coffee, .055, 48);
   const crema = ring(-.009, .046, -.004, .030, .0017, material('#b69b69', .47), coffee, Math.PI * 1.7); crema.rotation.x = Math.PI / 2;
-  cylinder(0,-.076,0,.094,.011,ceramic,coffee,.098).name='coffee-saucer';
+  cylinder(0,-.077,0,.094,.014,ceramic,coffee,.098).name='coffee-saucer';
   ring(0, -.069, 0, .075, .0025, ceramic, coffee).rotation.x = Math.PI / 2;
-  tube([[.07, -.066, .058], [.12, -.065, .053], [.145, -.064, .05]], .003, brass, coffee, 10);
-  const spoon = sphere(.15, -.063, .05, .012, brass, coffee); spoon.scale.set(.7, .16, 1.45);
+  tube([[.064,-.066,.058],[.078,-.067,.057],[.116,-.077,.053],[.14,-.081,.05]],.003,brass,coffee,16);
+  const spoon = sphere(.153,-.082,.049,.012,brass,coffee);
+  spoon.name='coffee-spoon'; spoon.scale.set(1.5,.16,.93);
+  contact(0,-.0836,0,.27,.26,coffee);
+  contact(.153,-.0836,.049,.054,.038,coffee);
   // Vapour rises in a narrow column and diffuses above the rim. Only the two
   // small, depth-tested quads use this shader. No screen-space filter.
   const steamPhase = { value:0 };
@@ -899,19 +910,45 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     cabinet.add(light, light.target); shelfLights.push(light);
   }
   const palette = ['#77694e', '#52645b', '#a4946e', '#736f5e', '#5b6654', '#90795e', '#4d5957', '#a28765', '#7a765f', '#3e5652'];
+  const spineDimensions = i => ({ h:.29 + (i * 7 % 5) * .018, t:.064 + i % 3 * .013 });
   const bookAtlas = canvasTexture(1024, 1024, (c) => {
     for (let i = 0; i < 10; i++) {
       const x = i * 100; c.fillStyle = palette[i]; c.fillRect(x, 0, 100, 1024);
       c.fillStyle = '#c2b394'; c.fillRect(x + 10, 59, 80, 4); c.fillRect(x + 10, 946, 80, 3);
-      const title = String(books[i]?.title || ''), chars = [...title].slice(0, 16);
-      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ece3cb'; c.font = '34px Georgia, serif';
-      chars.forEach((char, j) => c.fillText(char, x + 50, 135 + j * 43));
-      c.font = '18px Georgia, serif'; c.fillStyle = '#d6cdb4'; c.fillText(String(i + 1).padStart(2, '0'), x + 50, 886);
+      // Compensate for the different thickness of each binding so glyphs
+      // land square on the actual book, not on the 100 x 1024 texture strip.
+      const title = String(books[i]?.title || ''), {h,t} = spineDimensions(i);
+      const stretch = 1024*t/(100*h), length = 714/stretch;
+      c.save(); c.translate(x+50,0); c.scale(1,stretch);
+      c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#fff2d3';
+      if (zh) {
+        const chars = [...title], step = Math.min(51,length/Math.max(chars.length,1));
+        c.font = '500 '+Math.floor(step*.82)+'px "Songti SC",serif';
+        chars.forEach((char,j)=>c.fillText(char,0,112/stretch+(j+.5)*step));
+      } else {
+        c.save(); c.translate(0,112/stretch); c.rotate(Math.PI/2);
+        c.textAlign='left'; c.font='bold 35px Georgia,serif';
+        const words=title.split(' '), lines=[title];
+        if (c.measureText(title).width>length && words.length>1) {
+          c.font='bold 28px Georgia,serif';
+          let best=Infinity;
+          for (let i=1;i<words.length;i++) {
+            const a=words.slice(0,i).join(' '), b=words.slice(i).join(' ');
+            const width=Math.max(c.measureText(a).width,c.measureText(b).width);
+            if (width<best) { best=width; lines[0]=a; lines[1]=b; }
+          }
+        }
+        lines.forEach((line,j)=>c.fillText(line,0,(j-(lines.length-1)/2)*34,length));
+        c.restore();
+      }
+      c.font='18px Georgia,serif'; c.fillStyle='#d6cdb4';
+      c.fillText(String(i+1).padStart(2,'0'),0,886/stretch);
+      c.restore();
     }
   });
-  const spineMaterial = material('#e5dfcc', .93, { map: bookAtlas });
+  const spineMaterial = material('#e5dfcc', .93, { map: bookAtlas, emissiveMap:bookAtlas, emissive:'#ffe8bf', emissiveIntensity:.16 });
   for (let i = 0; i < 10; i++) {
-    const h = .29 + (i * 7 % 5) * .018, t = .064 + i % 3 * .013, z = -1.16 + i * .105;
+    const {h,t} = spineDimensions(i), z = -1.16 + i * .105;
     const action = books[i]?.id ? 'book:' + books[i].id : 'books';
     const book = makeGroup('travel-book-' + (i + 1), -2.725, .506 + h / 2, z, cabinet, action);
     if (books[i]?.id) targets[action] = [-2.568, .506 + h / 2, z];
@@ -1269,10 +1306,11 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
       c.fillStyle = i % 5 ? '#4b493526' : '#e2d5b74a'; c.beginPath(); c.arc(x, y, i % 7 ? .48 : 1.15, 0, Math.PI * 2); c.fill();
     }
   });
-  const stoneware = material('#78918b', .69, { map: glazeMap, bumpMap: glazeMap, bumpScale: .00065 });
+  const stoneware = material('#597774', .69, { map: glazeMap, bumpMap: glazeMap, bumpScale: .00065 });
   const branches=makeGroup('wild-olive-in-stoneware',...JIANGNAN_WORKSTATION.vase,group,'vase');
   targets.vase=[...JIANGNAN_WORKSTATION.vaseTarget];
-  const shoulder = new THREE.SplineCurve([[.055,0],[.076,.014],[.105,.064],[.108,.120],[.086,.176],[.049,.212],[.042,.235]].map(p=>new THREE.Vector2(...p)));
+  contact(0,-.0016,0,.275,.25,branches);
+  const shoulder = new THREE.SplineCurve([[.055,-.002],[.076,.014],[.105,.064],[.108,.120],[.086,.176],[.049,.212],[.042,.235]].map(p=>new THREE.Vector2(...p)));
   lathe([...shoulder.getPoints(30).map(p=>p.toArray()),[.048,.241],[.040,.245],[.034,.237],[.035,.218],[.066,.188]], stoneware, 0, 0, 0, branches, 56);
   const branchWood = material('#65533a', .96);
   const branchPaths = [

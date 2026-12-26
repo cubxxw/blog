@@ -294,7 +294,7 @@ void main(){vec2 p=river.xz;float chop=sin(p.x*7.2+p.y*13.0+sin(p.y*3.0-time*.7)
 float moon=exp(-abs(p.x-5.0+soft*.75)*.32)*pow(max(0.0,chop),14.0);col+=vec3(.17,.25,.31)*moon*.65;
 for(int i=0;i<12;i++){vec4 lamp=warmLights[i];float distance=max(0.0,p.y-lamp.y);float along=clamp((cameraPosition.z-p.y)/max(.1,cameraPosition.z-lamp.y),0.0,1.0);float center=mix(cameraPosition.x,lamp.x,along);float jitter=hash(floor(vec2(p.x*8.0,p.y*15.0)));float shimmer=sin(p.y*22.0+sin(p.x*9.0+time*.6)*2.8+jitter*2.3-time*.6);float strip=exp(-pow((p.x-center+soft*.12)/(lamp.w*.7+distance*.015),2.0)*1.7);col+=vec3(.74,.34,.085)*strip*exp(-distance*.105)*smoothstep(.20,.95,shimmer)*lamp.z;}
 vec2 cell=floor(p*2.7),local=fract(p*2.7)-.5;float phase=fract(time*.8+hash(cell));float ring=exp(-abs(length(local)-phase*.46)*100.0)*(1.0-phase);col+=vec3(.045,.075,.09)*ring*.65*rainfall;
-vec2 relative=p-boat.xz;float trail=-dot(relative,boatDirection),across=dot(relative,vec2(-boatDirection.y,boatDirection.x));float wake=exp(-abs(abs(across)-(.2+max(0.0,trail)*.16))*20.0)*exp(-max(0.0,trail)*.5)*step(0.0,trail);col+=vec3(.095,.13,.15)*wake*min(1.,boatSpeed*12.);
+vec2 relative=p-boat.xz;float trail=-dot(relative,boatDirection),across=dot(relative,vec2(-boatDirection.y,boatDirection.x));float wake=exp(-abs(abs(across)-(.2+max(0.0,trail)*.16))*20.0)*exp(-max(0.0,trail)*.5)*step(0.0,trail);
 float horizon=1.0-smoothstep(-31.0,-5.0,p.y);col=mix(col,vec3(.045,.065,.08),horizon*.3);col=mix(col,vec3(.12,.28,.29)+chop*.024,daylight);
 float distance=max(.1,cameraPosition.z-p.y),sunCenter=cameraPosition.x+sunDirection.x/max(.15,-sunDirection.z)*distance;
 float width=(.35+distance*.025)*(1.+sunDirection.y*1.2),strip=exp(-pow((p.x-sunCenter+soft*.12)/width,2.)*1.6);
@@ -303,7 +303,27 @@ float glitter=smoothstep(.16,.91,(sin(p.y*39.+sin(p.x*15.+time*.55)*2.5+jitter*3
 float sparkle=strip*glitter*reflectionStrength;
 col=mix(col,col*vec3(.96,.62,.38),strip*golden*.72);
 col+=mix(vec3(.82,.83,.65),vec3(1.05,.29,.025),golden*.94)*sparkle*.7;
-gl_FragColor=vec4(col,max(mix(1.0,.22,imageBlend),min(.82,sparkle*.44)));
+// Hull contact, wake and lantern ride the same 3D surface as the rain.
+// Trace the light toward the viewer so a pan never leaves its reflection behind.
+float alpha=max(mix(1.0,.22,imageBlend),min(.82,sparkle*.44));
+if(dot(relative,relative)<64.){
+  float hull=1.-smoothstep(.34,1.1,length(vec2(trail*.54,across*1.28+chop*.04)));
+  col=mix(col,vec3(.006,.016,.023),hull*.87);
+  alpha=max(alpha,.65*hull);
+  col+=vec3(.13,.19,.21)*wake*min(1.,boatSpeed*12.)*(.7+.3*chop);
+  vec2 lantern=boat.xz+.78*boatDirection+.03*vec2(boatDirection.y,-boatDirection.x);
+  vec2 toEye=cameraPosition.xz-lantern;
+  float range=max(.01,length(toEye));
+  vec2 axis=toEye/range,offset=p-lantern;
+  float along=dot(offset,axis),side=dot(offset,vec2(-axis.y,axis.x));
+  float reach=clamp(range*.51/max(.52,cameraPosition.y+1.06),.3,5.);
+  float stripe=(side+.075*chop)/(.09+.032*max(along,0.));
+  float shine=exp(-stripe*stripe)*smoothstep(.15,.6,along)*(1.-smoothstep(reach*.62,reach*1.4,along));
+  shine*=(.1+.9*glitter)*(1.-.91*daylight);
+  col+=vec3(1.4,.49,.105)*shine;
+  alpha=max(alpha,.82*shine);
+}
+gl_FragColor=vec4(col,alpha);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` }));
@@ -451,6 +471,7 @@ void main(){
   const beadedGlass=mesh(geometry(new THREE.PlaneGeometry(4.04,1.63)),glassRain,.80,1.67,-2.606);beadedGlass.name='rain beads and runnels on window';beadedGlass.renderOrder=5;beadedGlass.castShadow=beadedGlass.receiveShadow=false;
 
   const boat=new THREE.Group();boat.name='old boatman and open wooden sampan';group.add(boat);
+  const hullMaterials=[];
   for(const side of [-1,1]){
     const positions=[],indices=[],stations=24;
     for(let i=0;i<=stations;i++){
@@ -459,6 +480,7 @@ void main(){
     }
     for(let i=0;i<stations;i++)for(let j=0;j<2;j++){const a=i*3+j,b=a+1,c=a+3,d=c+1;if(side>0)indices.push(a,b,c,b,d,c);else indices.push(a,c,b,b,c,d);}
     const hullMat=standard(side>0?'#4b3b29':'#3b3327','wood_table_001',{side:THREE.DoubleSide});mesh(surface(positions,indices),hullMat,0,0,0,boat);
+    hullMaterials.push(hullMat);
     const railPoints=Array.from({length:25},(_,i)=>{const t=i/24;return v3((t-.5)*2.85,.18+.10*Math.pow(Math.abs(t-.5)*2,6),side*(.025+.405*Math.pow(Math.sin(Math.PI*t),.62)));});
     mesh(geometry(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPoints),48,.026,6,false)),slats,0,0,0,boat);
   }
@@ -467,7 +489,8 @@ void main(){
   const cape=standard('#304448',null,{roughness:1}),trousers=standard('#263238',null),skin=standard('#71624f',null,{roughness:1}),straw=standard('#6c6248',null,{roughness:1});
   // A small sky bounce lets the distant hull and rain cape keep material
   // detail in daylight. It never adds an unmotivated light inside the room.
-  for(const mat of [wood,slats,cape,trousers,skin,straw])mat.emissive.copy(mat.color);
+  const boatMaterials=[...hullMaterials,wood,slats,cape,trousers,skin,straw];
+  for(const mat of boatMaterials)mat.emissive.copy(mat.color);
   const capePoints=[new THREE.Vector2(.245,.24),new THREE.Vector2(.26,.30),new THREE.Vector2(.225,.47),new THREE.Vector2(.165,.69),new THREE.Vector2(.075,.79)];
   const capeGeometry=geometry(new THREE.LatheGeometry(capePoints,32));
   for(let i=0;i<capeGeometry.attributes.position.count;i++){
@@ -512,7 +535,7 @@ void main(){
     skyMaterial.uniforms.daylight.value=light;waterUniforms.daylight.value=light;waterUniforms.rainfall.value=wet;
     glassRain.uniforms.rainfall.value=wet;glassRain.uniforms.focus.value=day?.windowFocus?1:0;rain.visible=wet>.001;beadedGlass.visible=wet>.001;rainMaterial.opacity=.34*wet;
     warm.emissiveIntensity=1.35*(1-light*.95);lanternPaper.emissiveIntensity=1.55*(1-light*.95);
-    for(const mat of [wood,slats,cape,trousers,skin,straw])mat.emissiveIntensity=.025+light*.20;
+    for(const mat of boatMaterials)mat.emissiveIntensity=.16+light*.18;
     if(photographicMaterial){
       photographicMaterial.uniforms.daylight.value=light;
     }

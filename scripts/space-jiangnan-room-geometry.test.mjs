@@ -121,10 +121,18 @@ test('the centred desk physically supports the complete workstation at its lower
     assert.ok(hit, key+' has no desk beneath it');assert.ok(Math.abs(hit.point.y-.76)<.001);
   }
   for(const name of ['mac-foot-support','coffee-saucer','lamp-foot-support','handscooped-elm-seat'])assert.ok(room.group.getObjectByName(name),name);
-  for(const name of ['mac-foot-support','coffee-saucer','lamp-foot-support']) {
+  for(const name of ['mac-foot-support','coffee-saucer','coffee-spoon','lamp-foot-support']) {
     const base=new THREE.Box3().setFromObject(room.group.getObjectByName(name));
     assert.ok(base.min.y>=.757&&base.min.y<=.767,name+' must rest on the desk');
   }
+});
+
+test('the lamp cord passes behind the desk and terminates inside its plug',()=>{
+  const cord=room.group.getObjectByName('lamp-cord');
+  const end=cord.geometry.parameters.path.getPoint(1).applyMatrix4(cord.matrixWorld);
+  assert.ok(end.z<JIANGNAN_DESK.backZ);
+  const plug=room.group.getObjectByName('lamp-plug');
+  assert.ok(new THREE.Box3().setFromObject(plug).containsPoint(end));
 });
 
 test('a front-sided seat catches the near outer rim, and its entry target hits physical chair wood',()=>{

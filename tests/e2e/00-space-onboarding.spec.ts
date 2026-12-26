@@ -47,6 +47,20 @@ for(const language of ['zh','en'])test(`the default personal room boots visibly 
   expect(errors).toEqual([]);
 });
 
+test('a saved room is identified before the workspace module arrives',async({page})=>{
+  let release!:()=>void;const gate=new Promise<void>(resolve=>release=resolve);
+  await page.route('**/bear-workspace.*.js',async route=>{await gate;await route.continue();});
+  try{
+    await page.goto('/projects/',{waitUntil:'commit'});
+    await expect(page.locator('[data-boot-title]')).toHaveText('Zen Courtyard');
+    await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','zen');
+    await page.locator('.space-boot__log summary').click();
+    await expect(page.locator('[data-boot-scene]')).toHaveText('zen');
+    await expect(page.locator('[data-boot-skip]')).toBeHidden();
+  }finally{release();}
+  await room(page);
+});
+
 test('the centered loader stays visible until a real scene frame',async({page})=>{
   let release!:()=>void;const gate=new Promise<void>(resolve=>release=resolve);
   await page.route('**/world-cafe.*.js',async route=>{await gate;await route.continue();});

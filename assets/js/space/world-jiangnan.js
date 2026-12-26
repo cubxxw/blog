@@ -513,8 +513,11 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     // Recompose an untouched opening shot on rotation, including its stored
     // return point. A visitor who already moved keeps their own viewpoint.
     if(atEntry(returnPose))returnPose=entry();
-    if(atEntry(inspection?.pose))inspection.pose=entry();
-    if(mode==='roam'&&!moving&&atEntry(pose))applyPose(entry());
+    for(const saved of [inspection,returnInspection,doorReturn,doorReturn?.inspection]){
+      if(atEntry(saved?.pose))saved.pose=entry();
+    }
+    if(atEntry(moving?.to))retargetTravel(entry());
+    else if(mode==='roam'&&!moving&&atEntry(pose))applyPose(entry());
     if(workspace?.dataset.surface==='desktop')Object.assign(workspace.style,{width:width+'px',height:height+'px'});
     else if(workspace?.dataset.surface==='computer'){applyPose(framedPose());screenBounds();}
     else if(mode==='excursion'&&excursion.phase!=='returning'){

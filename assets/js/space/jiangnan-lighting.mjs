@@ -1,6 +1,6 @@
 // The work lamp is the only local shadow caster. The window has a separate
 // cached depth map, so dimming a lamp never repaints the whole building.
-export const JIANGNAN_TABLE_LIGHT = Object.freeze({ diffuse: 1.45, pool: 2.7 });
+export const JIANGNAN_TABLE_LIGHT = Object.freeze({ diffuse: 1.28, pool: 2.18 });
 
 // One atlas for both sides of the rug hem. UV1 is in room metres so board
 // seams, rug bevels and the original woven texture keep their own UVs.
