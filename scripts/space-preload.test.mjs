@@ -7,12 +7,14 @@ const source=readFileSync(new URL('../assets/js/space/preload.js',import.meta.ur
 const config={workspace:'/desktop.js',module:'/controller.js',vendor:'/three.js',jiangnan:'/jiangnan.js',spatial:'/world.js'};
 function preload({saved=null,denied=false,nested=false,vista}={}){
   const links=[],window={};window.parent=nested?{}:window;
-  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{querySelector:()=>({textContent:JSON.stringify({...config,vista})}),createElement:()=>({}),head:{append:link=>links.push(link)}}});
+  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{querySelector:()=>({dataset:{workspaceIntegrity:'sha256-abcd'},textContent:JSON.stringify({...config,vista})}),createElement:()=>({}),head:{append:link=>links.push(link)}}});
   return links;
 }
 test('a first visit preloads the default room, workspace and shared engine together',()=>{
   const links=preload();assert.deepEqual(links.map(link=>link.href),['/desktop.js','/controller.js','/three.js','/jiangnan.js']);
   assert.ok(links.every(link=>link.rel==='modulepreload'));
+  assert.equal(links[0].integrity,'sha256-abcd');
+  assert.ok(links.slice(1).every(link=>!link.integrity));
 });
 test('a saved outdoor room preloads only its renderer',()=>{
   for(const saved of ['zen','garden','coast','mountain','lake','rain']){

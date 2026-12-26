@@ -786,7 +786,8 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   JIANGNAN_PHOTO_WALL.forEach((slot,index)=>{
     const photo=wallPhotos.find(photo=>photo.id===slot.photoId)||wallPhotos[index%wallPhotos.length];if(!photo)return;
     const action='photo:'+photo.id,first=!placedPhotos.has(photo.id);
-    const frame=picture(photoWall,slot.position,slot.width,slot.height,photo.thumb||photo.image,action,slot.small,index);
+    const preview=photo.wallPreview?.startsWith('data:image/webp;base64,')?photo.wallPreview:photo.thumb||photo.image;
+    const frame=picture(photoWall,slot.position,slot.width,slot.height,preview,action,slot.small,index);
     frame.name='wall-photo-'+photo.id+(first?'':'-'+index);frame.rotation.set(0,slot.yaw,slot.tilt||0);
     if(first)targets[action]=[...slot.position];placedPhotos.add(photo.id);
     if(index===0)targets.photo=[...slot.position];
