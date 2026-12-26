@@ -130,7 +130,11 @@ html:lang(zh) .post-content :is(p, li, dd) {
   line-height: var(--prose-leading);
   letter-spacing: 0.01em;
   color: var(--color-ink);
-  text-wrap: pretty;
+  /* CJK body lines should fill the reading measure. WebKit's pretty strategy
+     can balance long paragraphs and leave large, uneven right-side gaps.
+     Preserve ordinary line breaking and emergency wrapping of long tokens;
+     title and heading balancing remains separate. */
+  text-wrap: wrap;
   overflow-wrap: anywhere;
 }
 
