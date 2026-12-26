@@ -34,8 +34,8 @@ export function wrapBookText(text,measure,maxWidth){
 // Look past the near book and coffee through the open doors. Both objects
 // remain reachable in portrait, without standing inside the chair or table.
 export const TABLE_VIEW = Object.freeze({
-  position: Object.freeze([.21,1.52,2.97]),
-  target: Object.freeze([-.17,1.10,1.4]),
+  position: Object.freeze([-.31,1.52,3.04]),
+  target: Object.freeze([-.22,1.09,1.4]),
   fov:54
 });
 

@@ -7,10 +7,10 @@ import { createCafeDetails } from './world-details.js';
 import { inspectView, tabletopProfile, TABLE_VIEW } from './world-details.mjs';
 import { consumeLegacyMapleRandom, mapleCounts, maplePlan } from './world-garden.mjs';
 import { createWorldMaterials } from './world-materials.js';
-import { createWorldNature } from './world-nature.js';
+import { forestEdge, createWorldNature } from './world-nature.js';
 import { addLivedDetails } from './world-props.js';
 import { buildGardenPlace, buildRainStreet, syncCafeThemeLights } from './world-places.js';
-import { cafeAtmosphere, streetRain } from './world-weather.js';
+import { cafeAtmosphere, streetLight, streetRain, waterLight } from './world-weather.js';
 import { CAFE_LIGHT, sampleWater, waterDetail, groundLevel, distantRidgePlan } from './world-landscape.mjs';
 import { createForestGround, createCafeWaterGeometry, addGroundTufts, groundMossPlans } from './world-ground.js';
 
@@ -124,11 +124,51 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   for(const z of [2.5,3.6])box(-6.35,.82,z,.17,.48,.65,linen).rotation.z=-.08;
   detailGroups.push(details.bookshelf(room,oak,brass));
   table(-3.1,1.25,.55,1);table(-.2,1.4,.5);
+  // Keep the bud vase and shaded light behind the two interactive objects.
+  const clay=mat('#aec3ad',.34,{bumpMap:grainMap,bumpScale:.001,envMapIntensity:.76});
+  const vaseProfile=[[0,0],[.039,0],[.046,.006],[.057,.04],[.058,.064],[.05,.091],[.023,.12],[.021,.143],[.024,.147],[.018,.147],[.016,.128],[0,.095]];
+  const vx=-.43,vz=1.17;
+  mesh(geometry(new THREE.LatheGeometry(vaseProfile.map(p=>new THREE.Vector2(...p)),40)),clay,vx,.785,vz);
+  const sprig=mat('#758448',.72);
+  const petal=mat('#fff1ca',.78,{emissive:'#ffcd7a',emissiveIntensity:.17});
+  for(const [i,[dx,h,dz]] of [[-.103,.31,-.02],[.014,.41,.02],[.109,.33,-.06]].entries()){
+    const stem=[vx,.912,vz],tip=[vx+dx,.785+h,vz+dz];
+    segment(stem,tip,.002,sprig);
+    for(let j=0;j<6;j++){
+      const t=.22+j*.128,sign=j%2?1:-1;
+      const y=stem[1]+(tip[1]-stem[1])*t;
+      const leaf=sphere(vx+dx*t+sign*.018,y+.01,vz+dz*t,.01,sprig);
+      leaf.scale.set(.028,.009,.004);
+      leaf.rotation.set(.1+i*.4,.27*sign,sign*.61);
+    }
+    for(let j=0;j<6;j++){
+      const a=j*Math.PI/3;
+      const bud=sphere(tip[0]+.011*Math.cos(a),tip[1]+.009*Math.sin(a),tip[2],.009,petal);
+      bud.scale.y=.006;
+      bud.rotation.z=a;
+    }
+    sphere(...tip,.008,brass);
+  }
+  const lampGlass=mat('#f6d09d',.46,{emissive:'#ff9d44'});
+  cyl(-.245,.791,1.074,.045,.012,brass);
+  cyl(-.245,.835,1.074,.008,.081,brass);
+  mesh(geometry(new THREE.CylinderGeometry(.038,.061,.075,32)),lampGlass,-.245,.908,1.074);
+  cyl(-.245,.948,1.074,.02,.005,brass);
+  const readingLight=new THREE.PointLight('#ffb55b',.07,.93,2);
+  readingLight.position.set(-.245,.872,1.135);
+  room.add(readingLight);
   // Soft contact shadows help furniture sit on the timber, even away from sun.
   const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;
   const sc=shadowCanvas.getContext('2d'),sg=sc.createRadialGradient(64,64,5,64,64,64);sg.addColorStop(0,'rgba(23,27,17,.14)');sg.addColorStop(.5,'rgba(23,27,17,.05)');sg.addColorStop(1,'rgba(23,27,17,0)');sc.fillStyle=sg;sc.fillRect(0,0,128,128);
   const contactTexture=new THREE.CanvasTexture(shadowCanvas);textures.add(contactTexture);const shadowMaterial=new THREE.MeshBasicMaterial({map:contactTexture,transparent:true,depthWrite:false});resources.add(shadowMaterial);
   for(const [x,z,w,d] of [[-3.1,1.25,.8,.8],[-.2,1.4,.8,.8],[-5,-2.45,2.7,2.7],[3.65,-2.5,3.2,1.3]]){const s=mesh(geometry(new THREE.PlaneGeometry(w,d)),shadowMaterial,x,.025,z);s.rotation.x=-Math.PI/2;s.castShadow=s.receiveShadow=false;}
+  const tableShade=geometry(new THREE.PlaneGeometry(1,1));
+  for(const [x,z,w,d] of [[vx,vz,.19,.19],[-.245,1.074,.18,.18],[-.37,1.5,.43,.34]]){
+    const contact=mesh(tableShade,shadowMaterial,x,.7852,z);
+    contact.scale.set(w,d,1);
+    contact.rotation.set(-Math.PI/2,0,.15);
+    contact.castShadow=contact.receiveShadow=false;
+  }
   // Espresso bar: a stone counter, coffee machine, cups and supplies.
   box(-5, .53,-2.45,2.5,1.02,2.5,walnut);box(-5,1.07,-2.45,2.65,.13,2.65,stone);
   for(let x=-6.1;x<-3.8;x+=.12)box(x,.52,-1.18,.035,.85,.02,oak);
@@ -265,7 +305,12 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   function mountain(x,z,width,height,color) {pendingRidges.push({x,z,width,height,color});}
   function buildRidges(){
     const rows=new Map();for(const ridge of pendingRidges){if(!rows.has(ridge.z))rows.set(ridge.z,[]);rows.get(ridge.z).push(ridge);}
-    let index=0;for(const row of rows.values())nature.ridge(distantRidgePlan(themeId,row,index++),row[0].color,outdoors,environmentResources);pendingRidges.length=0;
+    let index=0;
+    for(const row of rows.values()){
+      const plan=distantRidgePlan(themeId,row,index++);
+      nature.ridge(plan,row[0].color,outdoors,environmentResources);
+    }
+    pendingRidges.length=0;
   }
   let waterNormals,waterRoughness;
   function waterTextures(){
@@ -276,6 +321,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   function makeWater(color,width,depth,x,z) {
     waterTextures();const pond=width<10,g=envGeo(createCafeWaterGeometry({width,depth,x,z,theme:themeId})),p=g.attributes.position;
     const m=new THREE.MeshPhysicalMaterial({color:pond?'#3b5143':themeId==='coast'?'#35646a':'#365b53',metalness:0,roughness:.52,roughnessMap:waterRoughness,normalMap:waterNormals,normalScale:new THREE.Vector2(.22,.22),ior:1.333,clearcoat:0,specularIntensity:.55,envMapIntensity:.65});environmentResources.add(m);water=mesh(g,m,x,pond?-.14:-.18,z,outdoors);water.castShadow=false;
+    water.userData.clock=waterLight(m,themeId);
     water.userData.base=p.array.slice();const normals=g.attributes.normal;for(let i=0;i<p.count;i++){const xx=p.getX(i)+x,zz=p.getZ(i)+z;const sample=sampleWater(xx,zz,0,themeId,waterSampleValue);p.setY(i,water.userData.base[i*3+1]+sample[0]);normals.setXYZ(i,sample[1],sample[2],sample[3]);}p.needsUpdate=normals.needsUpdate=true;
     if(pond){for(let i=0;i<17;i++){const angle=i*Math.PI*2/17,xx=x+Math.cos(angle)*(width/2+.05),zz=z+Math.sin(angle)*(depth/2+.05),stone=nature.rock(xx,zz,.13+(i%3)*.035,outdoors,[0,angle,0]);stone.position.y=groundLevel(xx,zz,themeId)+.035;}}
   }
@@ -286,6 +332,9 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   function setTheme(id) {
     themeId=id;seed=79;disposeEnvironment();
     setWeather(id);pbr.setTheme(id);
+    const evening=id==='rain'||id==='lake';
+    readingLight.intensity=evening ? .36 : .08;
+    lampGlass.emissiveIntensity=evening ? 2.9 : .54;
     syncCafeThemeLights({sun,ambient,pendants:pendantLights,room,dayReflections},id);
     skyMaterial.uniforms.top.value.set(id==='rain'?'#203f51':id==='coast'?'#8abfcb':'#9ebec1');
     skyMaterial.uniforms.bottom.value.set(id==='rain'?'#83958e':'#e6e5cf');
@@ -294,17 +343,32 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     const groundSurface=createForestGround({theme:id,parent:outdoors,pbr,owner:environmentResources});
     if(id==='coast'||id==='lake') {
       makeWater(id==='coast'?'#4c9d9f':'#748f81',160,100,0,-65);
-      if(id==='lake')for(let i=0;i<9;i++)mountain(-65+i*17,-102,35,9+random()*12,'#728577');
+      if(id==='lake'){
+        for(let i=0;i<9;i++)mountain(-65+i*17,-102,35,9+random()*12,'#728577');
+        for(let i=0;i<9;i++)mountain(-65+i*17,-136,35,19+random()*9,'#dfaa90');
+      }
       else {
         for(let i=0;i<12;i++)rock(-22+random()*44,-13-random()*8,.4+random()*1.1);
         for(const x of [-11,12])nature.coastTree(x,-14,outdoors,groundLevel(x,-14,id));
+        // A moored sailboat gives the horizon scale from the table and deck.
+        const hull=sphere(4.4,-.105,-53,1,walnut,outdoors);
+        hull.scale.set(1.95,.29,.63);
+        cyl(4.4,2.20,-53,.048,4.4,walnut,outdoors);
+        const sails=envGeo(new THREE.BufferGeometry());
+        sails.setAttribute('position',new THREE.Float32BufferAttribute([
+          4.32,.38,-53, 2.69,.54,-52.6, 4.32,4.32,-53,
+          4.5,.43,-53, 5.95,.57,-53.35, 4.5,3.46,-53
+        ],3));
+        sails.computeVertexNormals();
+        mesh(sails,envMat('#fff6de',{side:THREE.DoubleSide,emissive:'#ffa355',emissiveIntensity:.23}),0,0,0,outdoors);
       }
     } else if(id==='mountain') {
       for(let row=0;row<3;row++)for(let i=0;i<8;i++)mountain(-70+i*22,-65-row*25,35,16+random()*18,['#829581','#91a69b','#aec0b4'][row]);
       for(let i=0;i<15;i++)tree(-22+random()*44,-13-random()*18,3+random()*4,'#45664e','pine');
     } else if(id==='rain') {
       box(0,-.07,-15,70,.08,6,envMat('#4a5558',{metalness:.25,roughness:.25}),outdoors);
-      buildRainStreet({parent:outdoors,owner:environmentResources,pbr,ground:groundSurface});
+      const street=buildRainStreet({parent:outdoors,owner:environmentResources,pbr,ground:groundSurface});
+      outdoors.add(streetLight(street,environmentResources));
       rain=streetRain(random,environmentResources);outdoors.add(rain);
       for(const x of [-9,9]){cyl(x,1.9,-12,.04,3.8,black,outdoors);sphere(x,3.9,-12,.15,envMat('#e5d2a0',{emissive:'#ffc779',emissiveIntensity:2}),outdoors);const l=new THREE.PointLight('#efcf92',24,18);l.position.set(x,3.8,-12);outdoors.add(l);}
     } else {
@@ -317,6 +381,17 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
       const mossMat=mossMaterial(),mounds=groundMossPlans(rockBases,id),mosses=Array.from({length:4},(_,i)=>new THREE.InstancedMesh(nature.mossGeometry(i),mossMat,Math.ceil((mounds.length-i)/4))),mossCounts=[0,0,0,0];
       for(const [i,mound] of mounds.entries()){dummy.position.fromArray(mound.position);dummy.rotation.fromArray(mound.rotation);dummy.scale.fromArray(mound.scale);dummy.updateMatrix();mosses[i%4].setMatrixAt(mossCounts[i%4]++,dummy.matrix);}for(const moss of mosses){moss.receiveShadow=true;outdoors.add(moss);}
       createCafeSteppingStones(groundSurface,outdoors,cylinderGeometry,stone);
+      if(id==='zen'){
+        // Stone lantern on the dry bank, clear of the stepping path.
+        const x=.98,z=-13.28,y=groundLevel(x,z,id);
+        cyl(x,y+.035,z,.27,.19,stone,outdoors);
+        cyl(x,y+.37,z,.118,.48,stone,outdoors);
+        cyl(x,y+.65,z,.262,.10,stone,outdoors);
+        cyl(x,y+.845,z,.162,.29,envMat('#f5d89e',{emissive:'#ffb867',emissiveIntensity:1.9}),outdoors);
+        for(const dx of [-.147,.147])for(const dz of [-.147,.147])box(x+dx,y+.845,z+dz,.045,.29,.045,stone,outdoors);
+        mesh(envGeo(new THREE.CylinderGeometry(.118,.393,.177,8)),stone,x,y+1.078,z,outdoors);
+        sphere(x,y+1.23,z,.09,stone,outdoors);
+      }
       if(id==='garden') {
         const bamboo=[];for(let i=0;i<28;i++){const x=7+random()*3,z=-13-random()*8;bamboo.push({x,z,height:3.6+random()});}
         buildGardenPlace({parent:outdoors,owner:environmentResources,pbr,bamboo,ground:groundSurface});
@@ -325,6 +400,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     }
     if(pendingRidges.length)buildRidges();
     if(pendingMaples.length)buildMaples();
+    if(['mountain','zen','garden'].includes(id))outdoors.add(forestEdge(id,environmentResources));
     addGroundTufts({theme:id,parent:outdoors,owner:environmentResources});
     const objectCount=outdoors.children.length;batchStatic(outdoors,[water]);renderer.shadowMap.needsUpdate=true;
     root.dataset.worldTheme=id;root.dataset.worldObjects=String(objectCount);
@@ -460,7 +536,9 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
       const p=stepWalk(pose,pose.yaw,{forward:Number(has('KeyW','ArrowUp','forward'))-Number(has('KeyS','ArrowDown','back')),right:Number(has('KeyD','ArrowRight','right'))-Number(has('KeyA','ArrowLeft','left'))},dt);
       applyPose({...pose,...p});
     }
-    if(water&&lifeActive){const p=water.geometry.attributes.position,n=water.geometry.attributes.normal,b=water.userData.base;for(let i=0;i<p.count;i++){const x=b[i*3]+water.position.x,z=b[i*3+2]+water.position.z;const sample=sampleWater(x,z,elapsed,themeId,waterSampleValue);p.setY(i,b[i*3+1]+sample[0]);n.setXYZ(i,sample[1],sample[2],sample[3]);}p.needsUpdate=n.needsUpdate=true;}
+    if(water&&lifeActive){
+      water.userData.clock.value=elapsed;
+      const p=water.geometry.attributes.position,n=water.geometry.attributes.normal,b=water.userData.base;for(let i=0;i<p.count;i++){const x=b[i*3]+water.position.x,z=b[i*3+2]+water.position.z;const sample=sampleWater(x,z,elapsed,themeId,waterSampleValue);p.setY(i,b[i*3+1]+sample[0]);n.setXYZ(i,sample[1],sample[2],sample[3]);}p.needsUpdate=n.needsUpdate=true;}
     if(rain&&lifeActive)rain.material.uniforms.seconds.value=elapsed;
     resident.update(catSeconds,{active:lifeActive,interactive:catInteractive});
     if(inspection?.kind==='cat'&&!moving)applyPose(detailPose('cat'));

@@ -9,7 +9,12 @@ export function groundBlend(x,z,theme){
 
 export function createForestGround({theme,parent,pbr,owner}){
   const geometry=new THREE.PlaneGeometry(160,106,128,88);geometry.rotateX(-Math.PI/2);const p=geometry.attributes.position,blend=new Float32Array(p.count),colors=new Float32Array(p.count*3),tint=new THREE.Color();
-  const coastal=theme==='lake'||theme==='coast';for(let i=0;i<p.count;i++){const x=p.getX(i),z=coastal?shoreGridZ(x,Math.floor(i/129),88,theme):p.getZ(i)-47;p.setXYZ(i,x,groundLevel(x,z,theme),z);blend[i]=groundBlend(x,z,theme);tint.setScalar(.90+field(x*.085,z*.085,8)*.08);tint.toArray(colors,i*3);}geometry.setAttribute('cafeBlend',new THREE.BufferAttribute(blend,1));geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.computeVertexNormals();owner.add(geometry);
+  const coastal=theme==='lake'||theme==='coast';for(let i=0;i<p.count;i++){const x=p.getX(i),z=coastal?shoreGridZ(x,Math.floor(i/129),88,theme):p.getZ(i)-47;p.setXYZ(i,x,groundLevel(x,z,theme),z);blend[i]=groundBlend(x,z,theme);tint.setScalar(.90+field(x*.085,z*.085,8)*.08);if(!coastal&&theme!=='rain'){
+      const moss=groundBlend(x,z,theme)*.75+.2;
+      tint.r*=1-moss*.41;
+      tint.b*=1-moss*.19;
+    }
+    tint.toArray(colors,i*3);}geometry.setAttribute('cafeBlend',new THREE.BufferAttribute(blend,1));geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.computeVertexNormals();owner.add(geometry);
   const shore=theme==='lake'||theme==='coast',material=pbr.ground(new THREE.MeshStandardMaterial({color:'#a5a18b',vertexColors:true,roughness:1,envMapIntensity:.3}),shore?'brown_mud_rocks_01':'forest_leaves_04','aerial_grass_rock',{metres:2.8,normal:.36,roughness:.88,tint:theme==='rain'?'#81908a':'#ffffff'});owner.add(material);const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;mesh.castShadow=false;parent.add(mesh);return mesh;
 }
 
@@ -21,9 +26,9 @@ export function createCafeWaterGeometry({width,depth,x,z,theme}){
 export function addGroundTufts({theme,parent,owner}){
   if(theme==='rain')return null;const random=localRandom(1259),positions=[];
   for(let i=0;i<1100;i++){const x=-17+random()*34,z=-11.5-random()*24;if(Math.abs(x+.4)<1.2||groundBlend(x,z,theme)<.42||field(x*.24,z*.24,77)<-.05)continue;if((theme==='zen'||theme==='garden')&&Math.hypot((x-3.6)/2.6,(z+13.5)/2.2)<1.15)continue;if((theme==='lake'||theme==='coast')&&z-shoreZ(x,theme)<4)continue;positions.push([x,groundLevel(x,z,theme)-.035,z,.65+random()*.6,random()*Math.PI*2]);}
-  const vertices=[];for(let i=0;i<5;i++){const angle=i*2.399963,h=.14+(i%3)*.035,w=.009+(i%2)*.004,c=Math.cos(angle),s=Math.sin(angle),x=c*.025,z=s*.025;vertices.push(x-s*w,0,z+c*w,x+s*w,0,z-c*w,x+c*.05,h,z+s*.05);}
+  const vertices=[];for(let i=0;i<5;i++){const angle=i*2.399963,h=.14+(i%3)*.035,w=.014+(i%2)*.006,c=Math.cos(angle),s=Math.sin(angle),x=c*.061,z=s*.061;vertices.push(x-s*w,0,z+c*w,x+s*w,0,z-c*w,x+c*.097,h,z+s*.05);}
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.computeVertexNormals();const material=new THREE.MeshLambertMaterial({color:'#ffffff',side:THREE.DoubleSide}),tufts=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D(),color=new THREE.Color();owner.add(geometry);owner.add(material);
-  positions.forEach(([x,y,z,scale,angle],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,angle,0);dummy.scale.setScalar(scale);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix);tufts.setColorAt(i,color.set(i%3?'#6d7850':'#92916a'));});tufts.receiveShadow=true;tufts.castShadow=false;parent.add(tufts);return tufts;
+  positions.forEach(([x,y,z,scale,angle],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,angle,0);dummy.scale.setScalar(scale*(theme==='mountain'?1.85:1.2));dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix);tufts.setColorAt(i,color.set(i%3?'#6d7850':'#92916a'));});tufts.receiveShadow=true;tufts.castShadow=false;parent.add(tufts);return tufts;
 }
 
 // Moss grows against a few shaded stone/wood bases, never uniformly scattered

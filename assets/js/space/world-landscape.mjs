@@ -17,7 +17,13 @@ export function ridgeGrid({x=0,z=0,width=190,depth=46,height=1,seed=1,columns=12
   for(let r=0;r<=rows;r++)for(let c=0;c<=columns;c++){const xx=x+(c/columns-.5)*width,zz=z+(r/rows-.5)*depth,i=r*(columns+1)+c;positions.set([xx,-.45+Math.max(0,ridgeHeight(xx,zz-z,seed)+.45)*Math.sin(r/rows*Math.PI)**1.2*height,zz],i*3);uv.set([xx/8,zz/8],i*2);if(c<columns&&r<rows){const a=i,b=i+1,d=i+columns+1,e=d+1;indices.push(a,d,b,b,d,e);}}
   return {positions,uv,indices:new Uint32Array(indices),triangles:columns*rows*2};
 }
-export function distantRidgePlan(theme,row,index){const low=Math.min(...row.map(r=>r.x-r.width/2)),high=Math.max(...row.map(r=>r.x+r.width/2));return {x:(low+high)/2,z:-(theme==='mountain'?115:theme==='lake'?105:100)-index*32,width:high-low+index*12,depth:60,height:Math.min(.8,row.reduce((sum,r)=>sum+r.height,0)/row.length/36),seed:17+index*19};}
+export function distantRidgePlan(theme,row,index){
+  const low=Math.min(...row.map(r=>r.x-r.width/2)),high=Math.max(...row.map(r=>r.x+r.width/2));
+  const mean=row.reduce((sum,r)=>sum+r.height,0)/row.length;
+  const depthScale=theme==='mountain'||theme==='lake' ? (index===0 ? .91 : 1.42) : 1;
+  return {x:(low+high)/2,z:-(theme==='mountain'?115:theme==='lake'?105:100)-index*32,
+    width:high-low+index*12,depth:60,height:Math.min(.8,mean/36)*depthScale,seed:17+index*19};
+}
 export function shoreZ(x,theme='lake'){return (theme==='coast'?-18:-18.8)+Math.sin(x*.17+.8)*2.2+Math.sin(x*.049-1.2)*3.1+field(x*.22,0,34)*.7;}
 export function shoreGridZ(x,row,rows,theme){const edge=shoreZ(x,theme),boundary=Math.round(rows*.55);return row<=boundary?-100+(edge+100)*(row/boundary):edge+(6-edge)*Math.pow((row-boundary)/(rows-boundary),1.65);}
 function shoreSlope(x){const u=x*.22,i=Math.floor(u),t=u-i;return Math.cos(x*.17+.8)*2.2*.17+Math.cos(x*.049-1.2)*3.1*.049+(hash(i+1,0,34)-hash(i,0,34))*2*6*t*(1-t)*.22*.7;}

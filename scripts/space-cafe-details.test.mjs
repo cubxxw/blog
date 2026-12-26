@@ -61,7 +61,8 @@ test('the new doorway view frames the terrace and leaves the cup and book within
     camera.position.set(...position);
     camera.lookAt(new THREE.Vector3(...target));
     camera.updateMatrixWorld();
-    for(const point of [[-.05,.865,1.3],[-.37,.809,1.5],[-1.4,1.6,-4.5]]){
+    // The full circular opening and the middle of the pond survive a narrow crop.
+    for(const point of [[-.05,.865,1.3],[-.37,.809,1.5],[-1.4,1.6,-4.5],[-1.38,1.38,-18],[1.38,1.38,-18],[3.6,-.14,-13.5]]){
       const projected=new THREE.Vector3(...point).project(camera);
       assert.ok(Math.abs(projected.x)<.95&&Math.abs(projected.y)<.95);
     }
