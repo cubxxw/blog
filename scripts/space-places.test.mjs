@@ -5,7 +5,37 @@ import {createRequire} from 'node:module';
 import * as THREE from '../assets/js/vendor/three.module.min.js';
 import {CAFE_LIGHT} from '../assets/js/space/world-landscape.mjs';
 
-async function places(){const {build}=createRequire(import.meta.url)('esbuild'),cwd=new URL('../',import.meta.url).pathname,result=await build({entryPoints:[path.join(cwd,'assets/js/space/world-places.js')],bundle:true,write:false,format:'cjs',platform:'node',external:['three']}),module={exports:{}};new Function('require','module','exports',result.outputFiles[0].text)(()=>THREE,module,module.exports);return module.exports;}
+async function places(file='world-places.js'){const {build}=createRequire(import.meta.url)('esbuild'),cwd=new URL('../',import.meta.url).pathname,result=await build({entryPoints:[path.join(cwd,'assets/js/space',file)],bundle:true,write:false,format:'cjs',platform:'node',external:['three']}),module={exports:{}};new Function('require','module','exports',result.outputFiles[0].text)(()=>THREE,module,module.exports);return module.exports;}
+
+test('the six terrace skies share one dome and the street owns a disposable rain buffer',async()=>{
+  const {cafeAtmosphere,streetRain}=await places('world-weather.js');
+  const scene=new THREE.Scene(),skyDome=new THREE.Mesh(new THREE.SphereGeometry(180)),sun=new THREE.DirectionalLight();
+  const resources=new Set(),environment=new Set();
+  const select=cafeAtmosphere({scene,skyDome,sun,resources});
+  const veil=scene.getObjectByName('terrace sky haze');
+  assert.equal(veil.geometry,skyDome.geometry);
+  const colors=new Set();
+  for(const id of ['zen','garden','coast','lake','mountain','rain','zen']){
+    select(id);
+    assert.equal(veil.visible,id!=='rain');
+    assert.ok(scene.fog.near<scene.fog.far);
+    colors.add(scene.fog.color.getHex());
+  }
+  assert.equal(colors.size,6);
+  assert.equal(resources.size,1);
+  const rain=streetRain(()=>.45,environment);
+  assert.ok(rain.isLineSegments);
+  assert.ok(environment.has(rain.material)&&environment.has(rain.geometry));
+  const {position,tail}=rain.geometry.attributes;
+  assert.equal(position.count,tail.count);
+  for(let i=0;i<position.count;i+=2){
+    assert.equal(tail.getX(i),0);
+    assert.equal(tail.getX(i+1),1);
+    assert.equal(position.getY(i),position.getY(i+1));
+  }
+  for(const resource of [...resources,...environment,skyDome.geometry,skyDome.material])resource.dispose();
+});
+
 async function terrain(){const {build}=createRequire(import.meta.url)('esbuild'),cwd=new URL('../',import.meta.url).pathname,result=await build({entryPoints:[path.join(cwd,'assets/js/space/world-ground.js')],bundle:true,write:false,format:'cjs',platform:'node',external:['three']}),module={exports:{}};new Function('require','module','exports',result.outputFiles[0].text)(()=>THREE,module,module.exports);return module.exports;}
 function statistics(group){let triangles=0;const batches=new Set();group.traverse(object=>{if(!object.isMesh)return;triangles+=(object.geometry.index?.count||object.geometry.attributes.position.count)/3*(object.isInstancedMesh?object.count:1);batches.add(object.geometry.uuid+':'+object.material.uuid+':'+object.castShadow);});return {triangles,batches:batches.size};}
 function clear(owner,group){group.traverse(object=>{if(object.isInstancedMesh)object.dispose();});for(const resource of owner)resource.dispose();}

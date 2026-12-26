@@ -1306,7 +1306,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
       c.fillStyle = i % 5 ? '#4b493526' : '#e2d5b74a'; c.beginPath(); c.arc(x, y, i % 7 ? .48 : 1.15, 0, Math.PI * 2); c.fill();
     }
   });
-  const stoneware = material('#597774', .69, { map: glazeMap, bumpMap: glazeMap, bumpScale: .00065 });
+  const stoneware = material('#46696a', .76, { map: glazeMap, bumpMap: glazeMap, bumpScale: .00065 });
   const branches=makeGroup('wild-olive-in-stoneware',...JIANGNAN_WORKSTATION.vase,group,'vase');
   targets.vase=[...JIANGNAN_WORKSTATION.vaseTarget];
   contact(0,-.0016,0,.275,.25,branches);

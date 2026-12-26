@@ -4,12 +4,13 @@ import { worldRenderBudget, worldPixelRatio } from './world-render-budget.mjs';
 import { stepWalk, travelPose, screenFit } from './world-state.mjs';
 import { createCafeResident } from './world-cat.js';
 import { createCafeDetails } from './world-details.js';
-import { inspectView, tabletopProfile } from './world-details.mjs';
+import { inspectView, tabletopProfile, TABLE_VIEW } from './world-details.mjs';
 import { consumeLegacyMapleRandom, mapleCounts, maplePlan } from './world-garden.mjs';
 import { createWorldMaterials } from './world-materials.js';
 import { createWorldNature } from './world-nature.js';
 import { addLivedDetails } from './world-props.js';
 import { buildGardenPlace, buildRainStreet, syncCafeThemeLights } from './world-places.js';
+import { cafeAtmosphere, streetRain } from './world-weather.js';
 import { CAFE_LIGHT, sampleWater, waterDetail, groundLevel, distantRidgePlan } from './world-landscape.mjs';
 import { createForestGround, createCafeWaterGeometry, addGroundTufts, groundMossPlans } from './world-ground.js';
 
@@ -189,10 +190,11 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   sun.shadow.mapSize.set(renderBudget.shadowSize,renderBudget.shadowSize);Object.assign(sun.shadow.camera,CAFE_LIGHT.shadow);sun.shadow.radius=3;sun.shadow.bias=-.0003;sun.shadow.normalBias=.006;scene.add(sun);
   const skyMaterial=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{top:{value:new THREE.Color('#a7c6c3')},bottom:{value:new THREE.Color('#e3e2cc')}},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 top;uniform vec3 bottom;varying vec3 p;void main(){float t=smoothstep(-.08,.7,normalize(p).y);gl_FragColor=vec4(mix(bottom,top,t),1.);}' });resources.add(skyMaterial);
   const skyDome=mesh(geometry(new THREE.SphereGeometry(180,24,16)),skyMaterial,0,0,0,scene);skyDome.castShadow=false;pbr.sky(scene,skyDome,theme);
+  const setWeather=cafeAtmosphere({scene,skyDome,sun,resources});
   const leafCanvas=document.createElement('canvas');leafCanvas.width=leafCanvas.height=128;const lc=leafCanvas.getContext('2d');
   lc.fillStyle='#ffffff';lc.beginPath();lc.moveTo(64,119);lc.lineTo(53,80);lc.lineTo(14,76);lc.lineTo(28,61);lc.lineTo(10,40);lc.lineTo(42,48);lc.lineTo(38,12);lc.lineTo(57,32);lc.lineTo(64,3);lc.lineTo(74,32);lc.lineTo(93,12);lc.lineTo(86,48);lc.lineTo(118,40);lc.lineTo(100,61);lc.lineTo(114,76);lc.lineTo(77,80);lc.closePath();lc.fill();
   const leafTexture=new THREE.CanvasTexture(leafCanvas);textures.add(leafTexture);
-  const environmentResources=new Set(),environmentMaterials=new Map(),mapleMaterials=new Set(),pendingMaples=[],pendingRidges=[],rockBases=[],waterSampleValue=[0,0,1,0];let water, rain, rainBase,mapleTexture=leafTexture,warmMapleTexture=leafTexture;
+  const environmentResources=new Set(),environmentMaterials=new Map(),mapleMaterials=new Set(),pendingMaples=[],pendingRidges=[],rockBases=[],waterSampleValue=[0,0,1,0];let water, rain,mapleTexture=leafTexture,warmMapleTexture=leafTexture;
   const envMat=(color,extra={})=>{const key=color+JSON.stringify(Object.entries(extra).map(([k,v])=>[k,v?.uuid||v]));if(environmentMaterials.has(key))return environmentMaterials.get(key);const m=new THREE.MeshStandardMaterial({color,roughness:.9,...extra});environmentResources.add(m);environmentMaterials.set(key,m);return m;};
   const envGeo=g=>{environmentResources.add(g);return g;};
   const nature=createWorldNature({resources,textures,pbr});
@@ -279,11 +281,11 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   }
   function disposeEnvironment() {
     outdoors.traverse(object=>{if(object.isInstancedMesh)object.dispose();});
-    outdoors.clear();pendingMaples.length=0;pendingRidges.length=0;rockBases.length=0;mapleMaterials.clear();for(const key of ['worldMapleTrees','worldMapleLeaves','worldMapleLeafTriangles'])delete root.dataset[key];for(const r of environmentResources){if(r.isMaterial)pbr.detach(r);r.dispose();}environmentResources.clear();environmentMaterials.clear();water=rain=rainBase=null;
+    outdoors.clear();pendingMaples.length=0;pendingRidges.length=0;rockBases.length=0;mapleMaterials.clear();for(const key of ['worldMapleTrees','worldMapleLeaves','worldMapleLeafTriangles'])delete root.dataset[key];for(const r of environmentResources){if(r.isMaterial)pbr.detach(r);r.dispose();}environmentResources.clear();environmentMaterials.clear();water=rain=null;
   }
   function setTheme(id) {
     themeId=id;seed=79;disposeEnvironment();
-    scene.fog=new THREE.Fog(id==='rain'?'#465f66':id==='coast'?'#c3d0cc':'#adb8aa',id==='rain'?20:65,id==='rain'?90:210);pbr.setTheme(id);
+    setWeather(id);pbr.setTheme(id);
     syncCafeThemeLights({sun,ambient,pendants:pendantLights,room,dayReflections},id);
     skyMaterial.uniforms.top.value.set(id==='rain'?'#203f51':id==='coast'?'#8abfcb':'#9ebec1');
     skyMaterial.uniforms.bottom.value.set(id==='rain'?'#83958e':'#e6e5cf');
@@ -303,8 +305,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     } else if(id==='rain') {
       box(0,-.07,-15,70,.08,6,envMat('#4a5558',{metalness:.25,roughness:.25}),outdoors);
       buildRainStreet({parent:outdoors,owner:environmentResources,pbr,ground:groundSurface});
-      const rainGeometry=envGeo(new THREE.BufferGeometry());const positions=new Float32Array(900*3);for(let i=0;i<900;i++){positions[i*3]=-14+random()*28;positions[i*3+1]=random()*12;positions[i*3+2]=-7-random()*30;}rainBase=positions.slice();rainGeometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
-      const rainMat=new THREE.PointsMaterial({color:'#d4e3de',size:.028,transparent:true,opacity:.5});environmentResources.add(rainMat);rain=new THREE.Points(rainGeometry,rainMat);outdoors.add(rain);
+      rain=streetRain(random,environmentResources);outdoors.add(rain);
       for(const x of [-9,9]){cyl(x,1.9,-12,.04,3.8,black,outdoors);sphere(x,3.9,-12,.15,envMat('#e5d2a0',{emissive:'#ffc779',emissiveIntensity:2}),outdoors);const l=new THREE.PointLight('#efcf92',24,18);l.position.set(x,3.8,-12);outdoors.add(l);}
     } else {
       // The former white rectangular bed is now the forest's continuous soil.
@@ -360,7 +361,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     return {x:position[0],y:position[1],z:position[2],yaw:Math.atan2(-direction.x,-direction.z),pitch:Math.atan2(direction.y,Math.hypot(direction.x,direction.z)),fov};
   }
   const introPose=()=>lookPose([8.2,3.5,11.8],[.7,1.8,-2.7],48);
-  const walkingPose=()=>composition==='miniature'?lookPose([8.2,3.5,11.8],[.7,1.1,-1],48):lookPose([.85,1.52,2.45],[-.2,1.0,1.4],54);
+  const walkingPose=()=>composition==='miniature'?lookPose([8.2,3.5,11.8],[.7,1.1,-1],48):lookPose(TABLE_VIEW.position,TABLE_VIEW.target,TABLE_VIEW.fov);
   const detailPose=kind=>{const view=kind==='cat'?resident.view(camera.aspect,inspection?.catYaw):inspectView(kind,camera.aspect);return lookPose(view.position,view.target,view.fov);};
   const workspacePose=()=>({x:3.65,y:1.98,z:-1.5+fit.distance,yaw:0,pitch:0,fov:38});
   let pose=introPose(),returnPose=walkingPose(),inspection=null;
@@ -460,7 +461,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
       applyPose({...pose,...p});
     }
     if(water&&lifeActive){const p=water.geometry.attributes.position,n=water.geometry.attributes.normal,b=water.userData.base;for(let i=0;i<p.count;i++){const x=b[i*3]+water.position.x,z=b[i*3+2]+water.position.z;const sample=sampleWater(x,z,elapsed,themeId,waterSampleValue);p.setY(i,b[i*3+1]+sample[0]);n.setXYZ(i,sample[1],sample[2],sample[3]);}p.needsUpdate=n.needsUpdate=true;}
-    if(rain&&lifeActive){const p=rain.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,((rainBase[i*3+1]-elapsed*4)%12+12)%12);p.needsUpdate=true;}
+    if(rain&&lifeActive)rain.material.uniforms.seconds.value=elapsed;
     resident.update(catSeconds,{active:lifeActive,interactive:catInteractive});
     if(inspection?.kind==='cat'&&!moving)applyPose(detailPose('cat'));
     try{renderer.render(scene,camera);css.render(scene,camera);}catch{drawing=false;onFailure?.({code:'render'});settleFirst(false);return;}

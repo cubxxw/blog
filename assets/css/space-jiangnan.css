@@ -84,7 +84,7 @@
 .magic-clock[hidden] { display:none!important; }
 .magic-clock__hint,.magic-clock__foot { margin:0!important; color:#d0b997; text-align:center; text-shadow:0 1px 8px #100b07; font:12px/1.6 Georgia,'Songti SC',serif!important; letter-spacing:.04em; }
 .magic-clock__hint { padding-bottom:10px; }
-.magic-clock__foot { padding-top:8px; font-size:10px!important; opacity:.82; }
+.magic-clock__foot { padding-top:10px; color:#fff0cf; font-size:12px!important; text-wrap:balance; text-shadow:0 1px 3px #100b07,0 0 8px #100b07; }
 .magic-clock__dial { position:relative; width:100%; aspect-ratio:1; border-radius:50%; touch-action:none; cursor:grab; background:radial-gradient(circle at 42% 34%,#35271de6,#1b1611f2 72%); box-shadow:0 16px 50px #09060366,inset 0 0 28px #b1925811; backdrop-filter:blur(12px); }
 .magic-clock__track { position:absolute; inset:0; border-radius:50%; touch-action:none; }
 .magic-clock__track:focus-visible { outline:1px solid #c1a26c; outline-offset:6px; }
@@ -102,7 +102,7 @@
 .space .magic-clock__center button { min-height:44px; min-width:52px; padding:4px 8px; margin-top:1px; color:#c4a879; background:none; border:0; border-bottom:1px solid #b3986944; border-radius:0; font:11px/1.2 Georgia,'Songti SC',serif; cursor:pointer; pointer-events:auto; }
 .space .magic-clock__center button:hover { color:#fff0d1; }
 .magic-clock[data-dragging] .magic-clock__rim { stroke:#f1d195; }
-@media(max-width:640px) { .magic-clock { width:190px; left:16px; bottom:max(16px,env(safe-area-inset-bottom)); }.magic-clock__center output{font-size:20px}.magic-clock__hint{font-size:11px!important}.magic-clock__foot{font-size:9px!important} }
+@media(max-width:640px) { .magic-clock { width:190px; left:16px; bottom:max(20px,env(safe-area-inset-bottom)); }.magic-clock__center output{font-size:20px} }
 @media(prefers-reduced-transparency:reduce) { .magic-clock__dial { background:#241c16; backdrop-filter:none; } }
 .space .space-object-detail h2 { margin:0 0 12px; padding:0; color:#f1e7d6; font:500 19px/1.5 Georgia,'Songti SC',serif; letter-spacing:.025em; }
 .space-object-detail h2:focus { outline:none; }

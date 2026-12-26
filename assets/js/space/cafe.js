@@ -167,7 +167,9 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     if(dialog.open)return;trigger=source;
     if(!choices.children.length)for(const scene of themes){
       const button=document.createElement('button');button.type='button';button.dataset.cafeTheme=scene.id;
-      const art=document.createElement('span');art.className='space-cafe-swatch';art.dataset.scene=scene.id;art.setAttribute('aria-hidden','true');
+      // Fetch the seven small prints only after a visitor opens the picker.
+      const art=document.createElement('img');art.alt='';art.decoding='async';art.src=scene.print;
+      art.addEventListener('error',()=>art.remove(),{once:true});
       const name=document.createElement('strong');name.textContent=scene.name;
       const note=document.createElement('span');note.textContent=scene.note;button.append(art,name,note);choices.append(button);
     }

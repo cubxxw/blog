@@ -10,8 +10,14 @@ test.describe('Space café',()=>{
     await expect(page.locator('[data-space-dock]')).toBeHidden();
     expect(await page.locator('[data-space-windows]').evaluate(el=>(el as HTMLElement).inert)).toBe(true);
     await expect(page.locator('[data-cafe-image]')).toHaveCount(0);
+    const prints=page.locator('[data-cafe-choices] img');
+    await expect(prints).toHaveCount(0);
     await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
     await expect(page.locator('button[data-cafe-theme]')).toHaveCount(7);
+    await expect(prints).toHaveCount(7);
+    await expect.poll(()=>prints.evaluateAll(images=>images.filter(el=>(el as HTMLImageElement).naturalWidth>0).length)).toBe(7);
+    await expect(page.locator('[data-cafe-choices] [aria-pressed="true"]')).toBeFocused();
+    expect(await page.locator('[data-cafe-dialog]').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
     await page.locator('button[data-cafe-theme="coast"]').click();await expect(space).toHaveAttribute('data-cafe-theme','coast');
     await expect(page.locator('[data-cafe-dialog]')).toBeHidden();
     await page.keyboard.press('Control+k');await expect(space).toHaveAttribute('data-cafe-mode','desktop');
