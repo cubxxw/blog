@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {parse} from 'yaml';
 import * as THREE from '../assets/js/vendor/three.module.min.js';
 import {WORLD_COLLIDERS,stepWalk} from '../assets/js/space/world-state.mjs';
-import {CUP,CUP_PROFILE,SAUCER_PROFILE,SHELVES,SHELF_THICKNESS,TABLE_VIEW,bookLayout,inspectView,wrapBookText,tabletopProfile} from '../assets/js/space/world-details.mjs';
+import {CUP,CUP_PROFILE,SAUCER_PROFILE,SHELVES,SHELF_THICKNESS,TABLE_VIEWS,bookLayout,inspectView,wrapBookText,tabletopProfile} from '../assets/js/space/world-details.mjs';
 const books=parse(fs.readFileSync(new URL('../data/travel.yml',import.meta.url),'utf8')).books;
 test('ceramic foot contacts its supporting surface; the open bowl contains liquid below its rim',()=>{
   assert.equal(Math.min(...SAUCER_PROFILE.map(p=>p[1])),0);
@@ -49,8 +49,8 @@ test('the standing table-side camera begins outside the unchanged visitor collid
   for(const aspect of [320/740,390/844,1440/900]){const camera=new THREE.PerspectiveCamera(54,aspect,.08,220);camera.position.set(.85,1.52,2.45);camera.lookAt(new THREE.Vector3(-.2,1,1.4));camera.updateMatrixWorld();for(const point of [[-.05,.865,1.3],[-.37,.809,1.5]]){const projected=new THREE.Vector3(...point).project(camera);assert.ok(Math.abs(projected.x)<.95&&Math.abs(projected.y)<.95);}}
 });
 
-test('the new doorway view frames the terrace and leaves the cup and book within reach',()=>{
-  const {position,target,fov}=TABLE_VIEW;
+for(const [place,view] of Object.entries(TABLE_VIEWS))test(`${place} frames the terrace and leaves the cup and book within reach`,()=>{
+  const {position,target,fov}=view;
   const start={x:position[0],z:position[2]},yaw=Math.atan2(start.x-target[0],start.z-target[2]);
   for(const input of [{forward:1},{forward:-1},{right:1},{right:-1}]){
     const next=stepWalk(start,yaw,input,.04);
@@ -61,8 +61,13 @@ test('the new doorway view frames the terrace and leaves the cup and book within
     camera.position.set(...position);
     camera.lookAt(new THREE.Vector3(...target));
     camera.updateMatrixWorld();
-    // The full circular opening and the middle of the pond survive a narrow crop.
-    for(const point of [[-.05,.865,1.3],[-.37,.809,1.5],[-1.4,1.6,-4.5],[-1.38,1.38,-18],[1.38,1.38,-18],[3.6,-.14,-13.5]]){
+    const landmarks={
+      garden:[[-1.4,1.6,-4.5],[-1.38,1.38,-18],[1.38,1.38,-18],[3.6,-.14,-13.5]],
+      zen:[[.98,.82,-13.28],[3.6,-.14,-13.5]],
+      coast:[[4.4,.1,-53],[4.4,4.45,-53]],
+      lake:[[-2,-.18,-50]],mountain:[[0,5,-95]],rain:[[-9,1.16,-21]]
+    };
+    for(const point of [[-.05,.865,1.3],[-.37,.809,1.5],...landmarks[place]]){
       const projected=new THREE.Vector3(...point).project(camera);
       assert.ok(Math.abs(projected.x)<.95&&Math.abs(projected.y)<.95);
     }

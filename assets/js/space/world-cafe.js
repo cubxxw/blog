@@ -4,7 +4,7 @@ import { worldRenderBudget, worldPixelRatio } from './world-render-budget.mjs';
 import { stepWalk, travelPose, screenFit } from './world-state.mjs';
 import { createCafeResident } from './world-cat.js';
 import { createCafeDetails } from './world-details.js';
-import { inspectView, tabletopProfile, TABLE_VIEW } from './world-details.mjs';
+import { inspectView, tabletopProfile, TABLE_VIEWS } from './world-details.mjs';
 import { consumeLegacyMapleRandom, mapleCounts, maplePlan } from './world-garden.mjs';
 import { createWorldMaterials } from './world-materials.js';
 import { forestEdge, createWorldNature } from './world-nature.js';
@@ -323,6 +323,18 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     setting.clear();
     outdoors.clear();pendingMaples.length=0;pendingRidges.length=0;rockBases.length=0;mapleMaterials.clear();for(const key of ['worldMapleTrees','worldMapleLeaves','worldMapleLeafTriangles'])delete root.dataset[key];for(const r of environmentResources){if(r.isMaterial)pbr.detach(r);r.dispose();}environmentResources.clear();environmentMaterials.clear();water=rain=null;
   }
+  let roomReflection;
+  function bindReflection(group){
+    if(!roomReflection)return;
+    group.traverse(object=>{
+      const materials=Array.isArray(object.material)?object.material:[object.material];
+      for(const material of materials){
+        if(!material?.isMeshStandardMaterial||material.envMap===roomReflection)continue;
+        material.envMap=roomReflection;
+        material.needsUpdate=true;
+      }
+    });
+  }
   function setTheme(id) {
     themeId=id;seed=79;disposeEnvironment();
     setWeather(id);pbr.setTheme(id);
@@ -338,6 +350,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     if(!editions.has(edition))editions.set(edition,details.tableBook(-.37,.785,1.5,setting,edition));
     const volume=editions.get(edition);
     if(volume&&volume.parent!==setting)setting.add(volume);
+    bindReflection(setting);
     syncCafeThemeLights({sun,ambient,pendants:pendantLights,room,dayReflections},id);
     skyMaterial.uniforms.top.value.set(id==='rain'?'#203f51':id==='coast'?'#8abfcb':'#9ebec1');
     skyMaterial.uniforms.bottom.value.set(id==='rain'?'#83958e':'#e6e5cf');
@@ -424,7 +437,11 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     reflectionGenerator=new THREE.PMREMGenerator(renderer);
     reflectionCamera=new THREE.CubeCamera(.06,220,reflectionCube);reflectionCamera.position.set(0,1.6,.4);scene.add(reflectionCamera);
     outdoors.visible=false;reflectionCamera.update(renderer,scene);
-    const reflection=reflectionGenerator.fromCubemap(reflectionCube.texture);resources.add(reflection);room.traverse(object=>{for(const material of object.material?(Array.isArray(object.material)?object.material:[object.material]):[])if(material.isMeshStandardMaterial){material.envMap=reflection.texture;material.needsUpdate=true;}});root.dataset.worldReflection='room';
+    const reflection=reflectionGenerator.fromCubemap(reflectionCube.texture);
+    resources.add(reflection);
+    roomReflection=reflection.texture;
+    bindReflection(room);
+    root.dataset.worldReflection='room';
   } catch { root.dataset.worldReflection='direct'; }
   finally {outdoors.visible=true;reflectionCamera?.removeFromParent();reflectionGenerator?.dispose();reflectionCube?.dispose();renderer.shadowMap.needsUpdate=true;}
   const screen=document.createElement('div');screen.className='space-spatial-screen';screen.setAttribute('aria-label','CUBXXW OS');css.domElement.append(screen);
@@ -446,7 +463,22 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     return {x:position[0],y:position[1],z:position[2],yaw:Math.atan2(-direction.x,-direction.z),pitch:Math.atan2(direction.y,Math.hypot(direction.x,direction.z)),fov};
   }
   const introPose=()=>lookPose([8.2,3.5,11.8],[.7,1.8,-2.7],48);
-  const walkingPose=()=>composition==='miniature'?lookPose([8.2,3.5,11.8],[.7,1.1,-1],48):lookPose(TABLE_VIEW.position,TABLE_VIEW.target,TABLE_VIEW.fov);
+  function walkingPose(){
+    if(composition==='miniature')return lookPose([8.2,3.5,11.8],[.7,1.1,-1],48);
+    const view=TABLE_VIEWS[themeId];
+    return lookPose(view.position,view.target,view.fov);
+  }
+  function changePlace(id){
+    // Reframe only untouched views. Moving, turning or visiting the terrace
+    // gives the visitor ownership of the camera across subsequent changes.
+    const previous=walkingPose();
+    const atTable=value=>value&&Object.keys(previous).every(key=>Math.abs(value[key]-previous[key])<1e-6);
+    setTheme(id);
+    if(atTable(returnPose))returnPose=walkingPose();
+    if(atTable(inspection?.pose))inspection.pose=walkingPose();
+    if(atTable(moving?.to))moving.to=walkingPose();
+    if(mode==='roam'&&!moving&&atTable(pose))applyPose(walkingPose());
+  }
   const detailPose=kind=>{const view=kind==='cat'?resident.view(camera.aspect,inspection?.catYaw):inspectView(kind,camera.aspect);return lookPose(view.position,view.target,view.fov);};
   const workspacePose=()=>({x:3.65,y:1.98,z:-1.5+fit.distance,yaw:0,pitch:0,fov:38});
   let pose=introPose(),returnPose=walkingPose(),inspection=null;
@@ -578,5 +610,5 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     for(const r of resources)r.dispose();for(const t of textures)t.dispose();renderer.dispose();renderer.forceContextLoss();host.remove();
   }
   initialized=true;wake();
-  return {start,focus,leave,outside,inspect,restoreInspection,interactCat,setTheme,dispose,firstFrame,wake,setQuiet(value){resident.resetClock();quiet=value;if(value){finishMoving();resident?.settle();}wake();},get mode(){return mode;}};
+  return {start,focus,leave,outside,inspect,restoreInspection,interactCat,setTheme:changePlace,dispose,firstFrame,wake,setQuiet(value){resident.resetClock();quiet=value;if(value){finishMoving();resident?.settle();}wake();},get mode(){return mode;}};
 }
