@@ -88,6 +88,7 @@ function rectangle(shape,x,y,w,h){const path=new THREE.Path();path.moveTo(x-w/2,
 export function buildRainStreet({parent,owner,pbr,ground}){
   const group=new THREE.Group();group.name='rain street architecture';parent.add(group);const {geometry,material,mesh,box,branch}=placeKit(group,owner,pbr),walls=['#c4bcae','#a8b2ad','#bbb9af'].map(c=>material(c,'painted_plaster_wall')),stone=material('#70756f','rock_boulder_dry'),wood=material('#625143','wood_table_001'),roof=material('#434c49','rock_boulder_dry'),jamb=material('#686b60',null),glass=material('#a9b6b0',null,{transparent:true,opacity:.11,roughness:.2,depthWrite:false}),curtain=material('#b5af94',null,{emissive:'#b9a278',emissiveIntensity:.06}),roomOff=material('#28322f',null),rooms=[.76,1.21,2.14].map(emissiveIntensity=>material('#bba87f',null,{emissive:'#ffae55',emissiveIntensity,roughness:1}));
   seatFooting(box(0,-.025,-19.4,55,.12,2.5,stone,'rain pavement'),ground);seatFooting(box(0,-.02,-18.1,55,.18,.25,stone,'rain curb'),ground);
+  const awnings=['#634433','#294940'].map(color=>material(color,null,{emissive:color,emissiveIntensity:.38}));
   // A staggered second street closes the sightlines through the alleys.
   const slate=material('#202e3c',null,{emissive:'#152633',fog:false});
   const lamplight=material('#937656',null,{emissive:'#c58242',emissiveIntensity:.46});
@@ -103,6 +104,24 @@ export function buildRainStreet({parent,owner,pbr,ground}){
     seatFooting(box(x,-.05,front-depth/2-.06,width,.10,depth+.12,stone,'rain building foundation'),ground);seatFooting(box(x,.13,front+.03,width,.26,.42,stone,'rain front foundation'),ground);
     const baseFront=front+.24,apronFront=-20.63,apronBack=baseFront-.02;seatFooting(box(x,-.025,(apronFront+apronBack)/2,width,.12,apronFront-apronBack,stone,'rain entry apron'),ground);seatFooting(box(x,.09,baseFront+.14,1.30,.11,.32,stone,'rain entry step'),ground);
     box(x,2.91,front+.045,width+.12,.10,.37,stone);box(x,height-.03,front+.08,width+.3,.16,.46,stone);box(x,height+.09,front-depth/2,width+.42,.16,depth+.5,roof,'rain eaves');box(x,height+.22,front-depth/2,width+.18,.11,depth+.24,roof);branch([x+width/2-.15,.2,front+.20],[x+width/2-.15,height+.03,front+.20],.027,roof,'rain downpipe');
+    // Lit shopfronts have canvas over the entry, upstairs flats have rails.
+    // Use the existing box batch for the frames and the narrow shelf silhouettes.
+    if(i%3!==2){
+      const fabric=awnings[i%2],awningWidth=width-.58;
+      box(x,2.86,front+.51,awningWidth,.072,1.19,fabric,'rain canopy').rotation.x=.27;
+      box(x,2.62,front+1.06,awningWidth,.20,.045,fabric);
+      box(x,2.534,front+1.085,awningWidth,.018,.014,lamplight);
+      for(const side of [-1,1]){
+        const end=x+side*(awningWidth/2-.1);
+        branch([end,2.23,front],[end,2.70,front+1.02],.019,roof);
+      }
+    }
+    if(i%2){
+      box(x,3.25,front+.31,width-.36,.13,.72,stone,'rain balcony');
+      box(x,3.98,front+.64,width-.36,.052,.05,roof);
+      for(let k=-8;k<=8;k++)box(x+k*(width-.42)/16,3.64,front+.64,.03,.68,.03,roof);
+      for(const side of [-1,1])box(x+side*(width-.42)/2,3.98,front+.31,.04,.052,.66,roof);
+    }
     for(const [j,o] of openings.entries()){
       const xx=x+o.cx,back=front-.78,inner=o.lit?rooms[(i+j)%3]:roomOff;
       box(xx,o.cy,back,o.w,o.h,.04,inner,'rain room back');box(xx-o.w/2+.025,o.cy,front-.46,.05,o.h,.62,jamb);box(xx+o.w/2-.025,o.cy,front-.46,.05,o.h,.62,jamb);box(xx,o.cy-o.h/2+.025,front-.46,o.w,.05,.62,jamb);box(xx,o.cy+o.h/2-.025,front-.46,o.w,.05,.62,jamb);
@@ -113,6 +132,19 @@ export function buildRainStreet({parent,owner,pbr,ground}){
         box(xx,1.46,front-.058,.044,1.14,.077,wood);
         box(xx,1.86,front-.051,o.w,.058,.10,wood);
         box(xx+.301,1.13,front+.026,.035,.23,.061,jamb);
+      }
+      if(o.lit&&!o.door&&o.cy<3&&i%3!==2){
+        for(const y of [1.31,1.64]){
+          box(xx,y,front-.36,.86,.04,.24,wood,'shop shelf');
+          for(let k=0;k<8;k++){
+            if((k+i+j)%6===0)continue;
+            const h=.12+((3*k+i+j)%5)*.034;
+            box(xx-.345+k*.094,y+.02+h/2,front-.36,.083,h,.14,k%3?wood:curtain);
+          }
+        }
+      }else if(o.lit&&o.cy>3){
+        const drop=.08+((3*i+j)%5)*.084;
+        box(xx,o.cy+o.h/2-drop/2,front-.27,o.w-.1,drop,.042,curtain);
       }
       const pane=box(xx,o.cy,front-.11,o.w-.10,o.h-.10,.012,glass,'rain glass');pane.castShadow=false;
     }

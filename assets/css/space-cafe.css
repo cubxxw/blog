@@ -18,6 +18,7 @@
 .space-cafe__utilities button:hover { background:#fff3db20; }
 .space-cafe__utilities [data-cafe-quiet][aria-pressed="true"] { background:#f4eee0; color:#26382d; border-color:#f4eee0; }
 .space-cafe__utilities [data-cafe-picker] svg { display:block; }
+.space-cafe__short-label { display:none; }
 .space-cafe__utilities svg { width:16px; height:16px; }
 .space .space-cafe__utilities [data-cafe-photo-light][hidden] { display:none; }
 .space-cafe__welcome { left:clamp(24px,6vw,96px); top:50%; transform:translateY(-40%); max-width:440px; }
@@ -100,7 +101,7 @@
   .space-cafe-picker__grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .space-cafe-picker__grid button { min-height:clamp(92px,14dvh,126px); padding:10px; }
   .space-cafe-picker__grid strong { font-size:16px; }
-  .space-cafe-picker__grid img { object-position:76% 46%; }
+  .space-cafe-picker__grid img { object-position:50% 26%; }
   .space-cafe-picker__grid button::before { background:linear-gradient(transparent 5%,#07101473 39%,#071014e6 86%); }
   .space-cafe-picker__grid span { font-size:11px; text-wrap:pretty; }
   .space-cafe-picker__actions { column-gap:8px; justify-content:space-between; margin:6px 0; }
@@ -118,7 +119,8 @@
   .space-cafe__brand span { font-size:8px; }
   .space-cafe__utilities { gap:4px; }
   .space-cafe__utilities button { padding:0 10px; }
-  .space-cafe__utilities [data-cafe-picker] span { display:none; }
+  .space-cafe__utilities [data-cafe-picker] span:not(.space-cafe__short-label) { display:none; }
+  .space-cafe__short-label { display:inline; }
   .space-cafe__welcome { left:26px; right:26px; top:auto; bottom:170px; transform:none; }
   .space-cafe__welcome h2 { font-size:46px; margin-bottom:14px; }
   .space-cafe__eyebrow { font-size:8px; margin-bottom:18px; }
@@ -349,8 +351,6 @@
   .space-cafe__brand { font-size:16px; gap:7px; }
   .space-cafe__utilities { gap:5px; }
   .space-cafe__utilities button { font-size:11px; padding:0 9px; }
-  .space-cafe__utilities [data-cafe-picker] span { display:inline; }
-  .space-cafe__utilities [data-cafe-picker] span:first-child { display:none; }
   .space-cafe__footer { left:20px; right:20px; bottom:max(24px,env(safe-area-inset-bottom)); }
   .space-cafe__footer .space-cafe__eyebrow { display:none; }
   .space-cafe__footer .space-cafe__place { font-size:18px; margin-bottom:5px; }

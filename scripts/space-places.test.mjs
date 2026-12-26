@@ -83,6 +83,13 @@ test('rain reflections are a disposable batch tied to lit rooms, with dry door p
   const street=buildRainStreet({parent,owner,pbr:{bind:m=>m},ground});
   const lit=street.getObjectsByProperty('name','rain room back').filter(m=>m.material.emissive.getHex()!==0);
   assert.equal(street.getObjectsByProperty('name','rain door base').length,7);
+  const awnings=street.getObjectsByProperty('name','rain canopy');
+  const shelves=street.getObjectsByProperty('name','shop shelf');
+  assert.ok(awnings.length&&shelves.length&&street.getObjectByName('rain balcony'));
+  for(const shelf of shelves){
+    const canopy=awnings.find(m=>Math.abs(m.position.x-shelf.position.x)<m.scale.x/2);
+    assert.ok(canopy&&canopy.position.y>shelf.position.y&&canopy.position.z>shelf.position.z);
+  }
   const ray=new THREE.Raycaster(new THREE.Vector3(1.5,1.52,-20),new THREE.Vector3(0,0,-1));
   parent.updateMatrixWorld(true);
   assert.ok(ray.intersectObjects(street.getObjectsByProperty('name','back street')).length);

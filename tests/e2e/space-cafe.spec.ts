@@ -15,7 +15,7 @@ test.describe('Space café',()=>{
     await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
     await expect(page.locator('button[data-cafe-theme]')).toHaveCount(7);
     await expect(prints).toHaveCount(7);
-    await expect.poll(()=>prints.evaluateAll(images=>images.filter(el=>(el as HTMLImageElement).naturalWidth>0).length)).toBe(7);
+    await expect.poll(()=>prints.evaluateAll(images=>images.filter(el=>(el as HTMLImageElement).naturalWidth===480&&(el as HTMLImageElement).naturalHeight===320).length)).toBe(7);
     await expect(page.locator('[data-cafe-choices] [aria-pressed="true"]')).toBeFocused();
     expect(await page.locator('[data-cafe-dialog]').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
     await page.locator('button[data-cafe-theme="coast"]').click();await expect(space).toHaveAttribute('data-cafe-theme','coast');
