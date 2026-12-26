@@ -81,6 +81,12 @@ test('six scene changes and both detail views preserve the original Notes node, 
     await frames(page);
     await expect(root(page).locator('canvas.space-world__canvas')).toHaveCount(1);
     expect(renderErrors,id).toEqual([]);
+    const book=await point(page,[-.37,.809,1.5]);
+    await page.mouse.click(book.x,book.y);
+    await settled(page,'inspect');
+    await expect(root(page)).toHaveAttribute('data-world-inspect','books');
+    await page.keyboard.press('Escape');
+    await samePose(page,before);
   }
   await page.locator('[data-cafe-enter]').click();await settled(page,'workspace');expect(await editor.evaluate((el,old)=>el===old,original)).toBe(true);await expect(editor).toHaveValue(draft);expect(await editor.evaluate((el:HTMLTextAreaElement)=>[el.selectionStart,el.selectionEnd,el.selectionDirection])).toEqual(selection);
 });
