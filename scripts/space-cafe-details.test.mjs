@@ -51,6 +51,10 @@ test('the standing table-side camera begins outside the unchanged visitor collid
 
 for(const [place,view] of Object.entries(TABLE_VIEWS))test(`${place} frames the terrace and leaves the cup and book within reach`,()=>{
   const {position,target,fov}=view;
+  // At the far face of the near chair back the sightline to the nearest
+  // corner of the rotated cover must still clear the 1.195 m bevel.
+  const eye=position[1],coverHeight=.808,cornerZ=1.645;
+  assert.ok(eye+(coverHeight-eye)*(position[2]-2.58)/(position[2]-cornerZ)>1.20);
   const start={x:position[0],z:position[2]},yaw=Math.atan2(start.x-target[0],start.z-target[2]);
   for(const input of [{forward:1},{forward:-1},{right:1},{right:-1}]){
     const next=stepWalk(start,yaw,input,.04);

@@ -38,9 +38,9 @@ const tableFrame=(x,y,z,aimX,aimY)=>Object.freeze({
 });
 export const TABLE_VIEWS=Object.freeze({
   garden:tableFrame(-.31,1.52,3.04,-.22,1.09),
-  zen:tableFrame(-.57,1.59,3.14,-.2,1.135),
-  coast:tableFrame(-.42,1.42,3.15,-.184,1.045),
-  mountain:tableFrame(-.06,1.67,3.15,-.18,1.20),
+  zen:tableFrame(-.47,1.61,3.05,-.275,1.122),
+  coast:tableFrame(-.43,1.51,3.01,-.181,1.09),
+  mountain:tableFrame(-.06,1.64,3.15,-.18,1.15),
   lake:tableFrame(-.19,1.54,3.27,-.183,1.13),
   rain:tableFrame(.21,1.42,3.01,-.17,1.06)
 });
