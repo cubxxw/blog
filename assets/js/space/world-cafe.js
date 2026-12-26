@@ -9,8 +9,8 @@ import { consumeLegacyMapleRandom, mapleCounts, maplePlan } from './world-garden
 import { createWorldMaterials } from './world-materials.js';
 import { forestEdge, createWorldNature } from './world-nature.js';
 import { addLivedDetails } from './world-props.js';
-import { buildGardenPlace, buildRainStreet, syncCafeThemeLights } from './world-places.js';
-import { cafeAtmosphere, streetLight, streetRain, waterLight } from './world-weather.js';
+import { buildGardenPlace, buildRainStreet, MOORING, sailcloth, syncCafeThemeLights } from './world-places.js';
+import { cafeAtmosphere, streetLight, streetRain, valleyMist, waterLight } from './world-weather.js';
 import { CAFE_LIGHT, sampleWater, waterDetail, groundLevel, distantRidgePlan } from './world-landscape.mjs';
 import { createForestGround, createCafeWaterGeometry, addGroundTufts, groundMossPlans } from './world-ground.js';
 
@@ -321,7 +321,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   function makeWater(color,width,depth,x,z) {
     waterTextures();const pond=width<10,g=envGeo(createCafeWaterGeometry({width,depth,x,z,theme:themeId})),p=g.attributes.position;
     const m=new THREE.MeshPhysicalMaterial({color:pond?'#3b5143':themeId==='coast'?'#35646a':'#365b53',metalness:0,roughness:.52,roughnessMap:waterRoughness,normalMap:waterNormals,normalScale:new THREE.Vector2(.22,.22),ior:1.333,clearcoat:0,specularIntensity:.55,envMapIntensity:.65});environmentResources.add(m);water=mesh(g,m,x,pond?-.14:-.18,z,outdoors);water.castShadow=false;
-    water.userData.clock=waterLight(m,themeId);
+    water.userData.clock=waterLight(m,themeId,MOORING);
     water.userData.base=p.array.slice();const normals=g.attributes.normal;for(let i=0;i<p.count;i++){const xx=p.getX(i)+x,zz=p.getZ(i)+z;const sample=sampleWater(xx,zz,0,themeId,waterSampleValue);p.setY(i,water.userData.base[i*3+1]+sample[0]);normals.setXYZ(i,sample[1],sample[2],sample[3]);}p.needsUpdate=normals.needsUpdate=true;
     if(pond){for(let i=0;i<17;i++){const angle=i*Math.PI*2/17,xx=x+Math.cos(angle)*(width/2+.05),zz=z+Math.sin(angle)*(depth/2+.05),stone=nature.rock(xx,zz,.13+(i%3)*.035,outdoors,[0,angle,0]);stone.position.y=groundLevel(xx,zz,themeId)+.035;}}
   }
@@ -351,20 +351,24 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
         for(let i=0;i<12;i++)rock(-22+random()*44,-13-random()*8,.4+random()*1.1);
         for(const x of [-11,12])nature.coastTree(x,-14,outdoors,groundLevel(x,-14,id));
         // A moored sailboat gives the horizon scale from the table and deck.
-        const hull=sphere(4.4,-.105,-53,1,walnut,outdoors);
+        const {x,z}=MOORING;
+        const hull=sphere(x,-.105,z,1,walnut,outdoors);
         hull.scale.set(1.95,.29,.63);
-        cyl(4.4,2.20,-53,.048,4.4,walnut,outdoors);
-        const sails=envGeo(new THREE.BufferGeometry());
-        sails.setAttribute('position',new THREE.Float32BufferAttribute([
-          4.32,.38,-53, 2.69,.54,-52.6, 4.32,4.32,-53,
-          4.5,.43,-53, 5.95,.57,-53.35, 4.5,3.46,-53
-        ],3));
-        sails.computeVertexNormals();
-        mesh(sails,envMat('#fff6de',{side:THREE.DoubleSide,emissive:'#ffa355',emissiveIntensity:.23}),0,0,0,outdoors);
+        cyl(x,2.20,z,.048,4.4,walnut,outdoors);
+        const cloth=envMat('#fff4dd',{side:THREE.DoubleSide,vertexColors:true,emissive:'#ffa355',emissiveIntensity:.11});
+        mesh(envGeo(sailcloth()),cloth,x,.38,z,outdoors);
+        box(x,.185,z,1.15,.21,.67,paper,outdoors);
+        cyl(x,4.45,z,.028,.26,walnut,outdoors);
+        segment([x,4.45,z],[x-.45,4.41,z+.13],.047,envMat('#ad4c33'),outdoors);
       }
     } else if(id==='mountain') {
       for(let row=0;row<3;row++)for(let i=0;i<8;i++)mountain(-70+i*22,-65-row*25,35,16+random()*18,['#829581','#91a69b','#aec0b4'][row]);
-      for(let i=0;i<15;i++)tree(-22+random()*44,-13-random()*18,3+random()*4,'#45664e','pine');
+      for(let i=0;i<15;i++){
+        const x=-22+random()*44,z=-13-random()*18;
+        // Leave a break between the nearest pines for the distant ridge.
+        const gap=Math.abs(z)*.15;
+        tree(Math.abs(x)<gap ? x+(x<0?-gap:gap) : x,z,3+random()*4,'#45664e','pine');
+      }
     } else if(id==='rain') {
       box(0,-.07,-15,70,.08,6,envMat('#4a5558',{metalness:.25,roughness:.25}),outdoors);
       const street=buildRainStreet({parent:outdoors,owner:environmentResources,pbr,ground:groundSurface});
@@ -400,7 +404,9 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     }
     if(pendingRidges.length)buildRidges();
     if(pendingMaples.length)buildMaples();
-    if(['mountain','zen','garden'].includes(id))outdoors.add(forestEdge(id,environmentResources));
+    if(id==='mountain'||id==='zen'||id==='garden'){
+      outdoors.add(forestEdge(id,environmentResources),valleyMist(environmentResources,id==='mountain'));
+    }
     addGroundTufts({theme:id,parent:outdoors,owner:environmentResources});
     const objectCount=outdoors.children.length;batchStatic(outdoors,[water]);renderer.shadowMap.needsUpdate=true;
     root.dataset.worldTheme=id;root.dataset.worldObjects=String(objectCount);

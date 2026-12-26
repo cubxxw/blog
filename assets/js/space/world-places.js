@@ -1,6 +1,40 @@
 import * as THREE from 'three';
 import {localRandom,groundLevel,CAFE_LIGHT} from './world-landscape.mjs';
 
+export const MOORING=Object.freeze({x:4.4,z:-53});
+
+// Two cut panels held at the mast, with a curved foot and a little fullness
+// between stitched seams. All dimensions are in metres.
+export function sailcloth(){
+  const positions=[],colors=[],indices=[];
+  const linen=new THREE.Color('#fff3d8'),ochre=new THREE.Color('#c78451');
+  for(const side of [-1,1]){
+    const start=positions.length/3;
+    for(let row=0;row<=24;row++){
+      const v=row/24,height=side<0?3.94:3.14;
+      for(let col=0;col<=10;col++){
+        const u=col/10,width=.009+(1-v)*(1.57+.27*Math.sin(Math.PI*v));
+        const billow=Math.sin(Math.PI*u)*(1-v);
+        positions.push(side*(.075+u*width),v*height+u*(1-v)*.19-billow*.063,
+          -side*.18*u*width+billow*.48);
+        const color=(row===3||row===4)?ochre:linen;
+        const shade=(row%6===0 ? .81 : 1)*(1-u*.15);
+        colors.push(color.r*shade,color.g*shade,color.b*shade);
+        if(row&&col){
+          const i=start+row*11+col;
+          indices.push(i-12,i-11,i,i-12,i,i-1);
+        }
+      }
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 export function syncCafeThemeLights({sun,ambient,pendants,room,dayReflections},theme){
   const night=theme==='rain';sun.intensity=night?CAFE_LIGHT.rainSun:CAFE_LIGHT.sun;sun.castShadow=!night;ambient.intensity=night?CAFE_LIGHT.rainAmbient:CAFE_LIGHT.ambient;ambient.color.set(night?'#91a9bd':'#d7e3e1');ambient.groundColor.set(night?'#373c3c':'#70695b');for(const light of pendants)light.intensity=night?9.5:7;
   room.traverse(object=>{for(const material of object.material?(Array.isArray(object.material)?object.material:[object.material]):[])if(material.isMeshStandardMaterial){if(!dayReflections.has(material))dayReflections.set(material,material.envMapIntensity);material.envMapIntensity=dayReflections.get(material)*(night?.38:1);}});
@@ -54,6 +88,14 @@ function rectangle(shape,x,y,w,h){const path=new THREE.Path();path.moveTo(x-w/2,
 export function buildRainStreet({parent,owner,pbr,ground}){
   const group=new THREE.Group();group.name='rain street architecture';parent.add(group);const {geometry,material,mesh,box,branch}=placeKit(group,owner,pbr),walls=['#c4bcae','#a8b2ad','#bbb9af'].map(c=>material(c,'painted_plaster_wall')),stone=material('#70756f','rock_boulder_dry'),wood=material('#625143','wood_table_001'),roof=material('#434c49','rock_boulder_dry'),jamb=material('#686b60',null),glass=material('#a9b6b0',null,{transparent:true,opacity:.11,roughness:.2,depthWrite:false}),curtain=material('#b5af94',null,{emissive:'#b9a278',emissiveIntensity:.06}),roomOff=material('#28322f',null),rooms=[.76,1.21,2.14].map(emissiveIntensity=>material('#bba87f',null,{emissive:'#ffae55',emissiveIntensity,roughness:1}));
   seatFooting(box(0,-.025,-19.4,55,.12,2.5,stone,'rain pavement'),ground);seatFooting(box(0,-.02,-18.1,55,.18,.25,stone,'rain curb'),ground);
+  // A staggered second street closes the sightlines through the alleys.
+  const slate=material('#202e3c',null,{emissive:'#152633',fog:false});
+  const lamplight=material('#937656',null,{emissive:'#c58242',emissiveIntensity:.46});
+  for(let i=0;i<10;i++){
+    const x=-36+i*8,z=-33-(i%3)*1.2,h=5.5+(i%4)*.83;
+    box(x,h/2-.25,z,8.2,h,3,slate,'back street');
+    for(let j=0;j<3;j++)box(x-2.4+j*2.4,1.46+(j%2)*2.5,z+1.515,.56,.82,.045,lamplight);
+  }
   for(let i=0;i<7;i++){
     const x=-23+i*7,width=5.5+(i%3)*.24,height=5.8+(i%3)*.60,front=-20.9-(i%3)*.32,depth=3.8+(i%2)*.5,wall=walls[i%3],shape=new THREE.Shape();shape.moveTo(-width/2,0);shape.lineTo(width/2,0);shape.lineTo(width/2,height);shape.lineTo(-width/2,height);shape.closePath();const openings=[];
     for(let row=0;row<2;row++)for(let col=0;col<3;col++){const door=row===0&&col===1,cx=(col-1)*1.66,cy=door?1.16:row===0?1.78:4.12,w=door?.94:.98,h=door?2.20:1.46;rectangle(shape,cx,cy,w,h);openings.push({cx,cy,w,h,door,lit:(i*7+row*3+col)%4!==0});}
@@ -66,6 +108,12 @@ export function buildRainStreet({parent,owner,pbr,ground}){
       box(xx,o.cy,back,o.w,o.h,.04,inner,'rain room back');box(xx-o.w/2+.025,o.cy,front-.46,.05,o.h,.62,jamb);box(xx+o.w/2-.025,o.cy,front-.46,.05,o.h,.62,jamb);box(xx,o.cy-o.h/2+.025,front-.46,o.w,.05,.62,jamb);box(xx,o.cy+o.h/2-.025,front-.46,o.w,.05,.62,jamb);
       for(const side of [-1,1])box(xx+side*(o.w/2-.045),o.cy,front-.035,.09,o.h,.13,wood);box(xx,o.cy+o.h/2-.045,front-.035,o.w,.09,.13,wood);box(xx,o.cy-o.h/2+.045,front-.035,o.w,.09,.13,wood);
       if(!o.door){box(xx,o.cy,front-.035,.035,o.h,.10,wood);box(xx,o.cy+.18,front-.035,o.w,.035,.10,wood);box(xx,o.cy-o.h/2-.035,front+.08,o.w+.24,.09,.32,stone,'rain window sill');if(o.lit){box(xx-o.w*.32,o.cy,front-.57,o.w*.17,o.h*.95,.018,curtain);box(xx+o.w*.32,o.cy,front-.57,o.w*.17,o.h*.95,.018,curtain);}}
+      else{
+        box(xx,.59,front-.057,o.w,.94,.085,wood,'rain door base');
+        box(xx,1.46,front-.058,.044,1.14,.077,wood);
+        box(xx,1.86,front-.051,o.w,.058,.10,wood);
+        box(xx+.301,1.13,front+.026,.035,.23,.061,jamb);
+      }
       const pane=box(xx,o.cy,front-.11,o.w-.10,o.h-.10,.012,glass,'rain glass');pane.castShadow=false;
     }
   }return group;

@@ -40,6 +40,44 @@ async function terrain(){const {build}=createRequire(import.meta.url)('esbuild')
 function statistics(group){let triangles=0;const batches=new Set();group.traverse(object=>{if(!object.isMesh)return;triangles+=(object.geometry.index?.count||object.geometry.attributes.position.count)/3*(object.isInstancedMesh?object.count:1);batches.add(object.geometry.uuid+':'+object.material.uuid+':'+object.castShadow);});return {triangles,batches:batches.size};}
 function clear(owner,group){group.traverse(object=>{if(object.isInstancedMesh)object.dispose();});for(const resource of owner)resource.dispose();}
 
+test('the two curved sail panels sit on opposite sides of the mast and converge at the head',async()=>{
+  const {sailcloth}=await places(),sails=sailcloth();
+  const p=sails.attributes.position,n=sails.attributes.normal;
+  assert.ok(sails.index.count/3<=1000);
+  assert.equal(sails.attributes.color.count,p.count);
+  for(const side of [-1,1]){
+    const panel=Array.from({length:p.count},(_,i)=>i).filter(i=>Math.sign(p.getX(i))===side);
+    const foot=panel.filter(i=>p.getY(i)<.2);
+    const head=panel.filter(i=>p.getY(i)>3);
+    assert.ok(foot.length>5&&head.length>0);
+    assert.ok(head.every(i=>Math.abs(p.getX(i))<.55));
+    assert.ok(foot.some(i=>Math.abs(p.getX(i))>1.5));
+    assert.ok(foot.some(i=>p.getZ(i)>.3));
+    for(const i of panel)assert.ok(Math.abs(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))-1)<.001);
+  }
+  sails.dispose();
+});
+
+test('rain reflections are a disposable batch tied to lit rooms, with dry door panels and an alley backdrop',async()=>{
+  const {buildRainStreet}=await places(),{streetLight}=await places('world-weather.js');
+  const {createForestGround}=await terrain(),parent=new THREE.Group(),owner=new Set();
+  const ground=createForestGround({theme:'rain',parent,owner,pbr:{ground:m=>m}});
+  const street=buildRainStreet({parent,owner,pbr:{bind:m=>m},ground});
+  const lit=street.getObjectsByProperty('name','rain room back').filter(m=>m.material.emissive.getHex()!==0);
+  assert.equal(street.getObjectsByProperty('name','rain door base').length,7);
+  const ray=new THREE.Raycaster(new THREE.Vector3(1.5,1.52,-20),new THREE.Vector3(0,0,-1));
+  parent.updateMatrixWorld(true);
+  assert.ok(ray.intersectObjects(street.getObjectsByProperty('name','back street')).length);
+  const light=streetLight(street,owner);
+  assert.ok(owner.has(light.geometry)&&owner.has(light.material));
+  assert.equal(light.material.depthWrite,false);
+  const sources=light.geometry.attributes.source;
+  const nRoad=Array.from({length:sources.count},(_,i)=>sources.getZ(i)).filter(Boolean).length;
+  assert.equal(nRoad,lit.filter(w=>w.position.y<3).length*4);
+  assert.equal(sources.count-nRoad,lit.length*4);
+  clear(owner,parent);
+});
+
 test('garden wall has a real full-depth moon opening and bamboo leaf bases remain attached to their branch sprays',async()=>{
   const {buildGardenPlace}=await places(),{createForestGround}=await terrain(),parent=new THREE.Group(),owner=new Set(),ground=createForestGround({theme:'garden',parent,owner,pbr:{ground:m=>m}}),keys=[],bamboo=Array.from({length:28},(_,i)=>({x:7+(i%4)*.7,z:-13-Math.floor(i/4),height:3.6+(i%3)*.3})),group=buildGardenPlace({parent,owner,pbr:{bind(m,key){keys.push(key);return m;}},bamboo,ground});parent.updateMatrixWorld(true);
   const wall=group.getObjectByName('garden moon wall'),arch=group.getObjectByName('moon gate lining'),ray=new THREE.Raycaster(new THREE.Vector3(0,1.38,-16),new THREE.Vector3(0,0,-1));assert.equal(ray.intersectObjects([wall,arch],false).length,0,'the circular aperture is truly open');ray.ray.origin.x=1.7;assert.ok(ray.intersectObject(wall,false).length);wall.geometry.computeBoundingBox();assert.ok(wall.geometry.boundingBox.max.z-wall.geometry.boundingBox.min.z>=.399);arch.geometry.computeBoundingBox();assert.ok(arch.geometry.boundingBox.max.z-arch.geometry.boundingBox.min.z>.46);assert.ok(group.getObjectByName('garden wall cap'));

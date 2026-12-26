@@ -6,9 +6,9 @@ const weather = {
   zen:      ['#e6dbbd',16,125,'#ffe1aa','#80b2be',.46],
   garden:   ['#c4d4c6',14,110,'#e8f0d4','#759fac',.15],
   coast:    ['#d2e6dd',32,170,'#fff1d4','#1675ae',.22],
-  mountain: ['#dedacc',22,144,'#fce1ba','#7da1bf',.55],
+  mountain: ['#c8dbda',19,122,'#fce1ba','#6388ad',.62],
   lake:     ['#f6be80',25,170,'#ffcb8c','#797d9b',.94],
-  rain:     ['#436579', 6, 49,'#a3c4d3','#233447',0]
+  rain:     ['#32495d', 6, 52,'#a3c4d3','#233447',0]
 };
 
 export function cafeAtmosphere({scene,skyDome,sun,resources}) {
@@ -33,10 +33,13 @@ export function cafeAtmosphere({scene,skyDome,sun,resources}) {
         vec2 p=d.xz*2./max(.09,d.y+.11);
         float cloud=cloudNoise(p)*.58+cloudNoise(2.4*p)*.28+cloudNoise(5.6*p)*.14;
         float sun=length(d-normalize(vec3(-.044,.121,-1.)));
+        // Thin stratus along the horizon, fading into the higher cloud sheet.
+        float scud=cloudNoise(d.xy*vec2(11.,55.)+vec2(3.,46.));
+        hue=mix(hue,horizon,.37*smoothstep(.37,.8,scud)*(1.-smoothstep(.12,.21,d.y)));
         float halo=exp(-sun*12.)*warmth;
         hue=mix(hue,vec3(1.75,.68,.24),halo);
         hue=mix(hue,mix(horizon,vec3(1.),.45),smoothstep(.43,.72,cloud)*above*.70);
-        hue+=vec3(3.,1.9,.69)*halo*(.45+1.-smoothstep(.009,.011,sun));
+        hue+=vec3(3.,1.9,.69)*halo*(1.45-smoothstep(.009,.011,sun));
         gl_FragColor=vec4(hue,.87-.09*above);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -89,28 +92,31 @@ export function streetRain(random,resources) {
 
 // Keep Three's physical normals and real shore geometry. A narrow reflection
 // path follows the sky disc as the viewer walks, broken by capillary ripples.
-export function waterLight(material,id) {
+export function waterLight(material,id,mooring) {
   const clock={value:0};
   const style=id==='lake'?1:id==='coast'?0:2;
   material.customProgramCacheKey=()=> 'cafe-waterlight-v1';
   material.onBeforeCompile=shader=>{
     shader.uniforms.tideTime=clock;
     shader.uniforms.tideStyle={value:style};
+    shader.uniforms.mooring={value:new THREE.Vector2(mooring.x,mooring.z)};
     shader.vertexShader='varying vec3 tidePoint;\n'+shader.vertexShader.replace(
       '#include <worldpos_vertex>',
       '#include <worldpos_vertex>\ntidePoint=(modelMatrix*vec4(transformed,1.)).xyz;'
     );
-    shader.fragmentShader='varying vec3 tidePoint; uniform float tideTime,tideStyle;\n'+
+    shader.fragmentShader='varying vec3 tidePoint; uniform vec2 mooring; uniform float tideTime,tideStyle;\n'+
       shader.fragmentShader.replace('#include <opaque_fragment>',`
         vec3 ray=normalize(tidePoint-cameraPosition);
         vec2 p=tidePoint.xz;
         float depth=length(tidePoint-cameraPosition);
         float farBank=smoothstep(18.,88.,depth);
         float drift=tideTime*.6;
-        float chop=sin(p.y*3.1+1.7*sin(p.x*1.12+p.y)+drift);
+        float fold=1.6*sin(p.x*1.17+sin(p.y*1.61)+drift);
+        float chop=sin(p.y*3.1+fold+sin(p.x*2.87+p.y*.68)+drift);
         float crest=sin(p.y*8.+p.x*2.1+chop+sin(p.x*3.5-drift));
         float ripple=mix(chop,crest,.62*(1.-smoothstep(.09,.86,fwidth(p.y))));
         float path=ray.x-.044*ray.z+.042*ripple;
+        float contact=0.;
         float sheen=exp(-abs(path)*18.)*(.16+smoothstep(.18,.83,ripple));
         vec3 tint=tideStyle<.5?vec3(.035,.32,.41):vec3(.12,.21,.26);
         vec3 light=tideStyle<.5?vec3(1.5,1.8,1.9):vec3(2.1,.91,.35);
@@ -120,9 +126,43 @@ export function waterLight(material,id) {
         }
         outgoingLight=mix(outgoingLight,tint,.44+.22*ripple);
         outgoingLight+=light*(.06*farBank+sheen*.54+smoothstep(.55,.96,ripple)*.048);
+        if(tideStyle<.5){
+          vec2 offset=p-mooring;
+          float x=offset.x-ray.x*offset.y/min(-.01,ray.z)+.4*ripple;
+          float sail=exp(-abs(x)*1.33)*(1.-smoothstep(0.,15.,offset.y))*step(0.,offset.y);
+          outgoingLight+=vec3(.83,.73,.53)*sail*(.58+.39*chop);
+          contact=.89*exp(-abs(x)*.46-abs(offset.y)*.47);
+        }
+        outgoingLight*=1.-contact;
         #include <opaque_fragment>`);
   };
   return clock;
+}
+
+// A low bank of mist between the walkable garden and the far trees. Using
+// world-space billows leaves the nearer branches and their shadows clear.
+export function valleyMist(owner,alpine) {
+  const geometry=new THREE.PlaneGeometry(142,10);
+  const material=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    uniforms:{opacity:{value:alpine ? .43 : .17}},
+    vertexShader:`varying vec2 point;
+      void main(){
+        point=position.xy;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`varying vec2 point;uniform float opacity;
+      void main(){
+        float h=point.y+1.84+.69*sin(point.x*.19)+.34*cos(point.x*.82)+.08*sin(point.x*2.93);
+        float mist=exp(-.47*h*h)*(.87+.13*sin(point.x*.38));
+        gl_FragColor=vec4(.82,.87,.83,opacity*mist);
+      }`
+  });
+  owner.add(geometry);
+  owner.add(material);
+  const mesh=new THREE.Mesh(geometry,material);
+  mesh.position.set(0,3.48,-39);
+  return mesh;
 }
 
 // One batch of luminous recesses and their broken reflections on the road.

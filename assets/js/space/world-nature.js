@@ -44,10 +44,10 @@ export function forestEdge(theme,owner) {
   for(let i=0;i<edge.count;i++){
     const row=i%3,x=random()*126-63,z=-45-row*15-random()*12;
     const crest=field(x*.055,row,38)*.72+field(x*.15,row,61)*.28;
-    const height=(alpine?2.45:3.24)+row*.39+random()*1.5+crest*2.6;
+    const height=(alpine?2.02:3.24)+row*.32+random()*1.45+crest*2.9;
     pivot.position.set(x,-.75,z);
-    pivot.rotation.y=random()*Math.PI;
-    const scale=Math.max(1.7,height);
+    pivot.rotation.set((random()-.5)*.12,random()*Math.PI,(random()-.5)*.16);
+    const scale=Math.max(1.65,height)*(alpine&&row===0 ? .78 : 1);
     pivot.scale.set((.75+random()*.3)*scale,scale,scale);
     pivot.updateMatrix();
     edge.setMatrixAt(i,pivot.matrix);
