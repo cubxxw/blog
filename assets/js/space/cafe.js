@@ -165,6 +165,14 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   dialog.addEventListener('click',event=>{if(event.target===dialog){const b=dialog.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)closePicker();}},{signal:abort.signal});
   function openPicker(source){
     if(dialog.open)return;trigger=source;
+    // The gallery is the first signal of intent to cross between renderers.
+    // Fetch the other module once, without evaluating it or touching the canvas.
+    if(!choices.children.length&&!navigator.connection?.saveData){
+      const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
+      const link=document.createElement('link');
+      link.rel='modulepreload';link.href=theme==='jiangnan'?config.spatial:config.jiangnan;
+      document.head.append(link);
+    }
     if(!choices.children.length)for(const scene of themes){
       const button=document.createElement('button');button.type='button';button.dataset.cafeTheme=scene.id;
       // Fetch the seven small prints only after a visitor opens the picker.

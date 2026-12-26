@@ -43,6 +43,14 @@
  (dict "id" "local-man" "image" "/images/posts/2026/laos/local-man-cave.jpg" "thumb" "/images/posts/2026/laos/local-man-cave.jpg" "title" (cond $zh "岩洞里的日常" "An everyday moment in the cave") "place" (cond $zh "老挝" "Laos") "region" "southeast-asia")
  (dict "id" "balloon-dusk" "image" "/images/posts/2026/laos/vang-vieng-balloon-dusk.jpg" "thumb" "/images/posts/2026/laos/vang-vieng-balloon-dusk.jpg" "title" (cond $zh "黄昏的热气球" "A balloon at dusk") "place" (cond $zh "老挝 · 万荣" "Vang Vieng, Laos") "region" "southeast-asia")
 -}}
+{{- /* The 3D wall needs small prints, not the full Photos catalogue on startup. */ -}}
+{{- $withPrints := slice -}}
+{{- range $photos -}}
+  {{- $src := resources.FromString (printf "room-prints/%s%s" .id (path.Ext .thumb)) (readFile (printf "static%s" .thumb)) -}}
+  {{- $print := $src.Fit "64x64 webp q60" -}}
+  {{- $withPrints = $withPrints | append (merge . (dict "wallPreview" (printf "data:image/webp;base64,%s" ($print.Content | base64Encode)))) -}}
+{{- end -}}
+{{- $photos = $withPrints -}}
 {{- $books := slice -}}
 {{- range where site.Data.travel.books "own" true -}}
  {{- $books = $books | append (dict "title" (cond $zh .title_zh .title_en) "description" (cond $zh .note_zh .note_en) "url" .url "author" (cond $zh .author_zh .author_en)) -}}

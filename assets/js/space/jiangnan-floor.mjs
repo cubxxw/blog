@@ -5,7 +5,8 @@ const GRAIN_RATIOS=[880*.875/96,690*.875/90,610*.875/90,900*.875/90,
 const variation=n=>{const value=Math.sin(n*127.1+311.7)*43758.5453123;return value-Math.floor(value);};
 
 export function buildJiangnanFloor({THREE,group,keep,pbr}){
-  const material=keep(new THREE.MeshStandardMaterial({color:'#c1b398',roughness:.72}));
+  // Keep the wood's base value until the colour map supplies the grain and tint.
+  const material=keep(new THREE.MeshStandardMaterial({color:'#744631',roughness:.72}));
   pbr.bind(material,'wood_floor_grain',{normal:.16,roughness:.72,tint:'#c1b398'});
   // The registry still owns loading and disposal. Replace its world projection
   // with native UV sampling for colour, tangent normals and roughness together.

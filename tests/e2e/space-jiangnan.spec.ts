@@ -199,6 +199,35 @@ test('the close wooden working chair opens the same physical Mac and retreats na
   await page.mouse.click(12,12);await expect(root(page)).toHaveAttribute('data-world-mode','roam');expect(await pose(page)).toEqual(before);
 });
 
+test('room prints survive a slow network and the other renderer waits for the picker',async({page})=>{
+  const requests:string[]=[];
+  page.on('request',r=>requests.push(new URL(r.url()).pathname));
+  await page.route('**/images/space/cafe/materials-v1/wood_floor_grain-color.jpg',route=>route.abort());
+  await ready(page);
+  const prints=await page.locator('[data-space-catalog]').evaluate(async el=>{
+    const photos:{thumb:string,wallPreview:string}[]=JSON.parse(el.textContent!).photos;
+    return Promise.all(photos.map(async p=>{
+      const img=new Image();img.src=p.wallPreview;await img.decode();
+      return {url:p.thumb,size:Math.max(img.naturalWidth,img.naturalHeight)};
+    }));
+  });
+  expect(prints).toHaveLength(18);
+  expect(prints.every(p=>p.size===64)).toBe(true);
+  // Only the four large drawer cards still need their own files.
+  expect(requests.filter(url=>prints.slice(4).some(p=>p.url===url))).toHaveLength(0);
+  expect(requests.filter(url=>url.includes('/bear-workspace.'))).toHaveLength(1);
+  const renderer=()=>requests.filter(url=>url.includes('/world-cafe.'));
+  expect(renderer()).toHaveLength(0);
+  const picker=page.locator('.space-cafe__utilities [data-cafe-picker]');
+  await picker.click();
+  await expect.poll(()=>renderer().length).toBe(1);
+  await page.keyboard.press('Escape');
+  await picker.click();
+  await expect(page.locator('[data-cafe-dialog]')).toBeVisible();
+  expect(renderer()).toHaveLength(1);
+  await expect(page.locator('canvas.space-world__canvas')).toHaveCount(1);
+});
+
 test('the physical photo frame opens its actual catalog photograph',async({page})=>{
   await ready(page);await hit(page,'photo');await expect(page.locator('.sp-photo-detail')).toBeVisible();
   expect(await page.evaluate(()=>(window as any).BearSpace.snapshot().windows.find((w:any)=>w.app==='photos')?.payload)).toBe('kumano');await back(page);await expect(root(page)).toHaveAttribute('data-world-renderer','jiangnan');

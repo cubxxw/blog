@@ -88,6 +88,7 @@ test('board faces share finite explicit UVs within individual grain strips at a 
 });
 
 test('the room replaces all three old floor channels without increasing its twelve PBR requests',()=>{
+  assert.equal(floor.material.color.getHexString(),'744631','wood stays brown without the grain map');
   const mapRequests=pending.filter(request=>/materials-v1\//.test(request.url));
   assert.equal(mapRequests.length,12);
   const floorRequests=mapRequests.filter(request=>/\/wood_floor/.test(request.url));

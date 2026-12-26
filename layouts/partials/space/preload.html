@@ -6,7 +6,7 @@
 {{- $workspaceJS := resources.Get "js/space/desktop.js" | js.Build (dict "targetPath" "js/bear-workspace.js" "minify" true) | fingerprint -}}
 {{- $vista := (resources.Get "images/space-cafe/jiangnan-vista-study-v2.png").Process "webp q92" -}}
 <script type="importmap">{{ dict "imports" (dict "three" $three.RelPermalink) | jsonify | safeHTML }}</script>
-<script type="application/json" data-space-world-module>{{ dict "module" $scene.RelPermalink "spatial" $world.RelPermalink "jiangnan" $jiangnan.RelPermalink "vendor" $three.RelPermalink "workspace" $workspaceJS.RelPermalink "vista" $vista.RelPermalink | jsonify | safeJS }}</script>
+<script type="application/json" data-space-world-module data-workspace-integrity="{{ $workspaceJS.Data.Integrity }}">{{ dict "module" $scene.RelPermalink "spatial" $world.RelPermalink "jiangnan" $jiangnan.RelPermalink "vendor" $three.RelPermalink "workspace" $workspaceJS.RelPermalink "vista" $vista.RelPermalink | jsonify | safeJS }}</script>
 {{- $preload := resources.Get "js/space/preload.js" | minify -}}
 <script>{{ $preload.Content | safeJS }}</script>
 {{- .Store.Set "space-workspace" $workspaceJS -}}

@@ -16,6 +16,9 @@
     const link = document.createElement('link');
     link.rel = 'modulepreload';
     link.fetchPriority = 'high';
+    if (href === config.workspace && source.dataset?.workspaceIntegrity) {
+      link.integrity = source.dataset.workspaceIntegrity;
+    }
     link.href = href;
     document.head.append(link);
   }
