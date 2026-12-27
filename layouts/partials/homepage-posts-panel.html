@@ -13,6 +13,7 @@
      dict args:
        pages   — page slice, newest first
        isZh    — bool
+       revisits — article URL to verified reading pair
        showCat — bool: show the section chip on cards/rows (useful for the
                  mixed "latest" and cross-section "travel" channels; redundant
                  inside a single-section channel) */ -}}
@@ -64,6 +65,8 @@
 
 <div class="hp-posts-grid">
   {{- with $featured }}
+  {{- $revisit := index $.revisits .RelPermalink }}
+  {{- if $revisit }}<div class="hp-revisit-slot">{{ end }}
   <a class="hp-post-card hp-featured" href="{{ .RelPermalink }}">
     <div class="hp-post-meta">
       {{- if $showCat }}<span class="hp-cat">{{ with .FirstSection }}{{ .Title }}{{ end }}</span>{{ end }}
@@ -74,6 +77,10 @@
     <p class="hp-post-excerpt">{{ .Summary | plainify | truncate 160 }}</p>
     <div class="hp-post-foot"><span>READ ESSAY</span><span class="hp-post-arrow">↗</span></div>
   </a>
+  {{- if $revisit }}
+    {{ partial "home/revisit-button.html" $revisit }}
+  </div>
+  {{- end }}
   {{- end }}
   {{- range $recentSlots }}
   {{- if eq .kind "column" }}

@@ -6,6 +6,7 @@
 {{- $isZh := eq .Lang "zh" -}}
 {{- $lang  := .Lang -}}
 {{- $d     := site.Data.homepage -}}
+{{- $revisits := partial "home/revisits.html" . -}}
 {{- $capabilities := partial "site-capabilities.html" . -}}
 <div class="homepage-root" id="hp-root" data-lang="{{ $lang }}">
 
@@ -38,10 +39,15 @@
           <a href="#hp-posts">{{ if $isZh }}开始阅读{{ else }}Start reading{{ end }} <span aria-hidden="true">↓</span></a>
           <a href="{{ "/projects/" | relLangURL }}#studio-products">{{ if $isZh }}探索产品{{ else }}Explore products{{ end }} <span aria-hidden="true">→</span></a>
         </nav>
-        <a class="hp-hero-cta" href="{{ "/projects/" | relLangURL }}?profile=about">
-          <span>{{ if $isZh }}了解这个博客{{ else }}About this blog{{ end }}</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
+        <div class="hp-hero-links">
+          <a class="hp-hero-cta" href="{{ "/projects/" | relLangURL }}?profile=about">
+            <span>{{ if $isZh }}了解这个博客{{ else }}About this blog{{ end }}</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          {{- with $revisits.stories }}
+          {{ partial "home/revisit-button.html" (index . 0).id }}
+          {{- end }}
+        </div>
 
       </div>
 
@@ -213,7 +219,7 @@
       <div class="hp-channel-panels" id="hp-channel-panels">
         {{- range $i, $ch := $channels }}
         <div class="hp-channel-panel{{ if eq $i 0 }} is-active{{ end }}" data-channel="{{ $ch.key }}"{{ if ne $i 0 }} hidden{{ end }}>
-          {{ partial "homepage-posts-panel.html" (dict "pages" $ch.pages "isZh" $isZh "showCat" (or (eq $ch.key "latest") (eq $ch.key "travel"))) }}
+          {{ partial "homepage-posts-panel.html" (dict "pages" $ch.pages "isZh" $isZh "revisits" $revisits.byURL "showCat" (or (eq $ch.key "latest") (eq $ch.key "travel"))) }}
         </div>
         {{- end }}
       </div>
@@ -306,8 +312,40 @@
     {{- range $allPages -}}{{- if lt .Date.Year $firstYear -}}{{- $firstYear = .Date.Year -}}{{- end -}}{{- end -}}
     {{- $yearsActive := add (sub $thisYear $firstYear) 1 -}}
     {{- $allPosts := slice -}}
+    {{- /* Walk each series backwards. Only published parts in this language count. */ -}}
+    {{- $following := newScratch -}}
+    {{- $next := newScratch -}}
+    {{- range sort (where $allPages "Params.series.order" "ne" nil) "Params.series.order" "desc" -}}
+      {{- $part := . -}}
+      {{- with .Params.series.slug -}}
+        {{- with $following.Get . -}}
+          {{- if gt .Params.series.order $part.Params.series.order -}}
+            {{- $next.Set $part.RelPermalink .RelPermalink -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $following.Set . $part -}}
+      {{- end -}}
+    {{- end -}}
+    {{- /* Only a month with one published item needs an expanded preview. */ -}}
+    {{- $solo := newScratch -}}
+    {{- range $allPages.GroupByDate "2006-01" -}}
+      {{- if eq (len .Pages) 1 -}}{{- $solo.Set .Key true -}}{{- end -}}
+    {{- end -}}
     {{- range $allPages -}}
-      {{- $allPosts = $allPosts | append (dict "date" (.Date.Format "2006-01-02") "title" .Title "url" .RelPermalink) -}}
+      {{- $entry := dict "date" (.Date.Format "2006-01-02") "title" .Title "url" .RelPermalink -}}
+      {{- if $solo.Get (.Date.Format "2006-01") -}}
+        {{- $preview := partialCached "link-preview-data.html" (dict "dest" .RelPermalink) .RelPermalink -}}
+        {{- with $preview.desc -}}
+          {{- $entry = merge $entry (dict "excerpt" (htmlUnescape .)) -}}
+        {{- end -}}
+      {{- end -}}
+      {{- with index $revisits.byURL .RelPermalink -}}
+        {{- $entry = merge $entry (dict "revisit" .) -}}
+      {{- end -}}
+      {{- with $next.Get .RelPermalink -}}
+        {{- $entry = merge $entry (dict "next" .) -}}
+      {{- end -}}
+      {{- $allPosts = $allPosts | append $entry -}}
     {{- end -}}
     {{- $recentPosts := (where $allPages "Section" "in" site.Params.mainSections) | first 5 -}}
     <section class="hp-section" id="hp-travel" data-post-dates='{{ $allPosts | jsonify }}'>
@@ -326,11 +364,11 @@
       </div>
       <div class="hp-travel-block">
         <div class="hp-recent">
-          <div class="hp-recent-head">
+          <div class="hp-recent-head" role="status" aria-atomic="true">
             <span class="hp-recent-head-label">{{ if $isZh }}最近更新{{ else }}Recently Published{{ end }}</span>
-            <span class="hp-recent-head-meta">LATEST 5</span>
+            <span class="hp-recent-head-meta">LATEST {{ len $recentPosts }}</span>
           </div>
-          <ul class="hp-recent-posts">
+          <ul class="hp-recent-posts" id="hp-recent-posts">
             {{- range $recentPosts }}
             <li class="hp-recent-post">
               <a href="{{ .RelPermalink }}" class="hp-recent-post-link">
@@ -341,20 +379,25 @@
             </li>
             {{- end }}
           </ul>
+          <div class="hp-recent-pager" hidden>
+            <button type="button" data-latest>{{ if $isZh }}回到最近更新{{ else }}Back to latest{{ end }}</button>
+            <button type="button" data-prev aria-label="{{ if $isZh }}上一页{{ else }}Previous page{{ end }}">←</button>
+            <button type="button" data-next aria-label="{{ if $isZh }}下一页{{ else }}Next page{{ end }}">→</button>
+          </div>
           <a class="hp-recent-more" href="{{ "/archives/" | relLangURL }}">
             <span>{{ if $isZh }}MORE · 全部归档{{ else }}MORE · All Archives{{ end }}</span>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </a>
         </div>
-        <div class="hp-heatmap" id="hp-heatmap-wrap" data-archive-url="{{ "/archives/" | relLangURL }}" data-first-year="{{ $firstYear }}" data-this-year="{{ $thisYear }}">
+        <div class="hp-heatmap" id="hp-heatmap-wrap" data-this-year="{{ $thisYear }}" hidden>
           <div class="hp-heatmap-year-tabs" id="hp-heatmap-tabs">
             {{- range seq $thisYear -1 $firstYear -}}
-              <button class="hp-heatmap-year-tab{{ if eq . $thisYear }} active{{ end }}" data-year="{{ . }}" aria-pressed="{{ if eq . $thisYear }}true{{ else }}false{{ end }}">{{ . }}</button>
+              <button type="button" class="hp-heatmap-year-tab{{ if eq . $thisYear }} active{{ end }}" data-year="{{ . }}" aria-controls="hp-recent-posts hp-heatmap-grid" aria-pressed="{{ if eq . $thisYear }}true{{ else }}false{{ end }}">{{ . }}</button>
             {{- end -}}
           </div>
           <div class="hp-heatmap-viewport">
             <div class="hp-heatmap-canvas" id="hp-heatmap-canvas">
-              <div class="hp-heatmap-months" id="hp-heatmap-months" aria-hidden="true"></div>
+              <div class="hp-heatmap-months" id="hp-heatmap-months" role="group" aria-label="{{ if $isZh }}按月阅读{{ else }}Browse by month{{ end }}"></div>
               <div class="hp-heatmap-body">
                 <div class="hp-heatmap-days" aria-hidden="true">
                   <span></span><span>MON</span><span></span><span>WED</span><span></span><span>FRI</span><span></span>
@@ -385,21 +428,21 @@
          above the footer, and carries the by-channel feed chips. */}}
 
   </div><!-- .hp-page -->
+  {{- with $revisits.stories }}{{ partial "home/reader.html" . }}{{ end }}
 
 </div><!-- .homepage-root -->
 
+{{- if $capabilities.ai }}
 {{- $homeChatUtils := resources.Get "js/home-chat-utils.mjs" | js.Build (dict "format" "esm" "minify" hugo.IsProduction) | fingerprint -}}
 <script type="module">
 import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, createIdleRequest } from "{{ $homeChatUtils.RelPermalink }}";
 (function() {
-  var isZh = document.documentElement.lang === 'zh';
-  {{- if $capabilities.ai }}
   var root = document.getElementById('hp-bear-ai');
   if (!root) return;
   // orbit/chat DOM render into #hp-bear-layer; the Three.js canvas in
   // #hp-bear-stage underneath is left untouched across swaps.
   var layer = document.getElementById('hp-bear-layer') || root;
-  isZh = root.dataset.lang === 'zh';
+  var isZh = root.dataset.lang === 'zh';
   // Choose once per document load; reopening chat keeps the same six prompts.
   var suggestions = sampleQuestions(JSON.parse(isZh ? root.dataset.bubblesZh : root.dataset.bubblesEn), 6)
     .map(function(text) { return { text: text }; });
@@ -844,12 +887,19 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
   }, { passive: true });
 
   renderOrbit();
-  {{- end }}
+})();
+</script>
+{{- end }}
 
-  /* ── Build-time post dates → heatmap; RSS → status pill only ── */
-  (function() {
-    // 1. Heatmap — GitHub-style column-per-week grid, per-year view, rich
-    //    interactive tooltip (hover / focus / click-to-pin), year switcher.
+{{- /* Reading does not depend on the chat runtime or its availability. */ -}}
+{{- $reader := resources.Get "js/home-revisits.mjs" | js.Build (dict "format" "esm" "minify" hugo.IsProduction) | fingerprint }}
+<script type="module">
+import { mountRevisits, connectActivity } from "{{ $reader.RelPermalink }}";
+const home = document.getElementById('hp-root');
+mountRevisits(home);
+const isZh = home.dataset.lang === 'zh';
+
+    // Heatmap and reading list share one chronological index.
     (function() {
       var section  = document.getElementById('hp-travel');
       var wrap     = document.getElementById('hp-heatmap-wrap');
@@ -860,12 +910,11 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
       var legendYr = document.getElementById('hp-heatmap-legend-year');
       if (!hg || !section || !wrap) return;
 
-      var archiveBase = wrap.dataset.archiveUrl || '/archives/';
       var thisYear    = parseInt(wrap.dataset.thisYear, 10) || new Date().getFullYear();
-      var MONTHS      = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 
       var rawPosts = [];
       try { rawPosts = JSON.parse(section.dataset.postDates || '[]'); } catch(e) {}
+      var activity = connectActivity(section, rawPosts, isZh, function() { selectYear(thisYear, true); });
 
       // countMap: YYYY-MM-DD → count, postsMap: YYYY-MM-DD → [{title,url}]
       var countMap = {};
@@ -1088,8 +1137,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
         var pitch = (parseFloat(cs.gridAutoColumns) || 10) + (parseFloat(cs.columnGap) || 3);
         if (months) {
           monthMarks.forEach(function(mk) {
-            var s = document.createElement('span');
-            s.textContent = MONTHS[mk.m];
+            var s = activity.monthButton(year, mk.m);
             s.style.left = (mk.week * pitch) + 'px';
             months.appendChild(s);
           });
@@ -1101,8 +1149,9 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
 
         // narrow viewports open on JAN — pan the current year to "today"
         // so the recent activity is what greets the visitor
+        var vp = wrap.querySelector('.hp-heatmap-viewport');
+        if (vp) vp.scrollLeft = 0;
         if (year === thisYear) {
-          var vp = wrap.querySelector('.hp-heatmap-viewport');
           if (vp && vp.scrollWidth > vp.clientWidth) {
             var todayWeek = Math.floor(Math.round((new Date() - start) / 86400000) / 7);
             var railW = canvas ? (hg.getBoundingClientRect().left - canvas.getBoundingClientRect().left) : 32;
@@ -1111,36 +1160,24 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
         }
       }
 
-      // Tab switching with a soft cross-fade
-      if (tabs) {
-        tabs.addEventListener('click', function(e) {
-          var btn = e.target.closest('.hp-heatmap-year-tab');
-          if (!btn) return;
-          var yr = parseInt(btn.dataset.year, 10);
-          tabs.querySelectorAll('.hp-heatmap-year-tab').forEach(function(b) {
-            b.classList.toggle('active', b === btn);
-            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-          });
-          hideTip();
-          if (canvas) {
-            canvas.classList.add('is-swapping');
-            setTimeout(function() {
-              renderYear(yr);
-              canvas.classList.remove('is-swapping');
-            }, 120);
-          } else {
-            renderYear(yr);
-          }
+      function selectYear(year, latest) {
+        tabs.querySelectorAll('[data-year]').forEach(function(button) {
+          var active = Number(button.dataset.year) === year;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
         });
+        hideTip();
+        renderYear(year);
+        activity.filter(latest ? '' : String(year));
       }
+      tabs.addEventListener('click', function(e) {
+        var button = e.target.closest('[data-year]');
+        if (button) selectYear(Number(button.dataset.year));
+      });
 
+      wrap.hidden = false;
       renderYear(thisYear);
     })();
-
-  })();
-
-
-})();
 </script>
 
 {{/* ── Hero ambient 3D field ─────────────────────────────────────

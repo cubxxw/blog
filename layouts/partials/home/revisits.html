@@ -1,0 +1,43 @@
+{{- /* A question is editorial. The page identity, dates, text and links
+       are not. Omit a pair when this language has no verifiable source. */ -}}
+{{- $stories := slice -}}
+{{- $byURL := dict -}}
+{{- range site.Data.revisits -}}
+  {{- $pair := . -}}
+  {{- with index . site.Language.Lang -}}
+    {{- $before := and $pair.from (site.GetPage $pair.from) -}}
+    {{- $after := and $pair.to (site.GetPage $pair.to) -}}
+    {{- $ok := and $before $after .title .name .caption .intro .then .now .choices (ge (len .choices) 2) -}}
+    {{- if $ok -}}
+      {{- $ok = and ($before.Date.Before $after.Date) (in site.Params.mainSections $before.Section) (in site.Params.mainSections $after.Section) -}}
+    {{- end -}}
+    {{- if $ok -}}
+      {{- $original := htmlUnescape $before.Plain -}}
+      {{- range .choices -}}
+        {{- if not (and .text .feedback (in $original .text)) -}}{{- $ok = false -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $then := dict -}}
+    {{- $now := dict -}}
+    {{- if $ok -}}
+      {{- $then = partial "home/passage.html" (dict "page" $before "start" .then "until" .until) -}}
+      {{- $now = partial "home/passage.html" (dict "page" $after "start" .now) -}}
+    {{- end -}}
+    {{- if and $then $now -}}
+      {{- $image := "" -}}
+      {{- with $pair.image -}}
+        {{- if and (hasPrefix . "/images/") (fileExists (printf "static%s" .)) (in $before.RawContent .) (in $after.RawContent .) -}}
+          {{- $image = . -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $story := dict "copy" . "then" $then "now" $now "image" $image "inline" $pair.inline "id" (printf "revisit-%d" (len $stories)) -}}
+      {{- $stories = $stories | append $story -}}
+      {{- range slice $before.RelPermalink $after.RelPermalink -}}
+        {{- if not (index $byURL .) -}}{{- $byURL = merge $byURL (dict . $story.id) -}}{{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- warnf "Skipping unresolved home revisit (%s): %s → %s" site.Language.Lang $pair.from $pair.to -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "stories" $stories "byURL" $byURL) -}}
