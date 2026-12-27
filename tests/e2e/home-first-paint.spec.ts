@@ -120,3 +120,31 @@ test('cold navigation does not synchronously write an absent menu scroll positio
     expect(await page.evaluate(() => (window as typeof window & { menuRestoreWrites: number }).menuRestoreWrites)).toBe(0);
   }
 });
+
+test('a Chinese first visit preserves the share URL and subsequent explicit English navigation', async ({ browser }) => {
+  const context = await browser.newContext({ locale:'zh-CN', baseURL:'http://127.0.0.1:' + (process.env.SITE_PORT || 1313) });
+  try {
+    const page = await context.newPage();
+    await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+    await page.goto('/?ref=cn#hp-posts', { waitUntil:'commit' });
+    await expect(page).toHaveURL(/\/zh\/\?ref=cn#hp-posts$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  } finally {
+    await context.close();
+  }
+});
+
+test('small touch screens render Chinese prose without fetching CJK font slices', async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.use.hasTouch, 'Mobile touch policy');
+  const fonts: string[] = [];
+  page.on('request', req => {
+    if (/noto-serif-sc.*\.woff2|fonts\.(googleapis|gstatic)\.com/.test(req.url())) fonts.push(req.url());
+  });
+  await page.goto('/zh/ai-agent/posts/muse-personal-agent-architecture/');
+  await expect(page.locator('.post-title')).toBeVisible();
+  await expect(page.locator('.post-content > p').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(fonts).toEqual([]);
+});

@@ -5,6 +5,11 @@
 (function () {
   'use strict';
   if (typeof window.requestAnimationFrame !== 'function') return;
+  // A long article can request over a megabyte of CJK slices even with
+  // display:optional. Keep the platform face for this whole reading session.
+  var connection = window.navigator && window.navigator.connection;
+  if (connection && (connection.saveData || /^(slow-2g|2g|3g)$/.test(connection.effectiveType))) return;
+  if (window.matchMedia && window.matchMedia('(pointer: coarse) and (max-width: 768px)').matches) return;
   window.__readingFontsBeforeFrame = true;
   window.requestAnimationFrame(function () {
     // A preload can finish while an earlier stylesheet blocks this script.

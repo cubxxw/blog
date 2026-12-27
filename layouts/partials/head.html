@@ -5,6 +5,10 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+{{- /* Decide before blocking styles, keeping the reader's stored choice. */}}
+{{- if and .IsHome (eq .Lang "en") (not $isPaginated) }}
+<script data-home-language>{{ readFile "static/js/lang-redirect.js" | safeJS }}</script>
+{{- end }}
 {{- /* The skip link is the first visible body node, so its hidden state must
      not depend on an external stylesheet finishing. Keeping this tiny rule
      inline prevents a desktop/mobile flash while preserving keyboard access. */}}
