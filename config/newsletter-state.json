@@ -1578,6 +1578,11 @@
       "at": "2026-12-26T13:39:52.047Z",
       "id": "em_2eccen4ar4867rqqs57kk1zkvv",
       "mode": "draft"
+    },
+    "https://cubxxw.com/growth/posts/2026-annual-review/": {
+      "at": "2026-12-27T08:31:21.984Z",
+      "id": "em_530s8z9fh896vt9qewg2zzykhe",
+      "mode": "draft"
     }
   },
   "schema": "newsletter-state/2",
@@ -5019,10 +5024,12 @@
     "[\"en\",\"https://cubxxw.com/growth/posts/2026-annual-review/\"]": {
       "language": "en",
       "url": "https://cubxxw.com/growth/posts/2026-annual-review/",
-      "status": "pending",
+      "status": "completed",
       "attemptId": "a86f88cd-fe99-443c-be0e-ac79e54bb5c3",
       "at": "2026-12-27T08:31:21.984Z",
-      "mode": "draft"
+      "mode": "draft",
+      "providerId": "em_530s8z9fh896vt9qewg2zzykhe",
+      "completedAt": "2026-12-27T08:31:21.984Z"
     }
   }
 }
