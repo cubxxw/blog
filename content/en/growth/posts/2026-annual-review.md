@@ -16,7 +16,7 @@ tags:
   - Product Strategy
   - Philosophy
 description: >
-  In July I thought I might stick with one product for the long haul. By December I was writing about four. My notes from 2026 have a way of keeping me honest.
+  I went into a cave twice in Laos. In May I told the story of how I kept going. In December I had a few things to say for the time I turned back with a friend.
 tldr:
   - "What I envied most about the monks debating at Drepung was the way two of them walked back to their dorms, arms around each other, once class was over."
   - "In May I was so sure I loved adventure. Rereading my account of Vang Vieng, I remembered the first time we went into the cave and turned back halfway."
@@ -58,6 +58,8 @@ Any of those explanations could be right. Funny how they all let me spend anothe
 
 I know this person tried it once. I’m guessing at why they didn’t come back. Even if they do come back one day, I still have to decide whether I want to spend the rest of my year on this product.
 
+But when someone says, “This feature isn’t much use,” I have a way of hearing a little extra at the end. “You’ve wasted the last few months of your life.” I put that part in myself. By the time I’m done defending myself against it, I’ve forgotten what they actually said.
+
 At Drepung it struck me that debate could be a form of subtraction. I’d always figured that after a day of learning, I ought to know a little more. That day I was quite taken with the possibility of going home a little less sure of something I’d been sure of when I arrived.
 
 If all that learning makes it harder for me to admit I might have been wrong, am I getting wiser or just better at defending myself?
@@ -72,11 +74,13 @@ On March 1, I tried out an analogy in [my notes](/growth/posts/2026-03-thought-n
 
 To see how the light catches the ripples on the lake, though, you have to go down to the water’s edge.
 
-That’s where “The Summit and the Lake” came from. Two days later I wrote this.
+From the summit I can make sense of the world. Down by the lake I can see what I’ve left out.
+
+Two days later I wrote this.
 
 “AI might have a better idea than you do of what you’re good at.”
 
-I was thinking that if it could see what I’d worked on over the years, read what I’d written and give me a few things to try, it might be able to gauge my abilities in a given field more accurately than I could. I’m still curious what it would make of my writing.
+I was thinking that if it could see what I’d worked on over the years, read what I’d written and give me a few things to try, it might be able to gauge my abilities in a given field more accurately than I could. In one respect, traveling works the other way around. I go through my notes looking at what I’ve done to find out what sort of person I am. On the road, when I come up against something I’ve never faced before, I have to wait and see what I’ll do.
 
 In Siem Reap in March, I nearly skipped the Angkor National Museum because it cost eighteen dollars to get in. I ended up spending three hours there.
 
@@ -110,6 +114,8 @@ What about the people who took it to work every day?
 
 I don’t know. It’s remarkably easy, when you travel, to grow confident in your ability to explain how other people live. You see someone smile and imagine they’re happy. You see how modest their home is and feel sorry for them. Both come so easily. You don’t even have to ask.
 
+Suppose somebody had filmed me those few days and used the footage to show how laid-back life was for the people of Laos. I’d have spotted the problem right away. The guy in the picture could buy a ticket and leave whenever he liked.
+
 Of course I wanted someone to fix the road. You can be perfectly happy with your life and still have no desire to come home to a basin of yellow water every evening.
 
 In Phnom Penh in March, on the way to the [Choeung Ek memorial](/growth/posts/2026-03-thought-notes/), I passed gas stations, little restaurants and motorbike repair shops. When I got there and saw the memorial stupa and all the colored bracelets hanging from a tree, I felt sick at heart.
@@ -117,6 +123,8 @@ In Phnom Penh in March, on the way to the [Choeung Ek memorial](/growth/posts/20
 Those little shops have stayed with me, too. The people who died there had ordinary days like that. They had to eat. They had things to do, someone on their mind, plans for tomorrow. When we tell the history of a place, we can get through all those lives in a few sentences.
 
 I read Chai Jing’s *Seeing* in October and especially loved chapter eleven. In [my reading notes on October 8](/growth/posts/2026-10-thought-notes/), I used my mother as an example. Whenever I think of her, I see her from a son’s point of view. Being my mother is just one part of the life she’s lived.
+
+I could go on for hours about all the things she’s done for me. What if you took me out of the story?
 
 On October 11, I wrote down a dream. Some of the people in it were having an awfully hard time. When I woke up, I wondered if the only reason I could explain so many things so calmly was that it hadn’t been my turn yet.
 
@@ -134,7 +142,13 @@ I had an awful lot of time to call my own. To be honest, I don’t envy the pers
 
 In July I gave serious thought to working for someone else again. I looked into opportunities in cross-border e-commerce, too. If taking a job for a while would let me keep building my own products for longer, what would I choose? What was I so reluctant to give up? My freedom, or the idea of myself as someone who’d finally managed to live freely?
 
-I’d hesitate to look at someone’s choice and say I knew what mattered most to them. How much money they had left, what other options were open to them — either could change the answer.
+If I’d had twice as much money in July, or half as much, I’d still have been me, and I might well have chosen differently. I’m wary of looking at what someone chose and saying I know what mattered most to them.
+
+There’s an easy way out, too. If I decide to keep building my own products, I can make a regular job sound unbearably dull. If I go back to work for someone else, I can find plenty of evidence in the past year that I’ve been wasting my time as an independent developer.
+
+I could probably write either essay.
+
+I really did miss the security of a steady job. I’d also hate to give up those afternoons in Vientiane, sitting with a friend, each of us reading our own book. Even after I’ve made my choice, I have to admit that what I gave up was worth something, too.
 
 On the pilgrimage circuit up the hill behind Drepung, an elderly woman was walking ahead of me, trembling a little with each step. I stopped for a short rest. When I looked up again, she was out of sight.
 
@@ -145,6 +159,8 @@ I want to know what keeps you going when you’ve done everything you can and th
 I can study how a belief came about and why it’s lasted so long. Even if I manage to prove some part of it wrong, what reason have I given the person who believes it to get out of bed tomorrow? And I can take enormous comfort in a belief and still be mistaken.
 
 As an engineer, I’m used to standing outside a system to see how it works. That gets tricky with trust. Some kinds of trust only develop once you’ve been through something together. If I wait until I’ve worked out all the risks from the outside, I may be standing out there for good.
+
+And once I’m in? The longer we’ve been together, the more it costs me to admit I might have been wrong from the start. I envied those two monks at Drepung. The person I have the hardest time hearing out when they disagree with me may well be the one closest to me.
 
 ## Chapter 5 · Seeing Someone and Letting Them Be Themselves
 
@@ -164,6 +180,8 @@ How much I learn about myself from an analysis is one thing. How well I know the
 
 If I ask, I might hear an answer completely at odds with what I’d inferred. Even if I had it exactly right once, they’re free to change their mind today. If I start dredging up the past, incident by incident, determined to prove that I know them better than they know themselves, all that understanding becomes a very gentle form of control.
 
+I have to get close to someone to understand them. I have to leave a little space, too, so they’re free to be someone I don’t quite understand.
+
 Reading *Finite and Infinite Games* got me thinking about long-term relationships. Stay together long enough and much of what you agreed on at the beginning will come up for discussion again. I’d love to have someone I could talk things over with like that, year after year.
 
 We’d both have to want the “year after year” part, though.
@@ -174,7 +192,7 @@ In [an essay I wrote in July](/growth/posts/2026-07-26-bottlenecks-after-ai/), I
 
 Those two tasks should never have made it into the queue.
 
-Doing something pointless used to take some effort. Just the thought of having to spend a few days writing the code myself might have put me off. I used to hate that constraint. Now I can jot down a few wishes before bed and spend the next morning undoing them.
+Doing something pointless used to take some effort. Just the thought of having to spend a few days writing the code myself might have put me off. In those few days I’d take a shower, get a night’s sleep, maybe change my mind by morning. Even stopping halfway through to swear at the sheer hassle of it all gave me another chance to back out. Now I can jot down a few wishes before bed and spend the next morning undoing them.
 
 On [August 31](/growth/posts/2026-08-thought-notes/), I was trying to work out how to teach an agent to handle something as ordinary as meeting someone for coffee.
 
@@ -188,7 +206,9 @@ I used an imaginary refund in [*Agent Eval in Practice*](/ai-agent/posts/agent-e
 
 I kept coming back to a question in [September](/growth/posts/2026-09-thought-notes/). The model gave a good answer and the program ran without a hitch. How do you know it helped? You can keep getting better scores on an exam you wrote six months ago. The problems people have run into since then might not be on it.
 
-That morning at my computer, there hadn’t even been a misunderstanding. I’d told the agents to do those two things in so many words.
+If I’d tested those three agents that morning on how well they understood what I wanted, I’d have given them full marks.
+
+I’d asked them, in so many words, to do the two things I had to roll back.
 
 ## Chapter 7 · Two Sets of Books — What I Get Done and How I Live
 
@@ -214,6 +234,10 @@ I want to keep two sets of books. In one I’ll put down what the work cost me, 
 
 I’ve got the sums wrong in both. When the bills looked bad, I’d console myself with how much I’d learned. A few days later, with still less money in the bank, I’d write off everything I’d learned, too.
 
+It took another look at that half sentence from July 1 for me to see how absurd my arithmetic was. By my reckoning, every month when the subscription fees came out of my account, I was worth a little less as a person.
+
+I don’t need the market to certify that I’m worth loving. And no matter how much I love what I make, I can’t tell people what it ought to be worth to them.
+
 Next year I’d like to work on fewer things and get what I’m building into people’s hands sooner. Can someone get something done without me standing there explaining it? Will they come back a few days later? Whether I can make a living at it depends on someone actually paying.
 
 After writing that paragraph, I went back to my July plans. I’d been considering “keeping just one product for the long haul.”
@@ -232,13 +256,17 @@ I want it to be able to retrieve my own words like that. If one day it reads my 
 
 Working on [Leafhour](https://leafhour.com/), I often think of what happened when I read *Seeing*. A summary will tell you pretty quickly what the book is about. But somewhere along the way I wandered off into thinking about how I see my mother. Where am I going to find that in a book summary? I’d like AI to help me find those pages again. I want to pick up where I left off.
 
-Of course, first I’d like to make it through a book. One day in December, I was listening on my Mac using a local speech model. In under two minutes, memory use went from about 281 MB to 2.6 GB. I had to quit the app. When [the fix was merged on December 24](https://github.com/getyak/leafhour/pull/648), the tests hadn’t included playing that passage back in the new build. I still wanted to know if I could listen to a whole chapter in peace.
+One day in December, though, I’d been listening to a book on my Mac for less than two minutes when memory use went from about 281 MB to 2.6 GB. I had to quit the app. When [the fix was merged](https://github.com/getyak/leafhour/pull/648), that passage still hadn’t been played back in the new build. I still wanted to know if I could listen to a whole chapter in peace.
 
 When I work on [Roamorrow](https://roamorrow.com/), I think of Laos. In Vang Vieng I wanted to explore every cave I could find. In Vientiane some days I wanted to spend the entire afternoon in a café. If a travel assistant kept telling me how many sights I’d yet to see in the neighborhood, I’d probably turn it off.
 
 [Pile In](https://pilein.im/) puts friends and AI agents in the same chat. Take that cup of coffee again. Once everybody’s said yes, finding a time that works for everyone is a nuisance I’d happily hand over to an agent. As for whether my friend wants to see me, I’ll have to wait for my friend to answer.
 
-All four products have their uses. They might not all take years of work. But say I have just one good stretch of uninterrupted time next month. Whichever product I give it to, the other three will have to wait. Which one gets it?
+Suppose we do get together for coffee one day. My friend’s sitting across from me. I put my phone away and don’t open any of these apps again all afternoon. When I check the dashboard that evening, I’ll probably find a lovely blank stretch of several hours. Nothing happened.
+
+If I want to know whether I’ve built anything useful, those are the very hours I’ll have to ask about.
+
+Say I have just one good stretch of uninterrupted time next month. Whichever product I give it to, the other three will have to wait. Which one gets it?
 
 Reading this back, I see I’ve spent another few hundred words explaining why I want to make all four.
 
@@ -258,11 +286,15 @@ In a novel I can imagine a road I never took. Looking back over my year, I can�
 
 On September 21, I wrote [an evaluation criterion](/growth/posts/2026-09-thought-notes/) for an agent that looks up information about people. I called it “timeline accuracy.” My explanation was, “Doesn’t project someone’s later views back onto their past.”
 
-So I’d like to leave my answer from May as it stands. I really was that certain then. Having doubts in December doesn’t give me license to go back and make my May self sound hesitant, too.
+I’d like to leave my answer from May as it stands. I really was that certain then. Having doubts in December doesn’t give me license to go back and make my May self sound hesitant, too.
 
-At one point I wanted to quantify taste and have a system score my designs. Using Tormie myself, I kept getting annoyed by the tiniest thing. I’d jot down one sentence and there, next to the text box, was a choice about what to do with the note once I saved it. Next time, I’d have to choose all over again.
+Besides, if my May self got this far, I suspect he’d have a thing or two to say. He was the one who wrote down both trips into the cave, after all. What makes me think I’m any more honest in December than he was in May?
 
-[In late November](https://github.com/getyak/tormie/pull/191), I moved the default for the desktop app into Settings so I could choose once and be done with it. Now, if the app were about to spend my money or send out a private note, I’d very much like it to stop and ask me again. How would you score the design in those two situations from a screenshot?
+I’ve got plenty of material to make myself look good at self-reflection, too.
+
+The hardest part of writing this essay has been deciding what to put up front and what to leave for later. I once got stuck on a little question like that while building Tormie. I’d jot down one sentence and there, next to the text box, was a choice about what to do with the note once I saved it. Next time, I’d have to choose all over again.
+
+[In late November](https://github.com/getyak/tormie/pull/191), I moved the default for the desktop app into Settings so I could choose once and be done with it. Now, if the app were about to spend my money or send out a private note, I’d very much like it to stop and ask me again. I once wanted to put a number on taste and have a system score my designs. How could it tell from a screenshot how much I’d hate to be interrupted the first time, and how worried I’d be the next time if it went ahead without asking?
 
 I can have AI clean up the grammar in an essay in no time. But if I’ve given no thought to why anyone would spend half an hour reading it, polishing every paragraph might just waste more of their time. I published 55 posts in July. My readers didn’t suddenly acquire 55 extra afternoons.
 
@@ -278,7 +310,11 @@ By the time I wrote my previous year in review in March, I already knew I was �
 
 I wrote then about staying somewhere long enough to give relationships and trust a chance to grow. Now I’ll get halfway through building a product, hit a particularly tedious stretch, and along comes a new idea. Turns out I’m quite good at departing without ever leaving my room in Shenzhen.
 
-There are commitments I want to make carefully, precisely so it won’t be so easy to leave the next time the mood strikes. If someone uses a thing I’ve built every day and it breaks this morning, I owe them a fix. Put that way, being able to settle in and stay feels like quite a bit of freedom, too.
+Take the notes app I’m building. Say someone saves a paragraph in it today. A year from now, they get a new computer and want that paragraph back. My test can go green the instant they hit Save. As far as they’re concerned, that feature won’t be finished for another year.
+
+In the meantime I’ll probably come up with a dozen more interesting projects. But I was the one who wanted them to trust me with that paragraph in the first place.
+
+When I used to talk about freedom, the first thing that came to mind was being able to leave whenever I wanted. These days I’d like my freedom to include both the right to leave and the ability to stay and be at ease with it.
 
 Twice, in late November and early December, I wrote about inner freedom. In January I’d been trying to work out how people could so readily make everything add up in their heads. By the end of the year, I had a fair idea of what I’d been hoping for. I could explain exactly why I felt let down. Once I’d explained it, I still felt let down.
 
@@ -301,6 +337,10 @@ In Luang Prabang in late April, I dragged myself out of bed at five in the morni
 After leaving Vang Vieng in May, I stayed in Vientiane again for a while. Some days a friend and I would sit in the sun at a café, each of us reading our own book. A whole afternoon would go by like that. I was so happy.
 
 I’d already described both kinds of quiet in my May review. The party was suddenly over and I couldn’t stand sitting at home. Or a friend was right there beside me, each of us doing our own thing, neither in any hurry to be somewhere else.
+
+If every time a place, a job or a relationship starts to feel familiar I have to move on to the next one, maybe I’m not all that free.
+
+It took staying a little longer in Vientiane to find out how much I liked an afternoon there with nothing to do.
 
 On [October 5](/growth/posts/2026-10-thought-notes/), I went to a café, too. I felt extraordinarily busy that day. I could have walked you through the whole day, where I’d been at what time and what I’d done. Ask me to sum up what I’d actually done that day, though, and I drew a blank.
 
