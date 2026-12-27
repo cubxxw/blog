@@ -1,0 +1,27 @@
+{{- /* Preserve the source's markup and block IDs even if several excerpts
+       point into one paragraph. Notes are outside the selectable text. */ -}}
+{{- $content := .content -}}
+{{- $idx := partialCached "home/reading-index.html" site site.Language.Lang -}}
+{{- $groups := newScratch -}}
+{{- range index $idx.posts .page.RelPermalink -}}
+  {{- $groups.Add .anchor.block (slice .) -}}
+{{- end -}}
+{{- range $block, $refs := $groups.Values -}}
+  {{- $inner := strings.TrimSuffix "</p>" (strings.TrimPrefix "<p>" $block) -}}
+  {{- $peers := newScratch -}}
+  {{- range $refs -}}
+    {{- $inner = printf `<span class="reading-passage" id="%s">%s</span>` .anchor.id $inner -}}
+    {{- if .other -}}
+      {{- /* Re-edited introductions keep every bookmark, but only one
+             aside should point to any given paragraph. */ -}}
+      {{- $peer := printf "%s#%s" .other.page.RelPermalink .other.block -}}
+      {{- if or .featured (not ($peers.Get $peer)) }}{{ $peers.Set $peer . }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $notes := "" -}}
+  {{- range $peers.Values -}}
+    {{- $notes = printf "%s%s" $notes (partial "article/reading-note.html" .) -}}
+  {{- end -}}
+  {{- $content = replace $content $block (printf "<p>%s</p>%s" $inner $notes) 1 -}}
+{{- end -}}
+{{- return $content -}}

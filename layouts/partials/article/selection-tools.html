@@ -21,7 +21,19 @@
 {{- else if $authorRaw -}}
   {{- $author = trim (replaceRE "[，,]\\s*(我|Me|me)\\s*$" "" (printf "%v" $authorRaw)) " " -}}
 {{- end -}}
+{{- $reading := dict -}}
+{{- if eq .Type "posts" -}}
+  {{- $editor := resources.Get "js/reading-draft.mjs" | js.Build (dict "format" "esm" "minify" hugo.IsProduction) | fingerprint -}}
+  {{- $photos := slice -}}
+  {{- range findRESubmatch `!\[([^\]\n]+)\]\((/images/[^\s)]+)\)` .RawContent -}}
+    {{- if fileExists (printf "static%s" (index . 2)) -}}
+      {{- $photos = $photos | append (dict "alt" (index . 1) "image" (index . 2)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $reading = dict "editor" $editor.RelPermalink "path" .Path "date" (.Date.Format "2006-01-02T15:04:05Z07:00") "photos" $photos "articles" ("articles/" | relLangURL) -}}
+{{- end -}}
 <script type="application/json" id="asel-config">{{ dict
+  "reading" $reading
   "language" .Lang
   "title" .Title
   "url" .Permalink

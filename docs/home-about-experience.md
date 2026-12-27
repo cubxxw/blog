@@ -196,29 +196,48 @@ arrow, and retains the original one-pixel overflow tolerance. The mobile menu
 regression is exercised with CI's actual Pixel 5 settings (375×812), including
 closing while a submenu link holds focus.
 
-## A passage on the homepage (December 2026)
+## Homepage excerpts and linked passages
 
-The homepage shows a photograph, a short introduction and one quotation
-between the author and the section links. Readers can finish the thought
-without clicking. The only link continues at the original paragraph. The
-browser highlights it and handles Back, even with JavaScript disabled.
-The hero's reading link still goes directly to the articles.
+The homepage features one excerpt between the author and the section links.
+The introduction, image and earlier passage are optional. Both the homepage
+and article notes work with scripts off. The hero's reading link goes straight
+to the article list.
 
-### Changing the passage
+### Prepare a draft
 
-Edit the optional `reading` entry in `data/homepage.yml`. Set `from` and
-`to` to published Hugo page paths in chronological order, without language
-prefixes. Hugo supplies the dates and the destination title. In each locale,
-write a short `lead` based on the two accounts and use a unique phrase from
-a regular paragraph of the later post for `start`. The quotation runs from
-that phrase to the end of the paragraph. Check the wording in context.
+Select unique text in a prose paragraph and choose More → Save to draft.
+Save another passage from a different post in the same language to connect
+the two. Publication time determines the order. The earlier article shows
+the later quotation under its source paragraph. The later article links back.
+Readers can preview, add an introduction, choose an available photo from
+the later post, and download the draft as JSON.
 
-The homepage and the article share a paragraph lookup. The fragment points
-inside the paragraph so its existing text-selection ID stays intact.
-A missing locale hides the feature in that language. Check Hugo warnings
-for `Unresolved home passage` if a source disappears or a match becomes
-ambiguous. For a photo, give the public `/images/` path used by the later
-article and localized `alt` text. The layout also works with text alone.
+There is one local draft per language and browser origin. Use Open excerpt
+draft below a post title to resume. A third selection requires choosing what
+to replace. Removing the last selection clears the draft. If storage fails
+or another tab has changed the draft, download the current version before
+closing. No write API, user account or remote storage is involved.
+
+### Feature a downloaded draft
+
+Run `npm run reading:feature -- /path/to/download.json` at the repository
+root. This writes a record under `data/readings/` and changes only the matching
+language key in `data/homepage.yml`. It does not commit or publish. Review the
+diff and preview both languages with Netlify Dev. Check the quotation in
+context, inspect photo cropping and click through to both passages. A long
+selection or a lead that omits the original context may need editing.
+
+Keep old files. The selected key controls homepage placement only. A record's
+filename and endpoint determine its permanent fragment unless the endpoint
+carries an explicit legacy `id`. To repair an edited source, update its
+`quote` in place, keeping the key and IDs. A missing or ambiguous match
+produces an `Unresolved reading passage` warning and disables the affected
+connection. Unchanged endpoints still have their own anchors. Removing a
+record or moving its article without a redirect can break existing links.
+
+Run `tests/e2e/reading-notes.spec.ts` and `tests/e2e/home-revisits.spec.ts`
+in both Playwright projects. The former also covers the original shared
+links independently of the active homepage pick.
 
 ### Publication calendar
 

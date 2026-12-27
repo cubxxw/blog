@@ -1,25 +1,20 @@
-{{- /* The entire reading is available on first paint. Only the continuation
-       is a link. There is no selection, session state or separate reader. */ -}}
-{{- $zh := eq site.Language.Lang "zh" -}}
+{{- /* One featured excerpt. The full reading and its link work without JS. */ -}}
+{{- $lang := site.Language.Lang -}}
+{{- $zh := eq $lang "zh" -}}
 {{- with site.Data.homepage.reading -}}
-  {{- $entry := . -}}
-  {{- with index . site.Language.Lang -}}
-    {{- $copy := . -}}
-    {{- $from := and $entry.from (site.GetPage $entry.from) -}}
-    {{- $to := and $entry.to (site.GetPage $entry.to) -}}
-    {{- $passage := dict -}}
-    {{- if and $from $to .lead .start ($from.Date.Before $to.Date) (eq $to.Type "posts") -}}
-      {{- $passage = partialCached "home/passage.html" (dict "page" $to "start" .start) $to.RelPermalink .start -}}
-    {{- end -}}
-    {{- if $passage -}}
+  {{- with index . $lang -}}
+    {{- $index := partialCached "home/reading-index.html" site $lang -}}
+    {{- with index $index.entries . -}}
+      {{- $copy := .copy -}}
+      {{- $from := .from -}}
+      {{- $to := .to -}}
       {{- $photo := "" -}}
-      {{- with $entry.image -}}
-        {{- if and $copy.alt (hasPrefix . "/images/") (fileExists (printf "static%s" .)) (in $to.RawContent .) -}}
+      {{- with $copy.image -}}
+        {{- if and $copy.alt (hasPrefix . "/images/") (fileExists (printf "static%s" .)) (in $to.page.RawContent .) -}}
           {{- $photo = . -}}
         {{- end -}}
       {{- end -}}
       {{- $format := cond $zh "2006 年 1 月" "January 2006" -}}
-      {{- $link := printf "%s#%s" $to.RelPermalink $passage.id -}}
       <aside class="hp-reading" id="hp-reading" aria-label="{{ if $zh }}重读旧文{{ else }}Looking back{{ end }}">
         {{- with $photo }}
         <div class="hp-reading-photo">
@@ -27,18 +22,20 @@
         </div>
         {{- end }}
         <div class="hp-reading-copy">
-          <p class="hp-reading-label"><time datetime="{{ $from.Date.Format "2006-01" }}">{{ $from.Date.Format $format }}</time>{{ with .place }}<span>{{ . }}</span>{{ end }}</p>
-          <p class="hp-reading-lead">{{ .lead }}</p>
-          <p class="hp-reading-label"><time datetime="{{ $to.Date.Format "2006-01" }}">{{ $to.Date.Format $format }}</time><span>{{ if $zh }}重读旧文{{ else }}Reading it again{{ end }}</span></p>
-          <blockquote cite="{{ $link }}">{{ $passage.quote }}</blockquote>
-          <a class="hp-reading-link" href="{{ $link }}">
-            <span>{{ if $zh }}接着读《{{ $to.Title }}》{{ else }}Read on in <em>{{ $to.Title }}</em>{{ end }}</span>
+          {{- with $from }}
+          <p class="hp-reading-label"><time datetime="{{ .page.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .page.Date.Format $format }}</time>{{ with $copy.place }}<span>{{ . }}</span>{{ end }}</p>
+          {{- end }}
+          {{- with $copy.lead }}<p class="hp-reading-lead">{{ . }}</p>{{ end }}
+          <p class="hp-reading-label"><time datetime="{{ $to.page.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $to.page.Date.Format $format }}</time><span>{{ if $from }}{{ if $zh }}重读旧文{{ else }}Reading it again{{ end }}{{ else }}{{ if $zh }}文章选摘{{ else }}From the archive{{ end }}{{ end }}</span></p>
+          <blockquote cite="{{ $to.link }}">{{ $to.quote }}</blockquote>
+          <a class="hp-reading-link" href="{{ $to.link }}">
+            <span>{{ if $zh }}接着读《{{ $to.page.Title }}》{{ else }}Read on in <em>{{ $to.page.Title }}</em>{{ end }}</span>
             <span aria-hidden="true">→</span>
           </a>
         </div>
       </aside>
     {{- else -}}
-      {{- warnf "Unresolved home passage (%s): %s" site.Language.Lang $entry.to -}}
+      {{- warnf "Unresolved homepage reading: %s" . -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

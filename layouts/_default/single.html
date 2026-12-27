@@ -15,18 +15,8 @@
 {{- end -}}
 {{- $content = replaceRE `(?s)^\s*<h1[^>]*>.*?</h1>\s*` "" $content -}}
 {{- $content = partial "article/note-blocks.html" $content -}}
-{{- /* Mark the paragraph without taking over its existing selection / share ID. */ -}}
-{{- $page := . -}}
-{{- with site.Data.homepage.reading -}}
-  {{- $target := and .to (site.GetPage .to) -}}
-  {{- if and $target (eq $target.RelPermalink $page.RelPermalink) -}}
-    {{- with index . site.Language.Lang -}}
-      {{- with partialCached "home/passage.html" (dict "page" $page "start" .start) $page.RelPermalink .start -}}
-        {{- $marked := printf `<p><span class="reading-passage" id="%s">%s</span></p>` .id (strings.TrimSuffix "</p>" (strings.TrimPrefix "<p>" .block)) -}}
-        {{- $content = replace $content .block $marked 1 -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
+{{- if eq .Type "posts" -}}
+  {{- $content = partial "article/reading-notes.html" (dict "page" . "content" $content) -}}
 {{- end -}}
 
 {{- partial "wechat-share-thumb.html" . }}

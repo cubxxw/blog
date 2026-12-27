@@ -1,0 +1,26 @@
+{{- $zh := eq site.Language.Lang "zh" -}}
+{{- $date := .other.page.Date -}}
+{{- $a := .anchor.page.Date -}}
+{{- $months := add (mul (sub $date.Year $a.Year) 12) (sub (int $date.Month) (int $a.Month)) -}}
+<aside class="reading-note{{ if not .later }} reading-note--earlier{{ end }}" data-asel-ignore>
+  <a href="{{ .other.link }}">
+    {{- if .later -}}
+      <span class="reading-note-date">
+        {{- if gt $months 0 -}}
+          {{- if $zh }}{{ $months }} 个月后{{ else }}{{ $months }} {{ if eq $months 1 }}month{{ else }}months{{ end }} later{{ end -}}
+        {{- else -}}
+          {{- $date.Format (cond $zh "1 月 2 日" "January 2") -}}
+        {{- end -}}
+      </span>
+      <span class="reading-note-quote">{{ .other.quote }}</span>
+    {{- end -}}
+    <span class="reading-note-link">
+      {{- if .later -}}
+        {{- if $zh }}读《{{ .other.page.Title }}》{{ else }}Read {{ .other.page.Title }}{{ end -}}
+      {{- else -}}
+        {{- if $zh }}回看 {{ $date.Format "2006 年 1 月" }}的原话{{ else }}Read the original passage from {{ $date.Format "January 2006" }}{{ end -}}
+      {{- end }}
+      <span aria-hidden="true">→</span>
+    </span>
+  </a>
+</aside>

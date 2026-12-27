@@ -9,7 +9,7 @@
   const path = location.pathname;
   const revision = resume.dataset.revision;
   const blocks = Array.from(body.children).filter(el =>
-    !el.matches('script,style,template,link,noscript'));
+    !el.matches('script,style,template,link,noscript,.reading-note'));
   function places() {
     try {
       const list = JSON.parse(localStorage.getItem(key));

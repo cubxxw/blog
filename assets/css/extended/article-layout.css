@@ -178,3 +178,42 @@ html:has(.reading-passage:target) {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+
+/* Keep the aside beside its paragraph in reading order. The two existing
+   desktop gutters already belong to the author and table of contents. */
+.post-content .reading-note {
+  margin: 1.3em 0 1.8em;
+  padding-inline-start: clamp(14px, 2vw, 24px);
+  border-inline-start: 2px solid color-mix(in srgb, var(--color-accent) 42%, transparent);
+  max-width: 36em;
+  break-inside: avoid;
+}
+.article-main .post-content .reading-note[data-asel-ignore] a {
+  display: grid;
+  gap: 6px;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-ink);
+  text-decoration: none;
+  box-shadow: none;
+  background: none;
+}
+.post-content .reading-note-quote {
+  font: 500 1.04em/1.65 Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+  text-wrap: pretty;
+}
+.post-content .reading-note-date,
+.post-content .reading-note-link {
+  color: var(--color-accent);
+  font: 500 14px/1.6 var(--font-body);
+}
+.post-content .reading-note a:is(:hover,:focus-visible) .reading-note-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.post-content .reading-note--earlier {
+  margin: -0.75em 0 1.1em;
+  border: 0;
+  padding: 0;
+  width: fit-content;
+}

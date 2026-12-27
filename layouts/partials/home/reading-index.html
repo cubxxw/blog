@@ -1,0 +1,33 @@
+{{- /* Cached by language. All registered anchors survive a homepage change.
+       Never publish a cross-link when one of its sources has drifted. */ -}}
+{{- $posts := newScratch -}}
+{{- $entries := newScratch -}}
+{{- $ids := newScratch -}}
+{{- $featured := index (site.Data.homepage.reading | default dict) site.Language.Lang -}}
+{{- range $key, $entry := site.Data.readings -}}
+  {{- if eq $entry.lang site.Language.Lang -}}
+    {{- $ends := newScratch -}}
+    {{- range $side := slice "from" "to" -}}
+      {{- with index $entry $side -}}
+        {{- with partial "home/passage.html" (dict "source" . "side" $side "key" $key) -}}
+          {{- $unique := printf "%s#%s" .page.RelPermalink .id -}}
+          {{- if $ids.Get $unique }}{{ errorf "Duplicate reading anchor %s" $unique }}{{ end -}}
+          {{- $ids.Set $unique true -}}
+          {{- $ends.Set $side . -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $from := $ends.Get "from" -}}
+    {{- $to := $ends.Get "to" -}}
+    {{- $paired := and $from $to ($from.page.Date.Before $to.page.Date) -}}
+    {{- if and $from $to (not $paired) }}{{ warnf "Invalid reading chronology: %s" $key }}{{ end -}}
+    {{- if and $to (or $paired (not $entry.from)) -}}
+      {{- $entries.Set $key (dict "copy" $entry "from" $from "to" $to) -}}
+    {{- end -}}
+    {{- range $side, $end := $ends.Values -}}
+      {{- $other := cond (eq $side "from") $to $from -}}
+      {{- $posts.Add $end.page.RelPermalink (slice (dict "anchor" $end "later" (eq $side "from") "other" (and $paired $other) "featured" (eq $key $featured))) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "entries" $entries.Values "posts" $posts.Values -}}

@@ -199,7 +199,8 @@
       url = location.origin + location.pathname;
     }
     var block = mode === 'block' ? anchorBlock : (anchorRange ? startBlockForRange(anchorRange) : null);
-    if (block && block.id) url += '#' + block.id;
+    var published = block && block.querySelector('.reading-passage[id]');
+    if (block && block.id) url += '#' + (published || block).id;
     if (textFragmentsSupported() && anchorQuote.trim()) {
       var frag = textFragmentPart(anchorQuote);
       if (frag) url += (url.indexOf('#') === -1 ? '#' : '') + ':~:text=' + frag;
@@ -273,6 +274,23 @@
   }
   makeMenuItem('copy-quote', T.copyQuote);
   makeMenuItem('copy-link', T.copyLink);
+  var reading = config.reading;
+  if (reading && reading.editor) {
+    makeMenuItem('excerpt', isZh ? '摘到草稿' : 'Save to draft');
+    var draftKey = 'bear:reading-draft:v1:' + config.language;
+    var resumeDraft = el('button', 'reading-draft-open', isZh ? '打开选摘草稿' : 'Open excerpt draft');
+    resumeDraft.type = 'button';
+    resumeDraft.hidden = true;
+    var title = document.querySelector('.post-header .post-title');
+    if (title) title.after(resumeDraft);
+    var updateDraftLink = function () {
+      try { resumeDraft.hidden = !localStorage.getItem(draftKey); } catch (_) { resumeDraft.hidden = true; }
+    };
+    updateDraftLink();
+    window.addEventListener('pageshow', updateDraftLink);
+    window.addEventListener('storage', updateDraftLink);
+    resumeDraft.addEventListener('click', function () { openDraft(null); });
+  }
   makeMenuItem('clear', T.clear);
 
   var toast = el('div', 'asel-toast');
@@ -1004,6 +1022,16 @@
     document.dispatchEvent(new CustomEvent('article:selection-analyze', { detail: detail }));
   }
 
+  async function openDraft(range) {
+    try {
+      var editor = await import(reading.editor);
+      editor.open({ config: config, key: draftKey, range: range, content: content,
+        notify: showToast, onChange: updateDraftLink, onAccept: clearSelection });
+    } catch (_) {
+      showToast(isZh ? '无法打开草稿，请重试。' : 'Could not open the draft. Please retry.');
+    }
+  }
+
   root.addEventListener('mousedown', function (event) {
     if (event.target.closest('.asel-toolbar button,.asel-menu button')) event.preventDefault();
   });
@@ -1017,6 +1045,7 @@
     else if (action === 'comment') { closeMenu(false); openCommentPreview(); }
     else if (action === 'copy-quote') { copyText(quoteWithSource()); closeMenu(false); }
     else if (action === 'copy-link') { copyText(passageLink()); closeMenu(false); }
+    else if (action === 'excerpt' && anchorRange) { closeMenu(false); openDraft(anchorRange.cloneRange()); }
     else if (action === 'clear') clearSelection();
   });
   toolbar.addEventListener('keydown', function (event) {

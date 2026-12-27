@@ -372,3 +372,66 @@ body.dark .asel-marker::before,
 @media (prefers-reduced-motion: reduce) {
   .asel-root, .asel-toast { transition: none; }
 }
+
+/* The editor exists only after an explicit save. Let native <dialog>
+   contain focus and keep long selections scrollable at large text sizes. */
+.reading-draft-open {
+  color: var(--color-accent);
+  min-height: 40px;
+  font: 500 14px var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reading-draft {
+  width: min(540px, calc(100vw - 24px));
+  max-width: none;
+  max-height: min(850px, 94dvh);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 0 16px 70px #17120a26;
+  font: 400 15px/1.65 var(--font-body);
+  overflow-wrap: anywhere;
+  --pad: clamp(16px, 4vw, 28px);
+}
+.reading-draft[open] { display: flex; flex-direction: column; }
+.reading-draft::backdrop { background: rgb(22 19 16 / 40%); }
+.reading-draft :is(button, a) {
+  cursor: pointer;
+  min-height: 44px;
+  font: 500 14px/1.5 var(--font-body);
+  color: var(--color-accent);
+}
+.reading-draft :is(button, a):hover { text-decoration: underline; text-underline-offset: 4px; }
+.reading-draft :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.rd-head, .rd-line, .rd-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.rd-head { padding: 14px var(--pad) 0; }
+.rd-head h2 { font: 600 21px/1.4 var(--font-body); margin: 0; }
+.reading-draft .rd-close { font: 24px/1 var(--font-body); width:44px; margin-right:-10px; }
+.rd-tip, .rd-meta, .rd-state { font: 400 13px/1.65 var(--font-body); color: var(--color-ink-muted); }
+.rd-state { margin:0; padding:0 var(--pad) 16px; border-bottom:1px solid var(--color-rule); }
+.rd-body { padding: 0 var(--pad) 18px; min-height:0; overflow:auto; overscroll-behavior:contain; }
+.rd-item { padding: 8px 0 16px; border-bottom: 1px solid var(--color-rule); }
+.rd-early, .rd-quote { margin: 5px 0 0; text-wrap:pretty; }
+.rd-early { font:400 15px/1.75 var(--font-body); color:var(--color-ink-muted); }
+.rd-quote { font: 500 19px/1.65 var(--font-prose); }
+.rd-field { display: grid; gap:6px; margin-top:16px; font-size:14px; }
+.rd-field :is(select, textarea) {
+  width:100%; min-width:0; min-height:44px;
+  padding:8px 10px; font:400 16px/1.6 var(--font-body);
+  background:var(--theme); color:inherit; border:1px solid var(--color-rule); border-radius:7px;
+}
+.rd-body [hidden] { display:none !important; }
+.rd-paper { padding:24px 0 8px; }
+.rd-paper img { max-width:100%; max-height:30vh; display:block; margin-bottom:12px; }
+.rd-paper p { margin-bottom:14px; }
+.reading-draft .rd-remove { font-size:13px; flex:none; }
+.rd-tip { margin:16px 0 0; }
+.rd-foot { border-top:1px solid var(--color-rule); padding:12px var(--pad); flex-wrap:wrap; }
+.rd-browse { display:flex; align-items:center; }
+.reading-draft .rd-primary { margin-inline-start:auto; border-radius:6px; padding:9px 16px; color:var(--color-paper); background:var(--color-ink); }
+.rd-replace { padding:14px; border-bottom:1px solid var(--color-rule); background:var(--theme); }
+.rd-swap { display:block; text-align:start; }

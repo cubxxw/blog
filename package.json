@@ -9,6 +9,7 @@
   "scripts": {
     "postinstall": "node scripts/patch-inline-critical.mjs",
     "dev:stop": "bash scripts/stop-netlify-dev.sh",
+    "reading:feature": "node scripts/feature-reading.mjs",
     "blockquotes:check": "node scripts/clean-empty-blockquotes.mjs",
     "blockquotes:fix": "node scripts/clean-empty-blockquotes.mjs --write",
     "frontmatter:check": "node scripts/check-frontmatter-fields.mjs",

@@ -1,20 +1,21 @@
-{{- /* Use the very same paragraph for the quotation and its destination.
-       Never guess between matches or redirect a stale quote to a chapter. */ -}}
+{{- /* Resolve the saved selection in the rendered source. A filename plus
+       endpoint is stable even if the author corrects the selected words.
+       Older published links can retain an explicit id. */ -}}
 {{- $result := dict -}}
-{{- $page := .page -}}
-{{- $start := .start -}}
-{{- if and $page $start -}}
+{{- $source := .source -}}
+{{- $id := $source.id | default (printf "passage-%s-%s" .key .side) -}}
+{{- $page := and $source.path (site.GetPage $source.path) -}}
+{{- if and $page (eq $page.Type "posts") (eq $page.Lang site.Language.Lang) $source.quote (findRE "^passage-[a-z0-9-]+$" $id) -}}
+  {{- $match := $source.quote -}}
   {{- range findRE `(?s)<p>.*?</p>` $page.Content -}}
-    {{- $text := htmlUnescape (plainify .) -}}
-    {{- if in $text $start -}}
-      {{- $parts := split $text $start -}}
-      {{- if or $result (ne (len $parts) 2) -}}
+    {{- $text := replaceRE `[\s\p{Zs}]+` " " (htmlUnescape (plainify .)) -}}
+    {{- if in $text $match -}}
+      {{- if or $result (ne (len (split $text $match)) 2) -}}
         {{- $result = dict -}}{{- break -}}
       {{- end -}}
-      {{- $quote := printf "%s%s" $start (index $parts 1) -}}
-      {{- $id := printf "passage-%s" (substr (sha256 $start) 0 12) -}}
-      {{- $result = dict "id" $id "quote" $quote "block" . -}}
+      {{- $result = dict "id" $id "quote" $source.quote "block" . "page" $page "link" (printf "%s#%s" $page.RelPermalink $id) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
+{{- if not $result }}{{ warnf "Unresolved reading passage: %s (%s)" .key .side }}{{ end -}}
 {{- return $result -}}

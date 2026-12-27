@@ -11,22 +11,11 @@ hero:
   footerBioZh: "熊鑫伟的公开实践与思想档案。记录 AI 系统、工程方法、真实项目、个人成长与哲学。"
   siteVersion: "v3.0"
 
-# One short introduction and a passage from the later piece. The quote
-# starts at the unique phrase and runs to the end of its paragraph.
+# Each language features one entry from data/readings/. Change the key
+# here and keep earlier files so their links and notes still work.
 reading:
-  from: growth/posts/2026-05-thought-notes
-  to: growth/posts/2026-annual-review
-  image: /images/posts/2026/laos/cave-mouth-silhouette.jpg
-  zh:
-    place: 老挝 · 万荣
-    alt: 从洞里往外望，洞口的光照出一个人的剪影
-    lead: 同一个溶洞，我去了两次。头一回，朋友想回去，我就陪着往回走。再去时，我腿上有伤，倒走得更深。写五月回顾时，我挑了第二次，证明自己爱探险。
-    start: 怎么一到总结自己的时候
-  en:
-    place: Vang Vieng, Laos
-    alt: A hiker silhouetted against the light at the mouth of the cave
-    lead: Same cave, two trips. First I turned back with a friend. Then I went deeper on an injured leg. In May I chose the second trip to show I loved adventure.
-    start: How come, when I tell the story
+  zh: zh-vang-vieng
+  en: en-vang-vieng
 
 # Section tiles under "Writing" — rendered by homepage-daypage.html .hp-cat-row
 sections:

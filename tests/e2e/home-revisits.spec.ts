@@ -1,9 +1,13 @@
 import { test, expect } from '../helpers/frozen-site';
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
 
 type Post = { date: string; title: string; url: string; next?: string; excerpt?: string };
 const home = { zh: '/zh/', en: '/' } as const;
+const features = parse(readFileSync('data/homepage.yml', 'utf8')).reading;
 
 for (const language of ['zh', 'en'] as const) {
+  const entry = JSON.parse(readFileSync('data/readings/' + features[language] + '.json', 'utf8'));
   for (const scripted of [true, false]) {
     test.describe((scripted ? 'Enhanced' : 'Without JS') + ' · ' + language, () => {
       test.use({ javaScriptEnabled: scripted });
@@ -17,11 +21,12 @@ for (const language of ['zh', 'en'] as const) {
         await expect(reading.locator('button, [role=button]')).toHaveCount(0);
         await expect(reading.locator('a')).toHaveCount(1);
         const dates = await reading.locator('time').evaluateAll(nodes => nodes.map(el => el.getAttribute('datetime')!));
-        expect(dates).toHaveLength(2);
-        expect(dates[0] < dates[1]).toBeTruthy();
+        expect(dates).toHaveLength(entry.from ? 2 : 1);
+        if (entry.from) expect(Date.parse(dates[0])).toBeLessThan(Date.parse(dates[1]));
         const quote = reading.locator('blockquote');
         const link = reading.getByRole('link');
         const text = (await quote.innerText()).trim();
+        expect(text).toEqual(entry.to.quote);
         expect(text.length).toBeGreaterThan(0);
         const href = (await link.getAttribute('href'))!;
         await expect(quote).toHaveAttribute('cite', href);
