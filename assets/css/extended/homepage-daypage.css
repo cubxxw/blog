@@ -2032,7 +2032,7 @@ body.dark .hp-project-featured.hp-ink   { background: linear-gradient(135deg, #2
 
 .hp-recent-pager:not([hidden]), .hp-recent-post { display: flex; align-items: center; gap: 6px; }
 .hp-recent-post-link { flex: 1; min-width: 0; }
-.hp-recent-pager button, .hp-recent-post .hp-next-part, .hp-recent-post .hp-revisit {
+.hp-recent-pager button, .hp-recent-post .hp-next-part {
   flex: none;
   min-width: 44px;
   min-height: 44px;
@@ -2052,7 +2052,7 @@ body.dark .hp-project-featured.hp-ink   { background: linear-gradient(135deg, #2
 }
 .hp-recent-excerpt { font-size: 14px; line-height: 1.75; text-wrap: pretty; overflow-wrap: anywhere; }
 .hp-recent-post.is-solo .hp-recent-post-arrow { display: none; }
-.hp-recent-post.is-solo :is(.hp-next-part,.hp-revisit) { position: absolute; right: 0; top: 0; }
+.hp-recent-post.is-solo .hp-next-part { position: absolute; right: 0; top: 0; }
 .hp-recent-pager [data-latest] { margin-right: auto; }
 .hp-recent-pager button:not([data-latest]) { font-size: 18px; }
 .hp-recent-pager button:disabled { opacity: .45; cursor: default; }
@@ -2167,6 +2167,7 @@ body.dark .hp-heatmap-year-tab.active { color: #1C1916; }
 .hp-heatmap-grid.is-filtered .has-posts:not(.is-muted) { box-shadow: inset 0 0 0 1px var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .hp-recent-posts.is-filtered .hp-recent-post { animation: hp-reading-in 160ms ease-out; }
+  @keyframes hp-reading-in { from { opacity: 0; transform: translateY(4px); } }
 }
 @media (pointer: coarse) {
   .hp-heatmap-year-tab { min-height: 44px; }

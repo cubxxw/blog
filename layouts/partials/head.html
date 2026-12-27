@@ -213,7 +213,7 @@
   {{- range $homeShellNames -}}
     {{- $homeShellFiles = $homeShellFiles | append (resources.Get (printf "css/extended/%s" .)) -}}
   {{- end -}}
-  {{- $homeShellFiles = $homeShellFiles | append (resources.Get "css/home-revisits.css") -}}
+  {{- $homeShellFiles = $homeShellFiles | append (resources.Get "css/home-reading.css") -}}
   {{- $extended = $homeShellFiles | resources.Concat "assets/css/home-shell.css" | resources.Minify -}}
 {{- else if $isNarrativeAbout }}
   {{- $aboutShellFiles := slice

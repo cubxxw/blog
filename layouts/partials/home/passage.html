@@ -1,29 +1,19 @@
-{{- /* Locate one published passage, retaining the actual heading ID (including
-       Hugo's collision suffix) instead of maintaining a second set of anchors.
-       Only explicitly paired pages are read. Ambiguous matches are not quotes. */ -}}
+{{- /* Use the very same paragraph for the quotation and its destination.
+       Never guess between matches or redirect a stale quote to a chapter. */ -}}
 {{- $result := dict -}}
-{{- $head := "" -}}
 {{- $page := .page -}}
-{{- $needle := .start -}}
-{{- $end := .until -}}
-{{- range findRE `(?s)<h[2-6]\b[^>]*\bid="[^"]+"[^>]*>|<p(?:\s[^>]*)?>.*?</p>` $page.Content -}}
-  {{- if hasPrefix . "<h" -}}
-    {{- $head = replaceRE `^.*?\bid="([^"]+)".*$` "$1" . -}}
-  {{- else -}}
-    {{- $text := trim (htmlUnescape (plainify .)) " \n\t" -}}
-    {{- if in $text $needle -}}
-      {{- $parts := split $text $needle -}}
+{{- $start := .start -}}
+{{- if and $page $start -}}
+  {{- range findRE `(?s)<p>.*?</p>` $page.Content -}}
+    {{- $text := htmlUnescape (plainify .) -}}
+    {{- if in $text $start -}}
+      {{- $parts := split $text $start -}}
       {{- if or $result (ne (len $parts) 2) -}}
         {{- $result = dict -}}{{- break -}}
       {{- end -}}
-      {{- $quote := printf "%s%s" $needle (index $parts 1) -}}
-      {{- if $end -}}
-        {{- if not (in $quote $end) -}}{{- break -}}{{- end -}}
-        {{- $quote = printf "%s%s" (index (split $quote $end) 0) $end -}}
-      {{- end -}}
-      {{- $url := $page.RelPermalink -}}
-      {{- with $head -}}{{- $url = printf "%s#%s" $url . -}}{{- end -}}
-      {{- $result = dict "quote" $quote "href" $url "page" $page -}}
+      {{- $quote := printf "%s%s" $start (index $parts 1) -}}
+      {{- $id := printf "passage-%s" (substr (sha256 $start) 0 12) -}}
+      {{- $result = dict "id" $id "quote" $quote "block" . -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

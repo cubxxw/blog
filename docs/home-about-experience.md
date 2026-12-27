@@ -196,34 +196,29 @@ arrow, and retains the original one-pixel overflow tolerance. The mobile menu
 regression is exercised with CI's actual Pixel 5 settings (375×812), including
 closing while a submenu link holds focus.
 
-## Reading across time (December 2026)
+## A passage on the homepage (December 2026)
 
-The “后来呢？” / “Then & now” reader lives on the homepage. The hero opens
-the first verified pair. Featured cards and filtered calendar rows open a
-pair involving that article. The title and two source links remain ordinary
-links. Reader state is transient. The reader and Bear load independently.
+The homepage shows a photograph, a short introduction and one quotation
+between the author and the section links. Readers can finish the thought
+without clicking. The only link continues at the original paragraph. The
+browser highlights it and handles Back, even with JavaScript disabled.
+The hero's reading link still goes directly to the articles.
 
-### Adding a pair
+### Changing the passage
 
-Use an existing entry in `data/revisits.yaml` as a model. Set `from` and
-`to` to language-relative Hugo page paths in chronological order. Supply
-the question and responses in each available locale. Each choice must
-occur in the earlier source. Use a distinctive starting phrase for `then`
-and `now`. Hugo reads the rest of the published paragraph and links to
-the preceding heading. Optional `until` ends the earlier passage at the
-first occurrence of that phrase, inclusive. Check that both excerpts make
-sense in context in each language.
+Edit the optional `reading` entry in `data/homepage.yml`. Set `from` and
+`to` to published Hugo page paths in chronological order, without language
+prefixes. Hugo supplies the dates and the destination title. In each locale,
+write a short `lead` based on the two accounts and use a unique phrase from
+a regular paragraph of the later post for `start`. The quotation runs from
+that phrase to the end of the paragraph. Check the wording in context.
 
-Use `inline: true` for words the reader can underline in the earlier
-passage. A shared image may be referenced by its public `/images/` path
-when both sources contain it. An optional localized `context` can describe
-the situation in the text panel. Clearly identify hypothetical scenarios.
-
-A missing locale contributes no entry. Missing pages, ambiguous passages
-and invalid choices produce a Hugo warning and omit that pair. A missing
-photo falls back to text. Check the build for `Skipping unresolved home
-revisit` after changing a source. The order in the data file determines
-which pair opens when an article has several.
+The homepage and the article share a paragraph lookup. The fragment points
+inside the paragraph so its existing text-selection ID stays intact.
+A missing locale hides the feature in that language. Check Hugo warnings
+for `Unresolved home passage` if a source disappears or a match becomes
+ambiguous. For a photo, give the public `/images/` path used by the later
+article and localized `alt` text. The layout also works with text alone.
 
 ### Publication calendar
 
@@ -231,10 +226,9 @@ Year and month controls use the same published dates as the day cells.
 A second click on the selected month returns to the year. Reset restores
 the original server-rendered list. Single-post months use the existing
 link-preview summary. Published parts with a shared `series.slug` and
-numeric `series.order` get a link to the next part. An editorial pair
-takes precedence over that link. No calendar entries need manual upkeep.
+numeric `series.order` get a link to the next part.
 
-Run `tests/e2e/home-revisits.spec.ts` against the production output in
-both Playwright projects. It checks each excerpt in its source section,
-touch and keyboard controls, image fallback, independent loading of Bear
-and the reader, pagination and the return to recent writing.
+Run `tests/e2e/home-revisits.spec.ts` on the production build in both
+Playwright projects. It checks both languages, the visible destination
+after images load, browser Back, image fallback, calendar pagination
+and independence from the Bear chat.

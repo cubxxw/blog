@@ -164,3 +164,17 @@
     display: none;
   }
 }
+
+/* Load a quoted paragraph in place. Animating the entire document from
+   the top races with late image layout and the TOC's inline smooth scroll. */
+html:has(.reading-passage:target) {
+  scroll-behavior: auto !important;
+}
+.post-content .reading-passage {
+  scroll-margin-top: clamp(24px, 12vh, 120px);
+}
+.post-content .reading-passage:target {
+  background: var(--accent-soft, rgba(200, 150, 64, .15));
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

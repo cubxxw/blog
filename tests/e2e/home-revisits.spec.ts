@@ -1,84 +1,58 @@
 import { test, expect } from '../helpers/frozen-site';
 
-type Post = { date: string; title: string; url: string; next?: string; revisit?: string; excerpt?: string };
+type Post = { date: string; title: string; url: string; next?: string; excerpt?: string };
 const home = { zh: '/zh/', en: '/' } as const;
 
 for (const language of ['zh', 'en'] as const) {
-  test(language + ' choices lead to dated passages in both published articles', async ({ page, isMobile }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    if (isMobile) {
-      await page.setViewportSize({ width: 320, height: 640 });
-      await page.addInitScript(() => localStorage.setItem('pref-theme', 'dark'));
-    }
-    await page.goto(home[language]);
-    const trigger = page.locator('.hp-hero-links [data-revisit]');
-    const dialog = page.locator('#hp-reader');
-    await expect(dialog).toBeHidden();
-    await expect(dialog.locator('img[src]')).toHaveCount(0);
-    await trigger.click();
-    await expect(dialog).toBeVisible();
-    const tabs = dialog.locator('.hp-reader-index button');
-    const sources: { href: string; text: string }[] = [];
-    expect(await tabs.count()).toBeGreaterThan(1);
-    for (const tab of await tabs.all()) {
-      await tab.click();
-      const active = dialog.locator('.hp-scene:not([hidden])');
-      await expect(active).toHaveId((await tab.getAttribute('aria-controls'))!);
-      const options = active.locator('.hp-scene-choices button');
-      const answer = active.locator('.hp-scene-answer');
-      await expect(answer).toBeHidden();
-      const replies = new Set<string>();
-      const inline = await active.locator('.hp-scene-choices.is-inline').count();
-      for (const option of await options.all()) {
-        await option.click();
-        await expect(option).toHaveAttribute('aria-pressed', 'true');
-        await expect(answer).toBeVisible();
-        await expect(answer.locator('.hp-scene-feedback')).not.toBeEmpty();
-        if (inline) await expect(active.locator('.hp-scene-media u')).toHaveText((await option.innerText()).trim());
-        replies.add((await answer.locator('.hp-scene-feedback').textContent())!);
-        const overflow = await dialog.evaluate(el => [...el.querySelectorAll('.hp-reader-body,.hp-scene-page')]
-          .some(item => item.scrollWidth > item.clientWidth + 1));
-        expect(overflow).toBe(false);
-        await expect(answer.locator('blockquote[aria-hidden=false]')).toBeInViewport();
-      }
-      expect(replies.size).toBe(await options.count());
-      const times = active.locator('.hp-scene-times button[aria-controls]');
-      const dates = await times.locator('time').evaluateAll(nodes => nodes.map(el => el.getAttribute('datetime')!));
-      expect(dates.length).toBe(2);
-      expect(dates[0] < dates[1]).toBeTruthy();
-      for (const i of [0, 1]) {
-        await times.nth(i).click();
-        const quote = answer.locator('blockquote[aria-hidden=false]');
-        await expect(quote).toHaveId((await times.nth(i).getAttribute('aria-controls'))!);
-        const href = (await active.locator('.hp-scene-links a').nth(i).getAttribute('href'))!;
+  for (const scripted of [true, false]) {
+    test.describe((scripted ? 'Enhanced' : 'Without JS') + ' · ' + language, () => {
+      test.use({ javaScriptEnabled: scripted });
+      test('one complete reading leads to the quoted paragraph and back', async ({ page, isMobile }) => {
+        if (isMobile) await page.setViewportSize({ width: 375, height: 667 });
+        await page.emulateMedia({ reducedMotion: scripted ? 'no-preference' : 'reduce' });
+        if (scripted && isMobile) await page.addInitScript(() => localStorage.setItem('pref-theme', 'dark'));
+        await page.goto(home[language]);
+        const reading = page.locator('#hp-reading');
+        await expect(page.locator('#hp-reader, [data-revisit]')).toHaveCount(0);
+        await expect(reading.locator('button, [role=button]')).toHaveCount(0);
+        await expect(reading.locator('a')).toHaveCount(1);
+        const dates = await reading.locator('time').evaluateAll(nodes => nodes.map(el => el.getAttribute('datetime')!));
+        expect(dates).toHaveLength(2);
+        expect(dates[0] < dates[1]).toBeTruthy();
+        const quote = reading.locator('blockquote');
+        const link = reading.getByRole('link');
+        const text = (await quote.innerText()).trim();
+        expect(text.length).toBeGreaterThan(0);
+        const href = (await link.getAttribute('href'))!;
         await expect(quote).toHaveAttribute('cite', href);
-        sources.push({ href, text: (await quote.textContent())! });
-      }
-      await active.locator('.hp-scene-reset').click();
-      await expect(answer).toBeHidden();
-      await expect(active.locator('.hp-scene-media u')).toHaveCount(0);
-    }
-    await page.keyboard.press('Escape');
-    await expect(trigger).toBeFocused();
-    for (const { href, text } of sources) {
-      const response = await page.goto(href, { waitUntil: 'domcontentloaded' });
-      if (response) expect(response.ok()).toBe(true);
-      // Check the section, rather than accepting a match elsewhere on the page.
-      const result = await page.evaluate(needle => {
-        const id = decodeURIComponent(location.hash.slice(1));
-        const body = document.querySelector('.post-content')!;
-        let section = '';
-        for (const element of body.querySelectorAll('h2,h3,h4,h5,h6,p')) {
-          if (element.tagName !== 'P') section = element.id;
-          else if (section === id && element.textContent?.includes(needle)) return true;
-        }
-        return false;
-      }, text);
-      expect(result, href).toBe(true);
-    }
-  });
+        await reading.scrollIntoViewIfNeeded();
+        await expect(quote).toBeInViewport({ ratio: 1 });
+        await expect(link).toBeInViewport({ ratio: 1 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+        await link.click();
+        await expect(page).toHaveURL(href);
+        await page.waitForLoadState('load');
+        const target = page.locator('.post-content :target');
+        await expect(target).toContainText(text);
+        // A valid fragment alone does not establish that readers can see
+        // the passage. Measure again after the preceding photos settle.
+        await expect.poll(() => page.evaluate(() => {
+          const anchor = document.querySelector(':target')!;
+          const prior = [...document.querySelectorAll<HTMLImageElement>('.post-content img')]
+            .filter(img => img.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING);
+          for (const image of prior) if (!image.complete) image.loading = 'eager';
+          return document.fonts.status === 'loaded' && prior.every(img => img.complete);
+        })).toBe(true);
+        await expect(target).toBeInViewport({ ratio: 1 });
+        expect((await target.boundingBox())!.y).toBeGreaterThan(55);
+        await page.goBack();
+        await expect(quote).toHaveText(text);
+        await expect(quote).toBeInViewport();
+      });
+    });
+  }
 
-  test(language + ' calendar filters the real list, including next parts and paired readings', async ({ page }) => {
+  test(language + ' calendar filters real articles and preserves next parts and single-post summaries', async ({ page }) => {
     await page.goto(home[language]);
     const section = page.locator('#hp-travel');
     const posts = JSON.parse((await section.getAttribute('data-post-dates'))!) as Post[];
@@ -105,7 +79,7 @@ for (const language of ['zh', 'en'] as const) {
       for (let i = size; i <= monthPosts.indexOf(post); i += size) await section.locator('[data-next]').click();
       return section.locator('.hp-recent-post').nth(monthPosts.indexOf(post) % size);
     };
-    const serial = posts.find(p => p.next && !p.revisit)!;
+    const serial = posts.find(p => p.next)!;
     const part = (await pickMonth(serial)).locator('.hp-next-part');
     await expect(part).toHaveAttribute('href', serial.next!);
     expect(posts.some(p => p.url === serial.next)).toBe(true);
@@ -118,72 +92,17 @@ for (const language of ['zh', 'en'] as const) {
     await expect(section.locator('[data-next]')).toBeHidden();
     await section.locator('[data-month][aria-pressed=true]').click();
     await expect(section.locator('[data-month][aria-pressed=true]')).toHaveCount(0);
-    const paired = posts.find(p => p.revisit)!;
-    await (await pickMonth(paired)).locator('button').click();
-    await expect(page.locator('#hp-reader .hp-scene:not([hidden])')).toHaveId(paired.revisit!);
-    await page.locator('.hp-reader-close').click();
     await section.locator('[data-latest]').click();
     expect(await urls()).toEqual(original);
     await expect(section.locator('[data-month][aria-pressed=true]')).toHaveCount(0);
   });
 }
 
-test('photo supports temporary comparison, persistent taps, keyboard and cancel', async ({ page, isMobile }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/zh/');
-  await page.locator('.hp-hero-links [data-revisit]').click();
-  const scene = page.locator('.hp-scene:has(img)').first();
-  const id = await scene.getAttribute('id');
-  await page.locator('.hp-reader-index [aria-controls="' + id + '"]').click();
-  await expect.poll(() => scene.locator('img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await scene.locator('.hp-scene-choices button').first().click();
-  const peek = scene.locator('.hp-scene-peek');
-  const then = scene.locator('blockquote').first();
-  await expect(then).toBeHidden();
-  if (isMobile) await peek.tap();
-  else await peek.click();
-  await expect(then).toBeVisible();
-  await peek.press('Enter');
-  await expect(then).toBeHidden();
-  await peek.scrollIntoViewIfNeeded();
-  const box = (await peek.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await expect(then).toBeVisible();
-  // Deliberately exceed the long-press interval.
-  await page.waitForTimeout(350);
-  await page.mouse.up();
-  await expect(then).toBeHidden();
-  await page.mouse.down();
-  await expect(then).toBeVisible();
-  await peek.dispatchEvent('pointercancel');
-  await page.mouse.up();
-  await expect(then).toBeHidden();
-});
-
-test('unavailable image falls back to text with both dates still usable', async ({ page }) => {
-  await page.goto('/zh/');
-  const withPhoto = page.locator('.hp-scene:has(img[data-src])').first();
-  const id = await withPhoto.getAttribute('id');
-  const src = await withPhoto.locator('img').getAttribute('data-src');
-  await page.route('**' + src, route => route.abort());
-  await page.locator('.hp-hero-links [data-revisit]').click();
-  await page.locator('.hp-reader-index [aria-controls="' + id + '"]').click();
-  const scene = page.locator('.hp-scene:not([hidden])');
-  await expect(scene.locator('.hp-scene-media p')).toBeVisible();
-  await scene.locator('.hp-scene-choices button').first().click();
-  await expect(scene.locator('.hp-scene-peek')).toHaveCount(0);
-  await scene.locator('.hp-scene-times button').first().click();
-  await expect(scene.locator('blockquote').first()).toBeVisible();
-});
-
 test('reader and calendar remain usable if chat cannot load', async ({ page }) => {
   await page.route('**/home-chat-utils*.js', route => route.abort());
   await page.goto('/');
   await expect(page.locator('#hp-orbit')).toHaveCount(0);
-  await page.locator('.hp-hero-links [data-revisit]').click();
-  await expect(page.locator('#hp-reader')).toBeVisible();
-  await page.keyboard.press('Escape');
+  await expect(page.locator('#hp-reading blockquote')).not.toBeEmpty();
   const dates = await page.locator('#hp-travel').getAttribute('data-post-dates');
   const firstYear = (JSON.parse(dates!) as Post[])[0].date.slice(0, 4);
   await page.locator('#hp-heatmap-tabs [data-year="' + firstYear + '"]').click();
@@ -191,13 +110,21 @@ test('reader and calendar remain usable if chat cannot load', async ({ page }) =
   await expect(page.locator('.hp-recent-pager')).toBeVisible();
 });
 
-test('unavailable reader leaves direct links and Bear intact', async ({ page }) => {
-  await page.route('**/home-revisits*.js', route => route.abort());
+test('unavailable calendar leaves the reading, direct links and Bear intact', async ({ page }) => {
+  await page.route('**/home-activity*.js', route => route.abort());
   await page.goto('/zh/');
-  await expect(page.locator('[data-revisit]:visible')).toHaveCount(0);
+  await expect(page.locator('#hp-reading a')).toBeVisible();
   await expect(page.locator('#hp-heatmap-wrap')).toBeHidden();
   await expect(page.locator('.hp-recent-post-link').first()).toBeVisible();
   await expect(page.locator('.hp-featured').first()).toBeVisible();
   await page.locator('#hp-avatar-btn').click();
   await expect(page.locator('#hp-bear-ai')).toHaveClass(/is-chat-open/);
+});
+
+test('an unavailable photograph does not block the passage', async ({ page }) => {
+  await page.route('**/*', route => route.request().resourceType() === 'image' ? route.abort() : route.fallback());
+  await page.goto('/zh/#hp-reading');
+  const reading = page.locator('#hp-reading');
+  await expect(reading.locator('blockquote')).toBeVisible();
+  await expect(reading.getByRole('link')).toBeVisible();
 });
