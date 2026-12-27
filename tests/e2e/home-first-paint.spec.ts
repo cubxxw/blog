@@ -90,6 +90,11 @@ test('slow Chinese font CSS cannot delay visible text or move an established rea
     await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     const before = await position();
     const response = page.waitForResponse(response => /noto-serif-sc-reading.*\.css/.test(response.url()));
+    // A small touch screen skips this preload. Explicitly exercise a late
+    // response there too, as when the viewport becomes eligible on rotation.
+    await page.locator('#zh-prose-fonts').evaluate((link: HTMLLinkElement) => {
+      if (!matchMedia(link.media).matches) link.media = 'all';
+    });
     releaseCSS();
     expect((await response).ok()).toBe(true);
     await page.waitForLoadState('load');
@@ -136,15 +141,29 @@ test('a Chinese first visit preserves the share URL and subsequent explicit Engl
   }
 });
 
-test('small touch screens render Chinese prose without fetching CJK font slices', async ({ page }, testInfo) => {
+test('small touch screens render Chinese prose without fetching the CJK manifest or font slices', async ({ page }, testInfo) => {
   test.skip(!testInfo.project.use.hasTouch, 'Mobile touch policy');
   const fonts: string[] = [];
   page.on('request', req => {
-    if (/noto-serif-sc.*\.woff2|fonts\.(googleapis|gstatic)\.com/.test(req.url())) fonts.push(req.url());
+    if (/noto-serif-sc.*\.(?:woff2|css)|fonts\.(googleapis|gstatic)\.com/.test(req.url())) fonts.push(req.url());
   });
   await page.goto('/zh/ai-agent/posts/muse-personal-agent-architecture/');
   await expect(page.locator('.post-title')).toBeVisible();
   await expect(page.locator('.post-content > p').first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   expect(fonts).toEqual([]);
+});
+
+test('load the code highlighter only on articles with blocks', async ({ page }) => {
+  const scripts: string[] = [];
+  page.on('request', req => {
+    if (/\/assets\/js\/highlight\./.test(req.url())) scripts.push(req.url());
+  });
+  await page.goto('/zh/growth/posts/2026-annual-review/');
+  await expect(page.locator('.post-title')).toBeVisible();
+  await expect(page.locator('pre code')).toHaveCount(0);
+  expect(scripts).toHaveLength(0);
+  await page.goto('/zh/ai-agent/posts/muse-personal-agent-architecture/');
+  await expect(page.locator('pre code.hljs').first()).toBeAttached();
+  expect(scripts).toHaveLength(1);
 });
