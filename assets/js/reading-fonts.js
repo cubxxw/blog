@@ -22,6 +22,8 @@
       for (var i = 0; i < entries.length; i++) {
         if (entries[i].responseStatus === 200 && entries[i].responseEnd > 0 && entries[i].decodedBodySize > 0) {
           link.onload = null;
+          // The preload query only controls discovery. Keep applied fonts on rotation.
+          link.removeAttribute('media');
           link.rel = 'stylesheet';
           link.removeAttribute('as');
           break;

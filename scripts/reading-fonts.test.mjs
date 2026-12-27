@@ -16,6 +16,7 @@ function fontLink({ connection, mobile = false, frames = true, completedPreload 
   const link = new EventTarget();
   link.rel = attribute(linkNode, 'rel');
   link.as = attribute(linkNode, 'as');
+  link.media = attribute(linkNode, 'media');
   link.href = `https://example.test${attribute(linkNode, 'href')}`;
   link.removeAttribute = name => { link[name] = ''; };
   const callbacks = [];
@@ -56,6 +57,7 @@ test('cached font CSS can apply before the first frame', () => {
   link.dispatchEvent(new Event('load'));
   assert.equal(link.rel, 'stylesheet');
   assert.equal(link.as, '');
+  assert.equal(link.media, '', 'rotating the device must not detach an active font');
   firstFrame();
   link.dispatchEvent(new Event('load'));
   assert.equal(link.rel, 'stylesheet');
@@ -66,6 +68,7 @@ test('a completed preload whose load event is still queued applies at the first 
   firstFrame();
   assert.equal(link.rel, 'stylesheet');
   assert.equal(link.as, '');
+  assert.equal(link.media, '', 'rotating the device must not detach an active font');
 });
 
 test('an HTTP error body never becomes a render-blocking stylesheet', () => {

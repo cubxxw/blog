@@ -72,7 +72,9 @@
 {{- $zhFonts := resources.FromString "assets/fonts/noto-serif-sc-reading.css" $zhSource | resources.Minify | fingerprint -}}
 {{- $readingFonts := resources.Get "js/reading-fonts.js" | minify -}}
 <script data-reading-fonts>{{ $readingFonts.Content | safeJS }}</script>
-<link id="zh-prose-fonts" rel="preload" as="style" href="{{ $zhFonts.RelPermalink }}" integrity="{{ $zhFonts.Data.Integrity }}" crossorigin="anonymous" onload="this.onload=null;if(window.__readingFontsBeforeFrame){this.rel='stylesheet';this.removeAttribute('as')}">
+{{- /* Match reading-fonts.js at preload discovery. Small touch devices
+     use system fonts, so even the large unicode-range CSS is unnecessary. */ -}}
+<link id="zh-prose-fonts" rel="preload" as="style" media="not all and (pointer: coarse) and (max-width: 768px)" href="{{ $zhFonts.RelPermalink }}" integrity="{{ $zhFonts.Data.Integrity }}" crossorigin="anonymous" onload="this.onload=null;if(window.__readingFontsBeforeFrame){this.removeAttribute('media');this.rel='stylesheet';this.removeAttribute('as')}">
 <noscript><link rel="stylesheet" href="{{ $zhFonts.RelPermalink }}" integrity="{{ $zhFonts.Data.Integrity }}" crossorigin="anonymous"></noscript>
 {{- end }}
 
