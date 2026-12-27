@@ -61,9 +61,18 @@ test('ordinary articles omit unrelated channel/decorative CSS and column article
 
 test('first-screen font and cover contracts avoid late swaps and oversized mobile requests', () => {
   for (const route of ['/', '/zh/']) {
-    const fontLink = page(route).find(n => n.tagName === 'link' &&
-      (attribute(n, 'href') || '').startsWith('https://fonts.googleapis.com/css2'));
-    assert.equal(new URL(attribute(fontLink, 'href')).searchParams.get('display'), 'optional');
+    const nodes = page(route);
+    const fontLink = nodes.find(n => n.tagName === 'link' &&
+      (attribute(n, 'href') || '').startsWith('/assets/fonts/web-home.'));
+    const fontCSS = fs.readFileSync(path.join(root, attribute(fontLink, 'href')), 'utf8');
+    assert.match(fontCSS, /font-display:optional/);
+    assert.doesNotMatch(fontCSS, /font-display:swap|https?:/);
+    assert.ok(!nodes.some(n => /fonts\.(googleapis|gstatic)\.com/.test(attribute(n, 'href') || '')));
+    const files = Array.from(fontCSS.matchAll(/url\(['"]?(\/fonts\/web\/v1\/[^)'"]+)/g), m => m[1]);
+    assert.ok(files.length > 0);
+    for (const file of new Set(files)) {
+      assert.equal(fs.readFileSync(path.join(root, file)).subarray(0,4).toString(), 'wOF2');
+    }
   }
   const nodes = page('/zh/growth/posts/2025-annual-review/');
   const cover = nodes.find(n => n.tagName === 'img' && attribute(n, 'fetchpriority') === 'high');

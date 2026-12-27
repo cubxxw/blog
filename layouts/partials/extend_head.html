@@ -30,38 +30,28 @@
 
 {{- /* Preconnect hints for external resources */ -}}
 {{- $isChinesePost := and .IsPage (eq .Type "posts") (eq .Lang "zh") -}}
-{{- $needsGoogleFonts := not (or $isLeanAbout $isArticlesLibrary $isProjectsLanding $isChinesePost) -}}
+{{- $needsWebFonts := not (or $isLeanAbout $isArticlesLibrary $isProjectsLanding $isChinesePost) -}}
 <link rel="preconnect" href="https://www.googletagmanager.com" />
-{{- if $needsGoogleFonts }}
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-{{- end }}
 <link rel="dns-prefetch" href="//www.google-analytics.com" />
 <link rel="dns-prefetch" href="//www.googletagmanager.com" />
 
-{{- /* Google Fonts — async (non-render-blocking) */ -}}
-{{- /* Space Grotesk + the 700 weights of Inter / JetBrains Mono moved here
-       from a render-blocking @import that used to live in
-       homepage-daypage.css — one consolidated async request. */ -}}
-{{- $baseFonts := "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,700&family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" -}}
-{{- if and .IsPage (eq .Type "posts") (eq .Lang "en") -}}
-{{- /* Keep an established English reading point when cold webfonts arrive.
-     A cold first read may retain the existing system serif/mono fallback. */ -}}
-{{- $baseFonts = replace $baseFonts "display=swap" "display=optional" -}}
+{{- /* Same families, weights and unicode ranges as the original CSS2 responses.
+       Serve the font files from our immutable, versioned /fonts/ directory. */ -}}
+{{- if $needsWebFonts }}
+{{- $source := readFile "static/fonts/web/v1/ui.css" -}}
+{{- $name := "home" -}}
+{{- if not .IsHome -}}
+  {{- $source = printf "%s\n%s" $source (readFile "static/fonts/web/v1/serif.css") -}}
+  {{- $name = "full" -}}
 {{- end -}}
-{{- if .IsHome -}}
-{{- /* The homepage uses these three families; article serif families and
-     their large Chinese unicode-range manifest are not needed here. */ -}}
-{{- /* Preserve a cached/fast font, but do not reflow the hero when a cold
-     font arrives after its fallback has painted. */ -}}
-{{- $baseFonts = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=optional" -}}
+{{- if or .IsHome (and .IsPage (eq .Type "posts")) -}}
+  {{- $source = replace $source "font-display: swap;" "font-display: optional;" -}}
+  {{- if not .IsHome }}{{ $name = "reading" }}{{ end -}}
 {{- end -}}
-{{- /* Google Fonts — async with JavaScript; a direct stylesheet without it.
-       The noscript fallback must not rely on an onload handler to apply
-       screen styles when scripting is disabled. */ -}}
-{{- if $needsGoogleFonts }}
-<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="{{ $baseFonts }}">
-<noscript><link rel="stylesheet" href="{{ $baseFonts }}"></noscript>
+{{- $source = replace $source "url(./" (printf "url(%s" (relURL "fonts/web/v1/")) -}}
+{{- $fonts := resources.FromString (printf "assets/fonts/web-%s.css" $name) $source | minify | fingerprint -}}
+<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="{{ $fonts.RelPermalink }}">
+<noscript><link rel="stylesheet" href="{{ $fonts.RelPermalink }}"></noscript>
 {{- end }}
 {{- /* ZH serif (Noto Serif SC 400/700) — self-hosted woff2 slices under
        /fonts/, same-origin with the site. fonts.gstatic.com is unreliable
@@ -87,11 +77,6 @@
 {{- end }}
 
 {{- /* SEO Structured Data handled by seo.html → seo/structured-data.html */ -}}
-
-{{- /* Language Auto-Detection Script */ -}}
-{{- if not $isArticlesLibrary }}
-<script src="{{ "/js/lang-redirect.js" | relURL }}" defer></script>
-{{- end }}
 
 {{- /* Search Command Palette dependencies.
        The small bootstrap opens an accessible loading dialog immediately.

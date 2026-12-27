@@ -50,7 +50,7 @@ for (const width of [320, 390]) for (const locale of ['zh', 'en']) {
       await page.keyboard.press('Escape'); await expect(trigger).toBeFocused();
     }
     if (locale === 'zh') {
-      const word = page.locator('.hp-keep-word');
+      const word = page.locator('.hp-hero-motto .hp-keep-word');
       await expect(word).toHaveText('项目');
       expect(await word.evaluate(el => { const range = document.createRange(); range.selectNodeContents(el); return range.getClientRects().length; })).toBe(1);
     }

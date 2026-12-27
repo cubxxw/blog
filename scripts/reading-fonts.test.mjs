@@ -12,7 +12,7 @@ const nodes = htmlElements(parse(html, { scriptingEnabled: false }));
 const linkNode = nodes.find(node => node.tagName === 'link' && attribute(node, 'id') === 'zh-prose-fonts');
 const scriptNode = nodes.find(node => node.tagName === 'script' && attribute(node, 'data-reading-fonts') !== undefined);
 
-function fontLink({ frames = true, completedPreload = false, responseStatus = 200 } = {}) {
+function fontLink({ connection, mobile = false, frames = true, completedPreload = false, responseStatus = 200 } = {}) {
   const link = new EventTarget();
   link.rel = attribute(linkNode, 'rel');
   link.as = attribute(linkNode, 'as');
@@ -23,6 +23,8 @@ function fontLink({ frames = true, completedPreload = false, responseStatus = 20
   const environment = {
     document: { getElementById: id => id === 'zh-prose-fonts' ? link : null },
     window: {
+      navigator: { connection },
+      matchMedia: () => ({ matches: mobile }),
       requestAnimationFrame: frames ? callback => callbacks.push(callback) : undefined,
       performance: { getEntriesByName: href => completedPreload && href === link.href
         ? [{ responseEnd: 12, decodedBodySize: 190896, responseStatus }] : [] },
@@ -94,4 +96,39 @@ test('without JavaScript the same optional font CSS remains a direct stylesheet'
   const css = fs.readFileSync(path.join(root, attribute(fallback, 'href')), 'utf8');
   assert.match(css, /font-display:optional/);
   assert.doesNotMatch(css, /font-display:swap/);
+});
+
+test('phone, Save-Data and slow connections never activate even a cached CJK manifest', () => {
+  for (const options of [{mobile:true}, {connection:{saveData:true}},
+      ...['slow-2g', '2g', '3g'].map(effectiveType => ({connection:{effectiveType}}))]) {
+    const { link, firstFrame } = fontLink({ ...options, completedPreload: true });
+    link.dispatchEvent(new Event('load'));
+    firstFrame();
+    assert.equal(link.rel, 'preload');
+  }
+});
+
+test('only the root can redirect and it preserves links and language choices before styles', () => {
+  const home = fs.readFileSync(path.join(root,'index.html'), 'utf8');
+  const head = htmlElements(parse(home));
+  const script = head.find(node => node.tagName === 'script' && attribute(node,'data-home-language') !== undefined);
+  assert.ok(script);
+  assert.ok(head.indexOf(script) < head.findIndex(n => n.tagName === 'link' && attribute(n,'as') === 'style'));
+  assert.doesNotMatch(home + html, /src=["']?\/js\/lang-redirect/);
+  assert.doesNotMatch(html + fs.readFileSync(path.join(root,'zh/index.html'),'utf8'), /data-home-language/);
+  const code = script.childNodes.map(n => n.value || '').join('');
+  for (const [language, preference, pathname, expected] of [
+    ['zh-CN',null,'/',true], ['zh-Hant',null,'/index.html',true],
+    ['en',null,'/',false], ['zh','en','/',false], ['zh','zh','/',false],
+    ['zh',null,'/zh/',false], ['zh',null,'/blog/',false], ['zh','blocked','/',false]
+  ]) {
+    const redirects = [];
+    const localStorage = {
+      getItem() { if (preference === 'blocked') throw Error('blocked'); return preference; },
+      setItem(key, value) { assert.equal(key, 'lang-preference'); assert.equal(value, language.split('-')[0]); }
+    };
+    runInNewContext(code, { navigator: {language}, localStorage,
+      location: {pathname, search:'?from=share', hash:'#hp-posts', replace:url => redirects.push(url)} });
+    assert.deepEqual(redirects, expected ? ['/zh/?from=share#hp-posts'] : []);
+  }
 });

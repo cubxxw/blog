@@ -83,8 +83,13 @@ test('a slow Chinese font cannot displace an established reading position', asyn
     await route.continue();
   });
   try {
+    // Load in landscape so a touch device opts into webfonts. Restore its
+    // narrow reading width while the actual font requests are still gated.
+    const viewport = page.viewportSize();
+    if (viewport && viewport.width <= 768) await page.setViewportSize({width:844, height:390});
     await page.goto(article, { waitUntil: 'domcontentloaded' });
     await expect.poll(() => pending.length).toBeGreaterThan(0);
+    if (viewport) await page.setViewportSize(viewport);
     // Explicit network stimulus: the optional font's short block period expires.
     await page.waitForTimeout(1200);
     const marker = page.locator('.post-content > p').nth(2);
