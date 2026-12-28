@@ -42,11 +42,21 @@
       </details>
     </section>
     <section class="space-journal" data-profile-section="thoughts">
-      <h3>{{ if $zh }}公开手记{{ else }}Public notes{{ end }}</h3>
-      <p>{{ if $zh }}从我的 <a href="https://tormie.com/" target="_blank" rel="noopener noreferrer">Tormie ↗</a> 笔记里，挑一些想分享的片段。{{ else }}Notes I’ve chosen to share from <a href="https://tormie.com/" target="_blank" rel="noopener noreferrer">Tormie ↗</a>.{{ end }}</p>
+      <header class="journal-library">
+        <div>
+          <h3>{{ if $zh }}熊的手记{{ else }}Bear’s journal{{ end }}</h3>
+          <a href="https://tormie.com/" target="_blank" rel="noopener noreferrer">{{ if $zh }}公开于 Tormie{{ else }}Shared on Tormie{{ end }} ↗</a>
+        </div>
+        <button type="button" data-paper-journal aria-controls="notebook" aria-haspopup="dialog">
+          <span aria-hidden="true">{{ partial "bear-mark.html" . }}</span>{{ if $zh }}翻开日记本{{ else }}Open book{{ end }}
+        </button>
+      </header>
+      <div class="journal-tools">
+        <input type="search" data-journal-find aria-label="{{ if $zh }}搜索公开手记{{ else }}Search public notes{{ end }}" placeholder="{{ if $zh }}搜索公开手记{{ else }}Search public notes{{ end }}">
+        <button type="button" data-refresh-journal>{{ if $zh }}刷新{{ else }}Refresh{{ end }}</button>
+      </div>
       <p data-journal-status role="status"></p>
       <ol data-journal-entries></ol>
-      <button type="button" data-refresh-journal>{{ if $zh }}刷新{{ else }}Refresh{{ end }}</button>
       {{- $monthly := where site.RegularPages "Params.tags" "intersect" (slice "Monthly Notes") -}}
       {{- with first 3 $monthly.ByDate.Reverse }}
       <aside class="space-journal__archive">

@@ -7,7 +7,8 @@ import { backChevron, bindCollectionKeys, plainKey } from './finder-navigation.j
 import { mountBrowser, websiteFrame } from './browser.js';
 import { projectHomeHTML } from './project-home.js';
 import { selectLibrary, usesSingleWindow } from './reading-layout.mjs';
-import { mountReadingTools, mountExcerptShelf } from './reading-tools.js';
+import { mountNotes } from './notes.js';
+import { mountReadingTools } from './reading-tools.js';
 import { mountTransferPanel } from './transfer-panel.js';
 import { mountVideoPlayer, mountReaderVideos } from './video-player.js';
 import { normalizeVideoReference } from './video.mjs';
@@ -397,43 +398,6 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  function showNotes(host,windowID) {
-    host.innerHTML = `<div class="space-notes"><div class="space-toolbar space-notes__toolbar"><span data-note-save role="status" aria-live="polite"></span><button type="button" data-note-export><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg>${t('导出 .md','Export .md')}</button></div><textarea class="space-note-editor" data-note-editor maxlength="40000" aria-label="${t('你的笔记','Your note')}" placeholder="${t('写下一点想法，下次继续。','Write a little thought. Pick it up next time.')}"></textarea><footer><span>${t('仅此浏览器 · 不会公开','This browser only · never published')}</span><span data-note-count></span></footer><details class="space-note-advanced"><summary>${t('本地开发选项','Local development options')}</summary><div><p data-note-runtime role="status" aria-live="polite">${t('展开后检查本地沙盒连接。','Open to check the local sandbox connection.')}</p><button type="button" data-note-sandbox disabled>${t('保存到沙盒','Save to sandbox')}</button></div></details></div>`;
-    const editor = host.querySelector('[data-note-editor]'); editor.value = getState().note;
-    const status=host.querySelector('[data-note-save]'),advanced=host.querySelector('.space-note-advanced'),runtimeLabel=host.querySelector('[data-note-runtime]'),sandbox=host.querySelector('[data-note-sandbox]'),controller=new AbortController();
-    let disposed=false,checking=false,connected=false,saving=false,sandboxCopy=false;
-    const localStatus=saved=>{status.textContent=saved?t('已保存在此浏览器','Saved in this browser'):t('未能保存，请导出副本','Could not save. Export a copy.');status.dataset.saved=String(saved);};
-    localStatus(getStorageStatus());
-    const count = () => { host.querySelector('[data-note-count]').textContent = `${editor.value.length} / 40000`; };
-    editor.addEventListener('input', () => {
-      const saved=updateNote(editor.value);count();localStatus(saved!==false&&getStorageStatus());
-      if(sandboxCopy){sandboxCopy=false;runtimeLabel.textContent=t('浏览器笔记已更新，沙盒副本未同步。','Your browser note changed. The sandbox copy has not been updated.');}
-    }); count();
-    host.querySelector('[data-note-export]').addEventListener('click', () => download(editor.value,'bear-space-note.md'));
-    const checkConnection=async()=>{
-      if(disposed||checking||saving)return false;
-      checking=true;sandbox.disabled=true;runtimeLabel.textContent=t('正在检查本地连接…','Checking local connection…');
-      connected=await runtimeAvailable(controller.signal);checking=false;
-      if(disposed)return false;
-      sandbox.disabled=!connected;runtimeLabel.textContent=connected?t('本地沙盒已连接，可另存一份副本。','Local sandbox connected. You can save a separate copy.'):t('沙盒未连接，仅本地开发可用。可以导出笔记副本。','Sandbox disconnected; available in local development. You can export a copy.');
-      return connected;
-    };
-    advanced.addEventListener('toggle',()=>{if(advanced.open)checkConnection();});
-    sandbox.addEventListener('click',async () => {
-      if(!connected||checking||saving||!await checkConnection())return;
-      if(disposed)return;
-      const savedText=editor.value,bytes=new TextEncoder().encode(savedText);
-      if(bytes.length>2600){notify(t('这篇笔记太长，请先导出文件。','This note is too long for one sandbox command. Export it instead.'));return;}
-      const encoded=btoa(String.fromCharCode(...bytes));
-      saving=true;sandbox.disabled=true;
-      try{const result=await execute('run',{command:`printf %s '${encoded}' | base64 -d > /workspace/note.md`}),confirmed=String(result).includes('[exit 0');sandboxCopy=confirmed&&editor.value===savedText;if(!disposed)runtimeLabel.textContent=sandboxCopy?t('副本已保存到本地沙盒。','A copy was saved to the local sandbox.'):confirmed?t('副本已保存，但浏览器笔记已有更新，未同步。','The copy was saved, but newer browser edits have not been synchronized.'):t('沙盒未确认保存，请导出文件。编辑器中的笔记仍在。','The sandbox did not confirm saving. Export a copy; your note remains in the editor.');}
-      catch{if(!disposed)runtimeLabel.textContent=t('沙盒保存未完成，请导出文件。','Sandbox saving did not complete. Export a copy.');}
-      finally{saving=false;if(!disposed)sandbox.disabled=!connected;}
-    });
-    const shelf=document.createElement('section');shelf.dataset.excerptShelf='';host.querySelector('.space-notes').append(shelf);
-    const disposeShelf=mountExcerptShelf({host:shelf,catalog,getState,execute,notify});
-    disposers.set(windowID,()=>{disposed=true;controller.abort();disposeShelf();});
-  }
   function showContact(host) {
     const links = catalog.links;
     host.innerHTML = `<div class="space-app space-contact"><h2>${t('有想法，就聊聊。','Have a thought? Say hello.')}</h2><p class="space-contact__intro">${t('产品反馈、文章讨论，或者分享一段路上的故事。','Product feedback, a conversation about writing, or a story from the road.')}</p><div class="space-contact__actions"><a class="space-button" data-contact-email>${t('通过邮件发给我','Send by email')} ↗</a><a data-contact-github target="_blank" rel="noopener noreferrer">${t('在 GitHub 公开留言','Leave a public GitHub message')} ↗</a>${link(links.whatsapp,'WhatsApp')}</div><h3>${t('先写一张便笺','Write a little note')}</h3><textarea data-message-draft maxlength="6000" aria-label="${t('留言草稿','Message draft')}" placeholder="${t('想对我说什么？','What would you like to tell me?')}"></textarea><p class="space-contact__hint">${t('草稿保存在你的浏览器。选择渠道后，由你确认发送；这里不会代发，也不会显示虚假的送达状态。','The draft stays in your browser. Choose a channel and confirm sending there.')}</p><h3>${t('其他地方也能找到我','Elsewhere')}</h3><div class="space-contact-links">${[['github','GitHub'],['x','X'],['zhihu','知乎'],['linkedin','LinkedIn'],['bilibili','Bilibili'],['youtube','YouTube'],['instagram','Instagram'],['polarsteps','Polarsteps']].map(([key,name]) => link(links[key],name)).join('')}</div>${button('agent',t('想先了解我？和 AI 向导聊聊','Meet me through the AI guide'))}</div>`;
@@ -522,7 +486,7 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     else if (win.app === 'map') media.renderMap(host,win.payload,win.id);
     else if (win.app === 'video') showVideo(host,win.payload,win.id);
     else if (win.app === 'books') disposers.set(win.id, mountBookshelf({host, root, catalog, zh}));
-    else if (win.app === 'notes') showNotes(host,win.id);
+    else if (win.app === 'notes') disposers.set(win.id,mountNotes({host,catalog,t,getState,getStorageStatus,updateNote,download,runtimeAvailable,execute,notify}));
     else if (win.app === 'contact') showContact(host);
     else if (win.app === 'terminal') showTerminal(host);
     else if (win.app === 'agent') showAgent(host,win.id,win.payload);
