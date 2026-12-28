@@ -163,7 +163,7 @@
 {{- $owners := dict
   "custom-archives.css" $includeLists
   "editorial-sections.css" (or $includeLists (.HasShortcode "opensource"))
-  "zzz-card-tilt.css" (not $post)
+  "zzz-card-tilt.css" $includeLists
   "zzz-start-here.css" (or $includeLists (.HasShortcode "start-here"))
   "zzz-utility-editorial.css" $includeLists
   "columns.css" (or (eq .Section "columns") .Params.columns)
