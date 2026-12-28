@@ -25,7 +25,9 @@ test('the first desktop is a familiar Finder with a complete menu and labelled D
   expect(await page.locator('.space-finder-home__files').evaluate(el=>getComputedStyle(el).display)).toBe('grid');
   await expect(page.locator('[data-enter-space],[data-space-entry-art]')).toHaveCount(0);
   await expect(page.locator('.space-finder-home__overview .space-finder-home__item')).toHaveCount(6);
-  for(const app of ['products','reader','photos','books','notes'])await expect(page.locator(`.space-finder-home__overview .space-finder-home__item[data-open="${app}"]`)).toBeVisible();
+  for(const app of ['products','reader','photos','books'])await expect(page.locator(`.space-finder-home__overview .space-finder-home__item[data-open="${app}"]`)).toBeVisible();
+  await expect(page.locator('.space-finder-home__item[data-paper-journal]')).toBeVisible();
+  await expect(page.locator('.space-finder-home__sidebar,.space-finder-home__overview .space-finder-status')).toHaveCount(0);
   await page.screenshot({path:`.netlify/classic-mac-${test.info().project.name}.png`});
 });
 
@@ -60,7 +62,7 @@ test('the complete physical screen, native expansion and view menus preserve the
 
 test('Finder folders open the real product directory, writing, photos and original profile',async({page})=>{
   await desk(page);await page.locator('.space-finder-home__item[data-open="products"]').click();await expect(page.locator('[data-product-home] [data-select-product]')).toHaveCount(11);
-  const tormie=page.locator('[data-product-home] [data-project-card="tormie"]');await expect(tormie.locator('[data-select-product="tormie"]')).toHaveCount(1);await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('href','https://tormie.com/');await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('target','_blank');await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('rel',/noopener/);
+  const tormie=page.locator('[data-product-home] [data-project-card="tormie"]');await expect(tormie.locator('[data-select-product="tormie"]')).toHaveCount(1);await expect(tormie.locator('[data-open="browser"]')).toHaveAttribute('data-payload','https://tormie.com/');
   await page.locator('[data-product-home] [data-select-product="leafhour"]').click();await expect(page.locator('.space-product h2')).toHaveText('Leafhour');await page.locator('[data-product-back]').click();await expect(page.locator('[data-product-home]')).toBeVisible();
   await home(page);await page.locator('.space-finder-home__overview .space-finder-home__item[data-open="reader"]').click();await expect(page.locator('[data-library-query]')).toBeVisible();
   await home(page);await page.locator('.space-finder-home__overview .space-finder-home__item[data-open="photos"]').click();await expect(page.locator('.sp-photo-grid')).toBeVisible();

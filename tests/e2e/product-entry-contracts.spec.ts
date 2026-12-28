@@ -25,9 +25,7 @@ for(const entry of [
     await expect(products.locator('[data-product-home] [data-select-product]')).toHaveCount(11);
     const tormie=products.locator('[data-project-card="tormie"]');
     await expect(tormie.locator('[data-select-product="tormie"]')).toHaveCount(1);
-    await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('href','https://tormie.com/');
-    await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('target','_blank');
-    await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('rel',/noopener/);
+    await expect(tormie.locator('[data-open="browser"]')).toHaveAttribute('data-payload','https://tormie.com/');
     await products.locator('[data-select-product="pile-in"]').click();
     const pileIn = products.locator('.space-product');
     await expect(pileIn.getByRole('heading', {name: 'Pile In', exact: true})).toBeVisible();

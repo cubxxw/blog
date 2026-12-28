@@ -8,18 +8,24 @@ const profileOrigins = new WeakMap();
 export function recentWriting(articles = [], limit = 3) {
   return articles.filter(article=>typeof article.url==='string'&&article.url.startsWith('/')&&!article.url.startsWith('//')&&/^\d{4}[.-]\d{2}[.-]\d{2}$/.test(article.date || '')).slice().sort((a,b)=>b.date.replaceAll('.','-').localeCompare(a.date.replaceAll('.','-'))).slice(0,Math.max(0,limit));
 }
-export function mountFinderHome({ root, host, catalog, execute, openAllWriting, getState, escapeHTML, icon, payload }) {
+export function mountFinderHome({ root, host, catalog, execute, openAllWriting, getState, escapeHTML, payload }) {
   const html = escapeHTML;
   const t = (cn, en) => catalog.language === 'zh' ? cn : en;
   const folders = [
     ['products', t('作品', 'Projects'), ''],
-    ['reader', t('文章与思考', 'Writing'), ''],
+    ['journal', t('熊的日记', 'Bear’s journal'), ''],
     ['photos', t('旅途相册', 'Photographs'), ''],
     ['books', t('书架', 'Books'), ''],
-    ['notes', t('笔记', 'Notes'), ''],
+    ['reader', t('文章与思考', 'Writing'), ''],
     ['welcome', t('关于我', 'About me'), 'identity'],
   ];
-  const route = (app, label, value = '', className = '', current = false) => `<button type="button"${className ? ` class="${className}"` : ''} data-open="${html(app)}" data-payload="${html(value)}"${current ? ' aria-current="page"' : ''}>${icon(app)}<span>${html(label)}</span></button>`;
+  function folder([app,label,value]) {
+    const journal = app === 'journal';
+    const action = journal
+      ? 'data-paper-journal aria-haspopup="dialog" aria-controls="notebook"'
+      : `data-open="${html(app)}" data-payload="${html(value)}"`;
+    return `<button type="button" class="space-finder-home__item" ${action}>${finderObject(journal ? 'notes' : app, catalog.photos)}<strong>${html(label)}</strong></button>`;
+  }
   const recent = recentWriting(catalog.articles);
   const chevron = `<span aria-hidden="true">${nextChevron}</span>`;
   const searchTitle = t('搜索工作区', 'Search workspace');
@@ -33,23 +39,14 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
         </div>
       </header>
       <div class="space-finder-home__body">
-        <aside class="space-finder-home__sidebar">
-          <p>${t('个人收藏', 'Favorites')}</p>
-          <nav aria-label="${t('个人收藏', 'Favorites')}">${route('welcome', t('我的空间', 'My Space'), '', '', true)}${folders.map(([app, label, value]) => route(app, label, value)).join('')}</nav>
-        </aside>
         <div class="space-finder-home__files" role="group" aria-label="${t('我的空间文件夹', 'My Space folders')}">
-          ${folders.map(([app, label, value]) => `<button type="button" class="space-finder-home__item" data-open="${html(app)}" data-payload="${html(value)}">${finderObject(app, catalog.photos)}<strong>${html(label)}</strong></button>`).join('')}
+          ${folders.map(folder).join('')}
         </div>
         ${recent.length ? `<section class="space-finder-recent" aria-label="${t('最近写下的文章', 'Recent writing')}">
           <header><h2>${t('最近写下的', 'Recent writing')}</h2><button type="button" data-finder-all-writing>${t('全部文章', 'All writing')}${chevron}</button></header>
           <div>${recent.map(article => `<button type="button" data-open="reader" data-payload="${html(article.url)}"><time datetime="${html(article.date.replaceAll('.','-'))}">${html(article.date)}</time><strong>${html(article.title)}</strong>${chevron}</button>`).join('')}</div>
         </section>` : ''}
       </div>
-      <footer class="space-finder-status">
-        <span>${t(`${folders.length} 个项目`, `${folders.length} items`)}</span>
-        <button type="button" data-open="welcome" data-payload="identity">${t('关于我', 'About me')}</button>
-        <button type="button" data-open="welcome" data-payload="thoughts">${t('公开手记','Public notes')} · Tormie</button>
-      </footer>
     </div>
   </article>`;
 
@@ -61,7 +58,6 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
   bindCollectionKeys(overview.querySelector('.space-finder-home__files'), '.space-finder-home__item', {
     signal, grid: true, entry: windowElement, label: item => item.querySelector('strong').textContent,
   });
-  bindCollectionKeys(overview.querySelector('nav'), 'button', { signal });
   if (recent.length) {
     overview.querySelector('[data-finder-all-writing]').addEventListener('click', openAllWriting, { signal });
     bindCollectionKeys(overview.querySelector('.space-finder-recent'), 'button', { signal });
@@ -74,8 +70,7 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
   if (template) {
     const about = '[data-open="welcome"][data-payload="identity"]';
     overview.addEventListener('click', event => {
-      const source = event.target.closest(about);
-      if (source) profileOrigins.set(host, { index: [...overview.querySelectorAll(about)].indexOf(source), top: host.scrollTop });
+      if (event.target.closest(about)) profileOrigins.set(host, { top: host.scrollTop });
     }, { signal });
     const fragment = template.content.cloneNode(true);
     // Route sections retain their identity without colliding with the page's
@@ -165,8 +160,7 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
       host.scrollTop = origin?.top || 0;
       queueMicrotask(() => {
         if (!origin || !host.isConnected || getState().active !== windowID || document.activeElement !== windowElement) return;
-        const source = host.querySelectorAll(about)[origin.index];
-        const target = source?.getClientRects().length ? source : host.querySelector('.space-finder-home__item[data-payload="identity"]');
+        const target = host.querySelector(about);
         target?.focus({ preventScroll: true });
         target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       });

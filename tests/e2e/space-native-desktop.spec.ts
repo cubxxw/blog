@@ -159,3 +159,22 @@ test('in-page history follows the local URL and keeps the same form through anch
   await expect(address).toHaveValue(/travel#itinerary$/);
   await expect(draft).toHaveValue('My plans for tomorrow');
 });
+
+test('contact actions keep draft text out of the desktop browser',async({page})=>{
+  await page.evaluate(()=>(window as any).BearSpace.execute('open',{app:'contact'}));
+  await page.locator('[data-message-draft]').fill('Local draft');
+  const link=page.locator('[data-contact-github]');
+  // Observe the decision after the workspace handler but before the default
+  // navigation. Do not send the test text to any external service.
+  expect(await link.evaluate(node=>{
+    let handled;
+    document.addEventListener('click',event=>{
+      handled=event.defaultPrevented;
+      event.preventDefault();
+    },{once:true});
+    (node as HTMLAnchorElement).click();
+    return handled;
+  })).toBe(false);
+  await expect(page.locator('[data-space-browser]')).toHaveCount(0);
+  await expect(page.locator('[data-message-draft]')).toHaveValue('Local draft');
+});

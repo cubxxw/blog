@@ -6,9 +6,10 @@ import { mountDesktopScroll } from './desktop-scroll.mjs';
 import { mountClassicDesktop } from './classic-desktop.js';
 import { cafeTheme } from './cafe.mjs';
 import { publicFocus } from './companion.mjs';
-import { APPS, createWorkspace, reduceWorkspace, serializeWorkspace, fitRect, planWindowArrangement } from './state.mjs';
+import { APPS, createWorkspace, reduceWorkspace, serializeWorkspace, fitRect, safeURL, planWindowArrangement } from './state.mjs';
 import { mountDialogGestures } from './dialog-gestures.js';
 import { mountWindowGestures, maximizedRect, paintWindowRect, resizeHandles, windowViewport } from './window-gestures.mjs';
+import { desktopLinkSelector } from './browser-state.mjs';
 import { mountApps, escapeHTML } from './apps.js';
 import { findApplications, searchWorkspace, resultIndex, isEditableTarget, escapeAction, resolveSpaceRoute } from './navigation.mjs';
 import { usesSingleWindow } from './reading-layout.mjs';
@@ -61,11 +62,10 @@ function mountDesktop(root) {
   // new, untouched Finder follows both centres. Never persist the projection.
   let centerFinder = false;
   function finderRect({width,height}) {
-    // Leave the launch shelf and the lantern clear on smaller laptops.
-    // Do not limit deliberate moves, resizing or restored arrangements.
-    const edge=usesSingleWindow(width)?24:Math.ceil(width*.117)+8;
-    const w=Math.min(934,width-edge-24), h=Math.min(590,Math.max(340,height-124));
-    return {x:Math.min((width-w)/2,width-w-edge),y:Math.max(12,Math.round((height-h-100)*.44)),width:w,height:h};
+    // Shortcuts only appear on the empty desktop. Centre the initial window
+    // on the glass, leaving manual placement and restored layouts untouched.
+    const w=Math.min(886,width-48), h=Math.min(564,Math.max(340,height-124));
+    return {x:(width-w)/2,y:Math.max(12,Math.round((height-h-100)*.44)),width:w,height:h};
   }
   function projectedRect(win,view) {
     return fitRect(centerFinder && win.id==='welcome' ? finderRect(view) : win.rect,view);
@@ -95,7 +95,7 @@ function mountDesktop(root) {
   const storageNotice = document.createElement('button');
   storageNotice.type='button';storageNotice.className='space-storage-notice';storageNotice.dataset.storageNotice='';storageNotice.hidden=true;(root.querySelector('.space-bottom')||root).append(storageNotice);
   storageNotice.addEventListener('click',()=>open('settings'));
-  const apps = mountApps({ root,catalog,execute,getState:()=>state,getContext:()=>companionFocus,getStorageStatus:()=>!saveFailure,getWorkspaceStatus:()=>store.getStatus(),restoreState,updateNote:text=>update({type:'note',text},false),notify,icon });
+  const apps = mountApps({ root,catalog,execute,getState:()=>state,getContext:()=>companionFocus,getStorageStatus:()=>!saveFailure,getWorkspaceStatus:()=>store.getStatus(),restoreState,updateNote:text=>update({type:'note',text},false),notify });
   root.addEventListener('bear:agent-status',event=>{
     const button=root.querySelector('[data-space-dock] [data-open="agent"]');
     if(button){button.dataset.agentState=event.detail.state;button.title=t('空间助手','Space companion')+' · '+({working:t('进行中','Working'),waiting:t('等待确认','Approval needed'),done:t('已完成','Done'),error:t('未完成','Failed'),stopped:t('已停止','Stopped'),idle:t('就绪','Ready')}[event.detail.state] || '');}
@@ -104,7 +104,10 @@ function mountDesktop(root) {
     const previous=state,result=store.save(state);state=result.state;saveFailure=!result.saved;
     // A storage merge may bring in a deliberate move from another tab.
     if (centerFinder) {
-      const before=previous.windows.find(w=>w.id==='welcome')?.rect;
+      // Saving during the resize debounce can clamp the old rectangle.
+      // Compare in the same viewport so that fitting is not a manual move.
+      const rect=previous.windows.find(w=>w.id==='welcome')?.rect;
+      const before=rect && fitRect(rect,stateViewport());
       const after=state.windows.find(w=>w.id==='welcome')?.rect;
       if (!after || !before || ['x','y','width','height'].some(key=>before[key]!==after[key])) centerFinder=false;
     }
@@ -551,6 +554,7 @@ function mountDesktop(root) {
     if(menuPointerDown||menuPanel.contains(event.relatedTarget)||event.relatedTarget===menu)return;
     requestAnimationFrame(()=>{if(!menuPointerDown&&!menuPanel.contains(document.activeElement)&&document.activeElement!==menu)closeMenu();});
   });
+  let openingOriginal=false;
   root.addEventListener('click',event=>{
     const target=event.target;
     if(target.closest('[data-reader-focus]')){setReadingFocus(!readingFocus);return;}
@@ -566,6 +570,33 @@ function mountDesktop(root) {
     }
     if(target.closest('[data-study-lookout]')){
       execute('theme',{value:state.theme==='dark'?'light':'dark'});
+      return;
+    }
+    // Message handoffs may contain draft text. They must never enter
+    // Browser history. Respect downloads, explicit exits and modified clicks.
+    const link=target.closest(desktopLinkSelector);
+    if(link && !event.defaultPrevented && event.button===0 && !event.ctrlKey && !event.metaKey &&
+       !event.shiftKey && !event.altKey && !link.closest('[data-space-browser],.space-contact__actions') &&
+       !link.hasAttribute('download') && !link.getAttribute('href').startsWith('#')){
+      const url=safeURL(link.href,location.origin);
+      if(!url)return;
+      event.preventDefault();
+      const browse=()=>{
+        open('browser');
+        apps.navigateBrowser('browser',url);
+      };
+      // The paper reader lives outside the screen. Let its closing animation
+      // restore focus first and keep the captured original URL through reset.
+      const book=link.closest('[data-desk-journal]');
+      if(!book)browse();
+      else if(!openingOriginal){
+        openingOriginal=true;
+        book.addEventListener('close',()=>{
+          openingOriginal=false;
+          if(!book.open&&!root.hidden)browse();
+        },{once:true});
+        book.querySelector('.nb-close').click();
+      }
       return;
     }
     const opener=target.closest('[data-open]');

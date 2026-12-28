@@ -66,12 +66,22 @@
 .space-browser-bookmark__name { display:flex; align-items:center; justify-content:space-between; gap:4px; overflow-wrap:anywhere; margin:8px 0 2px; font:550 14px/1.4 var(--font-sans,system-ui,sans-serif); }
 .space-browser-bookmark__name svg { flex:none; width:13px; height:13px; color:var(--browser-label); }
 .space-browser-bookmark small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--browser-label); font:12px/1.4 var(--font-sans,system-ui,sans-serif); }
-.space-browser-outbound { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100%; padding:32px 20px; text-align:center; overflow-wrap:anywhere; }
-.space-browser-outbound__mark svg { width:36px; height:36px; color:var(--sp-accent); stroke-width:1.4; }
-.space .space-browser-outbound h2 { margin:16px 0 6px; font-size:24px; }
-.space-browser-outbound p { color:var(--browser-label); font-size:14px; }
-.space-browser-outbound a { margin-top:14px; }
-.space-browser-outbound a svg { width:15px; height:15px; }
+.space-browser-preview {
+ display:grid; gap:22px; align-items:center; align-content:center; min-height:100%; max-width:860px;
+ margin:auto; padding:clamp(18px,5cqi,42px); overflow-wrap:anywhere;
+}
+.space .space-browser-preview img {
+ width:100%; height:auto; margin:0; border-radius:10px; box-shadow:0 0 0 1px var(--sp-line),0 8px 24px #17291914;
+}
+.space .space-browser-preview h2 { margin:6px 0 12px; font:600 25px/1.2 var(--font-sans,system-ui,sans-serif); }
+.space .space-browser-preview p { margin:0 0 16px; font:15px/1.75 var(--font-sans,system-ui,sans-serif); }
+.space .space-browser-preview small,.space .space-browser-preview .space-browser-preview__hint {
+ font:13px/1.55 var(--font-sans,system-ui,sans-serif); color:var(--browser-label);
+}
+.space .space-browser-preview .space-browser-preview__hint { margin:16px 0 0; }
+@container space-browser (min-width:620px) {
+ .space-browser-preview:has(img) { grid-template-columns:1.12fr 1fr; gap:32px; }
+}
 @media(hover:hover) {
  .space .space-browser__chrome :is(a,button:enabled):hover,
  .space .space-browser-home__places :is(a,button):hover { background:var(--sp-soft); color:var(--sp-ink); }

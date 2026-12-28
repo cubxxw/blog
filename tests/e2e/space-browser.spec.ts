@@ -82,7 +82,7 @@ test('the Mac browser has real project bookmarks, address navigation and site hi
  await desk(page);const rain=(await rainSource(page))!,music=(await roomAudioSources(page)).find(s=>!s.stopped&&Math.abs(s.duration-100)>.05)!;
  await app(page,'browser');const browser=page.locator('[data-space-browser]');await expect(browser).toHaveAttribute('data-browser-view','home');
  await expect(browser.locator('[data-browser-bookmark]')).toHaveCount(11);await expect(browser.locator('[data-browser-bookmark="leafhour"]')).toHaveAttribute('href','https://leafhour.com/en');
- const tormie=browser.locator('[data-browser-bookmark="tormie"]');await expect(tormie).toHaveCount(1);await expect(tormie).toHaveAttribute('href','https://tormie.com/');await expect(tormie).toHaveAttribute('target','_blank');await expect(tormie).toHaveAttribute('rel',/noopener/);await capture(page,'browser-home');
+ const tormie=browser.locator('[data-browser-bookmark="tormie"]');await expect(tormie).toHaveCount(1);await expect(tormie).toHaveAttribute('href','https://tormie.com/');await expect(tormie).not.toHaveAttribute('target','_blank');await expect(tormie).toHaveAttribute('rel',/noopener/);await capture(page,'browser-home');
  if(page.viewportSize()!.width>640){const last=(await browser.locator('[data-browser-bookmark]').last().boundingBox())!,content=(await browser.locator('[data-browser-content]').boundingBox())!;expect(last.y+last.height).toBeLessThanOrEqual(content.y+content.height+1);}
  await browser.locator('[data-browser-bookmark="leafhour"]').click();await expect(browser).toHaveAttribute('data-browser-view','page');await expect(browser.locator('iframe')).toHaveAttribute('src','https://leafhour.com/en');
  const frame=page.frameLocator('.space-browser__page');await expect(frame.getByRole('heading')).toHaveText('Controlled Leafhour fixture');await clickInWebPage(page,frame.getByRole('button',{name:'Read a book'}));await expect(frame.getByRole('button')).toHaveText('Reading');
@@ -92,7 +92,23 @@ test('the Mac browser has real project bookmarks, address navigation and site hi
  await expectRoomAttributes(page,{'data-world-mode':'workspace'});
  const address=browser.locator('[data-browser-address]');await address.fill('javascript:alert(1)');await address.press('Enter');await expect(address).toHaveAttribute('aria-invalid','true');await expect(browser.locator('iframe')).toHaveAttribute('src','https://leafhour.com/en');
  await browser.locator('[data-browser-back]').click();await expect(browser).toHaveAttribute('data-browser-view','home');await browser.locator('[data-browser-forward]').click();await expect(browser).toHaveAttribute('data-browser-view','page');
- await browser.locator('[data-browser-home]').click();const popupPromise=page.waitForEvent('popup');await browser.locator('[data-browser-bookmark="talent-signal"]').click();const popup=await popupPromise;await expect(popup).toHaveURL('https://gettalentsignal.com/');await popup.close();
+ const tabs=page.context().pages().length;
+ await browser.locator('[data-browser-home]').click();
+ await browser.locator('[data-browser-bookmark="talent-signal"]').click();
+ await expect(browser.locator('[data-browser-preview] h2')).toHaveText('capri');
+ await expect(browser.locator('[data-browser-external]')).toHaveAttribute('href','https://gettalentsignal.com/');
+ const newPage=page.waitForEvent('popup');
+ await browser.locator('[data-browser-external]').click();
+ const outside=await newPage;
+ await expect(outside).toHaveURL('https://gettalentsignal.com/');
+ await outside.close();
+ await browser.locator('[data-browser-back]').click();
+ await tormie.click();
+ await expect(browser.locator('[data-browser-preview] h2')).toHaveText('Tormie');
+ await expect(browser.locator('[data-browser-preview] img')).toBeVisible();
+ await expect(browser.locator('iframe')).toHaveCount(0);
+ expect(page.context().pages()).toHaveLength(tabs);
+ await browser.locator('[data-browser-back]').click();
  await expect(browser).toHaveAttribute('data-browser-view','home');await expectRoomAttributes(page,{'data-world-mode':'workspace'});
  await browser.getByRole('link',{name:'博客首页',exact:true}).click();await expect(browser).toHaveAttribute('data-browser-view','page');
  await clickInWebPage(page,page.frameLocator('.space-browser__page').getByRole('link',{name:'探索产品',exact:false}));await expect(browser).toHaveAttribute('data-browser-view','external');await expect(browser.locator('iframe')).toHaveCount(0);await expect(page.locator('.space-world__canvas')).toHaveCount(1);
@@ -130,11 +146,23 @@ test('alternate scenes also keep the room free of the floating work strip',async
 
 test('the project directory exposes previews and direct website actions before opening details',async({page})=>{
  await desk(page);await app(page,'products');const gallery=page.locator('[data-product-home]');await expect(gallery.locator('[data-project-card]')).toHaveCount(11);await expect(gallery.locator('[data-project-featured="true"]')).toHaveCount(1);await expect(gallery.locator('[data-project-featured="true"] img')).toHaveCount(1);await expect(gallery.locator('[data-select-product]')).toHaveCount(11);
- const tormie=gallery.locator('[data-project-card="tormie"]');await expect(tormie.locator('[data-select-product="tormie"]')).toHaveCount(1);await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('href','https://tormie.com/');await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('target','_blank');await expect(tormie.locator('.space-project-card__actions a')).toHaveAttribute('rel',/noopener/);await capture(page,'project-gallery');
+ const tormie=gallery.locator('[data-project-card="tormie"]');await expect(tormie.locator('[data-select-product="tormie"]')).toHaveCount(1);await expect(tormie.locator('[data-open="browser"]')).toHaveAttribute('data-payload','https://tormie.com/');await capture(page,'project-gallery');
  const card=gallery.locator('[data-project-card="leafhour"]');await card.locator('[data-select-product]').click();await expect(page.locator('.space-product h2')).toHaveText('Leafhour');await page.locator('[data-product-back]').click();await expect(card.locator('[data-select-product]')).toBeFocused();
- await card.locator('[data-open="browser"]').click();await expect(page.locator('[data-space-browser]')).toHaveAttribute('data-browser-view','page');await expect(page.locator('.space-browser__page')).toHaveAttribute('src','https://leafhour.com/en');
- await page.locator('[data-browser-home]').click();await app(page,'products');await card.locator('[data-open="browser"]').click();await expect(page.locator('[data-space-browser]')).toHaveAttribute('data-browser-view','page');
- await app(page,'products');const popupPromise=page.waitForEvent('popup');await gallery.locator('[data-project-card="talent-signal"] .space-project-card__actions a').first().click();const popup=await popupPromise;await expect(popup).toHaveURL('https://gettalentsignal.com/');await popup.close();await expectRoomAttributes(page,{'data-world-mode':'workspace'});
+ await card.locator('[data-payload="https://leafhour.com/"]').click();await expect(page.locator('[data-space-browser]')).toHaveAttribute('data-browser-view','page');await expect(page.locator('.space-browser__page')).toHaveAttribute('src','https://leafhour.com/en');
+ await page.locator('[data-browser-home]').click();await app(page,'products');await card.locator('[data-payload="https://leafhour.com/"]').click();await expect(page.locator('[data-space-browser]')).toHaveAttribute('data-browser-view','page');
+ await app(page,'products');const tabs=page.context().pages().length;
+ await card.getByRole('button',{name:'GitHub'}).click();
+ await expect(page.locator('[data-browser-preview] h2')).toHaveText('Leafhour');
+ await expect(page.locator('[data-browser-address]')).toHaveValue('https://github.com/getyak/leafhour');
+ await app(page,'products');
+ await tormie.locator('[data-select-product]').click();
+ await page.locator('.space-product__links a[href="https://tormie.com/"]').click();
+ await expect(page.locator('[data-browser-preview] [data-paper-journal]')).toBeVisible();
+ await app(page,'products');
+ await gallery.locator('[data-project-card="talent-signal"] [data-open="browser"]').first().click();
+ await expect(page.locator('[data-browser-preview] h2')).toHaveText('capri');
+ expect(page.context().pages()).toHaveLength(tabs);
+ await expectRoomAttributes(page,{'data-world-mode':'workspace'});
 });
 
 for(const mover of ['native','compatible'])test(`a visitor can leave a web draft, look out the window and resume the same page with continuous sound (${mover})`,async({page},info)=>withRoomObservationSession(page,async()=>{

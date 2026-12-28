@@ -1,3 +1,4 @@
+import {desktopLinkSelector} from '../assets/js/space/browser-state.mjs';
 import {resultIndex} from '../assets/js/space/navigation.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -192,7 +193,7 @@ test('Show Desktop in either menu saves all windows once and hands focus to a vi
   assert.ok(start>=0 && end>branch);
   // Exercise the real delegated click, including the original menu closing
   // before it yields keyboard focus to the now uncovered desktop.
-  const listen=new Function('root','layer','menu','state','completeEntry','closeMenu','update',source.slice(start,end));
+  const listen=new Function('desktopLinkSelector','root','layer','menu','state','completeEntry','closeMenu','update',source.slice(start,end));
   for(const origin of ['space-menu','space-mac-menu']) for(const icons of [true,false]) {
     const {window}=new JSDOM(`<main><header><button></button></header><div class="${origin}"><button data-space-show-desktop></button></div>
       <nav data-mac-desktop-icons><button></button></nav></main>`);
@@ -204,7 +205,7 @@ test('Show Desktop in either menu saves all windows once and hands focus to a vi
     ]},view);
     const expected=structuredClone(state);
     let saves=0;
-    listen(root,root,menu,state,()=>{},()=>{doc.querySelector('div').hidden=true;},action=>{
+    listen(desktopLinkSelector,root,root,menu,state,()=>{},()=>{doc.querySelector('div').hidden=true;},action=>{
       saves++;
       Object.assign(state,reduceWorkspace(state,action,view));
     });

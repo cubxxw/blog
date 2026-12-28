@@ -148,16 +148,22 @@ test('URL changes outside a live document fragment load fresh content, including
  assert.equal(frame().src,'https://blog.test/articles/');
 });
 
-test('a link into another Space instance stays outside the frame and external bookmarks keep native click handling',t=>{
+test('a link into another Space instance stays outside the frame and restricted bookmarks stay in the browser history',t=>{
  const {window,get,browser,frame,load}=fixture(t);
  const external=get('bookmark="place"');
  let intercepted;
  function record(event){intercepted=event.defaultPrevented;event.preventDefault();}
  window.document.addEventListener('click',record,{once:true});
  external.click();
- assert.equal(intercepted,false);
- assert.equal(external.target,'_blank');
- assert.ok(external.relList.contains('noopener'));
+ assert.equal(intercepted,true);
+ assert.equal(external.target,'');
+ assert.equal(frame(),null);
+ assert.match(get('preview').textContent,/Place/);
+ assert.equal(get('external').href,'https://place.test/');
+ assert.equal(get('external').target,'_blank');
+ assert.ok(get('external').relList.contains('noopener'));
+ get('back').click();
+ assert.equal(window.document.activeElement,get('bookmark="place"'));
  browser.visit('/zh/');load();
  frame().contentWindow.history.pushState(null,'','/zh/projects/');
  load();
@@ -274,4 +280,19 @@ test('a local room link exits the frame before starting another renderer',t=>{
  assert.equal(frame(),null);
  assert.equal(get('external').href,'https://blog.test/zh/projects/#studio-products');
  get('back').click();assert.equal(frame().src,'https://blog.test/zh/');
+});
+
+test('address submission and new-context links in the blog stay in the same browser', t=>{
+ const {window,get,address,frame,load,input,submit,browser}=fixture(t);
+ window.open=()=>assert.fail('unexpected popup');
+ input('place.test');submit();
+ assert.ok(get('preview'));
+ browser.visit('/zh/');load();
+ const child=frame().contentDocument;
+ const a=child.createElement('a');a.target='_blank';a.href='https://book.test/';
+ child.append(a);a.click();
+ assert.equal(frame().src,'https://book.test/');
+ assert.doesNotMatch(frame().sandbox?.value||frame().getAttribute('sandbox'),/allow-popups/);
+ get('back').click();
+ assert.equal(address.value,'https://blog.test/zh/');
 });

@@ -1,3 +1,4 @@
+import {desktopLinkSelector} from './browser-state.mjs';
 import {listeningPageURL,listeningLinkURL,isListeningRoomURL,isPlainListeningClick,hasNativeListeningTarget} from './listening-pages.mjs';
 
 // Keep the original document (and its AudioContext) alive while opening actual
@@ -57,6 +58,7 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
   }
   function handleLink(event,childDocument){
     const anchor=event.target?.closest?.('a[href]');if(!anchor||anchor.closest('[data-space-browser]'))return;
+    if(!childDocument&&anchor.matches(desktopLinkSelector))return;
     const base=childDocument?childDocument.location.href:window.location.href;
     const next=listeningLinkURL(anchor,event,base);
     if(next){event.preventDefault();event.stopPropagation();open(next.href);return;}

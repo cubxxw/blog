@@ -1,3 +1,4 @@
+import {safeURL} from './state.mjs';
 import {browserBookmarks,browserDestination,createBrowserHistory} from './browser-state.mjs';
 import {bindCollectionKeys} from './finder-navigation.js';
 
@@ -48,10 +49,10 @@ function restoreScroll(child,top){
 }
 
 // Both the browser and the smaller project view use the same frame policy.
-export function websiteFrame(document,url,title,allowPopups=true){
+export function websiteFrame(document,url,title){
  const frame=document.createElement('iframe');
  frame.title=title;
- frame.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin'+(allowPopups?' allow-popups allow-popups-to-escape-sandbox':''));
+ frame.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin');
  frame.referrerPolicy='no-referrer';
  frame.setAttribute('allow',"autoplay 'none'; camera 'none'; microphone 'none'; geolocation 'none'");
  frame.src=url;
@@ -129,14 +130,36 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
   setStatus(t('我的站点与作品','My websites and projects'));
   content.innerHTML=`<div class="space-browser-home" data-browser-start><header><h2>${t('做过的东西，常去的地方。','Things I make. Places I return to.')}</h2><p>${t('写作、阅读、旅行，还有一些正在做的产品。','Writing, reading, travel, and a few things in progress.')}</p></header>
    <nav class="space-browser-home__places" aria-label="${t('博客与生活','Writing and life')}"><a href="${zh?'/zh/':'/'}" data-browser-visit>${t('博客首页','Blog')}</a><a href="${zh?'/zh/articles/':'/articles/'}" data-browser-visit>${t('文章','Writing')}</a><a href="${zh?'/zh/travel/':'/travel/'}" data-browser-visit>${t('旅途','Travel')}</a><button type="button" data-open="products" data-payload="">${t('作品集','Projects')}</button></nav>
-   <div class="space-browser-bookmarks">${bookmarks.map(p=>`<a class="space-browser-bookmark" data-browser-visit data-browser-bookmark="${html(p.id)}" data-site-color="${html(p.color||'sage')}" href="${html(p.url)}" target="_blank" rel="noopener noreferrer" title="${html(p.name)} · ${p.embed?t('在电脑中浏览','Browse in this computer'):t('在新标签页浏览','Browse in a new tab')}">
+   <div class="space-browser-bookmarks">${bookmarks.map(p=>`<a class="space-browser-bookmark" data-browser-visit data-browser-bookmark="${html(p.id)}" data-site-color="${html(p.color||'sage')}" href="${html(p.url)}" rel="noopener noreferrer" title="${html(p.name)} · ${p.embed?t('在电脑中浏览','Browse in this computer'):t('项目预览','Project preview')}">
     <span class="space-browser-bookmark__picture" aria-hidden="true">${p.image?`<img src="${html(p.image)}" alt="" loading="lazy">`:`<span>${html(p.mark||p.name?.slice(0,2)||'W')}</span>`}</span>
-    <span class="space-browser-bookmark__name">${html(p.name)}${p.embed?'':icon('external')}</span><small>${html(p.host)}</small></a>`).join('')}</div></div>`;
+    <span class="space-browser-bookmark__name">${html(p.name)}</span><small>${html(p.host)}</small></a>`).join('')}</div></div>`;
   content.scrollTop=history.entry().scrollTop;
  }
  function focusContent(){
   const link=[...content.querySelectorAll('[data-browser-visit]')].find(a=>a.href===history.entry().focusURL);
   (link||content).focus({preventScroll:true});
+ }
+ // Only display material from our own catalog. Never mirror a blocked page.
+ function preview({url,project,recursive,title}){
+  shell.dataset.browserView='external';
+  const image=project?.image && safeURL(project.image,origin);
+  const host=new URL(url).hostname;
+  const label=recursive?t('你已在 Space 里','You’re in Space'):title;
+  const reason=recursive?t('在这台电脑里继续浏览。','Continue on this desktop.')
+   : t('该网站不允许嵌入。如需访问原站，请用右上角的外部打开按钮。','This site blocks embedding. Use the top right button to open the original.');
+  const action=recursive
+   ? `<button type="button" class="space-button" data-open="products" data-payload="">${t('浏览作品','Explore projects')}</button>`
+   : project?.id==='tormie'
+   ? `<button type="button" class="space-button" data-paper-journal aria-haspopup="dialog" aria-controls="notebook">${t('读熊的日记','Read Bear’s journal')}</button>`
+   : project ? `<button type="button" class="space-button" data-open="products" data-payload="${html(project.id)}">${t('查看项目详情','Project details')}</button>` : '';
+  content.innerHTML=`<article class="space-browser-preview" data-browser-preview>
+   ${image?`<img src="${html(image)}" alt="${html(project.alt||title)}">`:''}
+   <div><small>${html(host)}${project?' · '+t('项目预览','Project preview'):''}</small>
+   <h2>${html(label)}</h2>
+   ${project?.description?`<p>${html(project.description)}</p>`:''}
+   ${action}<p class="space-browser-preview__hint">${reason}</p></div></article>`;
+  setStatus(project?t('来自 Space 作品集','From Space projects'):label);
+  sync();
  }
  function show(url,{keepDraft=false}={}){
   frameEvents?.abort();frameEvents=null;loading(false);
@@ -145,13 +168,9 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
   history.entry().title||=destination.title||t('浏览器主页','Browser home');
   if(destination.kind==='home'){home();sync();return;}
   content.scrollTop=0;external.href=destination.url;external.hidden=false;
-  if(destination.kind==='external'){
-   shell.dataset.browserView='external';
-   content.innerHTML=`<div class="space-browser-outbound"><span class="space-browser-outbound__mark" aria-hidden="true">${icon('external')}</span><h2>${html(destination.title)}</h2><p>${html(new URL(destination.url).hostname)}</p><a class="space-button" href="${html(destination.url)}" target="_blank" rel="noopener noreferrer">${t('在新标签页继续浏览','Continue in a new tab')} ${icon('external')}</a></div>`;
-   setStatus(t('此站点在独立标签页中浏览，房间的音乐会继续。','Browse this website in its own tab. The room keeps playing.'));sync();return;
-  }
+  if(destination.kind==='external'){preview(destination);return;}
   shell.dataset.browserView='page';loading(true);
-  const frame=websiteFrame(document,destination.url,t('浏览网页：','Website: ')+destination.title,Boolean(destination.project)||new URL(destination.url).origin===origin);
+  const frame=websiteFrame(document,destination.url,t('浏览网页：','Website: ')+destination.title);
   frame.className='space-browser__page';
   frameEvents=new window.AbortController();
   const {signal}=frameEvents;
@@ -187,15 +206,19 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
    else entry.scrollTop=view.scrollY;
    documentEvents=new window.AbortController();
    const options={signal:documentEvents.signal};
-   // Don't boot another 3D room while waiting for the nested page's load.
+   // Own outbound and new-context links, while leaving ordinary same-page
+   // and article navigation to the blog (including its scroll restoration).
    child.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const link=event.target.closest?.('a[href]');
-    if(!link||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return;
+    if(!link||link.hasAttribute('download'))return;
     const next=resolveDestination(link.href);
-    if(next.kind!=='external'||new URL(next.url).origin!==origin)return;
+    if(next.kind==='invalid')return;
+    const target=link.target||child.querySelector('base[target]')?.target;
+    if(next.kind==='page'&&new URL(next.url).origin===origin&&(!target||target==='_self'))return;
     event.preventDefault();
     visit(next.url);
+    focusContent();
    },options);
    child.addEventListener('scroll',()=>{
     if(frame.contentDocument===child&&child.location.href===entry.url)entry.scrollTop=view.scrollY;
@@ -239,7 +262,7 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
   loadingTimer=setTimeout(()=>setStatus(t('连接比平常慢，可以在右上角用新标签页继续打开。','Taking longer than usual. You can open this website in a new tab at the top right.')),12000);
   content.replaceChildren(frame);sync();
  }
- function visit(value,{newTab=false,refresh=false,link}={}){
+ function visit(value,{refresh=false,link}={}){
   const destination=resolveDestination(value);
   if(destination.kind==='invalid'){
    address.setAttribute('aria-invalid','true');status.textContent=t('请输入有效的网址。','Enter a valid website address.');address.focus({preventScroll:true});return;
@@ -247,7 +270,6 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
   if(!refresh&&destination.url===history.current()&&shell.dataset.browserView===destination.kind){resetAddress();return;}
   rememberHome(link);
   history.visit(destination.url);show(destination.url);
-  if(newTab&&destination.kind==='external')window.open(destination.url,'_blank','noopener,noreferrer');
  }
  function traverse(direction){
   rememberHome();
@@ -256,7 +278,7 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
   if(shell.dataset.browserView==='home'||!shell.contains(document.activeElement))focusContent();
  }
  listen(host.querySelector('[data-browser-form]'),'submit',event=>{
-  event.preventDefault();visit(address.value,{newTab:true,refresh:true});
+  event.preventDefault();visit(address.value,{refresh:true});
   if(!address.hasAttribute('aria-invalid'))focusContent();
  });
  listen(back,'click',()=>traverse('back'));listen(forward,'click',()=>traverse('forward'));
@@ -267,8 +289,6 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
  listen(content,'click',event=>{
   const link=event.target.closest('a[data-browser-visit]');
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  const dest=resolveDestination(link.getAttribute('href'));
-  if(dest.kind==='external')return;
   event.preventDefault();visit(link.href,{link});focusContent();
  });
 
