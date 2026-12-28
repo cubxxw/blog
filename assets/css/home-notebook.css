@@ -145,6 +145,11 @@ html:has(#notebook[open]) { overflow: hidden; }
 .nb-stamp { width: 23%; max-width: 126px; color: var(--seal); opacity: .85; transform: rotate(-10deg); }
 .nb-scroll h3 { font: 600 21px/1.55 var(--serif); margin: 0 0 16px; }
 .nb-body { font: 450 17px/1.85 var(--serif); white-space: pre-wrap; }
+.nb-line { text-align: center; text-wrap: balance; font-size: clamp(21px,2vw,26px); margin: min(12vh,100px) auto 0; max-width: 19em; }
+.nb-sprig { display: none; }
+.nb-line + .nb-sprig { display: block; width: 80px; margin: 28px auto 0; color: var(--seal); }
+.nb-pictures a { display: block; margin: 16px auto; width: fit-content; max-width: 100%; color: var(--seal); }
+.nb-pictures img { display: block; width: auto; max-width: 100%; max-height: min(50vh,340px); border-radius: 4px; box-shadow: 0 2px 10px #30220b1f; cursor: zoom-in; }
 .nb-discuss { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
 #notebook :is(.nb-discuss button,.nb-retry,.nb-discuss summary) {
   display: inline-flex;
@@ -191,7 +196,7 @@ html:has(#notebook[open]) { overflow: hidden; }
   .nb-scroll { padding-block: 24px 12px; }
   .nb-heading { padding-bottom: 18px; margin-bottom: 20px; }
   .nb-heading time { font-size: clamp(19px,5.7vw,25px); }
-  .nb-body { font-size: 16px; }
+  .nb-body:not(.nb-line) { font-size: 16px; }
   .nb-foot { margin-inline: 12px; padding-block: 6px; }
   .nb-source { font-size: 13px; }
   .nb-pager { gap: 2px; }
