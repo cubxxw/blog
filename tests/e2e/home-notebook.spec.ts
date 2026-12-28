@@ -169,3 +169,31 @@ test('loading is visible and the selected question survives a trip to the archiv
     expect(requests).toBe(1);
   } finally { showNotes(); answer(); }
 });
+
+test('a single sentence appears once and only the selected card loads its illustration',async({page})=>{
+  const images:string[]=[];
+  page.on('request',req=>{if(req.url().includes('/images/notes/')) images.push(req.url());});
+  await page.route('**/.netlify/functions/public-journal',r=>r.fulfill({json:{revision:1,notes:[]}}));
+  await page.goto('/zh/');
+  await page.locator('.study-notebook').click();
+  const book=page.locator('#notebook'), select=book.locator('select');
+  await select.selectOption('/zh/growth/posts/2026-10-thought-notes/');
+  await book.locator('ol button').filter({hasText:'大部分的时候人们都在表演'}).first().click();
+  await expect(book.locator('.nb-line')).toHaveText('大部分的时候人们都在表演');
+  await expect(book.locator('h3')).toBeHidden();
+  await expect(book.locator('.nb-sprig')).toBeVisible();
+  await select.selectOption('/zh/growth/posts/2026-09-thought-notes/');
+  const screenshot=book.locator('ol button').filter({hasText:'智力、情商与社交能力'}).first();
+  await expect(screenshot).toBeAttached();
+  expect(images).toEqual([]);
+  await screenshot.click();
+  const image=book.locator('.nb-pictures img');
+  await expect(image).toHaveAttribute('alt',/智力、情商/);
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(()=>image.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
+  await expect(book.locator('.nb-pictures a')).toHaveAttribute('href',/\/images\/notes\/2026-09\/intelligence-and-social-skills(?:_hu_[a-f0-9]+)?\.png$/);
+  expect(await book.locator('.nb-pictures a').getAttribute('href')).toBe(images[0]);
+  expect(images).toHaveLength(1);
+  await book.locator('.nb-next').click();
+  await expect(image).toHaveCount(0);
+});

@@ -14,10 +14,25 @@ function readMonth(html) {
     const title = heading?.textContent.trim();
     heading?.remove();
     meta.remove();
-    block.querySelectorAll('img[alt]').forEach(el=>el.replaceWith(el.alt));
+    const images = [];
+    for (const img of block.querySelectorAll('img')) {
+      const src = img.getAttribute('src');
+      // Never copy markup or request third-party media from the monthly page.
+      if (src) {
+        try {
+          const url = new URL(src,location.origin);
+          if (url.origin===location.origin && /^\/(?:blog\/)?images\/notes\//.test(url.pathname)) {
+            images.push({src:url.href,alt:img.alt});
+            img.remove();
+            continue;
+          }
+        } catch { /* Keep the alternative text below. */ }
+      }
+      img.replaceWith(img.alt);
+    }
     block.querySelectorAll('p,br,li,h4,blockquote,pre,tr').forEach(el=>el.after('\n'));
     entries.push({
-      id:block.id, title, published:date.replace(' ','T')+'+08:00',
+      id:block.id, title, images, published:date.replace(' ','T')+'+08:00',
       text:block.textContent.trim().replace(/\n{3,}/g,'\n\n'),
     });
   }
@@ -30,6 +45,7 @@ export function openNotebook(book, link) {
   const month = get('select'), cards = get('ol'), toggle = get('.nb-toggle');
   const search = get('.nb-search'), query = get('input'), empty = get('.nb-empty');
   const page = get('.nb-scroll'), article = get('article'), discuss = get('.nb-discuss');
+  const body = get('.nb-body'), pictures = get('.nb-pictures');
   const source = get('.nb-source'), state = get('.nb-state'), retry = get('.nb-retry');
   const prev = get('.nb-prev'), next = get('.nb-next');
   const lifetime = new AbortController();
@@ -59,7 +75,8 @@ export function openNotebook(book, link) {
     retry.hidden = !failed;
     state.querySelector('[role=status]').textContent = message;
     article.hidden = get('.nb-pager').hidden = true;
-    get('.nb-body').textContent = get('h3').textContent = '';
+    body.textContent = get('h3').textContent = '';
+    pictures.replaceChildren();
     discuss.replaceChildren();
     source.href = month.value || link.href;
     source.textContent = month.value ? t('整月原文 ↗','Full month ↗') : t('在空间打开 ↗','Open in Space ↗');
@@ -117,9 +134,26 @@ export function openNotebook(book, link) {
     get('time').dateTime = note.published;
     get('time').textContent = full.format(date);
     get('.nb-byline').textContent = (month.value?t('记录于 ','Written at '):t('Tormie · 发布于 ','Tormie · Published at '))+clock.format(date);
-    get('h3').hidden = !note.title;
-    get('h3').textContent = note.title || '';
-    get('.nb-body').textContent = note.text;
+    const standalone = note.title===note.text;
+    get('h3').hidden = !note.title || standalone;
+    get('h3').textContent = standalone ? '' : note.title || '';
+    body.textContent = note.text;
+    body.classList.toggle('nb-line', standalone && note.text.length<=84 && !note.images?.length);
+    pictures.replaceChildren();
+    for (const {src,alt} of note.images || []) {
+      const original = document.createElement('a');
+      original.href = src;
+      original.target = '_blank';
+      original.rel = 'noopener noreferrer';
+      const img = document.createElement('img');
+      img.alt = alt || t('查看大图','Open full image');
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      img.src = src;
+      img.onerror = () => { original.textContent = img.alt+' ↗'; };
+      original.append(img);
+      pictures.append(original);
+    }
     if (month.value) {
       source.href = month.value+'#'+note.id;
       source.textContent = t('查看原文 ↗','Original entry ↗');
@@ -162,7 +196,7 @@ export function openNotebook(book, link) {
   // Filtering stays local to the selected month. Keep the index open on small screens.
   function filter() {
     const term = query.value.trim().toLowerCase();
-    const entries = term ? archive.filter(note=>[note.title,note.text,note.published.slice(0,10)]
+    const entries = term ? archive.filter(note=>[note.title,note.text,note.published.slice(0,10),...note.images.map(img=>img.alt)]
       .some(text=>text?.toLowerCase().includes(term))) : archive;
     empty.hidden = entries.length>0;
     if (!entries.length) {
