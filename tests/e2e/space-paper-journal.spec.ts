@@ -142,5 +142,15 @@ test('one Finder click reads the latest journal and closes back to the same desk
   await book.locator('.nb-close').click();
   await expect(book).toBeHidden();
   await expect(entry).toBeFocused();
+  await entry.click();
+  await book.locator('.nb-monthly').click();
+  const source=book.locator('.nb-source');
+  await expect(source).toHaveAttribute('href',/growth\/posts\/.*#/);
+  const url=await source.evaluate((node:HTMLAnchorElement)=>node.href);
+  await source.click();
+  await expect(book).toBeHidden();
+  await expect(page.locator('[data-browser-address]')).toHaveValue(url);
+  await expect(page.locator('[data-space-browser] iframe')).toHaveAttribute('src',url);
+  await expect(page).toHaveURL(/\/space\/$/);
   await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-mode','workspace');
 });

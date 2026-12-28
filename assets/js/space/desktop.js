@@ -550,6 +550,7 @@ function mountDesktop(root) {
     if(menuPointerDown||menuPanel.contains(event.relatedTarget)||event.relatedTarget===menu)return;
     requestAnimationFrame(()=>{if(!menuPointerDown&&!menuPanel.contains(document.activeElement)&&document.activeElement!==menu)closeMenu();});
   });
+  let openingOriginal=false;
   root.addEventListener('click',event=>{
     const target=event.target;
     if(target.closest('[data-reader-focus]')){setReadingFocus(!readingFocus);return;}
@@ -567,16 +568,31 @@ function mountDesktop(root) {
       execute('theme',{value:state.theme==='dark'?'light':'dark'});
       return;
     }
-    // Ordinary web links in the desktop stay in its one browser. Leave
-    // downloads, non-web actions, modified clicks and explicit exits native.
-    const link=target.closest('[data-window-body] a[href]');
+    // Message handoffs may contain draft text. They must never enter
+    // Browser history. Respect downloads, explicit exits and modified clicks.
+    const link=target.closest('[data-window-body] a[href], [data-desk-journal] :is(.nb-source,.nb-tail a)[href]');
     if(link && !event.defaultPrevented && event.button===0 && !event.ctrlKey && !event.metaKey &&
-       !event.shiftKey && !event.altKey && !link.closest('[data-space-browser]') &&
-       !link.hasAttribute('download') && !link.getAttribute('href').startsWith('#') &&
-       safeURL(link.href,location.origin)){
+       !event.shiftKey && !event.altKey && !link.closest('[data-space-browser],.space-contact__actions') &&
+       !link.hasAttribute('download') && !link.getAttribute('href').startsWith('#')){
+      const url=safeURL(link.href,location.origin);
+      if(!url)return;
       event.preventDefault();
-      open('browser');
-      apps.navigateBrowser('browser',link.href);
+      const browse=()=>{
+        open('browser');
+        apps.navigateBrowser('browser',url);
+      };
+      // The paper reader lives outside the screen. Let its closing animation
+      // restore focus first and keep the captured original URL through reset.
+      const book=link.closest('[data-desk-journal]');
+      if(!book)browse();
+      else if(!openingOriginal){
+        openingOriginal=true;
+        book.addEventListener('close',()=>{
+          openingOriginal=false;
+          if(!book.open&&!root.hidden)browse();
+        },{once:true});
+        book.querySelector('.nb-close').click();
+      }
       return;
     }
     const opener=target.closest('[data-open]');

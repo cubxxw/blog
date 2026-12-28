@@ -159,7 +159,6 @@ test('the project directory exposes previews and direct website actions before o
  await page.locator('.space-product__links a[href="https://tormie.com/"]').click();
  await expect(page.locator('[data-browser-preview] [data-paper-journal]')).toBeVisible();
  await app(page,'products');
- await page.locator('[data-product-back]').click();
  await gallery.locator('[data-project-card="talent-signal"] [data-open="browser"]').first().click();
  await expect(page.locator('[data-browser-preview] h2')).toHaveText('capri');
  expect(page.context().pages()).toHaveLength(tabs);
