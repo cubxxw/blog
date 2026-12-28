@@ -5,6 +5,7 @@ export function mountJournal(panel, t, signal) {
   const refresh = panel.querySelector('[data-refresh-journal]');
   const format = new Intl.DateTimeFormat(t('zh-CN','en-GB'), { dateStyle:'medium',timeStyle:'short' });
   let timer, request, revision, agent, selected = false, visible = true;
+  const drafts = new Map();
   const active = () => selected && visible && !document.hidden && !signal.aborted;
   function pause() {
     clearTimeout(timer);
@@ -29,9 +30,18 @@ export function mountJournal(panel, t, signal) {
       if (request !== controller || !active()) return;
       if (!Number.isSafeInteger(feed.revision) || !Array.isArray(feed.notes)) throw Error();
       if (revision !== feed.revision || agent !== feed.tormie) {
-        const fragment = document.createDocumentFragment();
+        const old = new Map([...list.children].map(item=>[item.dataset.noteId,item]));
+        const next = [];
         for (const note of feed.notes) {
-          const item = document.createElement('li');
+          let item = old.get(note.id);
+          if (item && agent===feed.tormie && item.querySelector('time').dateTime===note.published &&
+              item.querySelector('p').textContent===note.text) {
+            next.push(item);
+            continue;
+          }
+          const wasOpen = item?.querySelector('details')?.open;
+          item = document.createElement('li');
+          item.dataset.noteId = note.id;
           const date = document.createElement('time');
           date.dateTime = note.published;
           date.textContent = format.format(new Date(note.published));
@@ -43,10 +53,20 @@ export function mountJournal(panel, t, signal) {
           ask.dataset.payload = t('帮我读读这条 Tormie 手记，作者在思考什么？','What is Bear exploring in this Tormie note?') + '  #' + note.id.slice(0,8);
           ask.textContent = t('和 Bear 聊这条手记 ↗','Ask Bear about this note ↗');
           item.append(date, text, ask);
-          if (feed.tormie === true) item.append(directQuestion(note.id, feed.revision, t, signal));
-          fragment.append(item);
+          if (feed.tormie === true) {
+            const form = directQuestion(note.id, () => revision, drafts, t, signal);
+            form.open = wasOpen || drafts.has(note.id);
+            item.append(form);
+          }
+          next.push(item);
         }
-        list.replaceChildren(fragment);
+        for (const item of old.values()) if (!next.includes(item)) item.remove();
+        const focused = list.contains(document.activeElement) ? document.activeElement : null;
+        next.forEach((item,i)=>{
+          if (list.children[i]!==item) list.insertBefore(item,list.children[i] || null);
+        });
+        if (focused && document.activeElement!==focused) focused.focus({preventScroll:true});
+        for (const id of drafts.keys()) if (!feed.notes.some(note=>note.id===id)) drafts.delete(id);
         revision = feed.revision;
         agent = feed.tormie;
       }
@@ -80,7 +100,7 @@ export function mountJournal(panel, t, signal) {
   return enabled => { selected = enabled; update(); };
 }
 
-function directQuestion(id, revision, t, signal) {
+function directQuestion(id, currentRevision, drafts, t, signal) {
   const details = document.createElement('details');
   const summary = document.createElement('summary');
   summary.textContent = t('问 Tormie Agent','Ask Tormie Agent');
@@ -90,6 +110,8 @@ function directQuestion(id, revision, t, signal) {
   const input = document.createElement('textarea');
   input.maxLength = 500;
   input.required = true;
+  input.value = drafts.get(id) || '';
+  input.addEventListener('input',()=>drafts.set(id,input.value));
   input.placeholder = t('想深入了解哪一点？','What would you like to explore?');
   input.setAttribute('aria-label', input.placeholder);
   const submit = document.createElement('button');
@@ -102,6 +124,7 @@ function directQuestion(id, revision, t, signal) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const question = input.value.trim();
+    const revision = currentRevision();
     if (!question || submit.disabled || signal.aborted) return;
     submit.disabled = input.disabled = true;
     result.textContent = t('Tormie 正在读这条手记…','Tormie is reading this note…');

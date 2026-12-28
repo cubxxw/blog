@@ -76,7 +76,8 @@ async function apply(feed, payload) {
   const result = await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Journal-Signature':signature},
     redirect:'error',body,signal:AbortSignal.timeout(12000)});
   if(!result.ok) refuse('Change not confirmed. Read the public list again before retrying.');
-  return readFeed();
+  const receipt=await result.json();
+  return {...await readFeed(),ignored:receipt.ignored||[]};
 }
 
 // Stable, site-specific public identifiers. Source IDs and revision hashes
@@ -86,7 +87,7 @@ function publicID(user,id) {
   return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20,32)].join('-');
 }
 
-export function snapshot({user,all,limit,read=tormie,cache=new Map()}) {
+export function snapshot({user,all,limit,read=tormie,cache=new Map(),withdrawn=new Set()}) {
   const pin=['--expected-user-id',user];
   const args=['search','--sort','captured_desc','--limit','20',...pin];
   if (!all) args.push('--tag','cubxxw-public');
@@ -99,6 +100,7 @@ export function snapshot({user,all,limit,read=tormie,cache=new Map()}) {
       if (!ref?.record_id || !ref.source_hash) refuse('Incomplete source identity.');
       if (ref.coordinate!=='original_text') continue;
       const id=publicID(user,ref.record_id);
+      if (withdrawn.has(id)) continue;
       const version=JSON.stringify([id,ref.version,ref.source_hash,all]);
       live.add(version);
       if (!cache.has(version)) {
@@ -122,27 +124,39 @@ export function matches(feed,notes) {
   const synced=feed.notes.filter(note=>note.synced);
   return synced.length===notes.length && notes.every(n=>synced.some(s=>s.id===n.id && s.text===n.text));
 }
-async function synchronize(action,all) {
-  const cache=new Map();
+export async function synchronize(action,all,{read=tormie,delay=wait,expected=process.env.TORMIE_EXPECTED_EMAIL}={}) {
+  if (!expected) refuse('Set TORMIE_EXPECTED_EMAIL to the publishing account.');
+  const cache=new Map(),withdrawn=new Set();
   let pinned;
   do {
-    const user=checkIdentity(tormie(['agent','status']),process.env.TORMIE_EXPECTED_EMAIL);
+    let status;
+    try { status=read(['agent','status']); }
+    catch (error) {
+      if (action==='sync') throw error;
+      console.error('Identity check unavailable. No changes sent. Retrying next minute.');
+      await delay(60000);
+      continue;
+    }
+    // A confirmed identity mismatch or revoked scope is a hard stop.
+    const user=checkIdentity(status,expected);
     if (pinned && pinned!==user) refuse('Account changed. Stopped.');
     pinned=user;
     try {
       const feed=await readFeed();
       const limit=50-feed.notes.filter(note=>!note.synced).length;
-      const notes=snapshot({user,all,cache,limit});
+      const notes=snapshot({user,all,cache,limit,read,withdrawn});
       if (!matches(feed,notes)) {
         const latest=await apply(feed,{action:'sync',notes});
-        if (!matches(latest,notes)) refuse('Readback did not confirm the sync.');
-        console.log('Synced',notes.length,'public notes.');
+        for (const id of latest.ignored) withdrawn.add(id);
+        const visible=notes.filter(n=>!withdrawn.has(n.id));
+        if (!matches(latest,visible)) refuse('Readback did not confirm the sync.');
+        console.log('Synced',visible.length,'public notes.');
       } else if (action==='sync') console.log('Up to date.',notes.length,'synced notes.');
     } catch(error) {
       if (action==='sync') throw error;
       console.error('Sync unconfirmed. Rechecking the public version next minute.');
     }
-    if (action==='watch') await wait(60000);
+    if (action==='watch') await delay(60000);
   } while(action==='watch');
 }
 
@@ -162,10 +176,11 @@ async function main() {
   if (!process.stdin.isTTY || !process.stdout.isTTY) refuse('A private interactive terminal is required.');
   const previous = feed.notes.find(n=>n.id===id);
   if (action==='publish' ? id || feed.notes.length>=50 : !previous) refuse('Check the public note ID and the 50-note capacity.');
-  if (previous?.synced) refuse('Edit or untag the source in Tormie, then run the same sync.');
+  if (previous?.synced && action!=='withdraw') refuse('Edit the source in Tormie, then run the same sync.');
   const terminal = createInterface({input:process.stdin,output:process.stdout});
   try {
     const text = action==='withdraw' ? undefined : await selectText(terminal);
+    if(previous?.synced) console.log('This source will stay off the automatic feed, even after edits.');
     if(previous) console.log('Current public version\n',JSON.stringify(previous.text));
     if(text) console.log('\nPublic on cubxxw.com, in both languages, as written\n\n'+text+'\n');
     const word = action.toUpperCase();

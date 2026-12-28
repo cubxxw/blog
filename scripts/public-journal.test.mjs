@@ -5,7 +5,7 @@ import {journalHandler} from '../netlify/functions/public-journal.mjs';
 import {askHandler} from '../netlify/functions/ask-journal.mjs';
 import {askTormie} from '../netlify/lib/tormie-public.mjs';
 import context from '../netlify/lib/journal-context.js';
-import {checkIdentity,matches,original,snapshot} from './tormie-journal.mjs';
+import {checkIdentity,matches,original,snapshot,synchronize} from './tormie-journal.mjs';
 
 const site='https://cubxxw.com';
 const user=randomUUID(), id=randomUUID();
@@ -147,4 +147,28 @@ test('no stale answer survives a withdrawal during a question',async()=>{
   assert.equal((await post('https://other.invalid')).status,403);
   assert.equal((await post(site)).status,409);
   assert.equal((await post(site)).status,409);
+});
+
+test('watch retries an unavailable identity check, then stops on confirmed mismatch',async()=>{
+  let calls=0,delays=0;
+  const read=()=>{
+    if (++calls===1) throw Error('offline');
+    return {...grant,account:{id:user,email:'another@example.invalid'}};
+  };
+  await assert.rejects(synchronize('watch',false,{read,expected:grant.account.email,delay:async ms=>{
+    assert.equal(ms,60000);delays++;
+  }}),/own Tormie/);
+  assert.equal(calls,2);
+  assert.equal(delays,1);
+});
+test('a signed withdrawal works without Tormie and survives a publisher restart',async()=>{
+  const {request,read}=fixture();
+  await request({action:'sync',revision:0,notes:[note]});
+  assert.equal((await request({action:'withdraw',id,revision:1})).status,200);
+  const receipt=await request({action:'sync',revision:2,notes:[{id,text:'later edit'}]});
+  assert.deepEqual((await receipt.json()).ignored,[id]);
+  const feed=await read();
+  assert.equal(feed.revision,2);
+  assert.deepEqual(feed.notes,[]);
+  assert.ok(!JSON.stringify(feed).includes(id));
 });

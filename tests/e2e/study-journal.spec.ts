@@ -29,9 +29,9 @@ for (const locale of ['zh','en']) {
   });
   test(locale+' public notes handle edits, two question paths and withdrawal',async({page})=>{
     const id='b7b91a8b-3e41-4294-b138-60846771a863';
-    let revision=1, posted:any;
+    let revision=1, posted:unknown;
     await page.route('**/.netlify/functions/public-journal',route=>route.fulfill({json:{
-      tormie:true,revision,notes:revision===3?[]:[{id,published:'2026-11-03T12:00:00Z',text:revision===1?'<b>note</b>':'edited'}],
+      tormie:true,revision,notes:revision===4?[]:[...(revision===3?[{id:'00000000-0000-0000-0000-000000000002',published:'2026-11-04T12:00:00Z',text:'another'}]:[]),{id,published:'2026-11-03T12:00:00Z',text:revision===1?'<b>note</b>':'edited'}],
     }}));
     await page.route('**/.netlify/functions/ask-journal',route=>{
       posted=route.request().postDataJSON();
@@ -46,13 +46,23 @@ for (const locale of ['zh','en']) {
     await expect(list).toContainText('edited');
     await list.locator('summary').click();
     await list.locator('textarea').fill('Why?');
-    await list.locator('[type=submit]').click();
-    await expect(list).toContainText('Tormie · <b>answer</b>');
-    expect(posted).toEqual({question:'Why?',revision:2,id,language:locale});
-    await list.locator('[data-open=agent]').click();
-    await expect(page.locator('[data-agent-input]')).toHaveValue(/#b7b91a8b/);
-    await page.keyboard.press('Escape');
     revision=3;
+    await page.locator('[data-refresh-journal]').click();
+    await expect(list.locator('li')).toHaveCount(2);
+    await expect(list.locator('textarea:visible')).toHaveValue('Why?');
+    await list.locator('[type=submit]:visible').click();
+    await expect(list).toContainText('Tormie · <b>answer</b>');
+    expect(posted).toEqual({question:'Why?',revision:3,id,language:locale});
+    const ask=list.locator('[data-open=agent]').last();
+    await ask.click();
+    await expect(page.locator('[data-agent-input]')).toHaveValue(/#b7b91a8b/);
+    await page.locator('[data-agent-input]').fill('An unsent draft');
+    await page.keyboard.press('Escape');
+    await expect(ask).toBeFocused();
+    await ask.click();
+    await expect(page.locator('[data-agent-input]')).toHaveValue('An unsent draft');
+    await page.keyboard.press('Escape');
+    revision=4;
     await page.locator('[data-refresh-journal]').click();
     await expect(list.locator('li')).toHaveCount(0);
   });

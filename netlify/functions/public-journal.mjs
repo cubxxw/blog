@@ -38,13 +38,21 @@ export function journalHandler(open = store, publicKey = key) {
       const blobs = open();
       const current = await blobs.getWithMetadata(entry, {type:'json'});
       const feed = current?.data ?? {revision:0,notes:[]};
-      if (!change) return reply(200,{...feed,tormie:configured(process.env)});
+      if (!change) return reply(200,{revision:feed.revision,notes:feed.notes,tormie:configured(process.env)});
       if (change.revision !== feed.revision || (current && !current.etag)) return reply(409);
       const published = new Date().toISOString();
+      // Withdrawals survive publisher restarts. Only the signed publisher
+      // learns which of its own incoming identifiers have been suppressed.
+      const withdrawn = new Set(feed.withdrawn || []);
+      const ignored = [];
       let notes;
       if (change.action==='sync') {
         const manual = feed.notes.filter(note=>!note.synced);
-        const incoming = change.notes.map(({id,text})=>{
+        const incoming = change.notes.filter(({id})=>{
+          if (!withdrawn.has(id)) return true;
+          ignored.push(id);
+          return false;
+        }).map(({id,text})=>{
           const old = feed.notes.find(note=>note.id===id && note.synced);
           return {id,text,published:old?.text===text ? old.published : published,synced:true};
         });
@@ -52,16 +60,22 @@ export function journalHandler(open = store, publicKey = key) {
         if (notes.length>50 || new Set(notes.map(note=>note.id)).size!==notes.length) return reply(409);
       } else {
         const existing = feed.notes.find(note => note.id === change.id);
-        if (existing?.synced || Boolean(existing) === (change.action === 'publish')) return reply(409);
+        if (withdrawn.has(change.id) || Boolean(existing) === (change.action === 'publish')) return reply(409);
+        if (existing?.synced) {
+          if (change.action!=='withdraw') return reply(409);
+          withdrawn.add(change.id);
+        }
         notes = feed.notes.filter(note => note.id !== change.id);
         if (change.action !== 'withdraw') {
           if (notes.length >= 50) return reply(409);
           notes.unshift({id:change.id,published,text:change.text});
         }
       }
+      if (change.action==='sync' && JSON.stringify(notes)===JSON.stringify(feed.notes))
+        return reply(200,{revision:feed.revision,ignored});
       const revision = feed.revision + 1;
-      const result = await blobs.setJSON(entry,{revision,notes},current?{onlyIfMatch:current.etag}:{onlyIfNew:true});
-      return result.modified ? reply(200,{revision}) : reply(409);
+      const result = await blobs.setJSON(entry,{revision,notes,withdrawn:[...withdrawn]},current?{onlyIfMatch:current.etag}:{onlyIfNew:true});
+      return result.modified ? reply(200,{revision,ignored}) : reply(409);
     } catch {
       return reply(503);
     }

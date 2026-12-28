@@ -244,7 +244,7 @@ function mountDesktop(root) {
     root.querySelector('[data-space-window="reader"] [data-reader-focus]')?.focus({preventScroll:true});
     if(endpoints&&articleBody?.contains(endpoints.anchor)&&articleBody.contains(endpoints.focus))selected.setBaseAndExtent(endpoints.anchor,endpoints.anchorOffset,endpoints.focus,endpoints.focusOffset);
   }
-  function open(app,payload) {
+  function open(app,payload,fromJournal=false) {
     if (!APPS.includes(app)) return t('没有这个应用。','Unknown application.');
     const entering=cafe?.enterDesktop();
     if (app !== 'welcome') completeEntry();
@@ -270,7 +270,7 @@ function mountDesktop(root) {
     if(app==='browser'&&payload!==undefined)apps.navigateBrowser(app,payload);
     if (!state.windows.some(w => w.app === app)) return t('窗口已满。先关闭一个窗口。','Close a window before opening another.');
     if(entering)entering.then(()=>{if(state.active===app)focusWindow(app);});else focusWindow(app);
-    if(app==='agent')root.dispatchEvent(new CustomEvent('bear:agent-prefill',{detail:{focus:companionFocus,question:payload || ''}}));
+    if(app==='agent')root.dispatchEvent(new CustomEvent('bear:agent-prefill',{detail:{focus:companionFocus,question:payload || '',fromJournal}}));
     return t(`已打开：${labels[app]}`,`Opened: ${labels[app]}`);
   }
   function command(commandText) {
@@ -538,7 +538,13 @@ function mountDesktop(root) {
       return;
     }
     const opener=target.closest('[data-open]');
-    if(opener){closeMenu();open(opener.dataset.open,opener.hasAttribute('data-payload') ? opener.dataset.payload : undefined);return;}
+    if(opener){
+      closeMenu();
+      const fromJournal=opener.dataset.open==='agent' && Boolean(opener.closest('[data-journal-entries]'));
+      if(fromJournal) bookmarkOrigin=opener;
+      open(opener.dataset.open,opener.hasAttribute('data-payload') ? opener.dataset.payload : undefined,fromJournal);
+      return;
+    }
     const action=target.closest('[data-window-action]');
     if(action){completeEntry();const id=action.closest('[data-space-window]').dataset.spaceWindow;if(action.dataset.windowAction==='arrange')execute('arrange');else update({type:action.dataset.windowAction,id}); if(action.dataset.windowAction==='close'||action.dataset.windowAction==='minimize')focusAppControl(id);return;}
     if(target.closest('[data-space-arrange]')){closeMenu();execute('arrange');}
