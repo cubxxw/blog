@@ -126,6 +126,20 @@ test('the compact case clears the usable screen and stays between desk and glass
   for(const name of ['ventilation-and-drive','power','space-badge'])assert.equal(action(body.getObjectByName(name)),'computer');
 });
 
+test('the drive aperture reveals a recessed slot and the lamp resets without a new light',()=>{
+  const body=room.group.getObjectByName('space-workstation');
+  const face=body.getObjectByName('drive-face');
+  const ray=new THREE.Raycaster(body.localToWorld(new THREE.Vector3(.236,-.307,.15)),new THREE.Vector3(0,0,-1));
+  const first=ray.intersectObject(body,true)[0];
+  assert.equal(first.object.name,'ventilation-and-drive');
+  assert.ok(body.worldToLocal(first.point.clone()).z<face.position.z);
+  const led=body.getObjectByName('phosphor'),idle=led.material.color.getHex();
+  room.driveLight(1);
+  assert.notEqual(led.material.color.getHex(),idle);
+  room.driveLight(0);
+  assert.equal(led.material.color.getHex(),idle);
+});
+
 test('each stepped key sits on the base and both cables reach the plinth above the desk',()=>{
   const bounds=name=>new THREE.Box3().setFromObject(room.group.getObjectByName(name));
   const base=bounds('keyboard-base'), foot=bounds('mac-foot-support');
