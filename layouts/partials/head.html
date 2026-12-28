@@ -28,6 +28,12 @@
 <meta name="robots" content="noindex, nofollow">
 {{- end }}
 
+{{- /* The Latin Fraunces face is shared across title weights. Discover it
+       alongside the CSS rather than after the asynchronous font manifest. */ -}}
+{{- if and .IsPage (eq .Type "posts") (eq .Lang "en") }}
+<link rel="preload" as="font" type="font/woff2" crossorigin href="{{ "fonts/web/v1/fraunces-a13be4a478091af9.woff2" | relURL }}">
+{{- end }}
+
 {{- /* Title */}}
 {{- $shortTitle := site.Params.shortTitle | default site.Title -}}
 {{- $baseTitle := .Title -}}
@@ -66,7 +72,7 @@
 {{- $isProjectsLanding := and (eq .Kind "section") (eq .Section "projects") -}}
 {{- if $isProjectsLanding }}
 {{- partial "space/preload.html" . -}}
-{{- /* Opt in before the workspace stylesheet in the body arrives. The
+{{- /* Opt in before the workspace stylesheet arrives. The
      browser determines cross-document transition eligibility at reveal. */}}
 <style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:220ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}}</style>
 {{- end }}
@@ -491,4 +497,10 @@
 </script>
 {{- end }}
 {{- /* OG/Twitter/Schema covered by seo.html and seo/structured-data.html */ -}}
+{{- end -}}
+{{- if $isProjectsLanding -}}
+{{- /* The workspace hides the regular header. Load its styles in the head
+       so the 45px navigation never paints above the loading screen. */ -}}
+{{- $css := slice (resources.Get "css/space.css") (resources.Get "css/space-profile.css") (resources.Get "css/space-media.css") (resources.Get "css/space-agent.css") (resources.Get "css/space-classic.css") (resources.Get "css/space-companion.css") (resources.Get "css/space-cafe.css") (resources.Get "css/space-rain-room.css") (resources.Get "css/space-jiangnan.css") (resources.Get "css/space-mac.css") (resources.Get "css/space-browser.css") (resources.Get "css/space-works.css") (resources.Get "css/space-reading.css") (resources.Get "css/space-transfer.css") (resources.Get "css/space-video.css") | resources.Concat "css/bear-os.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{- end -}}
