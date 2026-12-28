@@ -14,39 +14,51 @@ import * as params from '@params';
   // Local shortcuts are independent links, never entries in the full-text
   // listbox. Leave the deadline, Retry, AI, ranking and empty state to the
   // controller. Keep the same links on screen across controller handoff.
-  const shortcuts = document.createElement('div');
-  shortcuts.setAttribute('role', 'group');
-  shortcuts.className = 'search-palette__results';
-  shortcuts.id = 'search-title-shortcuts';
-  shortcuts.hidden = true;
-  shortcuts.setAttribute('aria-label', zh ? '标题匹配' : 'Title matches');
-  // Additional results must not displace the Retry button mid-click.
-  retry.after(shortcuts);
-  let titleTimer, titleCatalog, titleQuery = '', releaseOnBlur = false;
-  shortcuts.addEventListener('focusout', () => queueMicrotask(() => {
-    if (releaseOnBlur && !shortcuts.contains(document.activeElement)) showTitles(false);
-  }));
+  let shortcuts, titleTimer, titleCatalog, titleQuery = '', releaseOnBlur = false;
+  // Leave the initial document untouched. Only add the list if a slow
+  // search actually has useful matches.
+  function mountShortcuts() {
+    shortcuts = document.createElement('div');
+    shortcuts.setAttribute('role', 'group');
+    shortcuts.className = 'search-palette__results';
+    shortcuts.id = 'search-title-shortcuts';
+    shortcuts.hidden = true;
+    shortcuts.setAttribute('aria-label', zh ? '标题匹配' : 'Title matches');
+    // Additional results must not displace the Retry button mid-click.
+    retry.after(shortcuts);
+    shortcuts.addEventListener('focusout', () => queueMicrotask(() => {
+      if (releaseOnBlur && !shortcuts.contains(document.activeElement)) showTitles(false);
+    }));
+  }
   function showTitles(pending) {
     // Do not replace a keyboard user's chosen link between ArrowDown and
     // Enter, even if the full index has just become available.
-    releaseOnBlur = !pending && !palette.hidden && shortcuts.contains(document.activeElement);
+    releaseOnBlur = !pending && !palette.hidden && shortcuts?.contains(document.activeElement);
     if (releaseOnBlur) return;
     const query = pending && !palette.hidden ? input.value.trim().toLowerCase() : '';
     if (titleQuery === query) return;
     titleQuery = query;
     clearTimeout(titleTimer);
-    shortcuts.hidden = true;
-    shortcuts.replaceChildren();
+    if (shortcuts) {
+      shortcuts.hidden = true;
+      shortcuts.replaceChildren();
+    }
     if (!query) return;
     titleTimer = setTimeout(() => {
       if (palette.hidden || input.value.trim().toLowerCase() !== query) return;
       titleCatalog ||= JSON.parse(params.titles);
-      const hits = [];
+      // Prefer a title that begins with the query over a passing
+      // mention in a monthly roundup. Preserve recency within each set.
+      const starts = [], mentions = [];
       for (const row of titleCatalog) {
-        if (row.title.toLowerCase().includes(query)) hits.push(row);
-        if (hits.length === 4) break;
+        const position = row.title.toLowerCase().indexOf(query);
+        if (position === 0) starts.push(row);
+        else if (position > 0 && mentions.length < 4) mentions.push(row);
+        if (starts.length === 4) break;
       }
+      const hits = starts.concat(mentions).slice(0, 4);
       if (!hits.length) return;
+      if (!shortcuts) mountShortcuts();
       const label = document.createElement('span');
       label.className = 'search-palette__meta';
       label.textContent = zh ? '仅匹配标题' : 'Title matches only';
@@ -64,7 +76,7 @@ import * as params from '@params';
   palette.addEventListener('search:titles', e => showTitles(e.detail));
   window.addEventListener('pagehide', () => showTitles(false));
   document.addEventListener('keydown', event => {
-    if (shortcuts.hidden || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!shortcuts || shortcuts.hidden || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     const links = [...shortcuts.querySelectorAll('a')];
     const index = links.indexOf(event.target);
     if (event.target !== input && index < 0) return;

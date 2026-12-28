@@ -214,11 +214,12 @@ for (const prefix of ['', '/zh']) {
       await page.keyboard.press('Control+k');
       const input = page.locator('.search-palette__input');
       const matches = page.locator('#search-title-shortcuts');
+      await expect(matches).toHaveCount(0);
       await input.fill('Agent');
       await expect(matches).toBeVisible();
       await expect(matches).toContainText(prefix ? '仅匹配标题' : 'Title matches only');
       const first = matches.locator('a').first();
-      await expect(first).toContainText(/agent/i);
+      await expect(first).toHaveText(/^agent/i);
       expect((await first.getAttribute('href'))?.startsWith('/zh/')).toBe(Boolean(prefix));
       expect(requests()).toBe(0);
       await input.press('ArrowDown');
