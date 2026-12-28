@@ -60,6 +60,21 @@ test('each localized map has reachable saves and keeps the masthead together', a
       document.getElementById((el as HTMLAnchorElement).hash.slice(1))?.querySelectorAll('a').length || 0));
     expect(targets.length).toBeGreaterThanOrEqual(3);
     expect(targets.every(count=>count>0)).toBe(true);
+    for (const width of [320, 390, 768, 1440, 1920]) {
+      await page.setViewportSize({width,height:844});
+      await page.locator('.tw-wm__stage').scrollIntoViewIfNeeded();
+      await expect.poll(() => page.locator('.tw-wm__blip').evaluateAll(nodes => nodes.every(el => {
+        const r = el.getBoundingClientRect();
+        const dot = el.querySelector('.tw-wm__blip-core')!.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(dot.x+dot.width/2, dot.y+dot.height/2)) &&
+          nodes.every(other => {
+            if (other === el) return true;
+            const o = other.getBoundingClientRect();
+            return r.right<=o.left || o.right<=r.left || r.bottom<=o.top || o.bottom<=r.top;
+          });
+      }))).toBe(true);
+    }
+    await page.setViewportSize({width:390,height:844});
     expect(await page.locator('.tw-hero__server-txt').evaluateAll(nodes => nodes.every(el =>
       el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight)+1 && el.scrollWidth <= el.clientWidth+1))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);

@@ -268,6 +268,7 @@ body.dark .tw-page {
   margin: 0;
 }
 .tw-wm__stage {
+  container-type: inline-size;
   position: relative;
   max-width: 940px;
   margin: 0 auto;
@@ -280,15 +281,26 @@ body.dark .tw-page {
 .tw-wm__blips { position: absolute; inset: 0; }
 .tw-wm__blip {
   position: absolute;
-  width: 38px;
-  height: 38px;
-  margin: -19px 0 0 -19px;
+  width: 44px;
+  height: 44px;
+  margin: calc(-22px + var(--tap-y, 0px)) 0 0 calc(-22px + var(--tap-x, 0px));
   display: grid;
   place-items: center;
   border-radius: 50%;
 }
+/* Stagger adjacent touch targets while preserving the actual coordinates
+   of each visible dot. Latitude spans 150 degrees across this projection. */
+.tw-wm__blip[data-region="tibet"] { --tap-y: -10px; }
+.tw-wm__blip[data-region="southeast-asia"] { --tap-y: 10px; }
+@container (max-width: 880px) {
+  .tw-wm__blip[data-region="tibet"] { --tap-x: -17px; --tap-y: -19px; }
+  .tw-wm__blip[data-region="japan"] { --tap-x: 1px; --tap-y: -15px; }
+  .tw-wm__blip[data-region="southeast-asia"] { --tap-y: 20px; }
+}
 .tw-wm__blip-core {
   position: relative;
+  left: calc(0px - var(--tap-x, 0px));
+  top: calc(0px - var(--tap-y, 0px));
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -304,14 +316,18 @@ body.dark .tw-page {
   inset: -7px;
   border-radius: 50%;
   border: 1px solid hsla(var(--tw-hue), 85%, 70%, 0.55);
-  animation: tw-wm-ring 2.6s ease-out infinite;
+  opacity: .45;
+}
+.tw-wm__blip:is(:hover,:focus-visible) .tw-wm__blip-core::after {
+  animation: tw-wm-ring 240ms cubic-bezier(.22,1,.36,1);
 }
 @keyframes tw-wm-ring {
   0%   { transform: scale(0.5); opacity: 0.9; }
   70%, 100% { transform: scale(1.6); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tw-wm__blip-core::after { animation: none; opacity: 0.45; }
+  .tw-wm__blip:is(:hover,:focus-visible) .tw-wm__blip-core::after { animation: none; }
+  .tw-wm__blip-core, .tw-wm__tip { transition: none; }
 }
 .tw-wm__blip:hover .tw-wm__blip-core,
 .tw-wm__blip:focus-visible .tw-wm__blip-core,
