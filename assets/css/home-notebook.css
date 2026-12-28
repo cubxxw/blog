@@ -43,7 +43,7 @@ html:has(#notebook[open]) { overflow: hidden; }
   color-scheme: dark;
 }
 #notebook::backdrop { background: #17221e8c; backdrop-filter: blur(5px); }
-#notebook [hidden] { display: none; }
+#notebook [hidden] { display: none !important; }
 #notebook :is(button,select,textarea) { background: transparent; color: inherit; font: inherit; margin: 0; border: 0; padding: 0; }
 #notebook :is(button,summary,select) { cursor: pointer; min-height: 44px; }
 #notebook button:disabled { opacity: .32; cursor: default; }
