@@ -1,82 +1,13 @@
-/* ============================================================
-   zzz-article-header-entrance.css — article header load-in
-   ------------------------------------------------------------
-   The header — breadcrumbs, title, description, meta and the
-   hairline rule — has one readable, once-only entrance. Body
-   headings, quotes and code remain static during reading.
-   This gives the first screen a gentle, once-
-   only entrance so opening an article feels like it "arrives"
-   rather than blinking into place. Desktop + mobile.
-
-   Progressive enhancement only:
-   - Gated behind html.motion-reveal, which is added to <html> in
-     <head> BEFORE first paint, and ONLY when the visitor has not
-     requested reduced motion (see partials/extend_head.html).
-   - Text is fully visible from the first frame. Opacity-zero load
-     animations can exclude the title from Chromium's LCP candidates
-     even while the reader is waiting for it to appear.
-   - animation-fill-mode: both means the translated "from" state is
-     applied pre-paint and the "to" (natural) state sticks after,
-     so if the motion-reveal failsafe ever drops the class the
-     header is already at its normal, fully-visible resting state.
-   - The cover image is intentionally NOT animated here: it has its
-     own pointer-parallax / tilt motion (cover-parallax.js,
-     zzz-cover-motion.css) and layering a transform on top would
-     fight that. Header text only.
-
-   Loads late (zzz- prefix → concatenated after custom.css) so the
-   overrides win cleanly.
-   ============================================================ */
-
-@keyframes article-header-rise {
-  from {
-    opacity: 1;
-    transform: translateY(12px);
+/* Keep title and navigation at their final coordinates from the first frame.
+   Only the closing rule moves, for readers who opt into motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-reveal .post-single .post-header .post-header-rule {
+    transform-origin: left;
+    animation: article-rule-in 220ms cubic-bezier(.22,1,.36,1);
   }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  @keyframes article-rule-in { from { transform: scaleX(.88); } }
 }
 
-html.motion-reveal .post-single .article-marginalia-mobile,
-html.motion-reveal .post-single .post-header .breadcrumbs,
-html.motion-reveal .post-single .post-header .post-title,
-html.motion-reveal .post-single .post-header .post-description,
-html.motion-reveal .post-single .post-header .post-meta,
-html.motion-reveal .post-single .post-header .post-header-rule {
-  animation: article-header-rise 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-  /* Keep the transform hint limited to this small header group.
-     The reduced-motion rule resets it below. */
-  will-change: transform;
-}
-
-/* Staggered movement — all text remains readable during the delays.
-   The last line settles after its 0.32s delay plus the 0.6s duration. */
-html.motion-reveal .post-single .article-marginalia-mobile {
-  animation-delay: 0s;
-}
-html.motion-reveal .post-single .post-header .breadcrumbs {
-  animation-delay: 0.04s;
-}
-html.motion-reveal .post-single .post-header .post-title {
-  animation-delay: 0.1s;
-}
-html.motion-reveal .post-single .post-header .post-description {
-  animation-delay: 0.18s;
-}
-html.motion-reveal .post-single .post-header .post-meta {
-  animation-delay: 0.26s;
-}
-html.motion-reveal .post-single .post-header .post-header-rule {
-  animation-delay: 0.32s;
-}
-
-/* ------------------------------------------------------------
-   Reduced motion: hard stop. (motion-reveal is already absent for
-   these visitors, so this is belt-and-braces — never animate, never
-   leave anything hidden.)
-   ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   html.motion-reveal .post-single .article-marginalia-mobile,
   html.motion-reveal .post-single .post-header .breadcrumbs,

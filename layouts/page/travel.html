@@ -29,7 +29,9 @@
   {{- $r := . }}
   {{- $pages := slice }}
   {{- range $travelPages }}
-    {{- if gt (len (intersect .Params.tags $r.match)) 0 }}
+    {{- /* Broad tags put a page on the shelf. Exact place keywords also
+           identify a region when taxonomy normalization removed place tags. */ -}}
+      {{- if or (gt (len (intersect .Params.tags $r.match)) 0) (gt (len (intersect .Keywords $r.match)) 0) }}
       {{- $pages = $pages | append . }}
       {{- $assigned = $assigned | append .Permalink }}
     {{- end }}
@@ -58,7 +60,7 @@
     </div>
 
     <div class="tw-hero__content">
-      <div class="tw-hero__server tw-reveal">
+      <div class="tw-hero__server">
         {{ partial "bear-mark.html" . }}
         <span class="tw-hero__server-txt">{{ if $isZh }}熊的书房 · 旅行存档{{ else }}Bear’s study · Field notes{{ end }}</span>
         <span class="tw-hero__server-sep">/</span>
@@ -66,21 +68,21 @@
       </div>
       <h1 class="tw-hero__title">
         {{- if $isZh }}
-        <span class="tw-hero__l1 tw-reveal">世界是一场</span>
-        <span class="tw-hero__l2 tw-reveal">大型在线游戏</span>
+        <span class="tw-hero__l1">世界是一场</span>
+        <span class="tw-hero__l2">大型在线游戏</span>
         {{- else }}
-        <span class="tw-hero__l1 tw-reveal">The World Is One</span>
-        <span class="tw-hero__l2 tw-reveal">Giant Online Game</span>
+        <span class="tw-hero__l1">The World Is One</span>
+        <span class="tw-hero__l2">Giant Online Game</span>
         {{- end }}
       </h1>
-      <p class="tw-hero__sub tw-reveal">
+      <p class="tw-hero__sub">
         {{- if $isZh -}}
         地球是一张开放世界地图，我们都是里面的玩家。这里是我的任务日志——按地区归档的见闻、感受与存档点。
         {{- else -}}
         Earth is an open-world map and we are all players on it. This is my quest log — stories, feelings and save points, archived by region.
         {{- end -}}
       </p>
-      <div class="tw-hero__actions tw-reveal">
+      <div class="tw-hero__actions">
         <a href="{{ if gt (len $regionGroups) 0 }}#tw-worldmap{{ else }}#tw-map{{ end }}" class="tw-btn tw-btn--primary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="1 6 8 3 16 6 23 3 23 18 16 21 8 18 1 21"/><line x1="8" y1="3" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="21"/></svg>
           {{ if gt (len $regionGroups) 0 }}{{ if $isZh }}打开世界地图{{ else }}Open World Map{{ end }}{{ else }}{{ if $isZh }}阅读旅行笔记{{ else }}Read travel notes{{ end }}{{ end }}

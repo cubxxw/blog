@@ -37,7 +37,7 @@
       <progress data-boot-progress value="0" max="3" aria-label="{{ if $zh }}已完成的加载阶段{{ else }}Completed loading stages{{ end }}"></progress>
       <span class="space-boot__count" aria-hidden="true"><span data-boot-count>0</span> / 3</span>
     </div>
-    <button type="button" class="space-boot__recovery" data-boot-skip hidden disabled>{{ if $zh }}打开工作区{{ else }}Open workspace{{ end }}</button>
+    <div class="space-boot__action"><button type="button" class="space-boot__recovery" data-boot-skip hidden disabled>{{ if $zh }}打开工作区{{ else }}Open workspace{{ end }}</button></div>
     <details class="space-boot__log">
       <summary>{{ if $zh }}启动详情{{ else }}Startup details{{ end }}</summary>
       <div class="space-boot__command" aria-hidden="true"><span class="space-boot__prompt">bear@space:~$</span> <code>space up <strong data-boot-scene>jiangnan</strong></code></div>

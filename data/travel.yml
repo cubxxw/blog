@@ -1,6 +1,6 @@
 # /travel/ "世界游戏" 页面数据
 #
-# regions —— 世界地图分区。文章按 frontmatter tags 与各区 match 列表求交集归区；
+# regions —— 世界地图分区。旅行文章按 tags 或 keywords 与各区 match 列表求交集归区；
 #            没命中任何地区的旅行文章会自动落入页面上的"路上 · 随笔"兜底区。
 #            新去一个地方：加一个 region + 给文章打上对应地区 tag 即可。
 #            lat/lon —— 数值经纬度，驱动页面顶部点阵世界地图上的发光区与
@@ -32,7 +32,7 @@ regions:
     tagline_zh: 用木头、火与缺口和时间共处的群岛
     tagline_en: "Islands that make peace with time through wood, fire and imperfection"
     hue: 340
-    match: ["Japan", "日本"]
+    match: ["Japan", "日本", "Japan travel", "日本旅行"]
 
   - slug: southeast-asia
     name_zh: 东南亚

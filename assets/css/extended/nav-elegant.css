@@ -733,6 +733,15 @@ body.dark .lang-switch__item--active > span {
         padding-inline: 12px;
     }
 
+    /* Keep the name in the accessible link while showing just the stamp. */
+    .nav .logo a .site-wordmark {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .nav .logo a { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; }
     .logo a {
         font-size: 15px;
     }

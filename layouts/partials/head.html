@@ -14,8 +14,8 @@
      inline prevents a desktop/mobile flash while preserving keyboard access. */}}
 <style>
 .logo .bear-mark,.study-guide .bear-mark,.tw-hero__server .bear-mark,.search-palette__ai-trigger-icon .bear-mark{display:inline-block;vertical-align:middle;width:1.2em;height:1.2em;margin-right:.32em;flex:none}
-.study-guide{display:flex;align-items:center;font:500 13px/1.5 system-ui,sans-serif;letter-spacing:.04em}
-.space-boot .study-guide{color:#fbf0d9;margin-bottom:8px}
+.studio-signature p.study-guide,.study-guide{display:flex;align-items:center;font:500 13px/1.5 system-ui,sans-serif;letter-spacing:.04em}
+.space-boot .study-guide{justify-content:center;color:#fbf0d9;margin-bottom:8px}
 
 .skip-link{position:fixed;top:8px;left:16px;z-index:10000;padding:8px 16px;border:2px solid var(--primary,#111);border-radius:4px;background:var(--theme,#fff);color:var(--primary,#111);font:600 14px/1.4 system-ui,sans-serif;text-decoration:none;opacity:0;pointer-events:none;transform:translateY(calc(-100% - 16px))}
 .skip-link:focus,.skip-link:focus-visible{opacity:1;pointer-events:auto;transform:translateY(0)}
@@ -68,7 +68,7 @@
 {{- partial "space/preload.html" . -}}
 {{- /* Opt in before the workspace stylesheet in the body arrives. The
      browser determines cross-document transition eligibility at reveal. */}}
-<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:160ms}}</style>
+<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:220ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}}</style>
 {{- end }}
 
 {{- /* includes */}}

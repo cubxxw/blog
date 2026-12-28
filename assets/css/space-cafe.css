@@ -327,6 +327,8 @@
 .space-boot .space-boot__status { min-height:22px; margin:15px 0 0; font:14px/1.5 system-ui,sans-serif; color:var(--boot-muted); }
 .space .space-boot__recovery { min-height:44px; border:1px solid #f4dfbd75; background:#0a19216b; color:var(--boot-ink); padding:9px 22px; border-radius:24px; font:14px/1.4 system-ui,sans-serif; cursor:pointer; }
 .space .space-boot__recovery:hover { border-color:var(--boot-accent); background:#162831; }
+/* Keep the centered title in place when the recovery action becomes available. */
+.space-boot__action { min-height: 44px; display: grid; justify-items: center; }
 .space .space-boot__recovery[hidden] { display:none; }
 .space-boot :is(button,summary):focus-visible { outline:2px solid var(--boot-accent); outline-offset:4px; }
 .space[data-boot-state="revealing"] .space-boot { opacity:0; pointer-events:none; }

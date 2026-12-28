@@ -30,3 +30,38 @@ for (const lang of ['/', '/zh/']) {
     });
   });
 }
+
+test('small screens keep all three study targets reachable with the bookshelf open', async ({page}) => {
+  for (const width of [320, 390, 810]) {
+    await page.setViewportSize({width,height:860});
+    await page.goto('/');
+    const summary = page.locator('.study-shelf summary');
+    const computer = page.locator('.study-computer');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.study-shelf a').last()).toBeVisible();
+    await page.locator('.study-view').scrollIntoViewIfNeeded();
+    expect(await computer.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      return node.contains(document.elementFromPoint(rect.x + rect.width/2, rect.y + rect.height/2));
+    })).toBe(true);
+    await page.locator('.study-shelf a').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(computer).toBeFocused();
+    await expect(page.locator('.study-shelf a').last()).toBeHidden();
+  }
+});
+
+test('each localized map has reachable saves and keeps the masthead together', async ({page}) => {
+  for (const prefix of ['/', '/zh/']) {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(prefix+'travel/');
+    const targets = await page.locator('.tw-wm__blip').evaluateAll(blips => blips.map(el =>
+      document.getElementById((el as HTMLAnchorElement).hash.slice(1))?.querySelectorAll('a').length || 0));
+    expect(targets.length).toBeGreaterThanOrEqual(3);
+    expect(targets.every(count=>count>0)).toBe(true);
+    expect(await page.locator('.tw-hero__server-txt').evaluateAll(nodes => nodes.every(el =>
+      el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight)+1 && el.scrollWidth <= el.clientWidth+1))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  }
+});

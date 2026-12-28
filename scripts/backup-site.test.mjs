@@ -1,6 +1,6 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, symlinkSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -27,6 +27,9 @@ function htmlNodes(target, path) { return nodes(parseHtml(read(target, path))); 
 
 before(() => {
   fixture = mkdtempSync(join(tmpdir(), 'blog-backup-fixture-'));
+  // The room print generator also reads originals by static path.
+  mkdirSync(join(fixture, 'static'));
+  symlinkSync(join(repo, 'static/images'), join(fixture, 'static/images'), 'dir');
   for (const language of languages) {
     const content = join(fixture, 'content', language);
     put(join(content, '_index.md'), '---\ntitle: Fixture Home\n---\n');
@@ -120,6 +123,11 @@ test('backup omits AI and email actions while keeping article content, search an
   for (const prefix of ['', 'zh/']) {
     for (const route of ['', 'engineering/posts/go-release-tools/']) {
       const parsed = htmlNodes('backup', `${prefix}${route}index.html`);
+      if (!route) {
+        assert.ok(parsed.some(n => attr(n, 'class') === 'study-window'));
+        assert.ok(parsed.some(n => attr(n, 'class') === 'study-shelf'));
+        assert.ok(parsed.every(n => attr(n, 'id') !== 'hp-avatar-btn'));
+      }
       const forbidden = parsed.filter((node) => attr(node, 'data-tab') === 'ai' || attr(node, 'data-fsub-form') !== undefined || ['hp-bear-ai', 'search-ai-btn', 'search-ai-box'].includes(attr(node, 'id')));
       assert.equal(forbidden.length, 0, `Unavailable actions remain in ${prefix}${route}`);
       assert.ok(parsed.some((node) => attr(node, 'data-search-trigger') !== undefined || attr(node, 'id') === 'search-command-palette'));

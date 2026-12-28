@@ -72,6 +72,7 @@
 .hp-entry-actions a:first-child:hover { background: var(--accent-hover); }
 .hp-entry-actions a + a:hover { background: var(--accent-soft); border-color: var(--accent); }
 .homepage-root .hp-section { padding-top: 38px; }
+@media (min-width: 769px) { .homepage-root .hp-section { padding-bottom: 54px; } }
 /* The normal transcript keeps its existing scroll behavior. On a short
    viewport, the transcript and suggestions share the available middle. */
 .hp-bear-chat-scroll { display: contents; }
@@ -164,7 +165,7 @@
 .homepage-root .hp-hero .hp-bear-orbit-wrap { max-width: 100%; min-height: 0; }
 .homepage-root .hp-bear-orbit-wrap:not(.is-chat-open) .hp-bear-layer { display: block; width: 100%; height: auto; }
 .study-window { width: 100%; }
-.study-view { perspective: 1000px; }
+.study-view { container-type: inline-size; perspective: 1000px; }
 .study-scene {
   position: relative;
   isolation: isolate;
@@ -243,6 +244,15 @@ body.dark .study-scene img { filter: brightness(.82) saturate(.92); }
   color: var(--color-ink, #2e2320);
   font: 500 14px/1.4 var(--font-body);
 }
+@container (max-width: 450px) {
+  .study-shelf[open] > div {
+    display: flex;
+    left: calc(15% + 23px);
+    top: 6px;
+    padding: 2px;
+  }
+  .study-shelf a { padding-inline: 8px; font-size: 13px; white-space: nowrap; }
+}
 .study-shelf a:hover { background: var(--accent-soft); }
 .study-caption, .study-caption > span, .study-caption a {
   display: flex;
@@ -258,7 +268,6 @@ body.dark .study-scene img { filter: brightness(.82) saturate(.92); }
   .homepage-root .hp-hero--with-bear { grid-template-areas: "intro" "bear" "social"; gap: 18px; }
   .study-view { max-width: 420px; margin: auto; }
   .study-bear span { opacity: 1; bottom: auto; top: 85%; right: -4px; color: #fff8e2; font-size: 12px; }
-  .study-shelf[open] > div { top: 33%; left: calc(15% + 22px); }
   .study-caption { max-width: 420px; margin: 2px auto 0; }
   .study-caption > span, .study-caption a { font-size: 13px; }
 }

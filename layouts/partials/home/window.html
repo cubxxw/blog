@@ -12,7 +12,9 @@
         </div>
       </details>
       <a class="study-spot study-computer" href="{{ "/projects/" | relLangURL }}" aria-label="{{ if $zh }}桌面电脑 · CUBXXW OS{{ else }}Computer · CUBXXW OS{{ end }}"><span>CUBXXW OS</span></a>
+      {{- if (partial "site-capabilities.html" .).ai }}
       <button type="button" hidden class="study-spot study-bear" id="hp-avatar-btn" data-no-ripple aria-label="{{ if $zh }}与 Bear 对话{{ else }}Talk to Bear{{ end }}"><span>{{ if $zh }}问 Bear{{ else }}Ask Bear{{ end }}</span></button>
+      {{- end }}
     </div>
   </div>
   <div class="study-caption">

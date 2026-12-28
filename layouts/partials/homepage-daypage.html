@@ -12,7 +12,7 @@
   <div class="hp-page">
 
     {{/* ── Hero ─────────────────────────────────────────── */}}
-    <section class="hp-hero{{ if $capabilities.ai }} hp-hero--with-bear{{ end }}" id="hp-about" data-home-conversation>
+    <section class="hp-hero hp-hero--with-bear" id="hp-about" data-home-conversation>
       <div class="hp-hero-intro">
         <h1>
           <span class="hp-hero-name-row">
@@ -45,17 +45,17 @@
 
       </div>
 
-      {{- if $capabilities.ai }}
-      <div id="hp-bear-ai" class="hp-bear-orbit-wrap" data-lang="{{ $lang }}"
+      <div class="hp-bear-orbit-wrap" {{ if $capabilities.ai }}id="hp-bear-ai" data-lang="{{ $lang }}"
         data-avatar-src="{{ "images/xinwei-hiking-avatar.webp" | relURL }}"
         data-bubbles-en='{{ $d.ai.bubblesEn | jsonify }}'
         data-bubbles-zh='{{ $d.ai.bubblesZh | jsonify }}'
         data-sys-en="{{ $d.ai.sysPromptEn }}"
-        data-sys-zh="{{ $d.ai.sysPromptZh }}">
+        data-sys-zh="{{ $d.ai.sysPromptZh }}"{{ end }}>
         <div id="hp-bear-layer" class="hp-bear-layer">{{ partial "home/window.html" . }}</div>
+        {{- if $capabilities.ai }}
         <span id="hp-chat-status" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"></span>
+        {{- end }}
       </div>
-      {{- end }}
         {{- if site.Params.socialIcons }}
         <div class="hp-hero-socials">
           {{- range site.Params.socialIcons }}
@@ -395,6 +395,39 @@
   </div><!-- .hp-page -->
 </div><!-- .homepage-root -->
 
+<script>
+(function() {
+  var study = document.querySelector('.study-window');
+  var shelf = study.querySelector('details');
+  var view = study.querySelector('.study-view');
+  var scene = study.querySelector('.study-scene');
+  var motion = matchMedia('(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference)');
+  function rest() { scene.style.removeProperty('transform'); }
+  view.addEventListener('pointermove', function(e) {
+    if (!motion.matches || e.pointerType !== 'mouse' || shelf.open) return;
+    var box = view.getBoundingClientRect();
+    var x = (e.clientX - box.left) / box.width - .5;
+    var y = (e.clientY - box.top) / box.height - .5;
+    scene.style.transform = 'rotateX('+(-y*5)+'deg) rotateY('+(x*5)+'deg)';
+  });
+  view.addEventListener('pointerleave', rest);
+  view.addEventListener('pointercancel', rest);
+  motion.addEventListener('change', rest);
+  shelf.addEventListener('toggle', rest);
+  shelf.addEventListener('focusout', function(e) {
+    if (e.relatedTarget && !shelf.contains(e.relatedTarget)) shelf.open = false;
+  });
+  shelf.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && shelf.open) {
+      shelf.open = false;
+      shelf.querySelector('summary').focus();
+    }
+  });
+  document.addEventListener('click', function(e) {
+    if (!shelf.contains(e.target) || e.target.closest('a')) shelf.open = false;
+  });
+})();
+</script>
 {{- if $capabilities.ai }}
 {{- $homeChatUtils := resources.Get "js/home-chat-utils.mjs" | js.Build (dict "format" "esm" "minify" hugo.IsProduction) | fingerprint -}}
 <script type="module">
@@ -416,31 +449,6 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
 
   var study = layer.querySelector('.study-window');
   var trigger = study.querySelector('#hp-avatar-btn');
-  var shelf = study.querySelector('details');
-  var view = study.querySelector('.study-view');
-  var scene = study.querySelector('.study-scene');
-  var motion = matchMedia('(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference)');
-  function rest() { scene.style.removeProperty('transform'); }
-  view.addEventListener('pointermove', function(e) {
-    if (!motion.matches || e.pointerType !== 'mouse' || shelf.open) return;
-    var box = view.getBoundingClientRect();
-    var x = (e.clientX - box.left) / box.width - .5;
-    var y = (e.clientY - box.top) / box.height - .5;
-    scene.style.transform = 'rotateX('+(-y*5)+'deg) rotateY('+(x*5)+'deg)';
-  });
-  view.addEventListener('pointerleave', rest);
-  view.addEventListener('pointercancel', rest);
-  motion.addEventListener('change', rest);
-  shelf.addEventListener('toggle', rest);
-  shelf.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && shelf.open) {
-      shelf.open = false;
-      shelf.querySelector('summary').focus();
-    }
-  });
-  document.addEventListener('click', function(e) {
-    if (!shelf.contains(e.target) || e.target.closest('a')) shelf.open = false;
-  });
   trigger.hidden = false;
   trigger.addEventListener('click', function() { openChat(null); });
 
@@ -528,7 +536,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
     document.getElementById('hp-chat-status').textContent = isZh ? '对话已关闭' : 'Conversation closed';
     root.classList.remove('is-chat-open');
     layer.replaceChildren(study);
-    rest();
+    study.querySelector('.study-scene').style.removeProperty('transform');
     revealShortChat(trigger);
     trigger.focus({ preventScroll: true });
   }

@@ -71,7 +71,7 @@
                 {{- else if hasPrefix site.Params.label.iconSVG "<svg" }}
                     {{ site.Params.label.iconSVG | safeHTML }}
                 {{- end -}}
-                {{- partial "bear-mark.html" . -}}{{- $label_text -}}
+                {{- partial "bear-mark.html" . -}}<span class="site-wordmark">{{ $label_text }}</span>
             </a>
             {{- end }}
         </div>

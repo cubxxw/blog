@@ -124,14 +124,11 @@ test('hero grid follows rendered capability without empty columns or rows', asyn
     await page.goto(home(locale));
     const hero = page.locator('#hp-about'), hasBear = await hero.locator('#hp-bear-ai').count() === 1;
     const columns = await hero.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-    expect(columns).toBe(hasBear && width > 768 ? 2 : 1);
-    if (hasBear) await expect(hero).toHaveClass(/hp-hero--with-bear/);
-    else {
-      await expect(hero).not.toHaveClass(/hp-hero--with-bear/);
-      expect(await hero.evaluate(el => getComputedStyle(el).gridTemplateAreas)).not.toContain('bear');
-      const outer = (await hero.boundingBox())!, intro = (await hero.locator('.hp-hero-intro').boundingBox())!;
-      expect(Math.abs(outer.width - intro.width)).toBeLessThanOrEqual(1);
-    }
+    await expect(hero.locator('.study-window')).toHaveCount(1);
+    await expect(hero.locator('.study-caption a')).toHaveAttribute('href', /\/projects\/$/);
+    await expect(hero.locator('#hp-avatar-btn')).toHaveCount(hasBear ? 1 : 0);
+    await expect(hero).toHaveClass(/hp-hero--with-bear/);
+    expect(columns).toBe(width > 768 ? 2 : 1);
   }
 });
 

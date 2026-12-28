@@ -44,7 +44,7 @@ body.dark .tw-page {
 .tw-page.tw-js .tw-reveal {
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity 480ms var(--ease-out, ease-out), transform 480ms var(--ease-out, ease-out);
+  transition: opacity 240ms cubic-bezier(.22,1,.36,1), transform 240ms cubic-bezier(.22,1,.36,1);
 }
 .tw-page.tw-js .tw-reveal.is-in { opacity: 1; transform: none; }
 
@@ -211,11 +211,13 @@ body.dark .tw-page {
           background-clip: text;
   color: transparent;
 }
-/* stagger the hero entrance */
-.tw-hero__l1 { transition-delay: 60ms; }
-.tw-hero__l2 { transition-delay: 140ms; }
-.tw-hero__sub { transition-delay: 220ms; }
-.tw-hero__actions { transition-delay: 300ms; }
+.tw-hero__server-txt { white-space: nowrap; }
+@media (max-width: 520px) {
+  .tw-hero__server { display: inline-grid; grid-template-columns: auto auto; gap: 4px 7px; border-radius: 16px; }
+  .tw-hero__server .bear-mark { grid-row: span 2; }
+  .tw-hero__server-sep { display: none; }
+  .tw-hero__server-txt { letter-spacing: .07em; }
+}
 .tw-hero__sub {
   font-family: var(--font-prose, serif);
   font-size: clamp(0.98rem, 1.6vw, 1.08rem);
