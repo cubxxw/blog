@@ -8,7 +8,7 @@ export function browserBookmarks(products,origin){
   seen.add(product.id);return [{...product,url,host:new URL(url).hostname,embed:product.embed===true}];
  });
 }
-export function browserDestination(value,bookmarks,origin){
+export function browserDestination(value,bookmarks,origin,languageRoutes={}){
  const raw=String(value||'');
  if(/[\u0000-\u001f\\]/.test(raw))return {kind:'invalid'};
  const text=raw.trim();if(text.startsWith('//'))return {kind:'invalid'};if(!text)return {kind:'home',url:'',title:''};
@@ -18,7 +18,10 @@ export function browserDestination(value,bookmarks,origin){
  const project=bookmarks.find(p=>p.url===url)||bookmarks.find(p=>p.url!==p.github&&new URL(p.url).origin===target.origin);
  if(project?.browserURL&&target.pathname==='/'&&!target.search&&!target.hash)url=project.url;
  const local=target.origin===new URL(origin).origin;
- const recursive=(local||['cubxxw.com','www.cubxxw.com'].includes(target.hostname))&&/^(?:\/(?:zh|en))?\/(?:projects|space)(?:\/|$)/.test(target.pathname);
+ // Hugo's localized routes include the mount point on a subdirectory backup.
+ const prefix=(languageRoutes.en||languageRoutes.zh||'').match(/^(\/(?:[^/]+\/)*?)(?:(?:zh|en)\/)?(?:space|projects)\/$/)?.[1];
+ const path=local&&prefix&&target.pathname.startsWith(prefix)?target.pathname.slice(prefix.length-1):target.pathname;
+ const recursive=(local||['cubxxw.com','www.cubxxw.com'].includes(target.hostname))&&/^(?:\/(?:zh|en))?\/(?:projects|space)(?:\/(?:index\.html?)?)?$/.test(path);
  // A manually entered HTTPS address can run in the sandbox. Catalog sites
  // that explicitly disallow framing keep a separate, working destination.
  const embeddable=local||(!project&&target.protocol==='https:')||project?.embed;

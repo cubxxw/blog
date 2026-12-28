@@ -55,6 +55,10 @@
 .space[data-world-renderer="jiangnan"] .jiangnan-workspace .space-dock { border-radius:16px; background:color-mix(in srgb,var(--sp-chrome) 85%,transparent); backdrop-filter:blur(18px); }
 .jiangnan-guidance { position:absolute; left:4vw; bottom:112px; z-index:2; max-width:calc(100% - 8vw); margin:0; color:#d8c9af; font:11px/1.7 var(--font-sans,system-ui,sans-serif); letter-spacing:.01em; text-shadow:0 1px 10px #070b10; pointer-events:none; }
 .jiangnan-object-controls { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+/* Keep the clipped keyboard list tabbable, but only take pointer input when
+   it has opened. Its visible panel occupies the same corner as the shortcuts. */
+.space .jiangnan-object-controls:not(:focus-within) button { pointer-events:none; }
+.space:has(.jiangnan-object-controls:focus-within) .space-room-bar { visibility:hidden; }
 .jiangnan-object-controls:focus-within {
   z-index:5; left:max(16px,env(safe-area-inset-left)); bottom:max(24px,env(safe-area-inset-bottom));
   width:min(360px,calc(100% - 32px)); height:auto; max-height:min(60vh,560px); clip-path:none;
@@ -355,6 +359,7 @@
 @media(max-width:370px) {
   .space[data-world-renderer="jiangnan"][data-world-mode="roam"][data-cafe-mode="cafe"] .space-cafe { --inset:12px; }
   .space .space-cafe .space-cafe__brand { font-size:22px; gap:5px; }
+  .space:not([data-world-renderer="jiangnan"]) .space-cafe a.space-cafe__brand { display:none; }
   .space-cafe__brand .space-room-mark { width:24px; }
   .space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-picker] { padding:0 8px; }
   .space-room-tools { gap:2px; }

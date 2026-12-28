@@ -36,6 +36,13 @@ test('Space navigation opens the shelf, paper journal and real computer in place
         && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     })).toBe(true);
   }
+  const keyboardObject=room.locator('.jiangnan-object-controls [data-room-object="computer"]');
+  await expect(keyboardObject).toHaveCSS('pointer-events','none');
+  await keyboardObject.focus();
+  await expect(keyboardObject).toHaveCSS('pointer-events','auto');
+  await expect(bar).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(bar).toBeVisible();
   const view=bar.locator('[data-cafe-picker]');
   await view.click();
   await expect(page.locator('[data-cafe-choices] button')).toHaveCount(7);
