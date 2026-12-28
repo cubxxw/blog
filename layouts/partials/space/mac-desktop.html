@@ -42,6 +42,7 @@
   <button type="button" role="menuitem" data-open="welcome" data-payload="start-here">{{ if $zh }}使用这个空间{{ else }}Using This Space{{ end }}</button>
   <button type="button" role="menuitem" data-open="welcome" data-payload="identity">{{ if $zh }}关于熊鑫伟{{ else }}About Xinwei{{ end }}</button>
 </div>
+<button type="button" data-study-lookout title="{{ if $zh }}切换昼夜{{ else }}Switch day and night{{ end }}" aria-label="{{ if $zh }}切换昼夜{{ else }}Switch day and night{{ end }}"></button>
 <nav class="space-desktop-icons space-mac-desktop-icons" data-mac-desktop-icons aria-label="{{ if $zh }}桌面文件{{ else }}Desktop files{{ end }}">
   {{ range slice (dict "app" "browser" "zh" "浏览器" "en" "Browser") (dict "app" "products" "zh" "作品" "en" "Projects") (dict "app" "reader" "zh" "文章" "en" "Writing") (dict "app" "photos" "zh" "旅途相册" "en" "Photos") }}<button type="button" data-open="{{ .app }}">{{ partial "space/app-icon.html" .app }}<span>{{ if $zh }}{{ .zh }}{{ else }}{{ .en }}{{ end }}</span></button>{{ end }}
 </nav>

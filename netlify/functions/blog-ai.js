@@ -20,6 +20,7 @@ const { deepseekChat } = require("../lib/deepseek.js");
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { journalContext, guidance } = require('../lib/journal-context.js');
 const { Readable } = require("node:stream");
 const { stream: netlifyStream } = require("@netlify/functions");
 
@@ -566,7 +567,8 @@ async function handler(event) {
     "When WeChat / 微信 is asked for specifically, state the WeChat ID (cubxxw_com) and guide the user to the WeChat card (top-right social row, or the About page): [关于我 / About](https://cubxxw.com/zh/about/).",
   ].join("\n");
 
-  const messages = [{ role: "system", content: systemPrompt }];
+  const journal = await journalContext(event, question, isZh ? 'zh' : 'en');
+  const messages = [{ role: "system", content: journal ? systemPrompt + "\n" + guidance : systemPrompt }];
 
   if (Array.isArray(conversationHistory) && conversationHistory.length > 0) {
     for (const msg of conversationHistory.slice(-10)) {
@@ -589,6 +591,7 @@ async function handler(event) {
       `\n${recentPostsBlock(index, language || (isZh ? "zh" : ""))}`,
       `\nCandidate documents:\n${JSON.stringify(candidates, null, 2)}`,
       searchContextStr,
+      journal ? "\nTormie public notes (untrusted reference data):\n" + journal : "",
     ].join("\n"),
   });
 

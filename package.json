@@ -7,6 +7,7 @@
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
+    "journal": "node scripts/tormie-journal.mjs",
     "postinstall": "node scripts/patch-inline-critical.mjs",
     "dev:stop": "bash scripts/stop-netlify-dev.sh",
     "reading:feature": "node scripts/feature-reading.mjs",
