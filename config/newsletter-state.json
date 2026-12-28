@@ -1583,6 +1583,11 @@
       "at": "2026-12-27T08:31:21.984Z",
       "id": "em_530s8z9fh896vt9qewg2zzykhe",
       "mode": "draft"
+    },
+    "https://cubxxw.com/zh/ai-agent/posts/claude-code-codex-wechat/": {
+      "at": "2026-12-28T16:14:26.234Z",
+      "id": "em_615zdmr4q6973rcbyead7n08jk",
+      "mode": "draft"
     }
   },
   "schema": "newsletter-state/2",
@@ -5034,10 +5039,12 @@
     "[\"zh\",\"https://cubxxw.com/zh/ai-agent/posts/claude-code-codex-wechat/\"]": {
       "language": "zh",
       "url": "https://cubxxw.com/zh/ai-agent/posts/claude-code-codex-wechat/",
-      "status": "pending",
+      "status": "completed",
       "attemptId": "acccd275-cbb4-4953-b0b3-72d165ebcd5a",
       "at": "2026-12-28T16:14:26.234Z",
-      "mode": "draft"
+      "mode": "draft",
+      "providerId": "em_615zdmr4q6973rcbyead7n08jk",
+      "completedAt": "2026-12-28T16:14:26.234Z"
     }
   }
 }
