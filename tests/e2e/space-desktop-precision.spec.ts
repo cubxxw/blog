@@ -151,4 +151,24 @@ test('single-window search keeps touch scrolling and a reachable close button',a
   await expect.poll(()=>results.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
   await dialog.locator('[data-space-search-close]').tap();
   await expect(dialog).toBeHidden();
+  await page.locator('[data-mac-menu="view"]').tap();
+  await page.locator('[data-mac-panel="view"] [data-computer-display="framed"]').tap();
+  const drive=page.locator('[data-case-control="drive-lip"]');
+  const power=page.locator('[data-case-control="power-seat"]');
+  await expect(drive).toBeVisible();
+  const d=await box(drive),p=await box(power);
+  const target=await power.evaluate(el=>{
+    const style=getComputedStyle(el,'::before');
+    return [parseFloat(style.left),parseFloat(style.width),parseFloat(style.height)];
+  });
+  expect(target[1]).toBeGreaterThanOrEqual(44);
+  expect(target[2]).toBeGreaterThanOrEqual(44);
+  expect(p.x+target[0]-target[1]/2).toBeGreaterThan(d.x+d.width);
+  await drive.tap();
+  const grid=page.locator('[data-space-launchpad-list]');
+  expect((await box(grid)).height).toBeGreaterThan(120);
+  await grid.locator('[data-launchpad-app="products"]').tap();
+  await expect(page.locator('[data-product-home]')).toBeVisible();
+  await page.touchscreen.tap(p.x+target[0],p.y+p.height/2+15);
+  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-mode','roam');
 });

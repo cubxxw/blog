@@ -648,7 +648,6 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       bar.style.transform='scaleY('+Math.max(.09,peak/255).toFixed(2)+')';
     });
   }
-  let launchTime=null;
   function tick(stamp){
     frame=0;if(disposed||!visible())return;
     const framed=mode==='workspace'&&workspace.dataset.surface==='computer';
@@ -661,11 +660,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     // Scenery is analytical; the resident owns its own bounded substeps.
     // Preserve visible wall time here even when a software-rendered frame is slow.
     if(environmentActive)environmentTime+=elapsed;
-    if(launchTime!==null) {
-      const t=framed&&environmentActive ? Math.max(0,(stamp-launchTime)/480) : 1;
-      room.driveLight(t>=1?0:Math.sin(t*Math.PI)**2);
-      if(t>=1)launchTime=null;
-    }
+    room.driveLight?.sample(stamp,framed&&environmentActive);
     doorFade.update(elapsed,{at:stamp/1000,active:!isBlocked()});
     // Physics uses bounded steps; a deliberate camera flight uses visible wall
     // time. Otherwise a busy frame stretches a short approach into a long wait.
@@ -823,7 +818,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     const catalog=JSON.parse(root.querySelector('[data-cafe-catalog]').textContent);
     firstFrame.then(painted=>{if(!painted||disposed)return;exterior.loadOptional();audio=mountRoomAudio({root,assets:{...catalog.night,ambience:catalog.night.rain||catalog.night.ambience},tracks:records,zh,defaultEnabled:true,independentAmbience:true,backgroundPlayback:true,initialQuiet:quiet,embedded:true,onStateChange:state=>{room.setAudioState?.(state);publishObjects();root.dispatchEvent(new CustomEvent('space:roomaudio',{detail:state}));wake();}});stopWeather=watchJiangnanWeather(roomTime,day=>{audio.setRainLevel(day.rain);root.dataset.roomTime=JSON.stringify({...day,rate:10});wake();});if(audio.credits)root.querySelector('[data-mac-panel="help"]')?.append(audio.credits);});
     listen(root,'bear:workspace-change',event=>{
-      if(event.detail?.type==='open'&&workspace.dataset.surface==='computer'&&!quiet&&!reduced.matches)launchTime=performance.now();
+      if(event.detail?.type==='open'&&workspace.dataset.surface==='computer'&&!quiet&&!reduced.matches)room.driveLight.start(performance.now());
     });
     listen(root,'click',event=>{const button=event.target.closest('[data-computer-display]');if(button)changeComputerView(button.dataset.computerDisplay);});
     if(outsideButton)outsideButton.textContent=t('去窗边看看 ↗','Window view ↗');onCat?.('loading');

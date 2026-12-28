@@ -112,6 +112,7 @@
   backdrop-filter:blur(18px) saturate(1.18);
   box-shadow:0 0 0 1px #142d361c,0 6px 18px #11282226,inset 0 1px 2px #fff4;
 }
+.space[data-workspace-layout="single"] .space-window-layer:has(.space-window:not([hidden])) :is(.space-mac-desktop-icons,[data-study-lookout]) { display:none; }
 .space[data-theme="dark"] .space-mac-desktop-icons {
   border-color:#e2faf530; background:color-mix(in srgb,var(--sp-surface) 80%,transparent);
   box-shadow:0 0 0 1px #08171e45,0 8px 22px #05121440,inset 0 1px 1px #fff1;
@@ -359,7 +360,7 @@
 .space .space-search-result { border-radius:11px; }
 .space .space-search-result[data-selected] { box-shadow:inset 3px 0 var(--sp-accent); }
 .space :is(dialog,[data-space-window="agent"]) button.space-dialog-grip { display:none; }
-@media (min-width:1001px) {
+@media (min-width:1001px) and (min-height:640px) {
   .space .space-window[data-space-window="agent"] .space-window__bar,
   .space :is(.space-search,.space-launchpad,.space-overview)>header {
     cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none;
@@ -381,12 +382,16 @@
   .space [data-moving] :is(header,button.space-dialog-grip) { cursor:grabbing; }
   .space [data-moving] { box-shadow:0 18px 52px -10px #06171f70,0 0 0 1px var(--sp-accent); }
 }
-.space[data-world-renderer="jiangnan"][data-computer-view="framed"][data-cafe-mode="desktop"] :is(.space-search,.space-launchpad,.space-overview) {
-  position:fixed; inset:auto; margin:0; transform:none;
-  --panel-size:min(var(--panel-width),calc(var(--computer-width)*.84));
-  left:calc(var(--computer-left) + (var(--computer-width) - var(--panel-size))/2);
-  top:calc(var(--computer-top) + min(64px,var(--computer-height)*.1));
-  width:var(--panel-size); max-width:none; max-height:calc(var(--computer-height)*.81);
+/* On a phone the entire glass may be shorter than a dialog header. Keep
+   native panels at viewport size, including the scrollable application grid. */
+@media(min-width:1001px) and (min-height:640px) {
+  .space[data-world-renderer="jiangnan"][data-computer-view="framed"][data-cafe-mode="desktop"] :is(.space-search,.space-launchpad,.space-overview) {
+    position:fixed; inset:auto; margin:0; transform:none;
+    --panel-size:min(var(--panel-width),calc(var(--computer-width)*.84));
+    left:calc(var(--computer-left) + (var(--computer-width) - var(--panel-size))/2);
+    top:calc(var(--computer-top) + min(64px,var(--computer-height)*.1));
+    width:var(--panel-size); max-width:none; max-height:calc(var(--computer-height)*.81);
+  }
 }
 
 @container (max-width:650px) {

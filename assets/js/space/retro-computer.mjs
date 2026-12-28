@@ -87,7 +87,16 @@ export function buildDesktopCase({ THREE, parent, resources, textures, shell, tr
   drive('phosphor',lamp,.133,-.329,.034,.016,.005,.002,.001,.00045);
   // A single soft pulse on launch, sampled by the existing room clock.
   const idle=new THREE.Color('#a9e9ad'), lit=new THREE.Color('#faffca');
-  body.userData.driveLight=amount=>lamp.color.lerpColors(idle,lit,amount);
+  let launchTime=null;
+  body.userData.driveLight={
+    start(stamp){launchTime=stamp;},
+    sample(stamp,active) {
+      if(launchTime===null)return;
+      const t=active ? Math.max(0,(stamp-launchTime)/480) : 1;
+      lamp.color.lerpColors(idle,lit,t>=1?0:Math.sin(t*Math.PI)**2);
+      if(t>=1)launchTime=null;
+    },
+  };
 
   const badge = document.createElement('canvas');
   badge.width = 320; badge.height = 84;

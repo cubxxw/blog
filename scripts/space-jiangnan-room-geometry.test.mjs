@@ -134,9 +134,14 @@ test('the drive aperture reveals a recessed slot and the lamp resets without a n
   assert.equal(first.object.name,'ventilation-and-drive');
   assert.ok(body.worldToLocal(first.point.clone()).z<face.position.z);
   const led=body.getObjectByName('phosphor'),idle=led.material.color.getHex();
-  room.driveLight(1);
+  room.driveLight.start(500);
+  room.driveLight.sample(740,true);
   assert.notEqual(led.material.color.getHex(),idle);
-  room.driveLight(0);
+  room.driveLight.sample(980,true);
+  assert.equal(led.material.color.getHex(),idle);
+  room.driveLight.start(1000);
+  room.driveLight.sample(1240,false);
+  room.driveLight.sample(1241,true);
   assert.equal(led.material.color.getHex(),idle);
 });
 
