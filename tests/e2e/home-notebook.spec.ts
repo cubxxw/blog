@@ -2,7 +2,7 @@ import {test, expect} from '../helpers/frozen-site';
 
 test.use({reducedMotion:'reduce'});
 
-const first = {id:'a1234abc-9321-4bb1-9143-15b995a34000', published:'2026-11-02T10:00:00Z', text:'<b>first</b>\nSecond line'};
+const first = {id:'a1234abc-9321-4bb1-9143-15b995a34000', published:'2026-11-02T10:00:00Z', text:'中文原文 <b>first</b>\nSecond line'};
 const second = {id:'b2345def-9321-4bb1-9143-15b995a34001', published:'2026-11-01T11:00:00Z', text:'Another day'};
 
 for (const lang of ['zh','en']) {
@@ -11,7 +11,7 @@ for (const lang of ['zh','en']) {
     const requests:string[] = [];
     page.on('request',req=>{ if (/home-notebook|public-journal|thought-notes/.test(req.url())) requests.push(req.url()); });
     let posted:unknown;
-    await page.route('**/.netlify/functions/public-journal?lang=*',route=>route.fulfill({json:{language:lang,revision:1,tormie:true,notes:[first,second]}}));
+    await page.route('**/.netlify/functions/public-journal',route=>route.fulfill({json:{revision:1,tormie:true,notes:[first,second]}}));
     await page.route('**/.netlify/functions/ask-journal',route=>{
       posted=route.request().postDataJSON();
       return route.fulfill({json:{answer:'<b>reply</b>'}});
@@ -24,7 +24,10 @@ for (const lang of ['zh','en']) {
     await page.keyboard.press('Enter');
     await expect(book.locator('[data-current] .nb-body')).toHaveText(first.text);
     await expect(book.locator('b')).toHaveCount(0);
-    expect(requests.filter(s=>s.includes('public-journal'))[0]).toContain('?lang='+lang);
+    const feed=new URL(requests.find(s=>s.includes('public-journal'))!);
+    expect(feed.pathname+feed.search).toBe('/.netlify/functions/public-journal');
+    await expect(book.locator('[data-current] .nb-body')).toHaveAttribute('lang','zh-Hans');
+    await expect(book.locator('ol button span').first()).toHaveAttribute('lang','zh-Hans');
     await expect(book.locator('.nb-prev')).toBeDisabled();
     await page.keyboard.press('ArrowRight');
     await expect(book.locator('[data-current] .nb-body')).toHaveText(second.text);
@@ -50,7 +53,7 @@ for (const lang of ['zh','en']) {
     await page.setViewportSize(lang==='zh'?{width:1440,height:900}:{width:320,height:600});
     let archives=0;
     page.on('request',req=>{if(req.url().includes('thought-notes/'))archives++;});
-    await page.route('**/.netlify/functions/public-journal?lang=*',route=>route.fulfill({status:503}));
+    await page.route('**/.netlify/functions/public-journal',route=>route.fulfill({status:503}));
     await page.goto(home);
     const link=page.locator('.study-notebook'), book=page.locator('#notebook');
     await link.click();
@@ -96,10 +99,10 @@ for (const lang of ['zh','en']) {
 test('refresh preserves the selected card and removes a withdrawal, then stops on close',async({page})=>{
   await page.clock.install();
   let revision=1, reads=0;
-  await page.route('**/.netlify/functions/public-journal?lang=*',route=>{
+  await page.route('**/.netlify/functions/public-journal',route=>{
     reads++;
     const notes=revision===1?[first]:revision===2?[second,first]:[];
-    return route.fulfill({json:{language:"zh",revision,notes,tormie:true}});
+    return route.fulfill({json:{revision,notes,tormie:true}});
   });
   await page.goto('/zh/');
   await page.locator('.study-notebook').click();
@@ -126,9 +129,9 @@ test('loading is visible and the selected question survives a trip to the archiv
   const delayedFeed=new Promise<void>(r=>{ showNotes=r; });
   const delayedAnswer=new Promise<void>(r=>{ answer=r; });
   let requests=0;
-  await page.route('**/.netlify/functions/public-journal?lang=*',async route=>{
+  await page.route('**/.netlify/functions/public-journal',async route=>{
     await delayedFeed;
-    await route.fulfill({json:{language:"zh",revision:1,tormie:true,notes:[first,second]}});
+    await route.fulfill({json:{revision:1,tormie:true,notes:[first,second]}});
   });
   await page.route('**/.netlify/functions/ask-journal',async route=>{
     requests++;
@@ -162,7 +165,7 @@ test('loading is visible and the selected question survives a trip to the archiv
 test('a single sentence appears once and only the selected card loads its illustration',async({page})=>{
   const images:string[]=[];
   page.on('request',req=>{if(req.url().includes('/images/notes/')) images.push(req.url());});
-  await page.route('**/.netlify/functions/public-journal?lang=*',r=>r.fulfill({json:{language:"zh",revision:1,notes:[]}}));
+  await page.route('**/.netlify/functions/public-journal',r=>r.fulfill({json:{revision:1,notes:[]}}));
   await page.goto('/zh/');
   await page.locator('.study-notebook').click();
   const book=page.locator('#notebook'), select=book.locator('select');
@@ -189,7 +192,7 @@ test('a single sentence appears once and only the selected card loads its illust
 });
 
 test('native scrolling crosses the live/archive boundary in both directions and keeps the draft',async({page})=>{
-  await page.route('**/.netlify/functions/public-journal?lang=zh',route=>route.fulfill({json:{language:'zh',revision:1,tormie:true,notes:[first,second]}}));
+  await page.route('**/.netlify/functions/public-journal',route=>route.fulfill({json:{revision:1,tormie:true,notes:[first,second]}}));
   await page.goto('/zh/');
   await page.locator('.study-notebook').click();
   const book=page.locator('#notebook'), scroll=book.locator('.nb-scroll');
@@ -225,7 +228,7 @@ test('native scrolling crosses the live/archive boundary in both directions and 
 
 test('a failed continuation retries in place and follows the scroll into the previous month',async({page})=>{
   let attempts=0;
-  await page.route('**/.netlify/functions/public-journal?lang=zh',r=>r.fulfill({status:503}));
+  await page.route('**/.netlify/functions/public-journal',r=>r.fulfill({status:503}));
   await page.route('**/2026-04-thought-notes/',r=>++attempts===1?r.fulfill({status:503}):r.continue());
   await page.goto('/zh/');
   await page.locator('.study-notebook').click();
@@ -248,26 +251,20 @@ test('a failed continuation retries in place and follows the scroll into the pre
   await expect(month).toHaveValue(/2026-05-thought-notes/);
 });
 
-test('English refuses a mismatched feed and starts reading the English archive if empty',async({page})=>{
-  let locale='zh';
-  await page.route('**/.netlify/functions/public-journal?lang=en',r=>r.fulfill({
-    json:{language:locale,revision:1,tormie:true,notes:locale==='zh'?[first]:[]},
+test('English opens the English archive directly when the shared feed is empty',async({page})=>{
+  await page.route('**/.netlify/functions/public-journal',r=>r.fulfill({
+    json:{revision:1,tormie:true,notes:[]},
   }));
   await page.goto('/');
   await page.locator('.study-notebook').click();
   const book=page.locator('#notebook');
-  await expect(book.locator('.nb-retry')).toBeVisible();
-  await expect(book.locator('article')).toHaveCount(0);
-  locale='en';
-  await book.locator('.nb-retry').click();
   await expect(book.locator('[data-current] .nb-body')).toBeVisible();
   await expect(book.locator('select')).toHaveValue(/^\/growth\/posts\//);
   await expect(book.locator('.nb-discuss summary')).toHaveCount(0);
-  await expect(book).not.toContainText(first.text);
 });
 
 test('long January text uses a regular system face with no inline weight changes',async({page})=>{
-  await page.route('**/.netlify/functions/public-journal?lang=zh',r=>r.fulfill({status:503}));
+  await page.route('**/.netlify/functions/public-journal',r=>r.fulfill({status:503}));
   await page.goto('/zh/');
   await page.locator('.study-notebook').click();
   const book=page.locator('#notebook');
@@ -285,8 +282,8 @@ test('long January text uses a regular system face with no inline weight changes
 test('next on a long final entry brings the continuation status and retry into view',async({page})=>{
   let fail!:()=>void;
   const pending=new Promise<void>(r=>{fail=r;});
-  await page.route('**/.netlify/functions/public-journal?lang=zh',r=>r.fulfill({
-    json:{language:'zh',revision:1,notes:[{...first,text:'阅读长文。'.repeat(300)}]},
+  await page.route('**/.netlify/functions/public-journal',r=>r.fulfill({
+    json:{revision:1,notes:[{...first,text:'阅读长文。'.repeat(300)}]},
   }));
   await page.route('**/2026-10-thought-notes/',async r=>{await pending;await r.fulfill({status:503});});
   await page.goto('/zh/');

@@ -7,7 +7,7 @@ for (const locale of ['zh','en']) {
   test(locale+' profile bookmark keeps the profile and opens an accessible companion',async({page})=>{
     await page.setViewportSize(locale==='zh'?{width:1440,height:900}:{width:390,height:844});
     let requests=0;
-    await page.route('**/.netlify/functions/public-journal?lang=*',route=>{requests++;return route.fulfill({json:{language:locale,revision:0,notes:[]}});});
+    await page.route('**/.netlify/functions/public-journal',route=>{requests++;return route.fulfill({json:{revision:0,notes:[]}});});
     await page.goto(base+'projects/?profile=about');
     const profile=page.locator('[data-finder-view="profile"]');
     const mark=profile.locator('[data-bear-bookmark]');
@@ -33,8 +33,8 @@ for (const locale of ['zh','en']) {
   test(locale+' public notes handle edits, Tormie questions and withdrawal',async({page})=>{
     const id='b7b91a8b-3e41-4294-b138-60846771a863';
     let revision=1, posted:unknown;
-    await page.route('**/.netlify/functions/public-journal?lang=*',route=>route.fulfill({json:{
-      language:locale,tormie:true,revision,notes:revision===4?[]:[...(revision===3?[{id:'00000000-0000-0000-0000-000000000002',published:'2026-11-04T12:00:00Z',text:'another'}]:[]),{id,published:'2026-11-03T12:00:00Z',text:revision===1?'<b>note</b>':'edited'}],
+    await page.route('**/.netlify/functions/public-journal',route=>route.fulfill({json:{
+      tormie:true,revision,notes:revision===4?[]:[...(revision===3?[{id:'00000000-0000-0000-0000-000000000002',published:'2026-11-04T12:00:00Z',text:'another'}]:[]),{id,published:'2026-11-03T12:00:00Z',text:revision===1?'中文原文 <b>note</b>':'edited'}],
     }}));
     await page.route('**/.netlify/functions/ask-journal',route=>{
       posted=route.request().postDataJSON();
@@ -42,7 +42,8 @@ for (const locale of ['zh','en']) {
     });
     await page.goto(base+'projects/#thoughts');
     const list=page.locator('[data-journal-entries]');
-    await expect(list).toContainText('<b>note</b>');
+    await expect(list).toContainText('中文原文 <b>note</b>');
+    await expect(list.locator('li > p')).toHaveAttribute('lang','zh-Hans');
     await expect(list.locator('b')).toHaveCount(0);
     revision=2;
     await page.locator('[data-refresh-journal]').click();
@@ -92,7 +93,7 @@ test('the desktop stylesheet retries a dropped connection once and keeps its int
     urls.push(route.request().url());
     return urls.length===1 ? route.abort('connectionclosed') : route.fallback();
   });
-  await page.route('**/.netlify/functions/public-journal?lang=*',route=>route.fulfill({json:{language:'zh',revision:0,notes:[]}}));
+  await page.route('**/.netlify/functions/public-journal',route=>route.fulfill({json:{revision:0,notes:[]}}));
   await page.goto('/zh/projects/#thoughts');
   const css=page.locator('link[rel="stylesheet"][href*="/css/bear-os.min."]');
   await expect(css).toHaveAttribute('integrity',/^sha256-/);

@@ -6,15 +6,15 @@
 
 在 [中文首页](/zh/) 或 [英文首页](/) 点书桌上摊开的本子。桌面上左页是目录，右页是正文。打开时直接进入正文，向下滚动依次读到更早的手记和月记。月份、卡片、页码与原文链接跟随阅读位置。手机上用「目录」打开卡片，横向轻扫可翻篇，纵向滚动和双指缩放交给浏览器。键盘左右键翻页，目录里上下键移动，Home 和 End 跳到首尾，Esc 合上。脚本不可用时，笔记本仍链接到空间的手记页。
 
-- 打开时才加载阅读器和最近的公开手记。它和空间共用公开接口、更新频率和提问范围。关闭时取消请求。读到某条时新增手记不会把阅读位置挤回首页。每条实时手记只显示「问 Tormie Agent」。本次打开期间保留未变动手记的提问草稿，发送前提示保存范围。该语言还没有公开手记时，直接打开该语言最新的月记。
+- 打开时才加载阅读器和最近的公开手记。它和空间共用公开接口、更新频率和提问范围。关闭时取消请求。读到某条时新增手记不会把阅读位置挤回首页。每条实时手记只显示「问 Tormie Agent」。本次打开期间保留未变动手记的提问草稿，发送前提示保存范围。还没有公开手记时，直接打开该语言最新的月记。
 - 月份按文章文件名对应的年月展示，跨月发布时仍能找到原月份。接近末尾时按需读取本站该语言的下一份月记，下载失败可在末尾重试或打开原文。按原有 `article.note-block` 标记和上海时间倒序列出卡片。标题与正文相同的短句只展示一次。选中卡片时才加载本站手记配图，点图可打开文章里的大图。点「查看原文」回到对应段落查看链接和排版。标题、正文和日期搜索仅在本月内进行，清空搜索后恢复跨月连读。切到月记后停止请求实时接口。静态备份站直接打开月记。
-- 生产构建后运行 `tests/e2e/home-notebook.spec.ts` 和 `tests/e2e/study-journal.spec.ts`。回归覆盖延迟加载、真实月记、连续滚动、跨月重试、语言隔离、键盘、窄屏、更新、撤下和手记问答。问答测试使用模拟响应。
+- 生产构建后运行 `tests/e2e/home-notebook.spec.ts` 和 `tests/e2e/study-journal.spec.ts`。回归覆盖延迟加载、真实月记、连续滚动、跨月重试、双语共用原文、键盘、窄屏、更新、撤下和手记问答。问答测试使用模拟响应。
 
 ## 作者端
 
 网站没有读取私人工作区的授权。运行发布器的电脑需要现有 Tormie CLI 云端只读授权、作者确认的 `TORMIE_EXPECTED_EMAIL` 与 `TORMIE_EXPECTED_USER_ID` 和本机签名文件 `~/.config/cubxxw-blog/journal-author.pem`。签名文件仅属主可读写，Git 中只有 `netlify/functions/journal-author.json` 公钥。更换密钥时先更新公钥并验证部署。每轮同时核对云端地址、邮箱、账号 ID 和只读授权。不要把邮箱、私钥、CLI 凭据或原始导出放进构建环境。
 
-默认向中文站发布，`TORMIE_JOURNAL_LANGUAGE=zh`。为英文站单独设置 `TORMIE_JOURNAL_LANGUAGE=en`、`TORMIE_EN_EXPECTED_EMAIL`、`TORMIE_EN_EXPECTED_USER_ID`，如需按编号选择手记，指定独立的 `TORMIE_EN_JOURNAL_SELECTION`。使用独立的英文账号只读授权。英文发布器不会继承中文的身份和选择文件。两种语言分开存储、签名核对、计数与撤下。旧版发布器省略语言时仍写入中文列表。
+中英文站共用中文账号的公开手记、发布器和聊天授权。两边都显示原文，新增、编辑和撤下只需同步一次。历史月记和界面跟随站点语言，提问时 Tormie 也按站点语言回答。
 
 - `npm run journal -- list` 查看当前公开版本。
 - `npm run journal -- publish` 预览带 `cubxxw-public` 标签的候选原文，确认一条后发布。`replace PUBLIC_ID` 和 `withdraw PUBLIC_ID` 操作手工发布的条目。
@@ -26,12 +26,12 @@
 
 ## 问答
 
-首页 Bear 与空间助手在服务端读取与当前语言对应的公开列表，按手记编号与关键词挑选最多五条，作为参考文字交给原有 DeepSeek 模型。手记里不显示这两个助手的入口。公开投影无法读取时，原有站内问答仍可使用。读者的本地笔记和 Tormie 私人会话不参与同步。
+首页 Bear 与空间助手在服务端读取同一个公开列表，按手记编号与关键词挑选最多五条，作为参考文字交给原有 DeepSeek 模型。手记里不显示这两个助手的入口。公开投影无法读取时，原有站内问答仍可使用。读者的本地笔记和 Tormie 私人会话不参与同步。
 
-可选的 `问 Tormie Agent` 入口使用作者指定账号的独立 API 授权。中文使用生产 Functions 私密配置 `TORMIE_PUBLIC_USER_ID` 与 `TORMIE_PUBLIC_CHAT_TOKEN`，英文单独设置 `TORMIE_PUBLIC_EN_USER_ID` 与 `TORMIE_PUBLIC_EN_CHAT_TOKEN`。英文账号 ID 或授权与中文重复时禁用英文直连。仅授予 `messages:read`、`messages:write`、`agent:run` 三项，拒绝通用登录会话、其他账号和额外权限。该授权具备消息读写能力，必须仅在生产 Functions 内使用。不得将本机笔记读取凭据或常用聊天授权上传。到期前在 Tormie 更新授权并重新部署。未配置时隐藏该入口。
+可选的 `问 Tormie Agent` 入口使用作者指定账号的独立 API 授权。在生产 Functions 的私密配置中设置 `TORMIE_PUBLIC_USER_ID` 与 `TORMIE_PUBLIC_CHAT_TOKEN`。仅授予 `messages:read`、`messages:write`、`agent:run` 三项，拒绝通用登录会话、其他账号和额外权限。该授权具备消息读写能力，必须仅在生产 Functions 内使用。不得将本机笔记读取凭据或常用聊天授权上传。到期前在 Tormie 更新授权并重新部署。未配置时隐藏该入口。
 
-访客发送前可看到留存说明。每次提问使用全新话题，只把访客问题与服务端核对过的这条公开笔记交给 Tormie。提问与回答保存在作者指定的账号中，作者可查看。服务端仅返回当前话题对应的已完成回答，提问中途版本变化则丢弃回复。每 IP 每分钟 4 次，站点每天最多受理 100 次。超时不自动重发。删除对应语言的两项配置并重新部署即可关闭该语言的直连。
+访客发送前可看到留存说明。每次提问使用全新话题，只把访客问题与服务端核对过的这条公开笔记交给 Tormie。提问与回答保存在作者指定的账号中，作者可查看。服务端仅返回当前话题对应的已完成回答，提问中途版本变化则丢弃回复。每 IP 每分钟 4 次，站点每天最多受理 100 次。超时不自动重发。删除这两个配置并重新部署即可关闭直连。
 
 ## 验证
 
-`node --test scripts/public-journal.test.mjs scripts/bear-agent.test.mjs scripts/blog-ai-stream.test.mjs` 覆盖投影、版本冲突、作者身份、撤回和两种问答。`tests/e2e/study-journal.spec.ts` 在生成站点上用独立样本检查中英文、两种屏幕、书签焦点和问答。验收部署时分别读 `/.netlify/functions/public-journal?lang=zh` 和 `/.netlify/functions/public-journal?lang=en`，核对返回的 `language`、公开数量与 `tormie` 状态。空列表只说明读取正常，正式同步需要另外核对写入与读回。
+`node --test scripts/public-journal.test.mjs scripts/bear-agent.test.mjs scripts/blog-ai-stream.test.mjs` 覆盖投影、版本冲突、作者身份、撤回和两种问答。`tests/e2e/study-journal.spec.ts` 在生成站点上用独立样本检查中英文、两种屏幕、书签焦点和问答。验收部署时先读 `/.netlify/functions/public-journal`，再核对两个站点的公开数量、原文与 `tormie` 状态。空列表只说明读取正常，正式同步需要另外核对写入与读回。

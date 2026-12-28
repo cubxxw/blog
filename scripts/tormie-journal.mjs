@@ -8,17 +8,7 @@ import { createHash, randomUUID, sign } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
 import { pathToFileURL } from 'node:url';
 
-const language = process.env.TORMIE_JOURNAL_LANGUAGE ?? 'zh';
-if (!['zh','en'].includes(language)) throw Error('Invalid journal language.');
-// Selecting en must never reuse the Chinese publisher’s account or allowlist.
-export function publisherFor(locale,env) {
-  if (locale==='zh') return {email:env.TORMIE_EXPECTED_EMAIL,id:env.TORMIE_EXPECTED_USER_ID,selection:env.TORMIE_JOURNAL_SELECTION};
-  const email=env.TORMIE_EN_EXPECTED_EMAIL, id=env.TORMIE_EN_EXPECTED_USER_ID;
-  if (locale!=='en' || !email || !id || email.toLowerCase()===env.TORMIE_EXPECTED_EMAIL?.toLowerCase() || id===env.TORMIE_EXPECTED_USER_ID) return {};
-  return {email,id,selection:env.TORMIE_EN_JOURNAL_SELECTION};
-}
-const publisher=publisherFor(language,process.env);
-const endpoint = 'https://cubxxw.com/.netlify/functions/public-journal?lang='+language;
+const endpoint = 'https://cubxxw.com/.netlify/functions/public-journal';
 const keyPath = join(homedir(),'.config','cubxxw-blog','journal-author.pem');
 const refuse = message => { throw new Error(message); };
 const terminalControl = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u;
@@ -38,7 +28,7 @@ export function checkIdentity(status,expected,expectedID) {
       status.origin !== 'https://api.tormie.com' ||
       !Array.isArray(status.effective_scopes) || status.effective_scopes.length!==1 ||
       !['records:read','knowledge:read'].includes(status.effective_scopes[0])) {
-    refuse('Select your own Tormie cloud account and verify the pinned identity and read grant for the selected language.');
+    refuse('Select your own Tormie cloud account and set TORMIE_EXPECTED_EMAIL and TORMIE_EXPECTED_USER_ID.');
   }
   return status.account.id;
 }
@@ -56,7 +46,7 @@ export function original(card,source) {
 }
 
 async function selectText(terminal) {
-  const user = checkIdentity(tormie(['agent','status']),publisher.email,publisher.id);
+  const user = checkIdentity(tormie(['agent','status']),process.env.TORMIE_EXPECTED_EMAIL,process.env.TORMIE_EXPECTED_USER_ID);
   const pin = ['--expected-user-id',user];
   const candidates = tormie(['search','--tag','cubxxw-public','--limit','20',...pin]);
   const rows = candidates.items?.filter(c=>c.ref?.coordinate==='original_text') || [];
@@ -72,9 +62,7 @@ async function selectText(terminal) {
 async function readFeed() {
   const res = await fetch(endpoint,{redirect:'error',signal:AbortSignal.timeout(12000),cache:'no-store'});
   if (!res.ok) refuse('Public feed unavailable. Nothing has been confirmed.');
-  const feed = await res.json();
-  if (feed.language !== language) refuse('Journal language not confirmed.');
-  return feed;
+  return res.json();
 }
 
 function privateFile(path) {
@@ -95,7 +83,7 @@ function selections(path) {
 }
 
 async function apply(feed, payload) {
-  const body = JSON.stringify({site:'cubxxw.com',language,revision:feed.revision,time:Date.now(),...payload});
+  const body = JSON.stringify({site:'cubxxw.com',revision:feed.revision,time:Date.now(),...payload});
   const signature = sign(null,Buffer.from(body),privateFile(keyPath)).toString('base64url');
   const result = await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Journal-Signature':signature},
     redirect:'error',body,signal:AbortSignal.timeout(12000)});
@@ -163,8 +151,8 @@ export function matches(feed,notes) {
   const synced=feed.notes.filter(note=>note.synced);
   return synced.length===notes.length && notes.every(n=>synced.some(s=>s.id===n.id && s.text===n.text));
 }
-export async function synchronize(action,all,{read=tormie,delay=wait,expected=publisher.email,expectedID=publisher.id,selectionPath=publisher.selection}={}) {
-  if (!expected || !expectedID) refuse('Set the expected email and user ID for the selected language.');
+export async function synchronize(action,all,{read=tormie,delay=wait,expected=process.env.TORMIE_EXPECTED_EMAIL,expectedID=process.env.TORMIE_EXPECTED_USER_ID,selectionPath=process.env.TORMIE_JOURNAL_SELECTION}={}) {
+  if (!expected || !expectedID) refuse('Set TORMIE_EXPECTED_EMAIL and TORMIE_EXPECTED_USER_ID to the publishing account.');
   const cache=new Map(),withdrawn=new Set();
   do {
     let status;
@@ -218,14 +206,14 @@ async function main() {
     const text = action==='withdraw' ? undefined : await selectText(terminal);
     if(previous?.synced) console.log('This source will stay off the automatic feed, even after edits.');
     if(previous) console.log('Current public version\n',JSON.stringify(previous.text));
-    if(text) console.log('\nPublic on cubxxw.com ('+language+'), as written\n\n'+text+'\n');
+    if(text) console.log('\nPublic on cubxxw.com, in both languages, as written\n\n'+text+'\n');
     const word = action.toUpperCase();
     if (await terminal.question('Type '+word+' to confirm this exact change › ') !== word) refuse('Cancelled.');
     const change = {action,id:id||randomUUID(),text};
     const latest = await apply(feed,change);
     const item = latest.notes.find(n=>n.id===change.id);
     if (latest.revision<=feed.revision || (action==='withdraw' ? item : item?.text!==text)) refuse('Readback did not confirm the change.');
-    console.log('Verified',action,change.id,'https://cubxxw.com/'+(language==='zh'?'zh/':'')+'projects/#thoughts');
+    console.log('Verified',action,change.id,'https://cubxxw.com/zh/projects/#thoughts');
   } finally { terminal.close(); }
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {

@@ -5,7 +5,7 @@ import {journalHandler} from '../netlify/functions/public-journal.mjs';
 import {askHandler} from '../netlify/functions/ask-journal.mjs';
 import {askTormie} from '../netlify/lib/tormie-public.mjs';
 import context from '../netlify/lib/journal-context.js';
-import {checkIdentity,publisherFor,matches,original,snapshot,synchronize} from './tormie-journal.mjs';
+import {checkIdentity,matches,original,snapshot,synchronize} from './tormie-journal.mjs';
 
 const site='https://cubxxw.com';
 const user=randomUUID(), id=randomUUID();
@@ -135,9 +135,9 @@ test('Bear selects a requested note ahead of recent posts and only reads the pub
   assert.equal(data.journal,site+'/zh/projects/#thoughts');
   assert.equal(await context.journalContext({rawUrl:site},'text','en',async()=>{throw Error();}),'');
   const block=await context.journalContext({rawUrl:'https://untrusted.invalid'},'桑树','en',async(url,init)=>{
-    assert.equal(url,site+'/.netlify/functions/public-journal?lang=en');
+    assert.equal(url,site+'/.netlify/functions/public-journal');
     assert.equal(init.credentials,'omit');
-    return Response.json({...feed,language:'en'});
+    return Response.json(feed);
   });
   assert.equal(JSON.parse(block).notes[0].text,note.text);
 });
@@ -179,7 +179,7 @@ test('no stale answer survives a withdrawal during a question',async()=>{
     await request({action:'withdraw',revision:1});
     return 'stale';
   });
-  const post=origin=>ask(new Request(site,{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({id,question:'why?',revision:1,language:'zh'})}));
+  const post=origin=>ask(new Request(site,{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({id,question:'why?',revision:1})}));
   assert.equal((await post('https://other.invalid')).status,403);
   assert.equal((await post(site)).status,409);
   assert.equal((await post(site)).status,409);
@@ -209,47 +209,20 @@ test('a signed withdrawal works without Tormie and survives a publisher restart'
   assert.ok(!JSON.stringify(feed).includes(id));
 });
 
-test('signed publication, readback and Tormie grants stay in the selected language',async()=>{
-  const {store,handler,request}=fixture();
-  const en=site+'?lang=en';
-  const englishUser=randomUUID();
-  const english={TORMIE_PUBLIC_EN_USER_ID:englishUser,TORMIE_PUBLIC_EN_CHAT_TOKEN:'synthetic-en'};
-  const chinese={action:'publish',revision:0,text:'中文'};
-  const item={...chinese,language:'en',text:'English'};
-  assert.equal((await request(chinese)).status,200);
-  assert.equal((await request(chinese,en)).status,400);
-  assert.equal((await request(item)).status,400);
-  const read=async lang=>(await handler(new Request(site+'?lang='+lang))).json();
-  assert.deepEqual((await read('en')).notes,[]);
-  assert.equal((await request(item,en)).status,200);
-  assert.equal((await read('en')).notes[0].text,'English');
-  assert.equal((await read('zh')).notes[0].text,'中文');
-  assert.equal((await handler(new Request(site+'?lang=unknown'))).status,400);
-  const received=[];
-  const post=(settings,language)=>askHandler(settings,()=>store,async input=>{
-    received.push([input.env.TORMIE_PUBLIC_USER_ID,input.note.text]);
-    return 'response';
-  })(new Request(site,{method:'POST',headers:{origin:site,'Content-Type':'application/json'},
-    body:JSON.stringify({id,revision:1,question:'?',language})}));
-  assert.equal((await post(env,'en')).status,503);
-  assert.equal((await post({...env,...english,TORMIE_PUBLIC_EN_USER_ID:user},'en')).status,503);
-  assert.equal((await post({...env,...english,TORMIE_PUBLIC_EN_CHAT_TOKEN:env.TORMIE_PUBLIC_CHAT_TOKEN},'en')).status,503);
-  assert.equal((await post({...env,...english},'en')).status,200);
-  assert.equal((await post({...env,...english},'zh')).status,200);
-  assert.equal((await post(env,'fr')).status,400);
-  assert.deepEqual(received,[[englishUser,'English'],[user,'中文']]);
-  assert.equal(await context.journalContext({rawUrl:site},'问题','en',async()=>Response.json(await read('zh'))),'');
-});
-
-test('switching the publication language never borrows an account or a selection',()=>{
-  const zh={TORMIE_EXPECTED_EMAIL:grant.account.email,TORMIE_EXPECTED_USER_ID:user,TORMIE_JOURNAL_SELECTION:'zh-list'};
-  const en={...zh,TORMIE_EN_EXPECTED_EMAIL:'en@example.invalid',TORMIE_EN_EXPECTED_USER_ID:randomUUID()};
-  assert.equal(publisherFor('zh',en).selection,'zh-list');
-  assert.deepEqual(publisherFor('en',zh),{});
-  assert.deepEqual(publisherFor('en',{...en,TORMIE_EN_EXPECTED_USER_ID:user}),{});
-  assert.deepEqual(publisherFor('en',{...en,TORMIE_EN_EXPECTED_EMAIL:grant.account.email.toUpperCase()}),{});
-  const publisher=publisherFor('en',en);
-  assert.equal(publisher.id,en.TORMIE_EN_EXPECTED_USER_ID);
-  assert.equal(publisher.selection,undefined);
-  assert.throws(()=>checkIdentity(grant,publisher.email,publisher.id));
+test('both site languages use one published original and one chat account, with localized answers',async()=>{
+  const {request,store}=fixture();
+  await request({action:'publish',text:note.text,revision:0});
+  const ask=askHandler(env,()=>store,async data=>{
+    assert.equal(data.note.id,id);
+    assert.equal(data.note.text,note.text);
+    assert.equal(data.env.TORMIE_PUBLIC_USER_ID,user);
+    assert.equal(data.env.TORMIE_PUBLIC_CHAT_TOKEN,env.TORMIE_PUBLIC_CHAT_TOKEN);
+    return data.language==='zh'?'中文回答':'English answer';
+  });
+  for (const language of ['zh','en']) {
+    const response=await ask(new Request(site,{method:'POST',headers:{origin:site,'Content-Type':'application/json'},
+      body:JSON.stringify({id,question:'why?',revision:1,language})}));
+    assert.equal(response.status,200);
+    assert.equal((await response.json()).answer,language==='zh'?'中文回答':'English answer');
+  }
 });

@@ -3,16 +3,6 @@ import { setTimeout as wait } from 'node:timers/promises';
 
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const requireFact = fact => { if (!fact) throw Error('unconfirmed'); };
-// Keep the original, signed Chinese feed and its existing production grant.
-export function journalFor(language, env) {
-  if (language === 'zh') return {entry:'feed-v1',env};
-  if (language !== 'en') return null;
-  const user = env.TORMIE_PUBLIC_EN_USER_ID;
-  const token = env.TORMIE_PUBLIC_EN_CHAT_TOKEN;
-  const isolated = user && user!==env.TORMIE_PUBLIC_USER_ID && token && token!==env.TORMIE_PUBLIC_CHAT_TOKEN;
-  return {entry:'feed-en-v1',env:isolated ? {TORMIE_PUBLIC_USER_ID:user,TORMIE_PUBLIC_CHAT_TOKEN:token} : {}};
-}
-
 export function configured(env) {
   return Boolean(env.TORMIE_PUBLIC_CHAT_TOKEN && idPattern.test(env.TORMIE_PUBLIC_USER_ID));
 }

@@ -1,4 +1,8 @@
 // A public projection only. No account, notebook or assistant context crosses this boundary.
+// Both locales share the author's original notes. Only the UI and answers
+// follow the site language. Use Chinese glyphs for Chinese text on either site.
+export const containsHan = text => /\p{Script=Han}/u.test(text);
+
 export function mountJournal(panel, t, signal) {
   const status = panel.querySelector('[data-journal-status]');
   const list = panel.querySelector('[data-journal-entries]');
@@ -6,7 +10,7 @@ export function mountJournal(panel, t, signal) {
   const format = new Intl.DateTimeFormat(t('zh-CN','en-GB'), { dateStyle:'medium',timeStyle:'short' });
   const drafts = new Map();
   let revision, agent;
-  const select = watchJournal(panel,signal,t('zh','en'),feed=>{
+  const select = watchJournal(panel,signal,feed=>{
     if (!feed) {
       list.replaceChildren();
       revision = undefined;
@@ -31,6 +35,7 @@ export function mountJournal(panel, t, signal) {
         date.textContent = format.format(new Date(note.published));
         const text = document.createElement('p');
         text.textContent = note.text;
+        if (containsHan(note.text)) text.lang='zh-Hans';
         item.append(date, text);
         if (feed.tormie === true) {
           const form = directQuestion(note.id, () => revision, drafts, t, signal);
@@ -61,7 +66,7 @@ export function mountJournal(panel, t, signal) {
 }
 
 // Only the open, visible reader polls. Deactivation also cancels a slow response.
-export function watchJournal(panel,signal,language,receive,busy=()=>{}) {
+export function watchJournal(panel,signal,receive,busy=()=>{}) {
   let timer, request, selected = false, visible = true;
   const active = () => selected && visible && !document.hidden && !signal.aborted;
   function pause() {
@@ -78,13 +83,13 @@ export function watchJournal(panel,signal,language,receive,busy=()=>{}) {
     const timeout = setTimeout(() => controller.abort(), 10000);
     busy(true);
     try {
-      const response = await fetch('/.netlify/functions/public-journal?lang='+language, {
+      const response = await fetch('/.netlify/functions/public-journal', {
         credentials:'omit', cache:'no-store', signal:controller.signal, redirect:'error',
       });
       if (!response.ok) throw Error();
       const feed = await response.json();
       if (request !== controller || !active()) return;
-      if (feed.language!==language || !Number.isSafeInteger(feed.revision) || !Array.isArray(feed.notes)) throw Error();
+      if (!Number.isSafeInteger(feed.revision) || !Array.isArray(feed.notes)) throw Error();
       receive(feed);
     } catch {
       if (request === controller) receive(null);

@@ -1,4 +1,4 @@
-import { watchJournal, directQuestion } from './space/public-journal.mjs';
+import { watchJournal, directQuestion, containsHan } from './space/public-journal.mjs';
 
 // Reuse the article's original memo boundaries. Only text leaves this inert template.
 function readMonth(html) {
@@ -105,6 +105,7 @@ export function openNotebook(book, link) {
     if (!title.hidden) title.textContent = note.title;
     const body = find('.nb-body');
     body.textContent = note.text;
+    if (live && containsHan(note.text)) body.lang='zh-Hans';
     if (standalone && note.text.length<=84 && !note.images?.length) body.classList.add('nb-line');
     if (live && agent) {
       if (!questions.has(note.id)) {
@@ -133,6 +134,7 @@ export function openNotebook(book, link) {
       label.textContent = short.format(date)+'  ·  '+clock.format(date);
       const text = document.createElement('span');
       text.dir = 'auto';
+      if (group.live && containsHan(note.text)) text.lang='zh-Hans';
       text.textContent = note.title || Array.from(note.text).slice(0,96).join('');
       card.append(label,text);
       row.append(card);
@@ -330,7 +332,7 @@ export function openNotebook(book, link) {
     }
   }
 
-  const watch = watchJournal(book,signal,book.lang,feed=>{
+  const watch = watchJournal(book,signal,feed=>{
     if (!feed) {
       reset();
       search.hidden=true;
