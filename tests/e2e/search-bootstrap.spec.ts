@@ -256,3 +256,35 @@ test('title shortcuts persist through an index failure and reset on close', asyn
   await expect(input).toHaveValue('');
   await expect(links).toHaveCount(0);
 });
+
+test('a selected title retains its destination when both downloads finish', async ({page}) => {
+  let allowEngine!: () => void, allowIndex!: () => void;
+  const engineGate = new Promise<void>(resolve => { allowEngine = resolve; });
+  const indexGate = new Promise<void>(resolve => { allowIndex = resolve; });
+  await page.route(engine, async route => { await engineGate; await route.fallback(); });
+  await page.route('**/index.json', async route => {
+    await indexGate;
+    await route.fulfill({json:[{title:'Agent alternate first result', permalink:'/articles/', content:'Agent'}]});
+  });
+  try {
+    await page.goto('/');
+    await page.keyboard.press('Control+k');
+    const input = page.locator('.search-palette__input');
+    await input.fill('Agent');
+    const second = page.locator('#search-title-shortcuts a').nth(1);
+    await expect(second).toBeVisible();
+    await input.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(second).toBeFocused();
+    const destination = await second.getAttribute('href');
+    const request = page.waitForRequest('**/index.json');
+    allowEngine();
+    await request;
+    await expect(second).toBeFocused();
+    allowIndex();
+    await expect(page.locator('#search-results-list [role="option"]').first()).toContainText('alternate first result');
+    await expect(second).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(url => url.pathname === destination);
+  } finally { allowEngine(); allowIndex(); }
+});

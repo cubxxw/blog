@@ -191,10 +191,11 @@
     // Focus synchronously — a Cmd+K palette is a 100+/day action and must have
     // zero added latency. If the browser drops focus mid-animation, retry once
     // on the next frame (a single rAF, never a timer).
-    if (input) {
+    const shortcutFocused = () => document.activeElement?.closest?.('#search-title-shortcuts');
+    if (input && !shortcutFocused()) {
       input.focus();
       if (document.activeElement !== input) {
-        requestAnimationFrame(() => input.focus());
+        requestAnimationFrame(() => { if (isOpen && !shortcutFocused()) input.focus(); });
       }
     }
     // Lazy load search data

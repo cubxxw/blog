@@ -14,19 +14,27 @@ import * as params from '@params';
   // Local shortcuts are independent links, never entries in the full-text
   // listbox. Leave the deadline, Retry, AI, ranking and empty state to the
   // controller. Keep the same links on screen across controller handoff.
-  const shortcuts = document.createElement('nav');
+  const shortcuts = document.createElement('div');
+  shortcuts.setAttribute('role', 'group');
   shortcuts.className = 'search-palette__results';
   shortcuts.id = 'search-title-shortcuts';
   shortcuts.hidden = true;
   shortcuts.setAttribute('aria-label', zh ? '标题匹配' : 'Title matches');
-  status.before(shortcuts);
-  let titleTimer, titleQuery = '';
+  // Additional results must not displace the Retry button mid-click.
+  retry.after(shortcuts);
+  let titleTimer, titleQuery = '', releaseOnBlur = false;
+  shortcuts.addEventListener('focusout', () => queueMicrotask(() => {
+    if (releaseOnBlur && !shortcuts.contains(document.activeElement)) showTitles(false);
+  }));
   function showTitles(pending) {
+    // Do not replace a keyboard user's chosen link between ArrowDown and
+    // Enter, even if the full index has just become available.
+    releaseOnBlur = !pending && !palette.hidden && shortcuts.contains(document.activeElement);
+    if (releaseOnBlur) return;
     const query = pending && !palette.hidden ? input.value.trim().toLowerCase() : '';
     if (titleQuery === query) return;
     titleQuery = query;
     clearTimeout(titleTimer);
-    if (shortcuts.contains(document.activeElement)) input.focus({preventScroll:true});
     shortcuts.hidden = true;
     shortcuts.replaceChildren();
     if (!query) return;
