@@ -52,3 +52,11 @@ test('a frame-specific homepage leaves other pages and the public catalog unchan
  assert.equal(model.browserDestination('reader.test/notes',bookmarks,origin).url,'https://reader.test/notes');
  assert.equal(item.url,'https://reader.test/');
 });
+
+test('GitHub preview matches the right repository, never a neighbouring one',()=>{
+ const marks=model.browserBookmarks([...products,{id:'second',url:'https://github.com/cubxxw/different'}],origin);
+ const lookup=url=>model.browserDestination(url,marks,origin);
+ assert.equal(lookup('github.com/cubxxw/different/?tab=readme').project.id,'second');
+ assert.equal(lookup('github.com/cubxxw/other').project,undefined);
+ assert.equal(lookup('github.com/cubxxw/other').kind,'external');
+});

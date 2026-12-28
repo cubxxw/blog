@@ -6,7 +6,7 @@ import { mountDesktopScroll } from './desktop-scroll.mjs';
 import { mountClassicDesktop } from './classic-desktop.js';
 import { cafeTheme } from './cafe.mjs';
 import { publicFocus } from './companion.mjs';
-import { APPS, createWorkspace, reduceWorkspace, serializeWorkspace, fitRect, planWindowArrangement } from './state.mjs';
+import { APPS, createWorkspace, reduceWorkspace, serializeWorkspace, fitRect, safeURL, planWindowArrangement } from './state.mjs';
 import { mountDialogGestures } from './dialog-gestures.js';
 import { mountWindowGestures, maximizedRect, paintWindowRect, resizeHandles, windowViewport } from './window-gestures.mjs';
 import { mountApps, escapeHTML } from './apps.js';
@@ -61,11 +61,10 @@ function mountDesktop(root) {
   // new, untouched Finder follows both centres. Never persist the projection.
   let centerFinder = false;
   function finderRect({width,height}) {
-    // Leave the launch shelf and the lantern clear on smaller laptops.
-    // Do not limit deliberate moves, resizing or restored arrangements.
-    const edge=usesSingleWindow(width)?24:Math.ceil(width*.117)+8;
-    const w=Math.min(934,width-edge-24), h=Math.min(590,Math.max(340,height-124));
-    return {x:Math.min((width-w)/2,width-w-edge),y:Math.max(12,Math.round((height-h-100)*.44)),width:w,height:h};
+    // Shortcuts only appear on the empty desktop. Centre the initial window
+    // on the glass, leaving manual placement and restored layouts untouched.
+    const w=Math.min(886,width-48), h=Math.min(564,Math.max(340,height-124));
+    return {x:(width-w)/2,y:Math.max(12,Math.round((height-h-100)*.44)),width:w,height:h};
   }
   function projectedRect(win,view) {
     return fitRect(centerFinder && win.id==='welcome' ? finderRect(view) : win.rect,view);
@@ -95,7 +94,7 @@ function mountDesktop(root) {
   const storageNotice = document.createElement('button');
   storageNotice.type='button';storageNotice.className='space-storage-notice';storageNotice.dataset.storageNotice='';storageNotice.hidden=true;(root.querySelector('.space-bottom')||root).append(storageNotice);
   storageNotice.addEventListener('click',()=>open('settings'));
-  const apps = mountApps({ root,catalog,execute,getState:()=>state,getContext:()=>companionFocus,getStorageStatus:()=>!saveFailure,getWorkspaceStatus:()=>store.getStatus(),restoreState,updateNote:text=>update({type:'note',text},false),notify,icon });
+  const apps = mountApps({ root,catalog,execute,getState:()=>state,getContext:()=>companionFocus,getStorageStatus:()=>!saveFailure,getWorkspaceStatus:()=>store.getStatus(),restoreState,updateNote:text=>update({type:'note',text},false),notify });
   root.addEventListener('bear:agent-status',event=>{
     const button=root.querySelector('[data-space-dock] [data-open="agent"]');
     if(button){button.dataset.agentState=event.detail.state;button.title=t('空间助手','Space companion')+' · '+({working:t('进行中','Working'),waiting:t('等待确认','Approval needed'),done:t('已完成','Done'),error:t('未完成','Failed'),stopped:t('已停止','Stopped'),idle:t('就绪','Ready')}[event.detail.state] || '');}
@@ -566,6 +565,18 @@ function mountDesktop(root) {
     }
     if(target.closest('[data-study-lookout]')){
       execute('theme',{value:state.theme==='dark'?'light':'dark'});
+      return;
+    }
+    // Ordinary web links in the desktop stay in its one browser. Leave
+    // downloads, non-web actions, modified clicks and explicit exits native.
+    const link=target.closest('[data-window-body] a[href]');
+    if(link && !event.defaultPrevented && event.button===0 && !event.ctrlKey && !event.metaKey &&
+       !event.shiftKey && !event.altKey && !link.closest('[data-space-browser]') &&
+       !link.hasAttribute('download') && !link.getAttribute('href').startsWith('#') &&
+       safeURL(link.href,location.origin)){
+      event.preventDefault();
+      open('browser');
+      apps.navigateBrowser('browser',link.href);
       return;
     }
     const opener=target.closest('[data-open]');

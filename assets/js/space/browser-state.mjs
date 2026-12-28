@@ -15,17 +15,22 @@ export function browserDestination(value,bookmarks,origin,languageRoutes={}){
  const input=/^[a-z][\w+.-]*:/i.test(text)||text.startsWith('/')?text:'https://'+text;
  let url=safeURL(input,origin);if(!url)return {kind:'invalid'};
  const target=new URL(url);
- const project=bookmarks.find(p=>p.url===url)||bookmarks.find(p=>p.url!==p.github&&new URL(p.url).origin===target.origin);
- if(project?.browserURL&&target.pathname==='/'&&!target.search&&!target.hash)url=project.url;
+ const github=target.hostname==='github.com';
+ // A shared host is not one project. Match only the repository's exact root.
+ const project=bookmarks.find(p=>p.url===url)||bookmarks.find(p=>{
+  if(github)return [p.github,p.url].some(repo=>repo &&
+   safeURL(repo,origin)?.replace(/\/$/,'')===target.origin+target.pathname.replace(/\/$/,''));
+  return new URL(p.url).origin===target.origin;
+ });
+ if(!github&&project?.browserURL&&target.pathname==='/'&&!target.search&&!target.hash)url=project.url;
  const local=target.origin===new URL(origin).origin;
  // Hugo's localized routes include the mount point on a subdirectory backup.
  const prefix=(languageRoutes.en||languageRoutes.zh||'').match(/^(\/(?:[^/]+\/)*?)(?:(?:zh|en)\/)?(?:space|projects)\/$/)?.[1];
  const path=local&&prefix&&target.pathname.startsWith(prefix)?target.pathname.slice(prefix.length-1):target.pathname;
  const recursive=(local||['cubxxw.com','www.cubxxw.com'].includes(target.hostname))&&/^(?:\/(?:zh|en))?\/(?:projects|space)(?:\/(?:index\.html?)?)?$/.test(path);
- // A manually entered HTTPS address can run in the sandbox. Catalog sites
- // that explicitly disallow framing keep a separate, working destination.
+ // Keep sites with a no-framing policy on the local preview surface.
  const embeddable=local||(!project&&target.protocol==='https:')||project?.embed;
- return {kind:!recursive&&embeddable?'page':'external',url,title:project?.name||target.hostname,project};
+ return {kind:!recursive&&!github&&embeddable?'page':'external',url,title:project?.name||target.hostname,project,recursive};
 }
 // Keep the return point on the individual visit. Two visits to the same
 // address can have different scroll positions. Nothing is written to storage.

@@ -38,7 +38,7 @@ async function inside(panel:Locator,surface:Locator) {
   expect(s.y+s.height-p.y-p.height).toBeGreaterThanOrEqual(7);
 }
 
-test('four shortcuts stay reachable beside Finder and share the Dock state',async({page,isMobile})=>{
+test('four shortcuts return on the bare desktop and share the Dock state',async({page,isMobile})=>{
   test.skip(isMobile,'Multi-window desktop');
   await page.setViewportSize({width:1024,height:680});
   await enter(page,'/space/');
@@ -48,15 +48,20 @@ test('four shortcuts stay reachable beside Finder and share the Dock state',asyn
   await expect(list).toHaveCount(4);
   for(const [width,height] of [[1024,680],[1001,640],[1180,730],[1440,900]]) {
     await page.setViewportSize({width,height});
+    await expect(icons).toBeHidden();
     await expect.poll(async()=>{
       const win=await box(finder);
-      return (await box(icons)).x-win.x-win.width;
-    }).toBeGreaterThan(12);
+      return Math.abs(win.x+win.width/2-width/2);
+    }).toBeLessThanOrEqual(1);
+    if(width===1024)expect(await finder.locator('[data-window-body]').evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+    await page.locator('[data-mac-menu="window"]').click();
+    await page.locator('[data-mac-panel="window"] [data-space-show-desktop]').click();
+    await expect(icons).toBeVisible();
     expect(await list.evaluateAll(nodes=>nodes.every(n=>{
       const b=n.getBoundingClientRect();
       return n.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
     }))).toBe(true);
-    if(width===1024)expect(await finder.locator('[data-window-body]').evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+    if(width!==1440)await page.locator('[data-space-dock] [data-open="welcome"]').click();
   }
   await list.first().focus();
   await page.keyboard.press('ArrowUp');
@@ -66,9 +71,11 @@ test('four shortcuts stay reachable beside Finder and share the Dock state',asyn
   await expect(list.nth(1)).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-product-home]')).toBeVisible();
+  await expect(icons).toBeHidden();
   await expect(list.nth(1)).toHaveAttribute('data-active','');
   await expect(page.locator('[data-space-dock] [data-open="products"]')).toHaveAttribute('data-active','');
   await page.locator('[data-space-window="products"] [data-window-action="minimize"]').click();
+  await expect(icons).toBeVisible();
   await expect(list.nth(1)).toHaveAttribute('data-running','');
   await expect(list.nth(1)).not.toHaveAttribute('data-active','');
 });

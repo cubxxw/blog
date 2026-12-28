@@ -28,8 +28,8 @@ test('untrusted names, stage text and destinations cannot create active content'
  assert.equal(d.querySelector('[data-select-product]').dataset.selectProduct,'<bad>');
  assert.match(d.querySelector('strong').textContent,/<img/);
 });
-test('embedded visits retain a browser action while source-only work has one external source link',()=>{
+test('both live sites and source-only projects have one in-app web action',()=>{
  const embedded=render([{...first,embed:true}]);assert.equal(embedded.querySelector('[data-open="browser"]').dataset.payload,'https://first.test/');
  const source='https://github.com/example/repo',d=render([{...first,url:source,github:source}]);
- const links=d.querySelectorAll('a');assert.equal(links.length,1);assert.match(links[0].textContent,/View source/);assert.equal(links[0].getAttribute('rel'),'noopener noreferrer');
+ const links=d.querySelectorAll('[data-open="browser"]');assert.equal(links.length,1);assert.match(links[0].textContent,/Repository preview/);assert.equal(links[0].dataset.payload,source);
 });

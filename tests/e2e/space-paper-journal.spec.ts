@@ -128,3 +128,19 @@ test('the computer preserves private text and selection, searches public entries
   await openNotes();
   await expect(editor).toHaveValue(draft);
 });
+
+test('one Finder click reads the latest journal and closes back to the same desk',async({page,isMobile})=>{
+  await page.goto(isMobile?'/space/':'/zh/space/');
+  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
+  await page.locator('[data-room-desk]').click();
+  const entry=page.locator('.space-finder-home__item[data-paper-journal]');
+  await expect(entry).toBeInViewport();
+  await entry.click();
+  const book=page.locator('[data-desk-journal]');
+  await expect(book.locator('[data-current] .nb-body')).toHaveText('池塘边的柳树');
+  await expect(page.locator('[data-note-editor],.space-journal:visible')).toHaveCount(0);
+  await book.locator('.nb-close').click();
+  await expect(book).toBeHidden();
+  await expect(entry).toBeFocused();
+  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-mode','workspace');
+});

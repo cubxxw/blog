@@ -21,7 +21,7 @@ export function readerSelectionText(body, selected) {
   catch { return ''; }
 }
 const html = escapeHTML;
-export function mountApps({ root, catalog, execute, getState, getContext, getStorageStatus = () => true, getWorkspaceStatus=()=>({state:'ready',saved:getStorageStatus()}), restoreState, updateNote, notify, icon }) {
+export function mountApps({ root, catalog, execute, getState, getContext, getStorageStatus = () => true, getWorkspaceStatus=()=>({state:'ready',saved:getStorageStatus()}), restoreState, updateNote, notify }) {
   const zh = catalog.language === 'zh';
   const t = (cn, en) => zh ? cn : en;
   const disposers = new Map();
@@ -124,14 +124,12 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
        <div class="space-product__address">
         <span>${live?html(new URL(url).hostname):t('项目快照','Project snapshot')}</span>
         ${live?`<button type="button" data-product-toggle>${t('查看快照','Snapshot')}</button>`:''}
-        ${link(url,sourceOnly?t('源码','Source'):t('官网','Website'))}
        </div>
        <div class="space-product__canvas">${snapshot}</div>
       </div>
       <p>${html(selected.description)}</p>
       <div class="space-product__links">
-       ${live?button('browser',t('在内置浏览器打开','Open in Browser'),url):''}
-       ${link(selected.url,sourceOnly?t('查看仓库','View repository'):t('打开官网','Open website'),'space-button')}
+       ${link(selected.url,live?t('在浏览器中打开','Open in Browser'):t('站点预览','Site preview'),'space-button')}
        ${link(selected.demo,t('体验演示','Try the demo'))}${sourceOnly?'':link(selected.github,t('源码','Source'))}
       </div>
       ${selected.boundary?`<p class="space-product__boundary">${html(selected.boundary)}</p>`:''}
@@ -502,7 +500,7 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     disposers.get(win.id)?.(); disposers.delete(win.id);
     browserViews.delete(win.id);
     if (win.app === 'welcome') {
-      disposers.set(win.id, mountFinderHome({ root, host, catalog, execute, openAllWriting, getState, escapeHTML, icon, payload: win.payload }));
+      disposers.set(win.id, mountFinderHome({ root, host, catalog, execute, openAllWriting, getState, escapeHTML, payload: win.payload }));
     } else if (win.app === 'browser') {const browser=mountBrowser({host,catalog,escapeHTML,payload:win.payload});browserViews.set(win.id,browser);disposers.set(win.id,()=>browser.dispose());}
     else if (win.app === 'products') showProducts(host,win.payload,win.id);
     else if (win.app === 'reader') { if (win.payload && articleByURL(win.payload)) showReader(host,win.payload,win.id); else showLibrary(host,win.payload === 'growth' ? 'growth' : libraryView.filter); }
