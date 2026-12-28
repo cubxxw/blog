@@ -1,5 +1,6 @@
 // Miniatures of the six things on this desk. Their adjacent button labels
-// carry the accessible names. The pictures reuse public, local thumbnails.
+// carry the accessible names. Reuse the embedded 64px print so this tiny
+// album never starts a second, full thumbnail download during room boot.
 const objects = {
   products: `
     <defs><linearGradient id="finder-project-blue" x2=".14" y2="1"><stop stop-color="#9ccaff"/><stop offset="1" stop-color="#477fc6"/></linearGradient></defs>
@@ -24,7 +25,7 @@ const objects = {
     <g transform="rotate(-12 38 35)"><rect x="7" y="11" width="56" height="43" rx="2" fill="#fffcf5" stroke="#bbbab1"/><path fill="#547d73" d="M10 14h50v34H10z"/></g>
     <g class="finder-object__insert" transform="rotate(8 43 31)">
       <rect x="15" y="10" width="57" height="45" rx="2" fill="#fff" stroke="#b9c9bf"/>
-      <image href="/images/about/journey/05-fuji-480.webp" x="18" y="13" width="51" height="36" preserveAspectRatio="xMidYMid slice"/>
+      <image x="18" y="13" width="51" height="36" preserveAspectRatio="xMidYMid slice"/>
     </g>`,
   books: `
     <rect x="9" y="12" width="15" height="45" rx="3" fill="#316862"/>
@@ -53,8 +54,15 @@ const objects = {
     </g>`,
 };
 
-export function finderObject(app) {
+export function finderObject(app, photos = []) {
+  let art = objects[app];
+  if (app === 'photos') {
+    const print = photos.find(photo=>photo.id==='fuji')?.wallPreview || photos[0]?.wallPreview;
+    if (/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/.test(print)) {
+      art = art.replace('<image ', `<image href="${print}" `);
+    }
+  }
   return `<svg class="finder-object" aria-hidden="true" focusable="false" viewBox="0 0 80 64" width="80" height="64" stroke-linecap="round" stroke-linejoin="round">
-    ${objects[app]}
+    ${art}
   </svg>`;
 }

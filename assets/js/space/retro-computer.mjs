@@ -101,6 +101,7 @@ export function buildKeycaps({ THREE, parent, resources, material }) {
     [1.5,1.5,1.5,6,1.5,1.5,1.5],
   ];
   const keys = new THREE.InstancedMesh(key,material,rows.flat().length);
+  keys.name='sculpted-keycaps';
   resources.add(key); resources.add(keys);
   const dummy = new THREE.Object3D(), tint = new THREE.Color();
   let i = 0;
@@ -108,7 +109,8 @@ export function buildKeycaps({ THREE, parent, resources, material }) {
     let x = -.255;
     row.forEach((units,col)=>{
       dummy.scale.x = (units*.034-.003)/.031;
-      dummy.position.set(x+units*.017,.009+(3-r)*.002,(r-1.5)*.039);
+      dummy.scale.y = 1+(3-r)/7;
+      dummy.position.set(x+units*.017,.007*dummy.scale.y,(r-1.5)*.039);
       dummy.updateMatrix();
       keys.setMatrixAt(i,dummy.matrix);
       const accent = (r===0 && col===0) || (r===2 && col===row.length-1);

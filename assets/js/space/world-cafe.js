@@ -77,7 +77,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   const sphere=(x,y,z,r,m,parent=room)=>{const v=mesh(sphereGeometry,m,x,y,z,parent);v.scale.setScalar(r);return v;};
   const segment=(a,b,r,m,parent=room)=>{const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),v=cyl(...start.clone().add(end).multiplyScalar(.5).toArray(),r,start.distanceTo(end),m,parent);v.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.sub(start).normalize());return v;};
   const torus=(x,y,z,r,tube,m,parent=room,arc=Math.PI*2)=>mesh(geometry(new THREE.TorusGeometry(r,tube,8,40,arc)),m,x,y,z,parent);
-  const details=createCafeDetails({resources,textures,isDisposed:()=>disposed,wake,latteAsset,books});
+  const details=createCafeDetails({resources,textures,isDisposed:()=>disposed,wake,latteAsset,books,signal:abort.signal});
   const detailGroups=[],cup=(x,supportSurfaceY,z,parent=room,variant='latte')=>{const group=details.cup(x,supportSurfaceY,z,parent,variant);if(Math.abs(x+.05)<.001&&Math.abs(z-1.3)<.001)detailGroups.push(group);return group;};
   const backShape=new THREE.Shape();backShape.moveTo(-.28,0);backShape.lineTo(.28,0);backShape.lineTo(.28,.12);backShape.quadraticCurveTo(.28,.24,.15,.24);backShape.lineTo(-.15,.24);backShape.quadraticCurveTo(-.28,.24,-.28,.12);backShape.closePath();
   const chairBack=geometry(new THREE.ExtrudeGeometry(backShape,{depth:.045,bevelEnabled:true,bevelSize:.015,bevelThickness:.012,bevelSegments:2,steps:1}));
@@ -209,7 +209,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   box(0,1.11,.55,.83,.035,.3,paper,computer);
   const dummy=new THREE.Object3D();
   const keysOnDesk=buildKeycaps({THREE,parent:computer,resources,material:paper});
-  keysOnDesk.position.set(0,1.128,.55);keysOnDesk.scale.setScalar(1.5);
+  keysOnDesk.position.set(0,1.1275,.55);keysOnDesk.scale.setScalar(1.5);
   box(.59,1.11,.57,.15,.035,.24,stone,computer);
   // Pendants are small warm islands, rather than overexposed global lighting.
   const lampMaterial=mat('#e9dbc0',.6,{emissive:'#ffe0a0',emissiveIntensity:.3});

@@ -94,6 +94,12 @@ function mountDesktop(root) {
   });
   function persist() {
     const previous=state,result=store.save(state);state=result.state;saveFailure=!result.saved;
+    // A storage merge may bring in a deliberate move from another tab.
+    if (centerFinder) {
+      const before=previous.windows.find(w=>w.id==='welcome')?.rect;
+      const after=state.windows.find(w=>w.id==='welcome')?.rect;
+      if (!after || !before || ['x','y','width','height'].some(key=>before[key]!==after[key])) centerFinder=false;
+    }
     const editor=root.querySelector('[data-note-editor]');
     if(editor&&previous.note!==state.note&&editor.value!==state.note){const start=editor.selectionStart,end=editor.selectionEnd;editor.value=state.note;editor.setSelectionRange?.(Math.min(start,state.note.length),Math.min(end,state.note.length));}
     showStorageStatus(result);

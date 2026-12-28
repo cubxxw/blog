@@ -38,7 +38,7 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
           <nav aria-label="${t('个人收藏', 'Favorites')}">${route('welcome', t('我的空间', 'My Space'), '', '', true)}${folders.map(([app, label, value]) => route(app, label, value)).join('')}</nav>
         </aside>
         <div class="space-finder-home__files" role="group" aria-label="${t('我的空间文件夹', 'My Space folders')}">
-          ${folders.map(([app, label, value]) => `<button type="button" class="space-finder-home__item" data-open="${html(app)}" data-payload="${html(value)}">${finderObject(app)}<strong>${html(label)}</strong></button>`).join('')}
+          ${folders.map(([app, label, value]) => `<button type="button" class="space-finder-home__item" data-open="${html(app)}" data-payload="${html(value)}">${finderObject(app, catalog.photos)}<strong>${html(label)}</strong></button>`).join('')}
         </div>
         ${recent.length ? `<section class="space-finder-recent" aria-label="${t('最近写下的文章', 'Recent writing')}">
           <header><h2>${t('最近写下的', 'Recent writing')}</h2><button type="button" data-finder-all-writing>${t('全部文章', 'All writing')}${chevron}</button></header>

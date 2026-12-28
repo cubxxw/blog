@@ -73,3 +73,28 @@ test('automatic centering, native touch and interrupted wheel motion preserve co
   }
   await expect(root(page)).toHaveAttribute('data-world-mode','workspace');
 });
+
+test('a second tab can move Finder without the first tab recentering it',async({page,isMobile})=>{
+  test.skip(isMobile,'Phones use a single fixed window.');
+  const other=await page.context().newPage();
+  const x=(tab:Page)=>tab.locator('[data-space-window="welcome"]').evaluate(el=>el.getBoundingClientRect().x);
+  try{
+    await other.setViewportSize({width:1440,height:900});
+    await other.goto('/zh/space/');
+    await expect(root(other)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
+    await other.keyboard.press('Control+k');
+    await other.locator('[data-space-search-close]').click();
+    const finder=other.locator('[data-space-window="welcome"]');
+    await finder.focus();
+    const start=await x(other);
+    await other.keyboard.press('Alt+ArrowRight');
+    await expect.poll(()=>x(other)).toBe(start+20);
+    await page.bringToFront();
+    await expect.poll(()=>x(page)).toBe(start+20);
+    await page.locator('[data-space-window="welcome"]').focus();
+    await page.keyboard.press('Alt+ArrowRight');
+    await expect.poll(()=>x(page)).toBe(start+40);
+  }finally{
+    await other.close();
+  }
+});

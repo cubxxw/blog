@@ -644,16 +644,18 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   const inputs=makeGroup('physical-keyboard',...keyboardShift,group,'computer');
   box(1.45,.8305,-1.34,1.16,.003,.49,darkLinen,inputs,.018).castShadow=false;
   contact(1.45,.8322,-1.19,.59,.23,inputs);
-  box(1.45,.845,-1.19,.55,.026,.19,caseShell,inputs,.009);
+  box(1.45,.845,-1.19,.55,.026,.19,caseShell,inputs,.009).name='keyboard-base';
   const keys=buildKeycaps({THREE,parent:inputs,resources,material:material('#fffdf8',.72)});
   keys.position.set(1.45,.858,-1.19);
   const cord=material('#726b59',.84);
-  tube([[1.45,.845,-1.277],[1.45,.838,-1.31],[1.59,.837,-1.35],[1.62,.831,-1.46],[1.57,.832,-1.58],[1.55,.856,-1.62]],.003,cord,inputs,16).castShadow=false;
+  const keyboardCord=tube([[1.45,.845,-1.277],[1.45,.838,-1.31],[1.59,.837,-1.35],[1.62,.836,-1.46],[1.57,.838,-1.53],[1.55,.851,-1.62]],.003,cord,inputs,16);
+  keyboardCord.name='keyboard-cord';keyboardCord.castShadow=false;
   const mouseShift=JIANGNAN_WORKSTATION.mouse.map((value,i)=>value-[1.87,.857,-1.18][i]);
   const mouseGroup=makeGroup('physical-mouse',...mouseShift,group,'computer');
   box(1.87,.861,-1.18,.086,.034,.137,caseShell,mouseGroup,.012);
   for (const x of [1.85,1.89]) box(x,.878,-1.217,.037,.008,.052,caseBack,mouseGroup,.002);
-  tube([[1.87,.857,-1.245],[1.875,.844,-1.29],[1.98,.831,-1.46],[1.88,.830,-1.59],[1.80,.823,-1.64],[1.75,.854,-1.71]],.003,cord,mouseGroup).castShadow=false;
+  const mouseCord=tube([[1.87,.857,-1.245],[1.875,.849,-1.29],[1.98,.846,-1.46],[1.88,.846,-1.59],[1.80,.849,-1.64],[1.68,.856,-1.71]],.003,cord,mouseGroup);
+  mouseCord.name='mouse-cord';mouseCord.castShadow=false;
   box(1.87,.8425,-1.188,.18,.003,.24,darkLinen,mouseGroup,.025).castShadow=false;
   contact(1.87,.8442,-1.18,.092,.16,mouseGroup);
 

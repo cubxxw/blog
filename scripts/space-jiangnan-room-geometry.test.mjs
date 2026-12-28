@@ -126,6 +126,23 @@ test('the compact case clears the usable screen and stays between desk and glass
   for(const name of ['ventilation-and-drive','power','space-badge'])assert.equal(action(body.getObjectByName(name)),'computer');
 });
 
+test('each stepped key sits on the base and both cables reach the plinth above the desk',()=>{
+  const bounds=name=>new THREE.Box3().setFromObject(room.group.getObjectByName(name));
+  const base=bounds('keyboard-base'), foot=bounds('mac-foot-support');
+  const keys=room.group.getObjectByName('sculpted-keycaps'),matrix=new THREE.Matrix4();
+  keys.geometry.computeBoundingBox();
+  for(let i=0;i<keys.count;i++){
+    keys.getMatrixAt(i,matrix);
+    const box=keys.geometry.boundingBox.clone().applyMatrix4(matrix.premultiply(keys.matrixWorld));
+    assert.ok(Math.abs(box.min.y-base.max.y)<.0001);
+  }
+  for(const name of ['keyboard-cord','mouse-cord']){
+    const cord=room.group.getObjectByName(name);
+    assert.ok(foot.containsPoint(cord.geometry.parameters.path.getPoint(1).applyMatrix4(cord.matrixWorld)));
+    assert.ok(bounds(name).min.y>=JIANGNAN_DESK.topY);
+  }
+});
+
 test('the centred desk physically supports the complete workstation at its lower height', () => {
   const top=room.group.getObjectByName('aged-elm-desk-top');assert.ok(top);
   const bounds=new THREE.Box3().setFromObject(top);
