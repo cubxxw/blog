@@ -5030,6 +5030,14 @@
       "mode": "draft",
       "providerId": "em_530s8z9fh896vt9qewg2zzykhe",
       "completedAt": "2026-12-27T08:31:21.984Z"
+    },
+    "[\"zh\",\"https://cubxxw.com/zh/ai-agent/posts/claude-code-codex-wechat/\"]": {
+      "language": "zh",
+      "url": "https://cubxxw.com/zh/ai-agent/posts/claude-code-codex-wechat/",
+      "status": "pending",
+      "attemptId": "acccd275-cbb4-4953-b0b3-72d165ebcd5a",
+      "at": "2026-12-28T16:14:26.234Z",
+      "mode": "draft"
     }
   }
 }
