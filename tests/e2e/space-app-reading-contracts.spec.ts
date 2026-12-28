@@ -51,7 +51,7 @@ for(const view of cases)test.describe(`${view.width}×${view.height} ${view.loca
   test.use({viewport:{width:view.width,height:view.height},hasTouch:view.coarse,isMobile:view.coarse});
   test('real choices retain focus, readable content and distinct reachable reading links',async({page})=>{
     await reserveWorldJourney(page);
-    await page.goto(view.locale==='zh'?'/zh/projects/':'/projects/');await enterWorkspace(page);
+    await page.goto(view.locale==='zh'?'/zh/space/':'/space/');await enterWorkspace(page);
     await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-ready','true');
     expect(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches)).toBe(view.coarse);
     // The public theme tool only establishes this fixture's appearance;

@@ -47,7 +47,7 @@ test('mobile primary links remain readable within stable columns', async ({ page
     const overlapY=Math.min(boxes[0].bottom,boxes[1].bottom)-Math.max(boxes[0].y,boxes[1].y);
     expect(overlapX>1&&overlapY>1).toBe(false);
     await expect(links.first()).toHaveAttribute('href', '#hp-posts');
-    await expect(links.last()).toHaveAttribute('href', /\/projects\/#studio-products$/);
+    await expect(links.last()).toHaveAttribute('href', /\/space\/#studio-products$/);
   }
 });
 

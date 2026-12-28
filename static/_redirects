@@ -327,14 +327,24 @@ https://www.cubxxw.com/*   https://cubxxw.com/:splat    301!
 
 # About and Products share Space. A fragment is inherited by the browser;
 # profile=about also opens the profile when an old link has no fragment.
-/about             /projects/?profile=about       301!
-/about/            /projects/?profile=about       301!
-/zh/about          /zh/projects/?profile=about    301!
-/zh/about/         /zh/projects/?profile=about    301!
-/start-here        /projects/#start-here           301
-/start-here/       /projects/#start-here           301
-/zh/start-here     /zh/projects/#start-here        301
-/zh/start-here/    /zh/projects/#start-here        301
+# Only the room moved. Individual project articles remain under /projects/<slug>/.
+/projects              /space/      301!
+/projects/             /space/      301!
+/zh/projects           /zh/space/   301!
+/zh/projects/          /zh/space/   301!
+/projects/index.xml       /space/index.xml        301!
+/zh/projects/index.xml    /zh/space/index.xml     301!
+/projects/feed.json       /space/feed.json        301!
+/zh/projects/feed.json    /zh/space/feed.json     301!
+
+/about             /space/?profile=about       301!
+/about/            /space/?profile=about       301!
+/zh/about          /zh/space/?profile=about    301!
+/zh/about/         /zh/space/?profile=about    301!
+/start-here        /space/#start-here           301
+/start-here/       /space/#start-here           301
+/zh/start-here     /zh/space/#start-here        301
+/zh/start-here/    /zh/space/#start-here        301
 
 # Canonical-case fix (2026-07): the ranking MarkItDown page moved from the
 # accidental camelCase URL to all-lowercase. 301 the old case so Google

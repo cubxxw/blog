@@ -26,8 +26,9 @@ if(stage==='baseline' && (paired || fs.existsSync(reportFile)))
   throw new Error('Baseline already recorded or invalid paired stage. Use a new AUDIT_DIR.');
 const origin = 'http://127.0.0.1:' + (process.env.SITE_PORT || 15181);
 const articles = ['ai-agent/posts/agent-eval-from-failures/', 'growth/posts/2026-annual-review/'];
+const room = fs.existsSync(path.join(root,'space/index.html')) ? 'space/' : 'projects/';
 const routes = ['/', '/zh/'].flatMap(prefix =>
-  ['', 'articles/', 'columns/', 'projects/', 'about/', 'travel/', ...articles].map(slug => prefix + slug));
+  ['', 'articles/', 'columns/', room, 'about/', 'travel/', ...articles].map(slug => prefix + slug));
 const mime = { html:'text/html; charset=utf-8', js:'application/javascript', mjs:'application/javascript',
   css:'text/css', json:'application/json', xml:'application/xml', svg:'image/svg+xml', webp:'image/webp',
   jpg:'image/jpeg', jpeg:'image/jpeg', avif:'image/avif', gif:'image/gif', png:'image/png', woff2:'font/woff2', mp3:'audio/mpeg' };
@@ -50,6 +51,20 @@ const xml = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
 const report = { stage, buildKiB:Number(execFileSync('du',['-sk',root],{encoding:'utf8'}).split(/\s+/)[0]), sha:execFileSync('git',['rev-parse','HEAD'], {encoding:'utf8'}).trim(),
   when:new Date().toISOString(), urls, broken:[], placeholders:[], pages:[] };
+// An old baseline remains comparable only when both the CDN and the static
+// backup keep the old room URLs. Never remap project articles or the homepage.
+if (room === 'space/') {
+  const redirects = fs.readFileSync(path.join(root,'_redirects'),'utf8').split(/\r?\n/).map(line=>line.trim().split(/\s+/));
+  report.roomRedirects = {};
+  for (const prefix of ['/','/zh/']) {
+    const from=prefix+'projects/', to=prefix+room;
+    const alias=fs.readFileSync(resolveOutputFile(root,from),'utf8');
+    if (!redirects.some(([a,b,status])=>a===from && b===to && status==='301!') ||
+        !alias.includes('url='+to+'"') || !alias.includes('location.search') || !alias.includes('location.hash'))
+      throw new Error('Missing room migration for '+from);
+    report.roomRedirects[from]=to;
+  }
+}
 if (fs.existsSync(fs.realpathSync(root)+'.audit.json') || paired)
   report.candidateBuild = verifyBuild(root,report.sha);
 if (paired) {
@@ -180,7 +195,10 @@ try {
     const source = JSON.parse(fs.readFileSync(path.join(dir,stage+'.json')));
     const reference = JSON.parse(fs.readFileSync(path.join(dir,'baseline.json')));
     const id = p=>[p.route,p.width,p.heightPx,p.theme,p.mode].join(' ');
-    const originals = new Map(reference.pages.map(p=>[id(p),p]));
+    // Pair the same logical room while measuring each build at its own URL.
+    const originals = new Map(reference.pages.map(p=>[
+      id({...p,route:report.roomRedirects?.[p.route] ?? p.route}),p
+    ]));
     if (originals.size!==124 || source.pages.length!==124 ||
         new Set(source.pages.map(id)).size!==124 || source.pages.some(p=>!originals.has(id(p))))
       throw new Error('Expected two complete, matching matrices');
@@ -192,7 +210,8 @@ try {
     for (trial=0;trial<7;trial++) {
       for (const p of rows) {
         for (serving of trial%2===0 ? [control,root] : [root,control]) {
-          await run(browser,p.route,p.width,p.heightPx,p.theme,p.mode);
+          const route = serving===control ? originals.get(id(p)).route : p.route;
+          await run(browser,route,p.width,p.heightPx,p.theme,p.mode);
         }
       }
     }
@@ -206,7 +225,7 @@ try {
     for(const route of routes) await run(browser,route,1440,900,'light','reduce');
     await browser.close();
     browser = await launch(['--disable-webgl']);
-    for(const route of routes.filter(r=>/^\/(zh\/)?(projects\/)?$/.test(r))) await run(browser,route,1440,900,'light','no-gl');
+    for(const route of routes.filter(r=>/^\/(zh\/)?((space|projects)\/)?$/.test(r))) await run(browser,route,1440,900,'light','no-gl');
   }
 } finally {
   fs.writeFileSync(reportFile,JSON.stringify(report,null,2)+'\n');

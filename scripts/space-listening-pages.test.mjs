@@ -10,6 +10,8 @@ const primary={isTrusted:true,button:0,defaultPrevented:false,altKey:false,ctrlK
 test('only actual same-origin public HTML routes can enter the listening session',()=>{
   for(const path of ['/','/zh/','/zh/articles/','/en/engineering/posts/a/','/zh/tags/Go/','/growth/posts/cafe.html?from=space'])assert.ok(listeningPageURL(path,base),path);
   for(const path of ['https://elsewhere.test/zh/articles/','//elsewhere.test/','javascript:alert(1)','data:text/html,hello','/admin/','/wp-admin/','/api/post','/.git/config','/audio/space/music.mp3','/engineering/posts/guide.pdf','/zh/engineering/%2e%2e/.secret/','/growth/%2Fprivate/','/engineering/posts/guide%2Epdf'])assert.equal(listeningPageURL(path,base),null,path);
+  assert.equal(isListeningRoomURL('/zh/space/?profile=about',base),true);
+  assert.equal(isListeningRoomURL('/space/#thoughts',base),true);
   assert.equal(isListeningRoomURL('/zh/projects/?room=cafe',base),true);assert.equal(isListeningRoomURL('/projects/example/',base),false);assert.equal(isListeningRoomURL('/zh/projects/index.html',base),true);
 });
 

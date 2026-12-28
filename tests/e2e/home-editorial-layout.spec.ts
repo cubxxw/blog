@@ -128,7 +128,7 @@ for (const locale of ['zh', 'en'] as const) {
       const current = contacts[index], previous = contacts[index - 1];
       expect(Math.abs(current.y - previous.y) < 1 ? current.x - previous.right : current.y - previous.bottom).toBeGreaterThanOrEqual(8);
     }
-    await expect(page.getByRole('link', { name: copy[locale].about, exact: true })).toHaveAttribute('href', /\/projects\/\?profile=about$/);
+    await expect(page.getByRole('link', { name: copy[locale].about, exact: true })).toHaveAttribute('href', /\/space\/\?profile=about$/);
     const wechat = social.locator('[data-contact-platform="wechat"]');
     await wechat.click();
     await expect(wechat).toHaveAttribute('aria-expanded', 'true');
@@ -160,7 +160,7 @@ test.describe('native reading without scripts', () => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto(home(locale));
       await expect(page.getByText(copy[locale].bio, { exact: true })).toBeVisible();
-      await expect(page.getByRole('link', { name: copy[locale].about, exact: true })).toHaveAttribute('href', /\/projects\/\?profile=about$/);
+      await expect(page.getByRole('link', { name: copy[locale].about, exact: true })).toHaveAttribute('href', /\/space\/\?profile=about$/);
       await expect(page.locator('.hp-hero-socials a[title="Github"]')).toHaveAttribute('href', /^https:\/\/github.com\//);
       await page.getByRole('link', { name: new RegExp(`^${copy[locale].reading}`) }).click();
       await expect(page).toHaveURL(/#hp-posts$/);

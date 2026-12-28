@@ -14,7 +14,7 @@ test.beforeEach(async ({page}, info) => {
       return Reflect.apply(original,this,[type,...args]);
     } as typeof original;
   });
-  await page.goto('/zh/projects/');
+  await page.goto('/zh/space/');
   await enterWorkspace(page);
   await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-failed','true');
 });

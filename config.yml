@@ -360,7 +360,7 @@ languages:
           weight: 5
         - identifier: projects
           name: Space
-          url: /projects/
+          url: /space/
           pageRef: /projects
           weight: 20
     params:
@@ -384,7 +384,7 @@ languages:
           - name: Growth & Life
             url: /growth/
           - name: AI Projects
-            url: /projects/
+            url: /space/
           - name: Archives
             url: /archives/
       editPost:
@@ -440,8 +440,8 @@ languages:
           pageRef: /articles
           weight: 5
         - identifier: projects
-          name: 空间
-          url: /zh/projects/
+          name: Space
+          url: /zh/space/
           pageRef: /projects
           weight: 20
     params:
@@ -466,7 +466,7 @@ languages:
           - name: 成长与生活
             url: /zh/growth/
           - name: 产品
-            url: /zh/projects/
+            url: /zh/space/
           - name: 归档
             url: /zh/archives/
       editPost:

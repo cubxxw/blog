@@ -4,9 +4,9 @@ import {enterWorkspace,reserveWorldJourney} from '../helpers/space-entry';
 test.use({reducedMotion:'reduce',channel:'chromium',launchOptions:{args:process.platform==='darwin'?['--enable-gpu','--use-angle=metal']:['--enable-unsafe-swiftshader']}});
 
 for(const entry of [
-  {name:'Chinese home introduction',path:'/zh/',selector:'.hp-entry-actions a[href$="#studio-products"]',destination:'/zh/projects/#studio-products',label:'作品'},
-  {name:'English home products section',path:'/',selector:'#hp-projects .hp-section-action',destination:'/projects/#studio-products',label:'Projects'},
-  {name:'Chinese shared footer',path:'/zh/engineering/posts/use-go-tools-dlv/',selector:'.sf-more[href$="#studio-products"]',destination:'/zh/projects/#studio-products',label:'作品'},
+  {name:'Chinese home introduction',path:'/zh/',selector:'.hp-entry-actions a[href$="#studio-products"]',destination:'/zh/space/#studio-products',label:'作品'},
+  {name:'English home products section',path:'/',selector:'#hp-projects .hp-section-action',destination:'/space/#studio-products',label:'Projects'},
+  {name:'Chinese shared footer',path:'/zh/engineering/posts/use-go-tools-dlv/',selector:'.sf-more[href$="#studio-products"]',destination:'/zh/space/#studio-products',label:'作品'},
 ]) {
   test(`${entry.name} opens the actual products app in the current tab`,async({page,context})=>{
     await reserveWorldJourney(page);
@@ -49,7 +49,7 @@ for(const entry of [
 test('the unqualified Space entrance still begins in the café in both languages',async({page})=>{
   test.setTimeout(90_000);
   await page.setViewportSize({width:390,height:844});
-  for(const path of ['/zh/projects/','/projects/']) {
+  for(const path of ['/zh/space/','/space/']) {
     await page.goto(path);const space=page.locator('[data-bear-workspace]');
     await expect(space).toHaveAttribute('data-ready','true');
     await expect(space).toHaveAttribute('data-cafe-mode','cafe');

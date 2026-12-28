@@ -24,8 +24,6 @@
 .space-world--jiangnan>.space-world__canvas:focus-visible { outline:2px solid #bca47e; outline-offset:-4px; }
 .space[data-world-renderer="jiangnan"] .space-cafe::after { background:linear-gradient(0deg,#13131565,transparent 18%,transparent 80%,#13131540); }
 .space[data-world-renderer="jiangnan"] .space-cafe__eyebrow { display:none; }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities button { color:#eee2c7; border-color:#d1b98742; background:#211b134a; backdrop-filter:blur(10px); }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities [aria-pressed="true"] { color:#2a2015; background:#e5d6b8; border-color:#e5d6b8; }
 .space[data-world-renderer="jiangnan"] .space-world-hud__roam { display:none; }
 .space[data-world-renderer="jiangnan"] .space-world-hud__details { display:none; }
 .space[data-world-renderer="jiangnan"] .space-world-hud__workspace { display:none; }
@@ -57,6 +55,10 @@
 .space[data-world-renderer="jiangnan"] .jiangnan-workspace .space-dock { border-radius:16px; background:color-mix(in srgb,var(--sp-chrome) 85%,transparent); backdrop-filter:blur(18px); }
 .jiangnan-guidance { position:absolute; left:4vw; bottom:112px; z-index:2; max-width:calc(100% - 8vw); margin:0; color:#d8c9af; font:11px/1.7 var(--font-sans,system-ui,sans-serif); letter-spacing:.01em; text-shadow:0 1px 10px #070b10; pointer-events:none; }
 .jiangnan-object-controls { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+/* Keep the clipped keyboard list tabbable, but only take pointer input when
+   it has opened. Its visible panel occupies the same corner as the shortcuts. */
+.space .jiangnan-object-controls:not(:focus-within) button { pointer-events:none; }
+.space:has(.jiangnan-object-controls:focus-within) .space-room-bar { visibility:hidden; }
 .jiangnan-object-controls:focus-within {
   z-index:5; left:max(16px,env(safe-area-inset-left)); bottom:max(24px,env(safe-area-inset-bottom));
   width:min(360px,calc(100% - 32px)); height:auto; max-height:min(60vh,560px); clip-path:none;
@@ -272,30 +274,107 @@
 }
 @media(prefers-reduced-motion:reduce) { .space[data-world-renderer="jiangnan"] .jiangnan-workspace { transition:none; } }
 
-/* Keep scene utilities at the top; the room has no floating entry cards. */
-.space[data-world-renderer="jiangnan"] .space-cafe__header { display:none; }
-.space[data-world-renderer="jiangnan"][data-world-mode="roam"][data-cafe-mode="cafe"] .space-cafe__header { display:flex; top:max(20px,env(safe-area-inset-top)); right:max(20px,env(safe-area-inset-right)); left:auto; }
-.space[data-world-renderer="jiangnan"] .space-cafe__brand { display:none; }
+/* Only the free view needs navigation. Leave the canvas clear on approach. */
+.space[data-world-renderer="jiangnan"] .space-cafe__header,.space-room-bar { display:none; }
+.space[data-world-renderer="jiangnan"][data-world-mode="roam"][data-cafe-mode="cafe"] .space-cafe {
+  --inset:clamp(28px,3.6vw,64px);
+  --top:clamp(18px,3.6vh,40px);
+  --bottom:clamp(20px,5vh,56px);
+}
+.space[data-world-renderer="jiangnan"][data-world-mode="roam"] .space-cafe::after {
+  background:linear-gradient(#100c09a8,transparent 17%,transparent 72%,#100d09c2);
+}
+.space[data-world-renderer="jiangnan"][data-world-mode="roam"][data-cafe-mode="cafe"] :is(.space-cafe__header,.space-room-bar) {
+  position:absolute; z-index:1; left:max(var(--inset),env(safe-area-inset-left)); right:max(var(--inset),env(safe-area-inset-right));
+  display:flex; align-items:center; justify-content:space-between;
+  text-shadow:0 1px 6px #100d09b0;
+}
+.space[data-world-renderer="jiangnan"] .space-cafe__header { top:max(var(--top),env(safe-area-inset-top)); }
+.space .space-cafe .space-cafe__brand,.space .space-boot .study-guide {
+  display:inline-flex; align-items:center; gap:11px; min-height:44px; font:400 32px/1 Georgia,serif; letter-spacing:-.045em;
+}
+.space-room-mark { flex:none; }
 .space[data-world-renderer="jiangnan"] .space-cafe__utilities {
-  gap:2px; margin:0; padding:2px; border-radius:24px; background:#101a1cd4;
-  box-shadow:inset 0 0 0 1px #f6e2bf33,0 3px 12px #09111329;
+  margin:0; padding:0; gap:4px; background:none; box-shadow:none;
 }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities button { min-width:44px; min-height:44px; padding:0 12px; border-color:transparent; border-radius:22px; color:#fff3db; background:transparent; backdrop-filter:none; font-size:13px; }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities button:hover { background:#fff3db20; }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-quiet][aria-pressed="true"] { color:#2a2015; background:#e5d6b8; border-color:#e5d6b8; text-shadow:none; }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-photo-light] { gap:7px; color:#d5c4a8; transition:background .2s,color .2s,border-color .2s; }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-photo-light][aria-pressed="true"] { color:#ffda95; background:#59432c; }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-photo-light]:hover { border-color:#f2d3a2; background:#624c35d6; }
-.space[data-world-renderer="jiangnan"] [data-cafe-photo-light] .photo-light-rays { opacity:0; transition:opacity .2s; }
-.space[data-world-renderer="jiangnan"] [data-cafe-photo-light][aria-pressed="true"] .photo-light-rays { opacity:1; }
-.space[data-world-renderer="jiangnan"] .space-cafe__utilities button:focus-visible { outline:2px solid #f2dfb2; outline-offset:4px; }
-@media(max-width:480px) { .space[data-world-renderer="jiangnan"] [data-cafe-photo-light] .photo-light-label { display:none; } }
-@media(prefers-reduced-motion:reduce) { .space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-photo-light],.space[data-world-renderer="jiangnan"] [data-cafe-photo-light] .photo-light-rays { transition:none; } }
-@media(max-width:640px) {
-  .space[data-world-renderer="jiangnan"][data-world-mode="roam"][data-cafe-mode="cafe"] .space-cafe__header { top:max(12px,env(safe-area-inset-top)); right:max(16px,env(safe-area-inset-right)); }
+.space[data-world-renderer="jiangnan"] .space-cafe__utilities button {
+  min-width:44px; min-height:44px; padding:0 10px; border:1px solid transparent;
+  text-shadow:inherit; font-size:14px; background:none; color:#fff8e9;
 }
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .space[data-world-renderer="jiangnan"] .space-cafe__utilities { background:#172022; } }
-@media(prefers-contrast:more) { .space[data-world-renderer="jiangnan"] .space-cafe__utilities button { border-color:#cdb68c; } }
+.space[data-world-renderer="jiangnan"] .space-cafe__utilities svg { width:19px; height:19px; }
+.space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-picker] {
+  padding:0 16px; margin-left:6px; background:#362e244d; border-color:#ffe8bb6b;
+}
+.space[data-world-renderer="jiangnan"] .space-cafe__utilities button:hover { background:#fff3db24; }
+.space[data-world-renderer="jiangnan"] .space-cafe__utilities button[aria-pressed="true"] { background:#352718ba; color:#ffda95; border-color:#e5d6b83d; }
+.space [data-cafe-photo-light][aria-pressed="false"] .photo-light-rays { opacity:0; }
+.space .space-cafe__utilities [data-cafe-quiet][aria-pressed="true"] svg { fill:currentColor; }
+.space-room-bar { bottom:max(var(--bottom),env(safe-area-inset-bottom)); }
+.space-room-bar button { background:none; padding:0; text-shadow:inherit; min-height:44px; }
+.space-room-bar .space-room-view {
+  display:grid; grid-template-columns:auto 16px; gap:9px 12px; align-items:center; text-align:start;
+  font:400 clamp(26px,2.7vw,42px)/1.2 Georgia,'Songti SC',serif; letter-spacing:-.025em;
+}
+.space-room-view:lang(zh) [data-room-name] { letter-spacing:.09em; }
+.space-room-view__folio { grid-column:1/-1; display:flex; gap:10px; align-items:center; color:#e5c395; font:500 12px/1.2 ui-monospace,monospace; letter-spacing:.09em; }
+.space-room-view__folio i { width:48px; height:1px; background:currentColor; opacity:.7; }
+.space-room-view svg { color:#e5c395; }
+.space-room-tools { display:flex; align-items:center; gap:clamp(12px,1.6vw,24px); }
+.space-room-tools button {
+  display:flex; align-items:center; justify-content:center; gap:10px; min-width:48px; padding:0 8px;
+  color:#fff7e6; font-size:15px; line-height:1.3;
+}
+.space-room-tools svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.45; stroke-linejoin:round; stroke-linecap:round; }
+.space-room-tools button+button { position:relative; }
+.space-room-tools button+button::before {
+  content:''; position:absolute; left:clamp(-12px,-.8vw,-6px); height:18px; width:1px; background:#fff0ce47;
+}
+@media(hover:hover) {
+  .space-room-bar button:hover,.space .space-cafe a.space-cafe__brand:hover { color:#ffdb98; }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .space-room-bar button svg { transition:transform .25s ease; }
+  .space-room-bar button:hover svg { transform:translateY(-3px); }
+}
+@media(max-width:820px) {
+  .space .space-cafe .space-cafe__brand { font-size:25px; gap:7px; }
+  .space-cafe__brand .space-room-mark { width:29px; height:29px; }
+  .space[data-world-renderer="jiangnan"][data-world-mode="roam"][data-cafe-mode="cafe"] .space-cafe { --inset:18px; --top:14px; --bottom:26px; }
+  .space[data-world-renderer="jiangnan"] .space-cafe__utilities { gap:0; }
+  .space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-picker] { padding:0 12px; margin-left:2px; }
+  .space-cafe__utilities :is([data-cafe-quiet],[data-cafe-photo-light]) span {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  .space-room-tools { gap:6px; }
+  .space-room-tools button { flex-direction:column; font-size:12px; gap:6px; min-height:54px; padding:0 4px; }
+  .space-room-tools button+button::before { display:none; }
+}
+@media(max-width:540px) {
+  .space-room-bar .space-room-view { font-size:24px; grid-template-columns:minmax(0,1fr); gap:7px; max-width:42%; text-wrap:balance; }
+  .space-room-bar .space-room-view:lang(en) { font-size:21px; }
+  .space-room-view svg { display:none; }
+  .space-room-view__folio { font-size:11px; gap:7px; }
+  .space-room-view__folio i { width:32px; }
+}
+@media(max-width:370px) {
+  .space[data-world-renderer="jiangnan"][data-world-mode="roam"][data-cafe-mode="cafe"] .space-cafe { --inset:12px; }
+  .space .space-cafe .space-cafe__brand { font-size:22px; gap:5px; }
+  .space:not([data-world-renderer="jiangnan"]) .space-cafe a.space-cafe__brand { display:none; }
+  .space-cafe__brand .space-room-mark { width:24px; }
+  .space[data-world-renderer="jiangnan"] .space-cafe__utilities [data-cafe-picker] { padding:0 8px; }
+  .space-room-tools { gap:2px; }
+  .space-room-bar .space-room-view { font-size:21px; }
+}
+@media(max-height:480px) {
+  .space[data-world-renderer="jiangnan"][data-world-mode="roam"][data-cafe-mode="cafe"] .space-cafe { --top:6px; --bottom:8px; }
+  .space-room-view__folio { display:none; }
+}
+@media(prefers-reduced-transparency:reduce) {
+  .space[data-world-renderer="jiangnan"] .space-cafe__utilities button[aria-pressed="true"] { background:#382c20; }
+}
+@media(prefers-contrast:more) {
+  .space[data-world-renderer="jiangnan"] :is(.space-cafe__utilities,.space-room-bar button,.space-cafe__brand) { background:#172022; }
+}
 
 /* A paper index beside the open drawer also provides full-size touch targets. */
 .space-object-detail[data-kind="drawer"] {

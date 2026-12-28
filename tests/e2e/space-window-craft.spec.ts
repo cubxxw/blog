@@ -7,7 +7,7 @@ test.use({channel:'chromium',reducedMotion:'reduce',launchOptions:{args:process.
 for(const [name,hour]of [['rain',21],['sunset',17.2]] as const)test(`the ${name} window has an unobstructed inside-glass view and bounded head movement`,async({page},info)=>{
  test.setTimeout(90000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{localStorage.setItem('space:cafe:theme:v2','jiangnan');localStorage.setItem('space:cafe:onboarding:v1','seen');});
- await page.goto(`/zh/projects/?vista=image&room-hour=${hour}`);
+ await page.goto(`/zh/space/?vista=image&room-hour=${hour}`);
  const root=page.locator('[data-bear-workspace]');await expect(root).toHaveAttribute('data-boot-state','complete',{timeout:30000});
  const point=await lookAtRoomObject(page,'window'),before=await root.getAttribute('data-world-pose');await page.mouse.click(point.x,point.y);
  await expect(root).toHaveAttribute('data-world-inspect','window');
@@ -45,7 +45,7 @@ test('the window survives a resize and a drag during its approach, then retreats
  await page.clock.install();
  try{
  await page.addInitScript(()=>{localStorage.setItem('space:cafe:theme:v2','jiangnan');localStorage.setItem('space:cafe:onboarding:v1','seen');localStorage.setItem('space:cafe:quiet:v1','no');});
- await page.goto('/zh/projects/?vista=image&room-hour=21');const root=page.locator('[data-bear-workspace]');await expect(root).toHaveAttribute('data-boot-state','complete',{timeout:30000});
+ await page.goto('/zh/space/?vista=image&room-hour=21');const root=page.locator('[data-bear-workspace]');await expect(root).toHaveAttribute('data-boot-state','complete',{timeout:30000});
  const at=await lookAtRoomObject(page,'window');await page.emulateMedia({reducedMotion:'no-preference'});
  expect(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(false);await expect(root).toHaveAttribute('data-environment-paused','false');
  // Observe the real intermediate flight independently of slow WebGL/CDP reply

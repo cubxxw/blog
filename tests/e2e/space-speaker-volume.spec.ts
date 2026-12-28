@@ -6,7 +6,7 @@ import {hitRoomObject} from '../helpers/room-interaction';
 test.use({channel:'chromium',reducedMotion:'reduce',launchOptions:{args:process.platform==='darwin'?['--enable-gpu','--use-angle=metal']:['--enable-unsafe-swiftshader']}});
 const root=(page:Page)=>page.locator('[data-bear-workspace]');
 async function object(page:Page,name:string){const control=page.locator(`[data-room-object="${name}"]`);await control.focus();await control.press('Enter');}
-async function ready(page:Page){await page.goto('/zh/projects/?vista=image&room-hour=23');await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30000});}
+async function ready(page:Page){await page.goto('/zh/space/?vista=image&room-hour=23');await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30000});}
 const musicSource=async(page:Page)=>(await roomAudioSources(page)).find(source=>!source.stopped&&Math.abs(source.duration-100)>.05);
 
 test.beforeEach(async({page})=>{
@@ -35,7 +35,7 @@ test('speaker volume can grow to full gain during playback without replacing mus
 
 test('zero volume survives record changes and reload while the speaker remains playable',async({page})=>withRoomObservationSession(page,async()=>{
  const audio=()=>readRoomAudioSources(page),music=async()=>(await audio()).find(source=>!source.stopped&&Math.abs(source.duration-100)>.05),rainSource=async()=>(await audio()).find(source=>!source.stopped&&Math.abs(source.duration-100)<.05);
- await page.goto('/zh/projects/?vista=image&room-hour=23');await expectRoomAttributes(page,{'data-boot-state':'complete'},30000);await object(page,'records');const slider=page.getByRole('slider',{name:'音箱音量',exact:true});await slider.focus();await slider.press('Home');await expect(slider).toHaveValue('0');await expect(page.locator('[data-room-volume-value]')).toHaveText('0%');
+ await page.goto('/zh/space/?vista=image&room-hour=23');await expectRoomAttributes(page,{'data-boot-state':'complete'},30000);await object(page,'records');const slider=page.getByRole('slider',{name:'音箱音量',exact:true});await slider.focus();await slider.press('Home');await expect(slider).toHaveValue('0');await expect(page.locator('[data-room-volume-value]')).toHaveText('0%');
  await expectRoomAttributes(page,{'data-room-ambient':'playing'},30000);const rain=(await rainSource())!;
  for(const id of ['long-stroll','almost-new']){await page.locator(`[data-room-record="${id}"]`).click();await expectRoomAttributes(page,{'data-room-track':id});await expectRoomAttributes(page,{'data-room-sound':'playing'},30000);await expect(slider).toHaveValue('0');await expect.poll(async()=>(await music())?.gain).toBeCloseTo(0,3);expect((await rainSource())!.id).toBe(rain.id);}
  await page.reload();await expectRoomAttributes(page,{'data-boot-state':'complete'},30000);await object(page,'records');await expect(slider).toHaveValue('0');await expect(page.locator('[data-room-volume-value]')).toHaveText('0%');

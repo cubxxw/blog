@@ -5,7 +5,7 @@ test.use({reducedMotion:'reduce',channel:'chromium',launchOptions:{args:process.
 // These journeys exercise a visitor's explicit music-off preference.
 test.beforeEach(async({page})=>{test.setTimeout(90_000);await observeRoomAudio(page);await page.addInitScript(()=>{localStorage.setItem('space:cafe:onboarding:v1','seen');localStorage.setItem('space:cafe:theme:v2','jiangnan');});});
 const root=(page:Page)=>page.locator('[data-bear-workspace]');
-async function ready(page:Page,musicOff=true){if(musicOff)await page.addInitScript(()=>localStorage.setItem('space:cafe:music-enabled:v1','no'));await page.goto('/zh/projects/');await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});}
+async function ready(page:Page,musicOff=true){if(musicOff)await page.addInitScript(()=>localStorage.setItem('space:cafe:music-enabled:v1','no'));await page.goto('/zh/space/');await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});}
 async function point(page:Page,name:string){return page.evaluate(async name=>{const specifier='three',T=await import(specifier),r=document.querySelector<HTMLElement>('[data-bear-workspace]')!,p=JSON.parse(r.dataset.worldPose!),c=new T.PerspectiveCamera(p.fov,r.clientWidth/r.clientHeight,.04,160);c.position.set(p.x,p.y,p.z);c.rotation.set(p.pitch,p.yaw,0,'YXZ');c.updateMatrixWorld();const v=new T.Vector3(...JSON.parse(r.dataset.worldTargets!)[name]).project(c);return{x:(v.x+1)*r.clientWidth/2,y:(1-v.y)*r.clientHeight/2};},name);}
 async function hit(page:Page,name:string){await hitRoomObject(page,name);}
 

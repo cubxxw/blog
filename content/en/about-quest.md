@@ -18,6 +18,6 @@ categories: []
     <p>The quest is one way to meet me. You can return to the concise
     <a href="/about/">About page</a>, browse my
     <a href="/articles/">writing</a>, or see the
-    <a href="/projects/">products I'm building</a>.</p>
+    <a href="/space/">products I'm building</a>.</p>
   </div>
 </section>

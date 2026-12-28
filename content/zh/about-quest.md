@@ -18,6 +18,6 @@ categories: []
     <p>游戏只是认识我的一种方式。你可以回到简洁的
     <a href="/zh/about/">关于我</a>，继续阅读
     <a href="/zh/articles/">文章</a>，或者看看我正在构建的
-    <a href="/zh/projects/">产品</a>。</p>
+    <a href="/zh/space/">产品</a>。</p>
   </div>
 </section>

@@ -41,7 +41,7 @@ for(const view of [{width:1440,height:900,locale:'zh',coarse:false},{width:390,h
   test('all six existing colors reach the monitor without recoloring documents or replacing editors',async({page})=>{
     await page.route('**/.netlify/functions/bear-runtime',route=>route.fulfill({status:200,contentType:'application/json',body:'{"available":false}'}));
     await reserveWorldJourney(page);
-    await page.goto(view.locale==='zh'?'/zh/projects/':'/projects/');await enterWorkspace(page);
+    await page.goto(view.locale==='zh'?'/zh/space/':'/space/');await enterWorkspace(page);
     await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-ready','true');
     const screen=page.locator('.space-spatial-screen');await expect(screen).toBeVisible();
     const notes=await openApp(page,'notes'),editor=notes.locator('[data-note-editor]');await editor.fill('颜色变化时，笔记还在这里。');const originalNote=await editor.elementHandle();
@@ -90,7 +90,7 @@ test.describe('graphics recovery desktop',()=>{
       } as typeof original;
     });
     await page.route('**/.netlify/functions/bear-runtime',route=>route.fulfill({status:200,contentType:'application/json',body:'{"available":false}'}));
-    await page.goto('/zh/projects/');await enterWorkspace(page);
+    await page.goto('/zh/space/');await enterWorkspace(page);
     await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-failed','true');await expect(page.locator('.space-spatial-screen')).toHaveCount(0);
     const landscape=page.locator('.space-landscape');await expect(landscape).toBeVisible();
     await showDesktop(page);const settings=await openApp(page,'settings');

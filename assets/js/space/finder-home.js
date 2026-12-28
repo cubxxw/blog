@@ -25,7 +25,7 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
   host.innerHTML = `<article class="space-welcome space-finder-home" data-finder-home data-finder-view="home">
     <div class="space-finder-home__overview">
       <header class="space-finder-toolbar">
-        <strong>${t('我的空间', 'My Space')}</strong>
+        <strong>Space</strong>
         <div class="space-finder-home__controls">
           <button type="button" data-space-launchpad-trigger aria-haspopup="dialog">${t('所有应用', 'All apps')}</button>
           <button type="button" data-space-search-trigger aria-haspopup="dialog" aria-label="${searchTitle}" title="${searchTitle}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>

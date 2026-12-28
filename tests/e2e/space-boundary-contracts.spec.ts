@@ -19,7 +19,7 @@ async function touchTarget(button:Locator) {
 }
 
 for(const locale of ['zh','en'])test(`short-screen window close and compact café navigation have separate real hit targets in ${locale}`,async({page})=>{
-  await page.setViewportSize({width:568,height:320});await page.goto(locale==='zh'?'/zh/projects/':'/projects/');await enterWorkspace(page);
+  await page.setViewportSize({width:568,height:320});await page.goto(locale==='zh'?'/zh/space/':'/space/');await enterWorkspace(page);
   const notes=await openApp(page,'notes');await notes.locator('[data-note-editor]').fill('关闭窗口之后仍保留的笔记');
   const close=notes.locator('[data-window-action="close"]');await touchTarget(close);await close.click();
   await expect(notes).toHaveCount(0);await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-mode','desktop');
@@ -36,7 +36,7 @@ for(const locale of ['zh','en'])test(`short-screen window close and compact caf�
 });
 
 test('all map controls remain 44px and clickable in the 600–640px boundary',async({page})=>{
-  await page.setViewportSize({width:620,height:844});await page.goto('/zh/projects/');await enterWorkspace(page);
+  await page.setViewportSize({width:620,height:844});await page.goto('/zh/space/');await enterWorkspace(page);
   const map=await openApp(page,'map');
   for(const button of await map.locator('.sp-map-controls button').all()) {
     await button.scrollIntoViewIfNeeded();await touchTarget(button);await button.click();
@@ -48,7 +48,7 @@ test('all map controls remain 44px and clickable in the 600–640px boundary',as
 test.describe('coarse landscape pointer',()=>{
   test.use({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
   test('window chrome and every map control provide an actual 44px touch target',async({page})=>{
-    await page.goto('/zh/projects/');await enterWorkspace(page);expect(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches)).toBe(true);
+    await page.goto('/zh/space/');await enterWorkspace(page);expect(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches)).toBe(true);
     const notes=await openApp(page,'notes');
     for(const control of await notes.locator('[data-window-action]').all())await touchTarget(control);
     const map=await openApp(page,'map');

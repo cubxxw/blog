@@ -19,7 +19,7 @@ async function hold(page:Page,pattern:RegExp){
 for(const lang of ['zh','en'])test(`a hanging primary still paints the current photograph and later restores full quality (${lang})`,async({page})=>{
   const release=await hold(page,/jiangnan-vista-study-v\d+.*\.webp/);
   try{
-    await page.goto(lang==='zh'?'/zh/projects/':'/projects/',{waitUntil:'domcontentloaded'});
+    await page.goto(lang==='zh'?'/zh/space/':'/space/',{waitUntil:'domcontentloaded'});
     await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:10000});
     await expect(root(page)).toHaveAttribute('data-world-vista','image-preview');
     await expect(root(page)).not.toHaveAttribute('data-world-failed');
@@ -37,7 +37,7 @@ for(const lang of ['zh','en'])test(`a hanging primary still paints the current p
 
 test('a failed primary retains the photographic room instead of failing entry',async({page})=>{
   await page.route(/jiangnan-vista-study-v\d+.*\.webp/,route=>route.fulfill({status:404,body:''}));
-  await page.goto('/zh/projects/',{waitUntil:'domcontentloaded'});
+  await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
   await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:10000});
   await expect(root(page)).toHaveAttribute('data-world-vista','image-preview');
   await expect(root(page)).toHaveAttribute('data-room-diagnostics',/vista-load/);
@@ -50,7 +50,7 @@ test('the high-priority primary preload is reused by the texture loader without 
   page.on('console',message=>{if(/preload.*credentials|credentials.*match/i.test(message.text()))warnings.push(message.text());});
   const release=await hold(page,/jiangnan-vista-study-v\d+.*\.webp/);
   try{
-    await page.goto('/zh/projects/',{waitUntil:'domcontentloaded'});
+    await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
     await expect(root(page)).toHaveAttribute('data-world-vista','image-preview',{timeout:10000});
     await release();await expect(root(page)).toHaveAttribute('data-world-vista','image');
     expect(requests).toBe(1);expect(warnings).toEqual([]);
@@ -60,7 +60,7 @@ test('the high-priority primary preload is reused by the texture loader without 
 test('held material maps do not prevent a real room from becoming usable',async({page})=>{
   const release=await hold(page,/\/materials-v1\/.*\.jpg/);
   try{
-    await page.goto('/zh/projects/',{waitUntil:'domcontentloaded'});
+    await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
     await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:10000});
     await expect(root(page)).toHaveAttribute('data-world-pbr-maps','0');
     await expect(page.locator('.space-world__canvas')).toBeVisible();
@@ -71,7 +71,7 @@ test('held material maps do not prevent a real room from becoming usable',async(
 test('workspace entry cancels a held renderer import and a deliberate later visit can retry',async({page})=>{
   const release=await hold(page,/\/world-jiangnan\.[a-f0-9]+\.js/);
   try{
-    await page.goto('/zh/projects/',{waitUntil:'domcontentloaded'});
+    await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
     const action=page.locator('[data-boot-skip]');await expect(action).toBeEnabled();await action.click();
     await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop',{timeout:1500});
     await expect(page.locator('[data-space-boot]')).toBeHidden();
@@ -91,7 +91,7 @@ test('workspace entry cancels a held renderer import and a deliberate later visi
 
 test('module failure automatically opens the workspace with a classified local diagnostic',async({page})=>{
   await page.route(/\/world-jiangnan\.[a-f0-9]+\.js/,route=>route.abort('failed'));
-  await page.goto('/zh/projects/',{waitUntil:'domcontentloaded'});
+  await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
   await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');
   await expect(page.locator('[data-space-boot]')).toBeHidden();
   await expect(root(page)).toHaveAttribute('data-room-diagnostics',/module-load/);
@@ -99,7 +99,7 @@ test('module failure automatically opens the workspace with a classified local d
 });
 
 test('a held replacement renderer can also be cancelled immediately without stealing the workspace',async({page})=>{
-  await page.goto('/zh/projects/',{waitUntil:'domcontentloaded'});
+  await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
   await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:10000});
   const release=await hold(page,/\/world-cafe\.[a-f0-9]+\.js/);
   try{
@@ -116,7 +116,7 @@ test('a held replacement renderer can also be cancelled immediately without stea
 });
 
 test('graphics context loss restores the same editable note without another error-screen click',async({page})=>{
-  await page.goto('/zh/projects/',{waitUntil:'domcontentloaded'});
+  await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
   await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:10000});
   await page.evaluate(()=>(window as any).BearSpace.execute('open',{app:'notes'}));
   const note=page.locator('[data-note-editor]');await note.fill('Keep this note and selection.');const original=await note.elementHandle();

@@ -21,7 +21,7 @@ test.beforeEach(async({page})=>{
 });
 
 test('the physical notebook opens and turns in place without entering the computer',async({page,isMobile})=>{
-  await page.goto(isMobile?'/projects/':'/zh/projects/');
+  await page.goto(isMobile?'/space/':'/zh/space/');
   const room=page.locator('[data-bear-workspace]'),book=room.locator('[data-desk-journal]');
   await expect(room).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
   await expect(room).toHaveAttribute('data-world-renderer','jiangnan');
@@ -71,7 +71,7 @@ test('the physical notebook opens and turns in place without entering the comput
     // A tab becoming visible normally refreshes the feed just like the poll.
     await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   } finally { release(); }
-  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(page).toHaveURL(/\/space\/$/);
   await expect(book.locator('.nb-source')).toHaveAttribute('href',/growth\/posts\/.*#/);
   expect(downloads).toBe(1);
   expect(liveReads).toBe(initialReads);
@@ -83,7 +83,7 @@ test('the physical notebook opens and turns in place without entering the comput
 });
 
 test('the computer preserves private text and selection, searches public entries and can reopen the book',async({page,isMobile})=>{
-  await page.goto((isMobile?'/':'/zh/')+'projects/#thoughts');
+  await page.goto((isMobile?'/':'/zh/')+'space/#thoughts');
   const finder=page.locator('.space-journal');
   await expect(finder.locator('[data-journal-entries] li')).toHaveCount(2,{timeout:30_000});
   const openNotes=()=>page.evaluate(()=>(window as any).BearSpace.execute('open',{app:'notes'}));

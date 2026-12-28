@@ -30,7 +30,7 @@
     <img class="space-boot__vista" data-boot-art="{{ .id }}" data-title="{{ .name }}" alt="" src="{{ $preview | safeURL }}" {{ if ne .id "jiangnan" }}hidden{{ end }}>
   {{- end -}}
   <div class="space-boot__body">
-    <div class="study-guide">{{ partial "bear-mark.html" . }}{{ if $zh }}熊的书房{{ else }}Bear’s study{{ end }}</div>
+    <div class="study-guide">{{ partial "space/room-mark.html" . }}Space</div>
     <p class="space-boot__title" data-boot-title>{{ (index $themes 0).name }}</p>
     <p class="space-boot__status" role="status" aria-live="polite" aria-atomic="true"><span data-boot-status>{{ if $zh }}正在载入场景…{{ else }}Loading the scene…{{ end }}</span></p>
     <div class="space-boot__meter">
@@ -64,15 +64,16 @@
 </section>
 <div class="space-cafe" data-space-cafe>
   <header class="space-cafe__header">
-    <a class="space-cafe__brand" href="{{ "/" | relLangURL }}" aria-label="{{ if $zh }}返回博客{{ else }}Back to the blog{{ end }}">SPACE<span>CAFÉ</span></a>
+    <a class="space-cafe__brand" href="{{ "/" | relLangURL }}" aria-label="{{ if $zh }}返回博客{{ else }}Back to the blog{{ end }}">{{ partial "space/room-mark.html" . }}Space</a>
     <div class="space-cafe__utilities">
       <button type="button" data-cafe-language aria-label="{{ if $zh }}切换到英文{{ else }}Switch to Chinese{{ end }}">{{ if $zh }}EN{{ else }}中{{ end }}</button>
       <button type="button" data-cafe-photo-light aria-pressed="true" aria-label="{{ if $zh }}照片墙照明{{ else }}Photo wall lighting{{ end }}" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17h6m-5 3h4M8.4 13.5a6 6 0 1 1 7.2 0c-.9.7-1.1 1.4-1.1 2.5h-5c0-1.1-.2-1.8-1.1-2.5Z"/><path class="photo-light-rays" d="M12 1v1M3.5 4.5l.8.8M1 11h1m19 0h1m-2.3-6.5-.8.8"/></svg><span class="photo-light-label">{{ if $zh }}暖光{{ else }}Warm light{{ end }}</span></button>
-      <button type="button" data-cafe-quiet aria-pressed="false">{{ if $zh }}安静模式{{ else }}Quiet mode{{ end }}</button>
+      <button type="button" data-cafe-quiet aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/><path d="M17 3v6m-3-3h6"/></svg><span>{{ if $zh }}安静模式{{ else }}Quiet mode{{ end }}</span></button>
       <button type="button" data-cafe-picker aria-haspopup="dialog"><span>{{ if $zh }}换个地方{{ else }}Change the scene{{ end }}</span><span class="space-cafe__short-label">{{ if $zh }}换景{{ else }}Scenes{{ end }}</span><span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 4 3 3-5 4 7"/></svg></span></button>
     </div>
   </header>
   <footer class="space-cafe__footer"><div><p class="space-cafe__eyebrow">A PLACE TO STAY A LITTLE</p><button type="button" class="space-cafe__place" data-cafe-picker aria-haspopup="dialog"><span data-cafe-name></span><span aria-hidden="true">⌄</span></button><p data-cafe-note></p></div><p class="space-cafe__resident" data-cafe-resident>{{ if $zh }}不赶时间。坐一会儿。{{ else }}No hurry. Stay a little.{{ end }}</p></footer>
+  {{ partial "space/room-bar.html" . }}
 </div>
 <button type="button" class="space-fullscreen" data-space-fullscreen aria-pressed="false" aria-label="{{ if $zh }}进入全屏{{ else }}Enter fullscreen{{ end }}" title="{{ if $zh }}进入全屏{{ else }}Enter fullscreen{{ end }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="space-fullscreen__expand" d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><path class="space-fullscreen__contract" d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/></svg><span class="space-sr-only" data-space-fullscreen-label>{{ if $zh }}进入全屏{{ else }}Enter fullscreen{{ end }}</span></button>
 <nav class="space-world-hud" aria-label="{{ if $zh }}咖啡馆导览{{ else }}Café navigation{{ end }}">

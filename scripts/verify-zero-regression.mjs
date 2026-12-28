@@ -7,14 +7,15 @@ const root = process.env.AUDIT_DIR || 'audit';
 const read = name => JSON.parse(fs.readFileSync(path.join(root,name+'.json')));
 const base = read('baseline'), result = read(stage);
 const key = p => [p.route,p.width,p.heightPx,p.theme,p.mode].join(' ');
-const before = new Map(base.pages.map(p=>[key(p),p]));
+const currentRoute = route => result.roomRedirects?.[route] ?? route;
+const before = new Map(base.pages.map(p=>[key({...p,route:currentRoute(p.route)}),p]));
 const rows = new Map(result.pages.map(p=>[key(p),p]));
 const failures = {};
 function check(name, pass, sample) {
   if (!pass) (failures[name] ||= []).push(sample);
 }
 check('complete',before.size===124 && rows.size===124 && result.pages.length===124,rows.size);
-check('sitemap',result.urls.length>=448 && base.urls.every(u=>result.urls.includes(u)) && !result.broken.length,result.broken);
+check('sitemap',result.urls.length>=448 && base.urls.every(u=>result.urls.includes(currentRoute(u))) && !result.broken.length,result.broken);
 check('placeholders',!result.placeholders.length,result.placeholders);
 for (const [id,b] of before) {
   const p = rows.get(id);

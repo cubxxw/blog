@@ -1,5 +1,7 @@
 ---
 title: "Space · CUBXXW OS"
+url: "/space/"
+aliases: ["/projects/"]
 social:
   title: "Xinwei’s Café · Projects & Writing"
   image: "social/jiangnan-cafe.png"

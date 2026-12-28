@@ -48,7 +48,7 @@ sections:
     descEn: "Cities and moments on the road"
     descZh: "在路上的城市与瞬间"
   - key: projects
-    url: /projects/
+    url: /space/
     icon: "◆"
     nameEn: "Products"
     nameZh: "产品"

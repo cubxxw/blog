@@ -1,6 +1,6 @@
 // Only public HTML sections belong in a café listening session. Asset, account,
 // API and arbitrary same-origin endpoints retain ordinary browser navigation.
-const sections=new Set(['articles','ai-agent','engineering','growth','projects','columns','tags','categories','archives','search','about','now','friends','travel']);
+const sections=new Set(['articles','ai-agent','engineering','growth','projects','space','columns','tags','categories','archives','search','about','now','friends','travel']);
 export function listeningPageURL(value,base){
   try{
     const url=new URL(value,base),origin=new URL(base).origin;
@@ -15,7 +15,7 @@ export function listeningPageURL(value,base){
 }
 export function isListeningRoomURL(value,base){
   const url=listeningPageURL(value,base);
-  return Boolean(url&&/^\/(?:zh\/|en\/)?projects(?:\/(?:index\.html?)?)?$/.test(url.pathname));
+  return Boolean(url&&/^\/(?:zh\/|en\/)?(?:projects|space)(?:\/(?:index\.html?)?)?$/.test(url.pathname));
 }
 export function isPlainListeningClick(event){
   return Boolean(event?.isTrusted&&!event.defaultPrevented&&event.button===0&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey);

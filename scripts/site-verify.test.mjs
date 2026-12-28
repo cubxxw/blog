@@ -25,7 +25,7 @@ const map = {
     },
     { source: null, url: "https://cubxxw.com/", kind: "home" },
     { source: null, url: "https://cubxxw.com/zh/", kind: "home" },
-    { source: null, url: "https://cubxxw.com/projects/", kind: "section" },
+    { source: null, url: "https://cubxxw.com/space/", kind: "section" },
   ],
 };
 test("changed article selects its existing bilingual pair", () => {
@@ -55,7 +55,7 @@ test("shared rendering selects representative pages in both languages", () => {
   for (const page of [
     "/",
     "/zh/",
-    "/projects/",
+    "/space/",
     "/engineering/posts/a/",
     "/zh/engineering/posts/a/",
   ])

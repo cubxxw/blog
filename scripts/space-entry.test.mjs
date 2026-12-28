@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { languageDestination, canAnimateEntry } from '../assets/js/space/entry.mjs';
 
+test('Space language changes preserve public reading destinations and backup prefixes', () => {
+  const routes = { zh:'/blog/zh/space/', en:'/blog/space/' };
+  assert.equal(languageDestination('en', routes, 'https://example.test/blog/zh/space/?profile=about#story'), 'https://example.test/blog/space/?profile=about#story');
+  assert.equal(languageDestination('zh', routes, 'https://example.test/blog/space/#thoughts'), 'https://example.test/blog/zh/space/#thoughts');
+  assert.equal(languageDestination('en', { en:'/space/' }, 'https://example.test/blog/zh/space/'), null);
+});
+
 test('language changes keep the current profile route and query on this site', () => {
   const routes = { zh: '/zh/projects/', en: '/en/projects/' };
   assert.equal(languageDestination('en', routes, 'https://example.test/zh/projects/?profile=about#story'), 'https://example.test/en/projects/?profile=about#story');

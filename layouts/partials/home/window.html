@@ -11,8 +11,8 @@
           <a href="{{ "/columns/" | relLangURL }}">{{ if $zh }}专栏{{ else }}Columns{{ end }}</a>
         </div>
       </details>
-      <a class="study-spot study-computer" href="{{ "/projects/" | relLangURL }}" aria-label="{{ if $zh }}桌面电脑 · CUBXXW OS{{ else }}Computer · CUBXXW OS{{ end }}"><span>CUBXXW OS</span></a>
-      <a class="study-spot study-notebook" href="{{ "/projects/" | relLangURL }}#thoughts" aria-label="{{ if $zh }}翻开熊的手记{{ else }}Open Bear’s journal{{ end }}" data-no-ripple><span>{{ if $zh }}翻开手记{{ else }}Journal{{ end }}</span></a>
+      <a class="study-spot study-computer" href="{{ "/space/" | relLangURL }}" aria-label="{{ if $zh }}桌面电脑 · CUBXXW OS{{ else }}Computer · CUBXXW OS{{ end }}"><span>CUBXXW OS</span></a>
+      <a class="study-spot study-notebook" href="{{ "/space/" | relLangURL }}#thoughts" aria-label="{{ if $zh }}翻开熊的手记{{ else }}Open Bear’s journal{{ end }}" data-no-ripple><span>{{ if $zh }}翻开手记{{ else }}Journal{{ end }}</span></a>
       {{- if (partial "site-capabilities.html" .).ai }}
       <button type="button" hidden class="study-spot study-bear" id="hp-avatar-btn" data-no-ripple aria-label="{{ if $zh }}与 Bear 对话{{ else }}Talk to Bear{{ end }}"><span>{{ if $zh }}问 Bear{{ else }}Ask Bear{{ end }}</span></button>
       {{- end }}
@@ -20,6 +20,6 @@
   </div>
   <div class="study-caption">
     <span>{{ partial "bear-mark.html" . }}{{ if $zh }}熊的书房{{ else }}Bear’s study{{ end }}</span>
-    <a href="{{ "/projects/" | relLangURL }}">{{ if $zh }}推门进入 3D 书房{{ else }}Enter Study{{ end }} <span aria-hidden="true">↗</span></a>
+    <a href="{{ "/space/" | relLangURL }}">{{ if $zh }}推门进入 3D 书房{{ else }}Enter Study{{ end }} <span aria-hidden="true">↗</span></a>
   </div>
 </div>

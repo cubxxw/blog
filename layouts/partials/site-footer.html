@@ -1,5 +1,5 @@
 {{- /* Shared rich footer for every page except the homepage (which has its
-     own hp-footer), the travel world page, and the /projects/ BEAR OS page
+     own hp-footer), the travel world page, and the /space/ BEAR OS page
      (both full-screen immersive layouts). Called from baseof.html OUTSIDE
      the partialCached footer.html — the conditions below use page fields
      (Section) that are not part of that cache key. */ -}}
@@ -23,9 +23,9 @@
       <p class="sf-heading">{{ if $isZh }}产品{{ else }}Products{{ end }}</p>
       <ul class="sf-list">
         {{- range site.Data.products.products }}
-        <li><a href="{{ "/projects/" | relLangURL }}#{{ .id }}">{{ .name }}</a></li>
+        <li><a href="{{ "/space/" | relLangURL }}#{{ .id }}">{{ .name }}</a></li>
         {{- end }}
-        <li><a href="{{ "/projects/" | relLangURL }}#studio-products" class="sf-more">{{ if $isZh }}全部产品 →{{ else }}All products →{{ end }}</a></li>
+        <li><a href="{{ "/space/" | relLangURL }}#studio-products" class="sf-more">{{ if $isZh }}全部产品 →{{ else }}All products →{{ end }}</a></li>
       </ul>
     </div>
     <div class="sf-col">

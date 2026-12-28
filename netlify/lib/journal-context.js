@@ -23,7 +23,7 @@ function selectNotes(feed, question, language) {
     if (data.length===5) break;
   }
   return data.length ? JSON.stringify({
-    journal: 'https://cubxxw.com/'+(language==='zh'?'zh/':'')+'projects/#thoughts', notes:data,
+    journal: 'https://cubxxw.com/'+(language==='zh'?'zh/':'')+'space/#thoughts', notes:data,
   }) : '';
 }
 

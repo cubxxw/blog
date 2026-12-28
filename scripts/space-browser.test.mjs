@@ -20,8 +20,17 @@ test('HTTPS addresses open in the browser without inheriting another site\'s ide
  assert.equal(model.browserDestination('https://leafhour.com.evil.test',marks,origin).project,undefined);
  assert.equal(model.browserDestination('https://unlisted.test',marks,origin).kind,'page');
  assert.equal(model.browserDestination('/zh/articles/',marks,origin).kind,'page');
+ assert.equal(model.browserDestination('/zh/space/?profile=about',marks,origin).kind,'external');
  assert.equal(model.browserDestination('/zh/projects/?vista=image',marks,origin).kind,'external','do not recursively render another room');
  assert.equal(model.browserDestination('',marks,origin).kind,'home');
+});
+test('a mounted backup cannot recursively frame Space or a legacy room alias',()=>{
+ const routes={zh:'/blog/zh/space/',en:'/blog/space/'};
+ for(const path of ['/blog/space/','/blog/zh/space/?profile=about','/blog/zh/projects/index.html','/blog/projects/#thoughts']){
+   assert.equal(model.browserDestination(path,[],origin,routes).kind,'external',path);
+ }
+ assert.equal(model.browserDestination('/blog/zh/projects/imstage/',[],origin,routes).kind,'page');
+ assert.equal(model.browserDestination('/blog/engineering/posts/space/',[],origin,routes).kind,'page');
 });
 test('browser addresses reject scripts, credentials, scheme-relative URLs and control characters',()=>{
  assert.ok(model?.browserDestination);

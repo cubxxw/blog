@@ -46,8 +46,8 @@ export function selectBrowserPages({ changeSet, pageMap }) {
     const representatives = [
       "/",
       "/zh/",
-      "/projects/",
-      "/zh/projects/",
+      "/space/",
+      "/zh/space/",
       "/articles/",
       "/zh/articles/",
       "/engineering/",

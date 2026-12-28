@@ -7,7 +7,7 @@ const outputRoot = process.env.PRODUCT_BUILD_DIR
   : path.join(root, "public");
 const routes = [
   {
-    file: path.join(outputRoot, "projects", "index.html"),
+    file: path.join(outputRoot, "space", "index.html"),
     required: [
       "CUBXXW OS",
       "Product Lab",
@@ -52,7 +52,7 @@ const routes = [
     ],
   },
   {
-    file: path.join(outputRoot, "zh", "projects", "index.html"),
+    file: path.join(outputRoot, "zh", "space", "index.html"),
     required: [
       "CUBXXW OS",
       "Product Lab",

@@ -88,7 +88,7 @@ test('the resident wanders but pauses in quiet mode, dialogs, reduced motion and
     observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-cat-loaded','data-cat-active','data-cat-pose']});
     addEventListener('pagehide',onPageHide,{once:true});timer=setTimeout(()=>finish('startup-timeout'),60000);sample();
   });
-  await page.goto('/zh/projects/');
+  await page.goto('/zh/space/');
   const movement=await observeResidentStartup(page);
   await test.info().attach('resident-startup-observation',{contentType:'application/json',body:JSON.stringify(movement)});
   const movementMs=movement.changedTime-movement.initialTime;

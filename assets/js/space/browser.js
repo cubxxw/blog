@@ -62,6 +62,7 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
  const document=host.ownerDocument,window=document.defaultView,origin=window.location.origin;
  const zh=catalog.language==='zh',t=(cn,en)=>zh?cn:en,abort=new window.AbortController();
  const bookmarks=browserBookmarks(catalog.products,origin),history=createBrowserHistory();
+ const resolveDestination=value=>browserDestination(value,bookmarks,origin,catalog.languageRoutes);
  const listen=(node,type,fn)=>node.addEventListener(type,fn,{signal:abort.signal});
  const button=(name,label)=>`<button type="button" data-browser-${name} aria-label="${label}" title="${label}">${icon(name)}</button>`;
  host.innerHTML=`<section class="space-browser" data-space-browser>
@@ -140,7 +141,7 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
  function show(url,{keepDraft=false}={}){
   frameEvents?.abort();frameEvents=null;loading(false);
   if(!keepDraft)resetAddress();
-  const destination=browserDestination(url,bookmarks,origin);
+  const destination=resolveDestination(url);
   history.entry().title||=destination.title||t('浏览器主页','Browser home');
   if(destination.kind==='home'){home();sync();return;}
   content.scrollTop=0;external.href=destination.url;external.hidden=false;
@@ -168,7 +169,7 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
     setStatus(hostname+t(' · 无法显示时请在右上角用新标签页打开',' · If unavailable, open in a new tab at the top right'));
     return;
    }
-   const actual=browserDestination(child.location.href,bookmarks,origin);
+   const actual=resolveDestination(child.location.href);
    if(actual.kind==='invalid')return;
    if(initial)history.replace(actual.url);else history.visit(actual.url);
    if(actual.kind==='external'){show(actual.url,{keepDraft:editing});return;}
@@ -191,7 +192,7 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const link=event.target.closest?.('a[href]');
     if(!link||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return;
-    const next=browserDestination(link.href,bookmarks,origin);
+    const next=resolveDestination(link.href);
     if(next.kind!=='external'||new URL(next.url).origin!==origin)return;
     event.preventDefault();
     visit(next.url);
@@ -201,7 +202,7 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
    },{...options,passive:true});
    observeEntryChanges(view,options.signal,kind=>{
     if(restoring||frame.contentDocument!==child)return;
-    const next=browserDestination(child.location.href,bookmarks,origin);
+    const next=resolveDestination(child.location.href);
     if(next.kind!=='page')return;
     if(next.url===entry.url){states.set(entry,view.history.state);return;}
     const match=offset=>states.has(history.entry(offset))&&history.entry(offset).url===next.url;
@@ -239,7 +240,7 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
   content.replaceChildren(frame);sync();
  }
  function visit(value,{newTab=false,refresh=false,link}={}){
-  const destination=browserDestination(value,bookmarks,origin);
+  const destination=resolveDestination(value);
   if(destination.kind==='invalid'){
    address.setAttribute('aria-invalid','true');status.textContent=t('请输入有效的网址。','Enter a valid website address.');address.focus({preventScroll:true});return;
   }
@@ -266,7 +267,7 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
  listen(content,'click',event=>{
   const link=event.target.closest('a[data-browser-visit]');
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  const dest=browserDestination(link.getAttribute('href'),bookmarks,origin);
+  const dest=resolveDestination(link.getAttribute('href'));
   if(dest.kind==='external')return;
   event.preventDefault();visit(link.href,{link});focusContent();
  });
@@ -301,7 +302,7 @@ export function mountBrowser({host,catalog,escapeHTML:html,payload=''}){
   }
  }
  listen(host.closest('[data-space-window]')||shell,'keydown',onKey);
- if(payload&&browserDestination(payload,bookmarks,origin).kind!=='invalid')visit(payload);
+ if(payload&&resolveDestination(payload).kind!=='invalid')visit(payload);
  else show('');
  return {visit,dispose(){clearTimeout(loadingTimer);frameEvents?.abort();abort.abort();content.replaceChildren();}};
 }

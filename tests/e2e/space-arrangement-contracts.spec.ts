@@ -22,7 +22,7 @@ async function hit(control:Locator,minimum=44) {
 }
 async function setup(page:Page,count:number,locale='zh') {
   await reserveWorldJourney(page);
-  await page.goto(locale==='zh'?'/zh/projects/':'/projects/');await enterWorkspace(page);
+  await page.goto(locale==='zh'?'/zh/space/':'/space/');await enterWorkspace(page);
   await expect(page.locator('[data-space-window="welcome"]')).toHaveCount(1);
   const notes=await openApp(page,'notes'),editor=notes.locator('[data-note-editor]');await editor.fill('这份笔记和窗口一起保留。');
   const original=await editor.elementHandle();

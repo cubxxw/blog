@@ -25,7 +25,7 @@ const fitsHorizontally=(node:Locator)=>node.evaluate(el=>el.scrollWidth<=el.clie
 for(const size of [{width:320,height:568},{width:320,height:844},{width:390,height:844},{width:568,height:320},{width:768,height:1024},{width:1440,height:900}]) {
   test(`Space reading, controls and private input remain usable at ${size.width}×${size.height}`,async({page})=>{
     await reserveWorldJourney(page);
-    await page.setViewportSize(size);await page.goto('/zh/projects/');await enterWorkspace(page);
+    await page.setViewportSize(size);await page.goto('/zh/space/');await enterWorkspace(page);
     await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-ready','true');
     const notes=await openApp(page,'notes'),editor=notes.locator('[data-note-editor]');
     await editor.fill('这段笔记留在同一个输入框。');const original=await editor.elementHandle();
@@ -79,7 +79,7 @@ for(const size of [{width:320,height:568},{width:320,height:844},{width:390,heig
 for(const size of [{width:320,height:568},{width:768,height:1024},{width:1440,height:900}]) {
   test(`reading focus is reversible, counts agree and the companion remains reachable at ${size.width}×${size.height}`,async({page})=>{
     await page.setViewportSize(size);await page.addInitScript(()=>localStorage.setItem('space:cafe:onboarding:v1','seen'));
-    await page.goto('/zh/projects/');await enterWorkspace(page);
+    await page.goto('/zh/space/');await enterWorkspace(page);
     const workspace=page.locator('[data-bear-workspace]'),reader=await openApp(page,'reader');
     await reader.locator('[data-library-query]').fill('dlv');
     const results=reader.locator('.space-list-item');expect(await results.count()).toBeGreaterThan(0);
@@ -112,7 +112,7 @@ for(const size of [{width:320,height:568},{width:768,height:1024},{width:1440,he
 }
 
 test('article selection survives opening tools and changing focus, and explanation revalidates the current body',async({page})=>{
-  await page.setViewportSize({width:1440,height:900});await page.goto('/zh/projects/');await enterWorkspace(page);
+  await page.setViewportSize({width:1440,height:900});await page.goto('/zh/space/');await enterWorkspace(page);
   const reader=await openApp(page,'reader');await reader.locator('[data-library-query]').fill('dlv');await reader.locator('.space-list-item').first().click();
   const paragraph=reader.locator('[data-reader-body] .post-content p').first();await expect(paragraph).toBeVisible();
   const selected=await paragraph.evaluate(el=>{
@@ -132,7 +132,7 @@ test('article selection survives opening tools and changing focus, and explanati
 });
 
 test('mobile Finder offers three real recent articles and a visible path to every app',async({page})=>{
-  await page.setViewportSize({width:320,height:568});await page.goto('/zh/projects/');await enterWorkspace(page);const home=await openApp(page,'welcome');
+  await page.setViewportSize({width:320,height:568});await page.goto('/zh/space/');await enterWorkspace(page);const home=await openApp(page,'welcome');
   const recent=home.locator('.space-finder-recent [data-payload]');await expect(recent).toHaveCount(3);
   const actual=await recent.evaluateAll(nodes=>nodes.map(node=>(node as HTMLElement).dataset.payload));
   const expected=await page.locator('[data-space-catalog]').evaluate(el=>JSON.parse(el.textContent!).articles.slice(0,3).map((article:any)=>article.url));expect(actual).toEqual(expected);
@@ -146,7 +146,7 @@ test('mobile Finder offers three real recent articles and a visible path to ever
 test('Notes exports its actual browser draft and an unavailable secondary sandbox cannot execute',async({page})=>{
   await page.setViewportSize({width:320,height:568});let checks=0,commands=0;
   await page.route('**/.netlify/functions/bear-runtime',route=>{if(route.request().method()==='POST')commands++;else checks++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({available:false})});});
-  await page.goto('/zh/projects/');await enterWorkspace(page);const notes=await openApp(page,'notes'),editor=notes.locator('[data-note-editor]');
+  await page.goto('/zh/space/');await enterWorkspace(page);const notes=await openApp(page,'notes'),editor=notes.locator('[data-note-editor]');
   await captureReview(page,'notes-empty-320');await editor.fill('此浏览器里的真实笔记。');await expect(notes.locator('[data-note-save]')).toHaveAttribute('data-saved','true');expect(checks).toBe(0);
   const downloading=page.waitForEvent('download');await notes.locator('[data-note-export]').click();const download=await downloading;expect(download.suggestedFilename()).toBe('bear-space-note.md');
   const stream=await download.createReadStream();expect(stream).not.toBeNull();const parts:Buffer[]=[];for await(const part of stream!)parts.push(Buffer.from(part));expect(Buffer.concat(parts).toString('utf8')).toBe('此浏览器里的真实笔记。');
@@ -163,7 +163,7 @@ test('the unscaled graphics fallback retains its reading type sizes',async({page
       return Reflect.apply(original,this,[type,...args]);
     } as typeof original;
   });
-  await page.goto('/zh/projects/');await enterWorkspace(page);
+  await page.goto('/zh/space/');await enterWorkspace(page);
   await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-failed','true');await expect(page.locator('.space-spatial-screen')).toHaveCount(0);
   const notes=await openApp(page,'notes');expect(await physicalType(notes.locator('[data-note-editor]'))).toBe(16);
   const terminal=await openApp(page,'terminal');expect(await physicalType(terminal.locator('.space-terminal'))).toBe(12);

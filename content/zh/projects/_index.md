@@ -1,5 +1,7 @@
 ---
-title: "空间 · CUBXXW OS"
+title: "Space · CUBXXW OS"
+url: "/zh/space/"
+aliases: ["/zh/projects/"]
 social:
   title: "熊鑫伟的江南咖啡馆 · 作品与随笔"
   image: "social/jiangnan-cafe.png"

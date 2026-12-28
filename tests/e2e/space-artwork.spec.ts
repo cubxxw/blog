@@ -9,7 +9,7 @@ for(const {width,height,language} of [{width:1440,height:900,language:'zh'},{wid
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(()=>{localStorage.setItem('space:cafe:theme:v2','jiangnan');localStorage.setItem('space:cafe:onboarding:v1','seen');});
   const texture=page.waitForResponse(response=>response.url().includes('/images/space/art/paul-klee-main-path-and-byways-1929.jpg'));
-  await page.goto(language==='zh'?'/zh/projects/':'/projects/');
+  await page.goto(language==='zh'?'/zh/space/':'/space/');
   const room=page.locator('[data-bear-workspace]');
   await expect(room).toHaveAttribute('data-world-ready','true',{timeout:30000});
   await expect(room).toHaveAttribute('data-boot-state','complete');expect((await texture).ok()).toBe(true);

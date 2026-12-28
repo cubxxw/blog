@@ -35,7 +35,7 @@ export async function auditPublicSite({ outDir = 'reports/public', fetchImpl = f
     } catch { return null; }
   };
   const before = await marker();
-  const paths = new Set(['/', '/zh/', '/projects/', '/zh/projects/', '/engineering/posts/go-release-tools/', '/zh/engineering/posts/go-release-tools/']);
+  const paths = new Set(['/', '/zh/', '/space/', '/zh/space/', '/engineering/posts/go-release-tools/', '/zh/engineering/posts/go-release-tools/']);
   let samplingWarning = null;
   try {
     const response = await fetchImpl(`${SITE}/sitemap.xml`, { redirect: 'error', signal: AbortSignal.timeout(10_000) });

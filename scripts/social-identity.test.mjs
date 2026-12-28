@@ -39,8 +39,8 @@ test('native identity cards localize home/about and keep per-article title cards
   const article=read('zh/engineering/posts/test/index.html');
   assert.notEqual(article.url,zh.url); assert.match(article.url,/paper_hu_/); assert.equal(article.alt,'A meaningful article title');
   assert.notEqual(read('custom/index.html').url,en.url);
-  const cafe = read('projects/index.html');
-  const cafeZh = read('zh/projects/index.html');
+  const cafe = read('space/index.html');
+  const cafeZh = read('zh/space/index.html');
   assert.equal(cafe.url, cafeZh.url, 'both languages share the same text-free illustration');
   assert.match(cafe.alt, /cat/i);
   assert.match(cafeZh.alt, /猫/);
