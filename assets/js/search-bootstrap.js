@@ -22,7 +22,7 @@ import * as params from '@params';
   shortcuts.setAttribute('aria-label', zh ? '标题匹配' : 'Title matches');
   // Additional results must not displace the Retry button mid-click.
   retry.after(shortcuts);
-  let titleTimer, titleQuery = '', releaseOnBlur = false;
+  let titleTimer, titleCatalog, titleQuery = '', releaseOnBlur = false;
   shortcuts.addEventListener('focusout', () => queueMicrotask(() => {
     if (releaseOnBlur && !shortcuts.contains(document.activeElement)) showTitles(false);
   }));
@@ -40,7 +40,12 @@ import * as params from '@params';
     if (!query) return;
     titleTimer = setTimeout(() => {
       if (palette.hidden || input.value.trim().toLowerCase() !== query) return;
-      const hits = params.titles.filter(({title}) => title.toLowerCase().includes(query)).slice(0, 4);
+      titleCatalog ||= JSON.parse(params.titles);
+      const hits = [];
+      for (const row of titleCatalog) {
+        if (row.title.toLowerCase().includes(query)) hits.push(row);
+        if (hits.length === 4) break;
+      }
       if (!hits.length) return;
       const label = document.createElement('span');
       label.className = 'search-palette__meta';

@@ -6,4 +6,6 @@
     {{- $titles = $titles | append (dict "title" .Title "path" .RelPermalink) -}}
   {{- end -}}
 {{- end -}}
-{{- return $titles -}}
+{{- /* Pass an inert string to the bootstrap. Allocate the records only
+       when the first query has actually outlasted the fast path. */ -}}
+{{- return ($titles | jsonify | string) -}}
