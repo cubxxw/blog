@@ -225,7 +225,10 @@ export function openNotebook(book, link, paper) {
       if (section.loaded<section.notes.length) appendRows(section,section.loaded+10);
       else if (!section.filtered && options[section.number+1]) {
         advance=true;
+        // An explicit turn owns the in-flight month. A live refresh would reset
+        // the stream on visibility changes, or when the next poll arrives.
         if (!request) fetchMonth(section.number+1);
+        else if (paper && current.group.live) setWatch(false);
         // Only an explicit turn should move a long entry to its loading status.
         page.scrollTop=page.scrollHeight;
         return;
@@ -245,7 +248,10 @@ export function openNotebook(book, link, paper) {
       else hi=middle;
     }
     activate(rows[lo]);
-    if (advance && page.scrollHeight-page.scrollTop>page.clientHeight+72) advance=false;
+    if (advance && page.scrollHeight-page.scrollTop>page.clientHeight+72) {
+      advance=false;
+      if (paper && current?.group.live) setWatch(true);
+    }
     if (request || failed || page.scrollHeight-page.scrollTop>page.clientHeight*2.4) return;
     if (section.loaded<section.notes.length) {
       appendRows(section,section.loaded+10);
@@ -288,6 +294,7 @@ export function openNotebook(book, link, paper) {
 
   async function fetchMonth(number, manual=false) {
     if (request || !options[number]?.value) return;
+    if (paper && advance && current?.group.live) setWatch(false);
     const url=options[number].value;
     const controller=request=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),25000);
@@ -314,7 +321,10 @@ export function openNotebook(book, link, paper) {
         tail.querySelector('span').textContent=t('暂时读不到上个月。','Earlier entries are unavailable.');
         retryMonth.hidden=tail.querySelector('a').hidden=false;
         tail.querySelector('a').href=url;
-        if (advance) page.scrollTop=page.scrollHeight;
+        if (advance) {
+          page.scrollTop=page.scrollHeight;
+          if (paper && current?.group.live) setWatch(true);
+        }
       }
     } finally {
       clearTimeout(timeout);

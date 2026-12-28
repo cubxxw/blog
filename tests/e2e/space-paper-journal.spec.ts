@@ -54,7 +54,8 @@ test('the physical notebook opens and turns in place without entering the comput
   }
   const shortcut=room.locator('[data-room-object="notebook"]');
   // Hold the first month in flight while the reader explicitly asks for it.
-  let downloads=0, release!:()=>void;
+  let downloads=0, liveReads=0, release!:()=>void;
+  page.on('request',req=>{if (req.url().endsWith('/.netlify/functions/public-journal')) liveReads++;});
   const held=new Promise<void>(resolve=>{release=resolve;});
   await page.route('**/growth/posts/*-thought-notes/',async route=>{
     downloads++;
@@ -63,15 +64,20 @@ test('the physical notebook opens and turns in place without entering the comput
   });
   await shortcut.press('Enter');
   await expect(book.locator('output')).toHaveText('1 / 2');
+  const initialReads=liveReads;
   try {
     await expect.poll(()=>downloads).toBe(1);
     await book.locator('.nb-monthly').click();
+    // A tab becoming visible normally refreshes the feed just like the poll.
+    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   } finally { release(); }
   await expect(page).toHaveURL(/\/projects\/$/);
   await expect(book.locator('.nb-source')).toHaveAttribute('href',/growth\/posts\/.*#/);
   expect(downloads).toBe(1);
+  expect(liveReads).toBe(initialReads);
   await book.locator('.nb-prev').click();
   await expect(book.locator('output')).toHaveText('2 / 2');
+  await expect.poll(()=>liveReads).toBeGreaterThan(initialReads);
   await book.locator('.nb-close').click();
   await expect(shortcut).toBeFocused();
 });
