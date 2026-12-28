@@ -164,6 +164,7 @@
        Responsive prose images and badges live in zzz-utility-reading.css. */ -}}
 {{- $post := and .IsPage (eq .Type "posts") -}}
 {{- $owners := dict
+  "custom-archives.css" (not $post)
   "editorial-sections.css" (or (not $post) (.HasShortcode "opensource"))
   "zzz-card-tilt.css" (not $post)
   "zzz-start-here.css" (or (not $post) (.HasShortcode "start-here"))
@@ -200,6 +201,7 @@
        supplies shared search, mobile navigation and body-mounted controls;
        removing it wholesale would break states absent from initial HTML. */ -}}
   {{- $homeShellNames := slice
+    "custom-archives.css"
     "custom.css"
     "interaction-polish.css"
     "micro-interactions.css"

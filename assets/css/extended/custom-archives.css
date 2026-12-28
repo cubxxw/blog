@@ -1,0 +1,402 @@
+/* ===================================
+   P0-1: Archives Page - Timeline Design
+   =================================== */
+
+.archives-page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Hero Banner */
+.archives-hero {
+    background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 40%, #ecfeff 100%);
+    border: 1px solid rgba(14, 116, 144, 0.15);
+    border-radius: 20px;
+    padding: 3rem 2.5rem;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.dark .archives-hero {
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.08) 0%, rgba(20, 184, 166, 0.06) 100%);
+    border-color: rgba(14, 116, 144, 0.25);
+}
+
+.archives-hero__title {
+    font-size: 2rem;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #0e7490, #14b8a6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0 0 8px;
+}
+
+.archives-hero__desc {
+    color: var(--secondary);
+    font-size: 1rem;
+    margin: 0 0 24px;
+    line-height: 1.6;
+}
+
+.archives-hero__stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 16px 32px;
+    border-radius: 14px;
+    border: 1px solid rgba(14, 116, 144, 0.1);
+}
+
+.dark .archives-hero__stats {
+    background: rgba(15, 23, 42, 0.5);
+    border-color: rgba(14, 116, 144, 0.2);
+}
+
+.archives-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.archives-stat__number {
+    font-size: 1.8rem;
+    font-weight: 700 !important;
+    color: #0e7490;
+    line-height: 1;
+}
+
+.archives-stat__label {
+    font-size: 0.78rem;
+    color: var(--secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.archives-stat__divider {
+    width: 1px;
+    height: 40px;
+    background: rgba(14, 116, 144, 0.2);
+}
+
+/* Year Quick Navigation */
+.archives-year-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+    padding: 10px 16px;
+    background: rgba(251, 249, 244, 0.60);
+    backdrop-filter: saturate(160%) blur(20px);
+    -webkit-backdrop-filter: saturate(160%) blur(20px);
+    border: 1px solid rgba(30, 35, 30, 0.08);
+    border-radius: 14px;
+    box-shadow: 0 1px 12px rgba(0, 0, 0, 0.04);
+    position: sticky;
+    top: 72px;
+    z-index: 50;
+    /* Sticky anchor fixed at 72px; animate the offset via transform, not `top` */
+    transform: translateY(calc(var(--sticky-offset, 72px) - 72px));
+    transition: transform 0.25s var(--ease-out);
+}
+
+body.dark .archives-year-nav {
+    background: rgba(20, 22, 24, 0.60);
+    border-color: rgba(226, 227, 225, 0.08);
+    box-shadow: 0 1px 12px rgba(0, 0, 0, 0.20);
+}
+
+.archives-year-nav__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-right: 4px;
+    opacity: 0.6;
+}
+
+.archives-year-nav__link {
+    padding: 5px 13px;
+    border-radius: 99px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.archives-year-nav__link:hover {
+    background: rgba(0, 0, 0, 0.08);
+    border-color: rgba(0, 0, 0, 0.16);
+    transform: translateY(-1px);
+}
+
+.dark .archives-year-nav__link {
+    color: var(--primary);
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Timeline */
+.archives-timeline {
+    position: relative;
+    padding-left: 2px;
+}
+
+.archives-timeline::before {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, #0e7490 0%, rgba(14, 116, 144, 0.2) 100%);
+    border-radius: 1px;
+}
+
+/* Year Section */
+.archives-year {
+    margin-bottom: 3rem;
+}
+
+.archives-year__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+    position: relative;
+    padding-left: 44px;
+}
+
+.archives-year__header::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #0e7490;
+    border: 3px solid var(--theme);
+    box-shadow: 0 0 0 2px #0e7490, 0 0 12px rgba(14, 116, 144, 0.4);
+}
+
+.archives-year__title {
+    font-size: 1.6rem;
+    font-weight: 700 !important;
+    color: var(--primary);
+    margin: 0;
+    line-height: 1;
+}
+
+.archives-year__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 99px;
+    background: rgba(14, 116, 144, 0.1);
+    color: #0e7490;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+/* Month Section */
+.archives-month {
+    margin-bottom: 1.5rem;
+    padding-left: 44px;
+}
+
+.archives-month__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 0.9rem;
+    font-weight: 600 !important;
+    color: var(--secondary);
+}
+
+.archives-month__name {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.archives-month__count {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.1);
+    padding: 2px 8px;
+    border-radius: 99px;
+}
+
+/* Post Entry */
+.archives-month__posts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.archives-post {
+    position: relative;
+    padding-left: 0;
+}
+
+.archives-post__dot {
+    position: absolute;
+    left: -30px;
+    top: 14px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(14, 116, 144, 0.4);
+    /* Only these three actually change on :hover — trimmed from the
+       10-property blanket list so the transition declares what it animates. */
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.archives-post:hover .archives-post__dot {
+    background: #0e7490;
+    box-shadow: 0 0 8px rgba(14, 116, 144, 0.4);
+    transform: scale(1.5);
+}
+
+/* No archives rule was in any reduced-motion block — the timeline dot still
+   scaled and the year-nav chips still lifted under reduced motion. Neutralise
+   those position/scale changes (colour + glow cues stay). */
+@media (prefers-reduced-motion: reduce) {
+    .archives-post:hover .archives-post__dot,
+    .archives-year-nav__link:hover {
+        transform: none !important;
+    }
+}
+
+.archives-post__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+    /* Only background + border-color change on :hover — trimmed from the
+       10-property blanket list. */
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.archives-post__link:hover {
+    background: rgba(14, 116, 144, 0.04);
+    border-color: rgba(14, 116, 144, 0.12);
+}
+
+.dark .archives-post__link:hover {
+    background: rgba(14, 116, 144, 0.08);
+    border-color: rgba(14, 116, 144, 0.2);
+}
+
+.archives-post__date {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+    min-width: 44px;
+    flex-shrink: 0;
+}
+
+.archives-post__title {
+    font-size: 0.95rem;
+    color: var(--primary);
+    font-weight: 500;
+    line-height: 1.4;
+    flex: 1;
+}
+
+.archives-post__tags {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.archives-post__tag {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(14, 116, 144, 0.06);
+    color: #0e7490;
+    border: 1px solid rgba(14, 116, 144, 0.1);
+}
+
+.dark .archives-post__tag {
+    background: rgba(14, 116, 144, 0.12);
+    color: #22d3ee;
+    border-color: rgba(14, 116, 144, 0.2);
+}
+
+/* Archives Responsive */
+@media (max-width: 640px) {
+    .archives-hero {
+        padding: 2rem 1.5rem;
+        border-radius: 16px;
+    }
+
+    .archives-hero__title {
+        font-size: 1.5rem;
+    }
+
+    .archives-hero__stats {
+        padding: 12px 20px;
+        gap: 16px;
+    }
+
+    .archives-stat__number {
+        font-size: 1.4rem;
+    }
+
+    .archives-timeline::before {
+        left: 12px;
+    }
+
+    .archives-year__header {
+        padding-left: 36px;
+    }
+
+    .archives-year__header::before {
+        left: 6px;
+        width: 12px;
+        height: 12px;
+    }
+
+    .archives-month {
+        padding-left: 36px;
+    }
+
+    .archives-post__dot {
+        left: -28px;
+    }
+
+    .archives-post__link {
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        padding: 8px 10px;
+    }
+
+    .archives-post__tags {
+        width: 100%;
+        padding-left: 56px;
+    }
+
+    .archives-year-nav {
+        position: static;
+        margin-bottom: 2rem;
+    }
+}
