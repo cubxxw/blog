@@ -1,6 +1,7 @@
 // Run against a minified production build, with a fresh context per navigation.
 // AUDIT_DIR holds large evidence outside the checkout. See docs/study-audit.md.
 import fs from 'node:fs';
+import {verifyBuild} from './audit-build.mjs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -16,10 +17,10 @@ const root = process.env.SITE_OUTPUT_DIR || 'public';
 // Diagnostics always use a separate output. Never replace a matrix or its failures.
 const paired = process.argv.includes('--paired');
 const control = process.env.AUDIT_CONTROL_DIR;
-if (paired && (!control || path.resolve(control) === path.resolve(root))) {
+if (paired && (!control || fs.realpathSync(control) === fs.realpathSync(root))) {
   throw new Error('Paired trials require a separate original build in AUDIT_CONTROL_DIR');
 }
-let serving = root;
+let serving = root, trial = 0;
 const reportFile = path.join(dir, stage + (paired ? '-paired.json' : '.json'));
 const origin = 'http://127.0.0.1:' + (process.env.SITE_PORT || 15181);
 const articles = ['ai-agent/posts/agent-eval-from-failures/', 'growth/posts/2026-annual-review/'];
@@ -47,6 +48,16 @@ const xml = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
 const report = { stage, buildKiB:Number(execFileSync('du',['-sk',root],{encoding:'utf8'}).split(/\s+/)[0]), sha:execFileSync('git',['rev-parse','HEAD'], {encoding:'utf8'}).trim(),
   when:new Date().toISOString(), urls, broken:[], placeholders:[], pages:[] };
+if (fs.existsSync(fs.realpathSync(root)+'.audit.json') || paired)
+  report.candidateBuild = verifyBuild(root,report.sha);
+if (paired) {
+  report.control = JSON.parse(fs.readFileSync(path.join(dir,'baseline.json'))).sha;
+  report.controlBuild = verifyBuild(control,report.control);
+  if(report.candidateBuild.digest===report.controlBuild.digest ||
+    report.candidateBuild.base!==report.controlBuild.base || report.candidateBuild.base!==origin+'/' ||
+    report.candidateBuild.hugo!==report.controlBuild.hugo)
+    throw new Error('Expected distinct builds with matching Hugo version and URL');
+}
 for (const url of urls) {
   const result = await fetch(origin + url, {method:'HEAD'});
   if (!result.ok) report.broken.push(url);
@@ -147,7 +158,7 @@ async function run(browser, route, width, height, theme, mode='normal') {
   const file = [route.slice(1,-1).replaceAll('/','-')||'en',width,theme,mode].join('-')+'.png';
   if(!paired && mode!=='4g') await page.screenshot({path:path.join(dir,shots,file),timeout:30000});
   report.pages.push({route,width,heightPx:height,theme,mode,file:paired||mode==='4g'?null:file,
-    ...(paired ? {build:serving===root?'candidate':'control'} : {}),
+    ...(paired ? {trial:trial+1, build:serving===root?'candidate':'control'} : {}),
     status:response.status(),errors,external,...data});
   fs.writeFileSync(reportFile,JSON.stringify(report,null,2)+'\n');
   await page.close();
@@ -164,8 +175,9 @@ try {
     const source = JSON.parse(fs.readFileSync(path.join(dir,stage+'.json')));
     const rows = source.pages.filter(p=>selected.has([p.route,p.width,p.heightPx,p.theme,p.mode].join(' ')));
     if(!rows.length || rows.length!==selected.size) throw new Error('Expected timing failures from a completed matrix');
-    report.control = JSON.parse(fs.readFileSync(path.join(dir,'baseline.json'))).sha;
-    for (let trial=0;trial<7;trial++) {
+    if(source.sha!==report.sha || source.candidateBuild?.digest!==report.candidateBuild.digest)
+      throw new Error('Paired trials must match the original matrix build');
+    for (trial=0;trial<7;trial++) {
       for (const p of rows) {
         for (serving of trial%2===0 ? [control,root] : [root,control]) {
           await run(browser,p.route,p.width,p.heightPx,p.theme,p.mode);

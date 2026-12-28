@@ -1,6 +1,7 @@
 // Load each published page, including deferred local scripts, in Chromium.
 // Links outside the site and service endpoints are not exercised here.
 import fs from 'node:fs';
+import {verifyBuild} from './audit-build.mjs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
 import { createOutputServer, resolveOutputFile } from './serve-site-output.mjs';
@@ -8,12 +9,14 @@ import { createOutputServer, resolveOutputFile } from './serve-site-output.mjs';
 const root = process.env.SITE_OUTPUT_DIR || 'public';
 const dir = process.env.AUDIT_DIR || 'audit';
 const stage = process.argv[2] || 'after';
-const {urls} = JSON.parse(fs.readFileSync(path.join(dir,stage+'.json')));
+const {urls, sha, candidateBuild} = JSON.parse(fs.readFileSync(path.join(dir,stage+'.json')));
+const build = verifyBuild(root,sha);
+if(candidateBuild?.digest!==build.digest) throw new Error('Mismatched matrix and sitemap outputs');
 const server = createOutputServer({publicDir:root});
 await new Promise(resolve => server.listen(Number(process.env.SITE_PORT || 15181), '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:'+server.address().port;
 const browser = await chromium.launch({executablePath:process.env.AUDIT_CHROME,args:['--use-angle=metal']});
-const report = {pages:[], errors:[], missingFiles:{}, links:0};
+const report = {sha,build,searchChecks:0,pages:[], errors:[], missingFiles:{}, links:0};
 const toCheck = new Map();
 try {
   const context = await browser.newContext({serviceWorkers:'block', viewport:{width:1440,height:900}});
@@ -41,6 +44,19 @@ try {
       for (const target of links) {
         if (!toCheck.has(target)) toCheck.set(target,new Set());
         toCheck.get(target).add(url);
+      }
+      // Trigger the same deferred controller as a real navigation action,
+      // including in layouts that intercept keyboard shortcuts themselves.
+      if (await page.locator('#search-command-palette').count()) {
+        await page.locator('[data-search-trigger], .nav-search-trigger').first().evaluate(
+          trigger=>trigger.click(), undefined, {timeout:3000});
+        await page.waitForFunction(() => {
+          const input = document.querySelector('.search-palette__input');
+          return window.__searchPaletteReady && input?.getAttribute('aria-busy')==='false'
+            && !document.querySelector('#search-command-palette').hidden;
+        }, undefined, {timeout:6000});
+        if (await page.locator('#search-index-retry').isVisible()) log('Search index failed to load');
+        report.searchChecks++;
       }
       report.pages.push({url,status:res.status(),links:links.length});
     } catch(e) {log(e.message);}
