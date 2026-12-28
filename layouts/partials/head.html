@@ -28,13 +28,6 @@
 <meta name="robots" content="noindex, nofollow">
 {{- end }}
 
-{{- /* The Latin Fraunces face is shared across title weights. Discover it
-       alongside the CSS on desktops. On narrow screens reserving the
-       connection for the stylesheet and document improves first paint. */ -}}
-{{- if and .IsPage (eq .Type "posts") (eq .Lang "en") }}
-<link rel="preload" media="(min-width: 769px)" as="font" type="font/woff2" crossorigin href="{{ "fonts/web/v1/fraunces-a13be4a478091af9.woff2" | relURL }}">
-{{- end }}
-
 {{- /* Title */}}
 {{- $shortTitle := site.Params.shortTitle | default site.Title -}}
 {{- $baseTitle := .Title -}}
@@ -53,7 +46,8 @@
 {{- $titleCore := cond (gt (strings.RuneCount $baseTitle) 50) (printf "%s…" (substr $baseTitle 0 50)) $baseTitle -}}
 {{- $pageTitle := cond .IsHome site.Title (printf "%s%s | %s" $titleCore $pagerSuffix $shortTitle) -}}
 <title>{{ $pageTitle }}</title>
-{{- partial "seo.html" . -}}
+{{- $post := and .IsPage (eq .Type "posts") -}}
+{{- if not $post }}{{ partial "seo.html" . }}{{ end -}}
 {{- if site.Params.analytics.google.SiteVerificationTag }}
 <meta name="google-site-verification" content="{{ site.Params.analytics.google.SiteVerificationTag }}">
 {{- end }}
@@ -162,7 +156,6 @@
 {{- /* Keep section cards, archive controls and the start atlas out of
        articles. The open-source grid uses the section spacing tokens.
        Responsive prose images and badges live in zzz-utility-reading.css. */ -}}
-{{- $post := and .IsPage (eq .Type "posts") -}}
 {{- /* The column index owns the .column-* grid. It contains none of the
        archive timeline, Start Here atlas or section cards. */ -}}
 {{- $columnIndex := and (eq .Kind "taxonomy") (eq .Section "columns") -}}
@@ -343,6 +336,16 @@
 <link crossorigin="anonymous" href="{{ $stylesheet.RelPermalink }}" integrity="{{ $stylesheet.Data.Integrity }}" rel="preload stylesheet" as="style">
 {{- else }}
 <link crossorigin="anonymous" href="{{ $stylesheet.RelPermalink }}" rel="preload stylesheet" as="style">
+{{- end }}
+
+{{- /* Discover the blocking article stylesheet before font downloads and
+       the long JSON-LD graph. Preserve the desktop-only Latin preload and
+       keep metadata in the head, including on articles without a cover. */ -}}
+{{- if $post }}
+  {{- if eq .Lang "en" }}
+  <link rel="preload" media="(min-width: 769px)" as="font" type="font/woff2" crossorigin href="{{ "fonts/web/v1/fraunces-a13be4a478091af9.woff2" | relURL }}">
+  {{- end }}
+  {{- partial "seo.html" . -}}
 {{- end }}
 
 {{- /* Page-scoped stylesheets split out of the global bundle above, each
