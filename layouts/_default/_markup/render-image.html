@@ -57,8 +57,8 @@
     {{- end -}}
   {{- end -}}
   <picture>
-    {{- with $webpSet }}<source type="image/webp" srcset="{{ delimit . ", " }}" sizes="(max-width: 1000px) 100vw, 1000px">{{ end -}}
-    {{- with $origSet }}<source srcset="{{ delimit . ", " }}" sizes="(max-width: 1000px) 100vw, 1000px">{{ end -}}
+    {{- with $webpSet }}<source type="image/webp" srcset="{{ delimit . ", " }}" sizes="auto, (max-width: 768px) calc(100vw - 40px), 768px">{{ end -}}
+    {{- with $origSet }}<source srcset="{{ delimit . ", " }}" sizes="auto, (max-width: 768px) calc(100vw - 40px), 768px">{{ end -}}
     <img src="{{ $primary.RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} width="{{ $primary.Width }}" height="{{ $primary.Height }}" loading="lazy" decoding="async">
   </picture>
 {{- else -}}

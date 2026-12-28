@@ -199,7 +199,12 @@
             </div>
             <div class="hp-book-cover-foot"><span>VOL.{{ .volume }}</span><span>BEAR · {{ .year }}</span></div>
             {{- with index site.Data.shelf_covers .id }}
-              <img class="hp-book-photo" src="{{ . | relURL }}" loading="lazy" decoding="async" alt="">
+              {{- with resources.Get (strings.TrimPrefix "/" .) }}
+                {{- $cover := .Resize "200x webp q80" }}
+                <img class="hp-book-photo" src="{{ $cover.RelPermalink }}" srcset="{{ $cover.RelPermalink }} 200w, {{ .RelPermalink }} {{ .Width }}w" sizes="auto, 160px" width="{{ $cover.Width }}" height="{{ $cover.Height }}" loading="lazy" decoding="async" alt="">
+              {{- else }}
+                <img class="hp-book-photo" src="{{ . | relURL }}" loading="lazy" decoding="async" alt="">
+              {{- end }}
             {{- end }}
           </div>
           <div class="hp-book-info">
@@ -248,8 +253,10 @@
               {{- if $shot.exists }}<span class="hp-product__status">{{ if $isZh }}{{ .stage_zh }}{{ else }}{{ .stage_en }}{{ end }}</span>{{- end }}
               <h3>{{ .name }}</h3>
               <p class="hp-product__headline">{{ if $isZh }}{{ .headline_zh }}{{ else }}{{ .headline_en }}{{ end }}</p>
+              {{- if .featured }}
               <p class="hp-product__desc">{{ if $isZh }}{{ .desc_zh }}{{ else }}{{ .desc_en }}{{ end }}</p>
               <span class="hp-product__more">{{ if $isZh }}查看产品{{ else }}View product{{ end }}</span>
+              {{- end }}
             </div>
           </a>
           <div class="hp-product__foot"><span>{{ .stack }}</span><span class="hp-product__links">{{ if ne $productUrl .github }}<a href="{{ $productUrl }}" target="_blank" rel="noopener" aria-label="{{ if $isZh }}打开 {{ .name }}{{ else }}Open {{ .name }}{{ end }}">{{ if $isZh }}打开{{ else }}Open{{ end }}</a>{{ end }}{{ if .github }}<a href="{{ .github }}" target="_blank" rel="noopener" aria-label="{{ .name }} GitHub">GitHub</a>{{ end }}</span></div>

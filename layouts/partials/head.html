@@ -461,6 +461,11 @@
 <script>
 (function() {
     var gaId = '{{ $gaID }}';
+    // Capture early interactions in order, even while the library downloads.
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+    window.gtag('js', new Date());
+    window.gtag('config', gaId, { anonymize_ip: true, send_page_view: true });
     var loaded = false;
     function loadGA() {
         if (loaded) return;
@@ -469,13 +474,6 @@
         s.async = true;
         s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
         document.head.appendChild(s);
-        s.onload = function() {
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            window.gtag = gtag;
-            gtag('js', new Date());
-            gtag('config', gaId, { anonymize_ip: true, send_page_view: true });
-        };
     }
     // Load after first user interaction, with a page-specific idle fallback.
     var events = ['scroll', 'click', 'keydown', 'touchstart'];
@@ -487,7 +485,10 @@
     // Archive visitors trigger analytics as soon as they browse or filter.
     // Keep a long fallback for a completely idle tab so analytics never
     // competes with the cover-led first paint.
-    setTimeout(loadGA, {{ if or $isArticlesLibrary $isProjectsLanding }}60000{{ else }}4000{{ end }});
+    setTimeout(function() {
+        if (window.requestIdleCallback) window.requestIdleCallback(loadGA, {timeout: 2000});
+        else loadGA();
+    }, {{ if or $isArticlesLibrary $isProjectsLanding }}60000{{ else }}4000{{ end }});
 })();
 </script>
 {{- end }}

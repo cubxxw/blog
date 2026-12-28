@@ -1,14 +1,4 @@
-/* ============================================================
-   Homepage — DayPage Design System Redesign
-   Space Grotesk + Inter + JetBrains Mono
-   Warm amber editorial aesthetic
-   ============================================================ */
-
-/* Fonts (Space Grotesk / Inter / JetBrains Mono) load asynchronously via
-   extend_head.html's $baseFonts preload — a CSS @import here would be
-   render-blocking on EVERY page once concatenated into the site bundle,
-   and would re-download families the head already fetches. */
-
+/* DayPage uses local UI faces and reserves the serif for titles. */
 /* ---------- DayPage Tokens (homepage scope only) ---------- */
 .homepage-root {
   --bg-warm:        #FAF8F6;
@@ -37,9 +27,9 @@
   --heatmap-mid:    #C9A677;
   --heatmap-high:   #5D3000;
   --shadow-card:    0 1px 2px rgba(0, 0, 0, 0.04);
-  --font-display:   'Space Grotesk', system-ui, sans-serif;
+  --font-display:   system-ui, sans-serif;
   --font-body:      'Inter', system-ui, sans-serif;
-  --font-mono:      'JetBrains Mono', ui-monospace, monospace;
+  --font-mono:      ui-monospace, monospace;
   --radius-card:    12px;
   --radius-small:   8px;
   --radius-pill:    999px;
