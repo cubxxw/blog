@@ -61,13 +61,19 @@ export function openNotebook(book, link) {
   const failure = t('暂时读不到手记。可以重试，或选另一个月份。','Couldn’t load these notes. Try again or choose another month.');
   const opening = t('正在翻开手记…','Opening the journal…');
   let rows = [], current, section, request, frame, revision, agent, latestId;
+  let beforeSearch, indexTop;
   let watching = false, failed = false, advance = false;
 
   function showIndex(open) {
+    if (open && page.clientHeight) indexTop=page.scrollTop;
     book.toggleAttribute('data-index',open);
     toggle.setAttribute('aria-expanded',String(open));
     if (open) cards.querySelector('[aria-current]')?.focus();
-    else schedule();
+    else {
+      if (indexTop!==undefined) page.scrollTop=indexTop;
+      indexTop=undefined;
+      schedule();
+    }
   }
 
   function picture({src,alt}) {
@@ -210,6 +216,8 @@ export function openNotebook(book, link) {
       else if (!section.filtered && options[section.number+1]) {
         advance=true;
         if (!request) fetchMonth(section.number+1);
+        // Only an explicit turn should move a long entry to its loading status.
+        page.scrollTop=page.scrollHeight;
         return;
       }
     }
@@ -227,6 +235,7 @@ export function openNotebook(book, link) {
       else hi=middle;
     }
     activate(rows[lo]);
+    if (advance && page.scrollHeight-page.scrollTop>page.clientHeight+72) advance=false;
     if (request || failed || page.scrollHeight-page.scrollTop>page.clientHeight*2.4) return;
     if (section.loaded<section.notes.length) {
       appendRows(section,section.loaded+10);
@@ -295,6 +304,7 @@ export function openNotebook(book, link) {
         tail.querySelector('span').textContent=t('暂时读不到上个月。','Earlier entries are unavailable.');
         retryMonth.hidden=tail.querySelector('a').hidden=false;
         tail.querySelector('a').href=url;
+        if (advance) page.scrollTop=page.scrollHeight;
       }
     } finally {
       clearTimeout(timeout);
@@ -304,6 +314,7 @@ export function openNotebook(book, link) {
 
   function load(number, manual=false) {
     setWatch(false);
+    beforeSearch=indexTop=undefined;
     reset();
     revision=undefined;
     query.value='';
@@ -364,8 +375,25 @@ export function openNotebook(book, link) {
     if (!section) return;
     const {number,all}=current?.group || section;
     const term=query.value.trim().toLowerCase();
-    const entries=term ? all.filter(note=>[note.title,note.text,note.published.slice(0,10),...note.images.map(img=>img.alt)]
-      .some(text=>text?.toLowerCase().includes(term))) : all;
+    // Keep the unfiltered stream, including previously read months, intact.
+    // On phones the index hides the page, so use the position saved on open.
+    if (!term) {
+      if (!beforeSearch) return;
+      reset();
+      ({rows,section}=beforeSearch);
+      state.hidden=true;
+      stream.replaceChildren(...rows.map(row=>row.el));
+      activate(beforeSearch.current);
+      if (page.clientHeight) page.scrollTop=beforeSearch.top;
+      else indexTop=beforeSearch.top;
+      beforeSearch=undefined;
+      schedule();
+      return;
+    }
+    beforeSearch ??= {rows,section,current,top:indexTop??page.scrollTop};
+    indexTop=undefined;
+    const entries=all.filter(note=>[note.title,note.text,note.published.slice(0,10),...note.images.map(img=>img.alt)]
+      .some(text=>text?.toLowerCase().includes(term)));
     reset();
     addGroup(number,all,entries);
     if (!entries.length) {

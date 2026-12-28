@@ -207,6 +207,16 @@ test('native scrolling crosses the live/archive boundary in both directions and 
   await expect(book.locator('.nb-source')).toHaveAttribute('href',/2026-10-thought-notes\/#memo-/);
   await expect(book.locator('output')).toHaveText(/^1 \/ \d+$/);
   await expect(book.locator('[data-current] .nb-discuss')).toBeEmpty();
+  const offset=await scroll.evaluate(el=>{el.scrollTop+=36;return el.scrollTop;});
+  const index=book.locator('.nb-toggle');
+  if (await index.isVisible()) await index.click();
+  const search=book.getByRole('searchbox');
+  await search.fill('no-such-entry-in-the-journal');
+  await expect(articles).toHaveCount(0);
+  await search.clear();
+  if (await index.isVisible()) await index.click();
+  await expect.poll(()=>scroll.evaluate(el=>el.scrollTop)).toBe(offset);
+  await expect(book.locator('.nb-prev')).toBeEnabled();
   await jump(0);
   await expect(month).toHaveValue('');
   await expect(book.locator('[data-current] textarea')).toHaveValue('still reading');
@@ -270,4 +280,22 @@ test('long January text uses a regular system face with no inline weight changes
   await expect(body).toHaveCSS('font-weight','400');
   await expect(body).not.toHaveCSS('font-family',/Noto Serif|Songti|Georgia/);
   await expect(body.locator('*')).toHaveCount(0);
+});
+
+test('next on a long final entry brings the continuation status and retry into view',async({page})=>{
+  let fail!:()=>void;
+  const pending=new Promise<void>(r=>{fail=r;});
+  await page.route('**/.netlify/functions/public-journal?lang=zh',r=>r.fulfill({
+    json:{language:'zh',revision:1,notes:[{...first,text:'阅读长文。'.repeat(300)}]},
+  }));
+  await page.route('**/2026-10-thought-notes/',async r=>{await pending;await r.fulfill({status:503});});
+  await page.goto('/zh/');
+  await page.locator('.study-notebook').click();
+  const book=page.locator('#notebook');
+  try {
+    await book.locator('.nb-next').click();
+    await expect(book.locator('.nb-tail [role=status]')).toBeInViewport();
+  } finally { fail(); }
+  await expect(book.locator('.nb-retry-month')).toBeInViewport();
+  await expect(book.locator('.nb-body')).toBeAttached();
 });
