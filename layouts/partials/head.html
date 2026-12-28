@@ -29,9 +29,10 @@
 {{- end }}
 
 {{- /* The Latin Fraunces face is shared across title weights. Discover it
-       alongside the CSS rather than after the asynchronous font manifest. */ -}}
+       alongside the CSS on desktops. On narrow screens reserving the
+       connection for the stylesheet and document improves first paint. */ -}}
 {{- if and .IsPage (eq .Type "posts") (eq .Lang "en") }}
-<link rel="preload" as="font" type="font/woff2" crossorigin href="{{ "fonts/web/v1/fraunces-a13be4a478091af9.woff2" | relURL }}">
+<link rel="preload" media="(min-width: 769px)" as="font" type="font/woff2" crossorigin href="{{ "fonts/web/v1/fraunces-a13be4a478091af9.woff2" | relURL }}">
 {{- end }}
 
 {{- /* Title */}}

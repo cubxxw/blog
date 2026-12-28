@@ -58,6 +58,10 @@ test('each localized map has reachable saves and keeps the masthead together', a
     await page.goto(prefix+'travel/');
     const targets = await page.locator('.tw-wm__blip').evaluateAll(blips => blips.map(el =>
       document.getElementById((el as HTMLAnchorElement).hash.slice(1))?.querySelectorAll('a').length || 0));
+    const anchors = (selector: string) => page.locator(selector).evaluateAll(nodes =>
+      nodes.map(el => (el as HTMLAnchorElement).hash).sort());
+    await expect(page.locator('.tw-wm__regions')).toBeVisible();
+    expect(await anchors('.tw-wm__regions a')).toEqual(await anchors('.tw-wm__blip'));
     expect(targets.length).toBeGreaterThanOrEqual(3);
     expect(targets.every(count=>count>0)).toBe(true);
     for (const width of [320, 390, 768, 1440, 1920]) {

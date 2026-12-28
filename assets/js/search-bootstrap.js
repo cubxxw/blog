@@ -44,12 +44,13 @@ import * as params from '@params';
 
   // Warm only the local-language search engine. Never start AI or steal
   // ownership from a pending shortcut, a closed dialog or a retry.
-  const canWarm = () => !attempts && !owned && !document.hidden &&
+  const connectionAllowsWarmup = () =>
     !navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType || '');
+  const canWarm = () => !attempts && !owned && !document.hidden && connectionAllowsWarmup();
   function warm() {
     if (!canWarm()) return;
     loadSearch().then(() => {
-      if (!document.hidden && !owned && palette.hidden && !intent)
+      if (!document.hidden && !owned && palette.hidden && !intent && connectionAllowsWarmup())
         document.dispatchEvent(new Event('search:warm'));
     }).catch(() => {}); // The next explicit open can retry independently.
   }
