@@ -26,6 +26,8 @@ for (const locale of ['zh','en']) {
     expect(requests).toBe(0);
     await profile.locator('[data-profile-target="thoughts"]').click();
     await expect(profile.locator('[data-journal-status]')).toContainText(locale==='zh'?'还没有':'No notes');
+    await expect(profile.locator('[data-monthly-note]')).toHaveCount(3);
+    await expect(profile.locator('[data-monthly-note]').first()).toHaveAttribute('href',new RegExp('^'+base+'growth/posts/'));
   });
   test(locale+' public notes handle edits, two question paths and withdrawal',async({page})=>{
     const id='b7b91a8b-3e41-4294-b138-60846771a863';

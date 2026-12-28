@@ -47,6 +47,13 @@
       <p data-journal-status role="status"></p>
       <ol data-journal-entries></ol>
       <button type="button" data-refresh-journal>{{ if $zh }}刷新{{ else }}Refresh{{ end }}</button>
+      {{- $monthly := where site.RegularPages "Params.tags" "intersect" (slice "Monthly Notes") -}}
+      {{- with first 3 $monthly.ByDate.Reverse }}
+      <aside class="space-journal__archive">
+        <h4>{{ if $zh }}博客里的每月思考{{ else }}Monthly notes from the blog{{ end }}</h4>
+        {{ range . }}<a href="{{ .RelPermalink }}" data-monthly-note>{{ .Title }} ↗</a>{{ end }}
+      </aside>
+      {{- end }}
     </section>
     <section class="space-profile__story" id="story" data-profile-section="story">
       <p class="space-eyebrow">CUBXXW / ALONG THE WAY</p>

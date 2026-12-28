@@ -199,3 +199,7 @@ html[lang^="en"] .space .space-finder-profile p.space-profile__mission {font-sty
 .space .space-journal textarea {display:block;width:100%;min-height:84px;background:transparent;color:inherit;border:1px solid var(--study-line);padding:10px;border-radius:9px;font:inherit}
 .space .space-journal form > p:first-child {font-size:14px;color:var(--study-text)}
 .space .space-journal form > [role="status"] {white-space:pre-wrap}
+
+.space .space-journal__archive {margin-block:28px;border-top:1px solid var(--study-line);padding-top:20px}
+.space .space-journal__archive h4 {font:600 20px/1.5 var(--study-book);margin:0 0 10px;color:var(--study-ink)}
+.space .space-journal__archive a {display:flex;align-items:center;line-height:1.6;padding:7px 0;font-size:16px}
