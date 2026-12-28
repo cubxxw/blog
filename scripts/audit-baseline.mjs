@@ -195,7 +195,10 @@ try {
     const source = JSON.parse(fs.readFileSync(path.join(dir,stage+'.json')));
     const reference = JSON.parse(fs.readFileSync(path.join(dir,'baseline.json')));
     const id = p=>[p.route,p.width,p.heightPx,p.theme,p.mode].join(' ');
-    const originals = new Map(reference.pages.map(p=>[id(p),p]));
+    // Pair the same logical room while measuring each build at its own URL.
+    const originals = new Map(reference.pages.map(p=>[
+      id({...p,route:report.roomRedirects?.[p.route] ?? p.route}),p
+    ]));
     if (originals.size!==124 || source.pages.length!==124 ||
         new Set(source.pages.map(id)).size!==124 || source.pages.some(p=>!originals.has(id(p))))
       throw new Error('Expected two complete, matching matrices');
@@ -207,7 +210,8 @@ try {
     for (trial=0;trial<7;trial++) {
       for (const p of rows) {
         for (serving of trial%2===0 ? [control,root] : [root,control]) {
-          await run(browser,p.route,p.width,p.heightPx,p.theme,p.mode);
+          const route = serving===control ? originals.get(id(p)).route : p.route;
+          await run(browser,route,p.width,p.heightPx,p.theme,p.mode);
         }
       }
     }
