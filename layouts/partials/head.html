@@ -328,7 +328,10 @@
        loaded only where its selectors render and after the main bundle, so
        its rules keep the same cascade priority they had when concatenated. */}}
 {{- $conditionalCSS := slice }}
-{{- if .HasShortcode "interactive-diagram" }}{{ $conditionalCSS = $conditionalCSS | append (resources.Get "css/eval-matrix.css") }}{{ end }}
+{{- if .HasShortcode "interactive-diagram" }}
+  {{- $diagram := resources.Get "css/eval-matrix.css" | minify }}
+  <style>{{ $diagram.Content | safeCSS }}</style>
+{{- end }}
 {{- if .IsHome }}{{ $conditionalCSS = $conditionalCSS | append $homepageCSS }}{{ end }}
 {{- if eq .Layout "travel" }}{{ $conditionalCSS = $conditionalCSS | append $travelCSS }}{{ end }}
 {{- if and (eq .Kind "section") (eq .Section "projects") }}

@@ -82,6 +82,9 @@
     {{- partial "toc.html" . }}
     {{- end }}
 
+    {{- if eq .Type "posts" }}
+      {{- partial "nav-scroll.html" . }}
+    {{- end }}
     {{- if $content }}
     <div class="post-content">
       {{- if not (.Param "disableAnchoredHeadings") }}

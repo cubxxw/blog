@@ -18,6 +18,11 @@ const origin = 'http://127.0.0.1:'+server.address().port;
 const browser = await chromium.launch({executablePath:process.env.AUDIT_CHROME,args:['--use-angle=metal']});
 const report = {sha,build,searchChecks:0,pages:[], errors:[], missingFiles:{}, links:0};
 const toCheck = new Map();
+const standalone = new Set(['/about/quest/', '/zh/about/quest/']);
+for (const index of ['/index.json', '/zh/index.json']) {
+  const entries = JSON.parse(fs.readFileSync(resolveOutputFile(root,index),'utf8'));
+  if (!Array.isArray(entries) || !entries.length) throw new Error('Empty search index '+index);
+}
 try {
   const context = await browser.newContext({serviceWorkers:'block', viewport:{width:1440,height:900}});
   await context.route('**/*', route => {
@@ -47,7 +52,10 @@ try {
       }
       // Trigger the same deferred controller as a real navigation action,
       // including in layouts that intercept keyboard shortcuts themselves.
-      if (await page.locator('#search-command-palette').count()) {
+      if (!standalone.has(url) || await page.locator('#search-command-palette').count()) {
+        const index = url.startsWith('/zh/') ? '/zh/index.json' : '/index.json';
+        let fetched = false;
+        page.on('response', r=>{if (r.ok() && r.url()===origin+index) fetched = true;});
         await page.locator('[data-search-trigger], .nav-search-trigger').first().evaluate(
           trigger=>trigger.click(), undefined, {timeout:3000});
         await page.waitForFunction(() => {
@@ -56,6 +64,7 @@ try {
             && !document.querySelector('#search-command-palette').hidden;
         }, undefined, {timeout:6000});
         if (await page.locator('#search-index-retry').isVisible()) log('Search index failed to load');
+        if (!fetched) log('Expected local index '+index);
         report.searchChecks++;
       }
       report.pages.push({url,status:res.status(),links:links.length});

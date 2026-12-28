@@ -22,6 +22,8 @@ if (paired && (!control || fs.realpathSync(control) === fs.realpathSync(root))) 
 }
 let serving = root, trial = 0;
 const reportFile = path.join(dir, stage + (paired ? '-paired.json' : '.json'));
+if(stage==='baseline' && (paired || fs.existsSync(reportFile)))
+  throw new Error('Baseline already recorded or invalid paired stage. Use a new AUDIT_DIR.');
 const origin = 'http://127.0.0.1:' + (process.env.SITE_PORT || 15181);
 const articles = ['ai-agent/posts/agent-eval-from-failures/', 'growth/posts/2026-annual-review/'];
 const routes = ['/', '/zh/'].flatMap(prefix =>
@@ -51,8 +53,12 @@ const report = { stage, buildKiB:Number(execFileSync('du',['-sk',root],{encoding
 if (fs.existsSync(fs.realpathSync(root)+'.audit.json') || paired)
   report.candidateBuild = verifyBuild(root,report.sha);
 if (paired) {
-  report.control = JSON.parse(fs.readFileSync(path.join(dir,'baseline.json'))).sha;
+  const original = JSON.parse(fs.readFileSync(path.join(dir,'baseline.json')));
+  report.control = original.sha;
   report.controlBuild = verifyBuild(control,report.control);
+  if(original.candidateBuild && original.candidateBuild.digest!==report.controlBuild.digest)
+    throw new Error('Control differs from the original baseline output');
+  report.controlOrigin = original.candidateBuild ? 'original digest verified' : 'same commit rebuilt, no original digest';
   if(report.candidateBuild.digest===report.controlBuild.digest ||
     report.candidateBuild.base!==report.controlBuild.base || report.candidateBuild.base!==origin+'/' ||
     report.candidateBuild.hugo!==report.controlBuild.hugo)

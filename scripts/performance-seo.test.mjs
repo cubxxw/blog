@@ -188,3 +188,18 @@ test('mobile top-link breakpoint guard avoids layout width reads and desktop beh
     else assert.deepEqual(button.style,{});
   }
 });
+
+test('English reading titles preload the desktop face declared by the font manifest', () => {
+  const preload = route => page(route).filter(node =>
+    node.tagName === 'link' && attribute(node, 'as') === 'font' &&
+    /fraunces-/.test(attribute(node, 'href') || ''));
+  const article = 'ai-agent/posts/agent-eval-from-failures/';
+  const faces = preload(article);
+  assert.equal(faces.length, 1);
+  assert.equal(attribute(faces[0], 'media'), '(min-width: 769px)');
+  const face = path.basename(attribute(faces[0], 'href'));
+  assert.ok(fs.existsSync(path.join(root, 'fonts/web/v1', face)));
+  const rules = fs.readFileSync(path.join(root,'fonts/web/v1/serif.css'), 'utf8');
+  assert.ok(rules.split('}').some(rule => rule.includes('font-style: normal;') && rule.includes(face)));
+  assert.equal(preload('zh/' + article).length, 0);
+});
