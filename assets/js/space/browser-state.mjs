@@ -1,5 +1,9 @@
 import {safeURL} from './state.mjs';
 
+// The café reader listens during capture. Let desktop and journal links
+// reach the workspace handler before the full-page reader claims them.
+export const desktopLinkSelector='[data-window-body] a[href], [data-desk-journal] :is(.nb-source,.nb-tail a)[href]';
+
 export function browserBookmarks(products,origin){
  const seen=new Set();
  return (products||[]).flatMap(product=>{

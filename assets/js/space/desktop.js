@@ -9,6 +9,7 @@ import { publicFocus } from './companion.mjs';
 import { APPS, createWorkspace, reduceWorkspace, serializeWorkspace, fitRect, safeURL, planWindowArrangement } from './state.mjs';
 import { mountDialogGestures } from './dialog-gestures.js';
 import { mountWindowGestures, maximizedRect, paintWindowRect, resizeHandles, windowViewport } from './window-gestures.mjs';
+import { desktopLinkSelector } from './browser-state.mjs';
 import { mountApps, escapeHTML } from './apps.js';
 import { findApplications, searchWorkspace, resultIndex, isEditableTarget, escapeAction, resolveSpaceRoute } from './navigation.mjs';
 import { usesSingleWindow } from './reading-layout.mjs';
@@ -103,7 +104,10 @@ function mountDesktop(root) {
     const previous=state,result=store.save(state);state=result.state;saveFailure=!result.saved;
     // A storage merge may bring in a deliberate move from another tab.
     if (centerFinder) {
-      const before=previous.windows.find(w=>w.id==='welcome')?.rect;
+      // Saving during the resize debounce can clamp the old rectangle.
+      // Compare in the same viewport so that fitting is not a manual move.
+      const rect=previous.windows.find(w=>w.id==='welcome')?.rect;
+      const before=rect && fitRect(rect,stateViewport());
       const after=state.windows.find(w=>w.id==='welcome')?.rect;
       if (!after || !before || ['x','y','width','height'].some(key=>before[key]!==after[key])) centerFinder=false;
     }
@@ -570,7 +574,7 @@ function mountDesktop(root) {
     }
     // Message handoffs may contain draft text. They must never enter
     // Browser history. Respect downloads, explicit exits and modified clicks.
-    const link=target.closest('[data-window-body] a[href], [data-desk-journal] :is(.nb-source,.nb-tail a)[href]');
+    const link=target.closest(desktopLinkSelector);
     if(link && !event.defaultPrevented && event.button===0 && !event.ctrlKey && !event.metaKey &&
        !event.shiftKey && !event.altKey && !link.closest('[data-space-browser],.space-contact__actions') &&
        !link.hasAttribute('download') && !link.getAttribute('href').startsWith('#')){
