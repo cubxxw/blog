@@ -7,12 +7,13 @@ const settle = (value, target, blend) => {
 export function createJiangnanHover() {
   let x = 0, y = 0, targetX = 0, targetY = 0;
   return {
+    glide: null,
     aim(nextX, nextY) {
       targetX = limit(nextX);
       targetY = limit(nextY);
     },
     hold() { targetX = x; targetY = y; },
-    reset() { x = y = targetX = targetY = 0; },
+    reset() { x = y = targetX = targetY = 0; this.glide = null; },
     advance(seconds) {
       const blend = 1 - Math.exp(-seconds / .10);
       x = settle(x, targetX, blend);
@@ -39,18 +40,43 @@ export function createJiangnanHover() {
 
 // A tremor is not a camera pan. Keep the first pixel of an intentional drag,
 // independently of how many pointermove events the browser coalesced.
-export function beginRoomPointer({pointerId:id, pointerType, clientX, clientY}) {
+export function beginRoomPointer({pointerId:id, pointerType, clientX, clientY, timeStamp}) {
   const radius = pointerType === 'touch' ? 10 : 5;
   let x = clientX, y = clientY, dragged = false;
+  let last = timeStamp, vx = 0, vy = 0;
   return {
     id, clientX, clientY,
     move(event) {
       if (event.pointerId !== id) return null;
       const dx = event.clientX - x, dy = event.clientY - y;
       if (!dragged && Math.hypot(dx, dy) < radius) return null;
+      const dt = event.timeStamp - last;
+      // One coalesced event or a pause before lifting is a deliberate stop.
+      if (dt > 0 && dt < 70 && dragged) {
+        const blend = 1 - Math.exp(-dt/15);
+        vx += (dx/dt - vx)*blend;
+        vy += (dy/dt - vy)*blend;
+      } else vx = vy = 0;
+      last = event.timeStamp;
       dragged = true;
       x = event.clientX; y = event.clientY;
       return {dx, dy};
+    },
+    glide(event) {
+      const speed = Math.hypot(vx,vy);
+      if (pointerType !== 'touch' || event.pointerId !== id || speed < .32 ||
+          !Number.isFinite(last) || event.timeStamp-last > 48) return null;
+      // Integrate the remaining distance analytically, so a slow frame
+      // never lengthens the gesture or lets the view drift by more than 9°.
+      const scale = Math.min(44, (speed-.32)*58)/speed;
+      let previous = 0;
+      return stamp => {
+        const t = Math.max(0,Math.min(1,(stamp-event.timeStamp)/198));
+        const fraction = 1-(1-t)**3;
+        const step = scale*(fraction-previous);
+        previous = fraction;
+        return {dx:vx*step,dy:vy*step,done:t===1};
+      };
     },
     isTap(event) {
       return event.pointerId === id && !dragged &&

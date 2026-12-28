@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {CUP,CUP_PROFILE,SAUCER_PROFILE,SHELVES,SHELF_THICKNESS,bookLayout,wrapBookText} from './world-details.mjs';
 
-export function createCafeDetails({resources,textures,isDisposed,wake,latteAsset,books=[]}){
+export function createCafeDetails({resources,textures,isDisposed,wake,latteAsset,books=[],signal}){
   const geometry=g=>{resources.add(g);return g;},material=m=>{resources.add(m);return m;};
   const texture=canvas=>{const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;textures.add(map);return map;};
   const makeCanvas=(w,h)=>{const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;return [canvas,canvas.getContext('2d')];};
@@ -12,7 +12,20 @@ export function createCafeDetails({resources,textures,isDisposed,wake,latteAsset
   for(let i=0;i<17;i++){const y=366-i*12,span=18+Math.sin(i/17*Math.PI)*112,alpha=.90-i*.009;lc.fillStyle=`rgba(247,232,199,${alpha})`;lc.beginPath();lc.moveTo(256,y+12);lc.bezierCurveTo(256-span*1.3,y-3,256-span,y-30,256,y-8);lc.bezierCurveTo(256+span,y-30,256+span*1.3,y-3,256,y+12);lc.fill();}
   lc.strokeStyle='#f5e6c5';lc.lineWidth=6;lc.lineCap='round';lc.beginPath();lc.moveTo(255,157);lc.quadraticCurveTo(261,280,254,394);lc.stroke();
   const fallback=texture(latteCanvas),liquid=material(new THREE.MeshPhysicalMaterial({map:fallback,color:'#ffffff',roughness:.29,metalness:0,ior:1.333,envMapIntensity:.65,clearcoat:.28,clearcoatRoughness:.21}));
-  if(latteAsset)new THREE.TextureLoader().load(latteAsset,map=>{if(isDisposed()){map.dispose();return;}map.colorSpace=THREE.SRGBColorSpace;textures.add(map);liquid.map=map;liquid.needsUpdate=true;wake();},undefined,()=>{});
+  // TextureLoader creates an image that can hold up the browser's load event
+  // on a cold visit. The drawn crema is ready now. Upgrade it after load.
+  function loadLatte(){
+    if(isDisposed())return;
+    new THREE.TextureLoader().load(latteAsset,map=>{
+      if(isDisposed()){map.dispose();return;}
+      map.colorSpace=THREE.SRGBColorSpace;textures.add(map);
+      liquid.map=map;liquid.needsUpdate=true;wake();
+    },undefined,()=>{});
+  }
+  if(latteAsset){
+    if(document.readyState==='complete')loadLatte();
+    else window.addEventListener('load',loadLatte,{once:true,signal});
+  }
   const saucerGeo=geometry(new THREE.LatheGeometry(SAUCER_PROFILE.map(p=>new THREE.Vector2(...p)),64)),cupGeo=geometry(new THREE.LatheGeometry(CUP_PROFILE.map(p=>new THREE.Vector2(...p)),64));
   const liquidGeo=geometry(new THREE.CircleGeometry(CUP.liquidRadius,64));liquidGeo.rotateX(-Math.PI/2);
   const handlePath=new THREE.CatmullRomCurve3([[.064,.066,0],[.088,.067,0],[.108,.053,0],[.105,.032,0],[.088,.020,0],[.055,.025,0]].map(p=>new THREE.Vector3(...p)));

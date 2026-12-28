@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildDesktopCase, buildKeycaps } from './retro-computer.mjs';
 import { JIANGNAN_TARGETS } from './jiangnan-state.mjs';
 import { createJiangnanObjectState } from './jiangnan-furnishings-state.mjs';
 import { buildJiangnanFloor } from './jiangnan-floor.mjs';
@@ -621,38 +622,12 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     c.fillStyle = '#dedede'; c.fillRect(1, 1, w - 2, 2);
   });
   caseWear.colorSpace = THREE.NoColorSpace;
-  const caseShell = material('#e3e2d7', .82, { metalness: .055, envMapIntensity: .30, roughnessMap: caseWear, bumpMap: caseWear, bumpScale: .00015 });
-  const caseBack = material('#c4c9bd', .74, { metalness: .06, envMapIntensity: .25 });
-  const caseStand = material('#d8ddd2', .67, { metalness: .12, envMapIntensity: .28, roughnessMap: caseWear });
-  const screenTrim = material('#68766e', .70, { metalness: .035 });
-  // This shell has its own corner radius, independent of its thin depth.
-  // A genuine aperture lets the display sit just inside the rounded rim.
-  const softCaseGeometry = (key, w, h, d, corner, edge, aperture) => geometry(key, () => {
-    const roundedPath = (Path, width, height, r, offsetY = 0) => {
-      const p = new Path(), a = width / 2, b = height / 2;
-      p.moveTo(-a + r, -b + offsetY); p.lineTo(a - r, -b + offsetY); p.quadraticCurveTo(a, -b + offsetY, a, -b + r + offsetY);
-      p.lineTo(a, b - r + offsetY); p.quadraticCurveTo(a, b + offsetY, a - r, b + offsetY);
-      p.lineTo(-a + r, b + offsetY); p.quadraticCurveTo(-a, b + offsetY, -a, b - r + offsetY);
-      p.lineTo(-a, -b + r + offsetY); p.quadraticCurveTo(-a, -b + offsetY, -a + r, -b + offsetY);
-      return p;
-    };
-    const shape = roundedPath(THREE.Shape, w - edge * 2, h - edge * 2, corner);
-    if (aperture) shape.holes.push(roundedPath(THREE.Path, aperture[0], aperture[1], .005, aperture[2]));
-    const g = new THREE.ExtrudeGeometry(shape, { depth: d - edge * 2, bevelEnabled: true, bevelSegments: w < .05 ? 1 : 3, bevelSize: edge, bevelThickness: edge, curveSegments: w < .05 ? 2 : 8 });
-    g.translate(0, 0, -d / 2 + edge); return g;
-  });
-  const foot=mesh(softCaseGeometry('mac-rounded-foot',.40,.27,.025,.028,.003),caseStand,1.45,.8325,-1.91,computer);foot.rotation.x=-Math.PI/2;foot.name='mac-foot-support';
-  const stem = box(1.45, .916, -1.92, .10, .145, .047, caseStand, computer, .012); stem.rotation.x = -.13;
-  mesh(softCaseGeometry('mac-painted-shell-aperture', .91, .61, .066, .024, .003, [.815, .515, .01]), caseShell, 1.45, 1.21, -1.847, computer);
-  box(1.45, 1.21, -1.875, .866, .565, .012, caseBack, computer, .012);
-  for (const x of [1.045, 1.855]) box(x, 1.22, -1.816, .010, .516, .006, screenTrim, computer, .0015);
-  box(1.45, 1.4755, -1.816, .82, .011, .006, screenTrim, computer, .0015);
-  box(1.45, .9645, -1.816, .82, .011, .006, screenTrim, computer, .0015);
-  box(1.45, .928, -1.812, .85, .044, .008, caseShell, computer, .0015);
+  const caseShell = material('#f4e7c9', .82, { metalness: .025, emissive: '#eed9ad', emissiveIntensity: .075, envMapIntensity: .30, roughnessMap: caseWear, bumpMap: caseWear, bumpScale: .00015 });
+  const caseBack = material('#c4baa7', .74, { metalness: .06, envMapIntensity: .25 });
+  const chassis=buildDesktopCase({THREE,parent:computer,resources,textures,shell:caseShell,trim:caseBack});
+  chassis.position.set(1.45,1.22,-1.815);
   const display=mesh(geometry('computer-screen',()=>new THREE.PlaneGeometry(.80,.50)),material('#101d1b',.22,{metalness:.12}),1.45,1.22,-1.817,computer);
   display.userData.action = 'computer'; display.castShadow = false;
-  const lens = sphere(1.45, 1.502, -1.811, .0025, basic('#39483f'), computer); lens.scale.z = .3;
-  const status = sphere(1.813, .928, -1.806, .0013, material('#87a388', .65, { emissive: '#72916c', emissiveIntensity: .2 }), computer); status.scale.z = .35; status.castShadow = false;
   // Soft local contact, not a new light or a shadow-map pass.
   const contactMap = canvasTexture(128, 128, c => {
     const gradient = c.createRadialGradient(64, 64, 12, 64, 64, 63);
@@ -664,25 +639,23 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     const shadow = mesh(geometry('mac-contact-plane', () => new THREE.PlaneGeometry(1, 1)), contactMaterial, x, y, z, parent);
     shadow.rotation.x = -Math.PI / 2; shadow.scale.set(w, d, 1); shadow.castShadow = shadow.receiveShadow = false;
   };
-  contact(1.45,.8206,-1.91,.48,.33);
+  contact(1.45,.8206,-1.91,1.04,.56);
   const keyboardShift=JIANGNAN_WORKSTATION.keyboard.map((value,i)=>value-[1.45,.845,-1.19][i]);
   const inputs=makeGroup('physical-keyboard',...keyboardShift,group,'computer');
   box(1.45,.8305,-1.34,1.16,.003,.49,darkLinen,inputs,.018).castShadow=false;
   contact(1.45,.8322,-1.19,.59,.23,inputs);
-  box(1.45,.845,-1.19,.55,.026,.19,caseShell,inputs,.009);
-  const keyMat = material('#e3e3d6', .68), keyGeo = softCaseGeometry('keyboard-soft-key', .029, .009, .027, .0015, .0007);
-  const keys = keep(new THREE.InstancedMesh(keyGeo, keyMat, 46));
-  let keyIndex = 0;
-  for (let row = 0; row < 4; row++) for (let col = 0; col < 14; col++) {
-    if (row === 3 && col > 1 && col < 12) continue;
-    dummy.position.set(1.219 + col * .035, .862, -1.254 + row * .039); dummy.updateMatrix(); keys.setMatrixAt(keyIndex++, dummy.matrix);
-  }
-  keys.castShadow=keys.receiveShadow=true;inputs.add(keys);
-  box(1.45,.8635,-1.137,.24,.007,.027,keyMat,inputs,.002);
+  box(1.45,.845,-1.19,.55,.026,.19,caseShell,inputs,.009).name='keyboard-base';
+  const keys=buildKeycaps({THREE,parent:inputs,resources,material:material('#fffdf8',.72)});
+  keys.position.set(1.45,.858,-1.19);
+  const cord=material('#726b59',.84);
+  const keyboardCord=tube([[1.45,.845,-1.277],[1.45,.838,-1.31],[1.59,.837,-1.35],[1.62,.836,-1.46],[1.57,.838,-1.53],[1.55,.851,-1.62]],.003,cord,inputs,16);
+  keyboardCord.name='keyboard-cord';keyboardCord.castShadow=false;
   const mouseShift=JIANGNAN_WORKSTATION.mouse.map((value,i)=>value-[1.87,.857,-1.18][i]);
   const mouseGroup=makeGroup('physical-mouse',...mouseShift,group,'computer');
-  const mouse=sphere(1.87,.8625,-1.18,.055,caseShell,mouseGroup);mouse.scale.set(.85,.35,1.5);
-  tube([[1.87,.8815,-1.24],[1.87,.8855,-1.21],[1.87,.8855,-1.19]],.0009,caseBack,mouseGroup,8).castShadow=false;
+  box(1.87,.861,-1.18,.086,.034,.137,caseShell,mouseGroup,.012);
+  for (const x of [1.85,1.89]) box(x,.878,-1.217,.037,.008,.052,caseBack,mouseGroup,.002);
+  const mouseCord=tube([[1.87,.857,-1.245],[1.875,.849,-1.29],[1.98,.846,-1.46],[1.88,.846,-1.59],[1.80,.849,-1.64],[1.68,.856,-1.71]],.003,cord,mouseGroup);
+  mouseCord.name='mouse-cord';mouseCord.castShadow=false;
   box(1.87,.8425,-1.188,.18,.003,.24,darkLinen,mouseGroup,.025).castShadow=false;
   contact(1.87,.8442,-1.18,.092,.16,mouseGroup);
 

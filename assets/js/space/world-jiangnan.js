@@ -374,7 +374,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       showDoorPanel('submerged');
     })();
   }
-  function clearGestureState(){clearPointerFeedback();touchPoints.clear();pinchStart=0;pinchUsed=false;}
+  function clearGestureState(){hover.glide=null;clearPointerFeedback();touchPoints.clear();pinchStart=0;pinchUsed=false;}
   function onVisibilityChange(){clearGestureState();visibility();}
   // A window can remove the clicked button before this event reaches the room.
   // Its original event path still records that the input began in the screen.
@@ -494,6 +494,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     if(label!==canvas.title)canvas.title=label;
   });
   const wheelRetreat=createRoomRetreatWheel();
+  let lastScreenWheel=-Infinity;
   function retargetTravel(to){
     const previous=moving,motion=createJiangnanCameraMove(pose,to,{route:jiangnanWindowRoute(pose,to),duration:Math.max(250,previous.duration-previous.elapsed),velocity:previous.motion.velocityAt(previous.elapsed)});
     Object.assign(previous,{from:{...pose},to:{...to},motion,elapsed:0,started:performance.now(),duration:motion.duration});
@@ -641,7 +642,16 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       const has=(...codes)=>codes.some(c=>keys.has(c)||touchKeys.has(c));const input={forward:Number(has('KeyW','ArrowUp','forward'))-Number(has('KeyS','ArrowDown','back')),right:Number(has('KeyD','ArrowRight','right'))-Number(has('KeyA','ArrowLeft','left'))};
       for(let left=delta;left>0;left-=.04)pose=jiangnanWalk(pose,input,Math.min(.04,left));applyPose(pose);
     }
+    if(hover.glide&&canHover()){
+      if(keys.size||touchKeys.size)hover.glide=null;
+      else {
+        const {dx,dy,done}=hover.glide(stamp);
+        applyPose({...pose,yaw:pose.yaw-dx*.0035,pitch:Math.max(-.9,Math.min(.85,pose.pitch-dy*.003))});
+        if(done)hover.glide=null;
+      }
+    }
     if(!canHover()){
+      hover.glide=null;
       if(hover.active){hover.reset();renderPose(pose);}
       else if(hover.pending)hover.reset();
     }
@@ -779,6 +789,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     listen(root,'click',event=>{const button=event.target.closest('[data-computer-display]');if(button)changeComputerView(button.dataset.computerDisplay);});
     if(outsideButton)outsideButton.textContent=t('去窗边看看 ↗','Window view ↗');onCat?.('loading');
     listen(renderer.domElement,'pointerdown',event=>{
+      hover.glide=null;
       if(drag||isBlocked()||!['roam','inspect'].includes(mode)||event.button!==0||event.isPrimary===false||touchPoints.size>1)return;
       picker.clear();renderer.domElement.removeAttribute('title');hover.hold();
       drag=beginRoomPointer(event);
@@ -812,6 +823,10 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       recenterHover();
       if(isBlocked())return;
       const tapped=press.isTap(event)&&!pinchUsed;
+      if(!tapped&&!pinchUsed&&canHover()){
+        hover.glide=press.glide(event);
+        if(hover.glide)wake();
+      }
       if(tapped){
         // Hit the original contact point so a thumb rolling on release cannot
         // open a neighbouring photograph or turn a lamp tap into a window tap.
@@ -825,7 +840,12 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     });
     listen(root,'click',event=>{if(ignoreOpeningClick){ignoreOpeningClick=false;return;}if(mode==='workspace'&&computerView()==='framed'&&!fromScreen(event)&&!event.target.closest('dialog,[data-space-menu-trigger],.space-menu,.jiangnan-computer-expand,.jiangnan-object-controls'))retreat();});
     listen(root,'wheel',event=>{
-      if(isBlocked()||fromClock(event)||fromScreen(event)||event.target.closest('.space-object-detail'))return;
+      // Scrolling a document can continue after the pointer crosses the
+      // bezel. Keep the tail of this gesture out of the room's exit control.
+      if(fromScreen(event)||(mode==='workspace'&&event.timeStamp-lastScreenWheel<160)){
+        lastScreenWheel=event.timeStamp;return;
+      }
+      if(isBlocked()||fromClock(event)||event.target.closest('.space-object-detail'))return;
       if((mode==='inspect'||mode==='workspace'&&computerView()==='framed')&&wheelRetreat(event)){
         event.preventDefault();retreat();
       }

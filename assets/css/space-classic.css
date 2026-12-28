@@ -130,5 +130,4 @@
  .space .space-finder-home .space-finder-home__files { grid-template-columns:repeat(3,minmax(0,1fr)); padding:18px 12px; gap:12px 6px; border-top:1px solid var(--sp-line); }
  .space .space-finder-home .space-finder-home__item { min-height:96px; gap:10px; padding:7px 2px; }
  .space .space-finder-home .space-finder-home__item strong { font-size:13px; }
- .space .space-finder-home .finder-folder { width:52px; height:37px; }
 }
