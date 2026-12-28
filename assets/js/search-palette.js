@@ -85,6 +85,7 @@
 
   function showLocalStatus(kind) {
     const failed = kind === 'error' || kind === 'timeout';
+    palette.dispatchEvent(new CustomEvent('search:titles', {detail: failed || kind === 'loading'}));
     if (!failed && kind !== 'loading') emptyMsg.style.removeProperty('min-height');
     if (resultSummary) resultSummary.hidden = !['results','empty'].includes(kind);
     const message = {loading:labels.indexLoading, searching:labels.searching, empty:labels.noResults, error:labels.indexError, timeout:labels.indexTimeout}[kind];

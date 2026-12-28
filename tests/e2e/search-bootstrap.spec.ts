@@ -202,3 +202,57 @@ for (const policy of ['saveData', '3g']) {
     expect(requests()).toBe(1);
   });
 }
+
+for (const prefix of ['', '/zh']) {
+  test(`title shortcuts work before the controller and give way to full text: ${prefix || 'en'}`, async ({page}) => {
+    const requests = await indexFixture(page, prefix);
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route(engine, async route => { await gate; await route.fallback(); });
+    try {
+      await page.goto(prefix+'/');
+      await page.keyboard.press('Control+k');
+      const input = page.locator('.search-palette__input');
+      const matches = page.locator('#search-title-shortcuts');
+      await input.fill('Agent');
+      await expect(matches).toBeVisible();
+      await expect(matches).toContainText(prefix ? '仅匹配标题' : 'Title matches only');
+      const first = matches.locator('a').first();
+      await expect(first).toContainText(/agent/i);
+      expect((await first.getAttribute('href'))?.startsWith('/zh/')).toBe(Boolean(prefix));
+      expect(requests()).toBe(0);
+      await input.press('ArrowDown');
+      await expect(first).toBeFocused();
+      await first.press('ArrowUp');
+      await expect(input).toBeFocused();
+      await input.fill(marker);
+      await expect(matches).toBeHidden();
+      await input.fill('Agent');
+      await expect(matches).toBeVisible();
+      release();
+      await expect.poll(requests).toBe(1);
+      await expect(matches).toBeHidden();
+      await input.fill(marker);
+      await expect(page.locator('#search-results-list [role="option"]')).toHaveCount(1);
+      await expect(matches).toBeHidden();
+    } finally {release();}
+  });
+}
+
+test('title shortcuts persist through an index failure and reset on close', async ({page}) => {
+  await page.route('**/index.json', route => route.fulfill({status:503}));
+  await page.goto('/zh/');
+  await page.keyboard.press('Control+k');
+  const input = page.locator('.search-palette__input');
+  const links = page.locator('#search-title-shortcuts a');
+  await input.fill('Agent');
+  await expect(page.locator('#search-index-retry')).toBeVisible();
+  await expect(links.first()).toBeVisible();
+  await expect(page.locator('#search-result-summary')).toBeHidden();
+  await links.first().focus();
+  await page.keyboard.press('Escape');
+  await expect(links).toHaveCount(0);
+  await page.keyboard.press('Control+k');
+  await expect(input).toHaveValue('');
+  await expect(links).toHaveCount(0);
+});

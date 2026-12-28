@@ -11,6 +11,57 @@ import * as params from '@params';
   const zh = document.documentElement.lang.toLowerCase().startsWith('zh');
   let loading, owned = false, returnFocus = null, state = 'idle', intent = 0, attempts = 0;
 
+  // Local shortcuts are independent links, never entries in the full-text
+  // listbox. Leave the deadline, Retry, AI, ranking and empty state to the
+  // controller. Keep the same links on screen across controller handoff.
+  const shortcuts = document.createElement('nav');
+  shortcuts.className = 'search-palette__results';
+  shortcuts.id = 'search-title-shortcuts';
+  shortcuts.hidden = true;
+  shortcuts.setAttribute('aria-label', zh ? '标题匹配' : 'Title matches');
+  status.before(shortcuts);
+  let titleTimer, titleQuery = '';
+  function showTitles(pending) {
+    const query = pending && !palette.hidden ? input.value.trim().toLowerCase() : '';
+    if (titleQuery === query) return;
+    titleQuery = query;
+    clearTimeout(titleTimer);
+    if (shortcuts.contains(document.activeElement)) input.focus({preventScroll:true});
+    shortcuts.hidden = true;
+    shortcuts.replaceChildren();
+    if (!query) return;
+    titleTimer = setTimeout(() => {
+      if (palette.hidden || input.value.trim().toLowerCase() !== query) return;
+      const hits = params.titles.filter(({title}) => title.toLowerCase().includes(query)).slice(0, 4);
+      if (!hits.length) return;
+      const label = document.createElement('span');
+      label.className = 'search-palette__meta';
+      label.textContent = zh ? '仅匹配标题' : 'Title matches only';
+      shortcuts.append(label);
+      for (const {title, path} of hits) {
+        const link = document.createElement('a');
+        link.className = 'search-palette__result-link';
+        link.textContent = title;
+        link.href = path;
+        shortcuts.append(link);
+      }
+      shortcuts.hidden = false;
+    }, 250);
+  }
+  palette.addEventListener('search:titles', e => showTitles(e.detail));
+  window.addEventListener('pagehide', () => showTitles(false));
+  document.addEventListener('keydown', event => {
+    if (shortcuts.hidden || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    const links = [...shortcuts.querySelectorAll('a')];
+    const index = links.indexOf(event.target);
+    if (event.target !== input && index < 0) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault(); event.stopImmediatePropagation();
+      const next = event.key === 'ArrowDown' ? index + 1 : index - 1;
+      (links[next] || input).focus();
+    }
+  }, true);
+
   function loadSearch() {
     if (window.__searchPaletteReady) return Promise.resolve();
     if (loading) return loading;
@@ -104,6 +155,7 @@ import * as params from '@params';
     owned = false; intent++; state = 'idle';
     palette.setAttribute('hidden', ''); document.body.classList.remove('search-palette-open');
     triggers.forEach(t => t.setAttribute('aria-expanded', 'false'));
+    showTitles(false);
     input.value = ''; input.setAttribute('aria-busy', 'false');
     status.hidden = true; status.style.minHeight = ''; retry.hidden = true;
     if (fullLink) { const url = new URL(fullLink.href); url.searchParams.delete('q'); fullLink.href = url.href; }
@@ -156,6 +208,7 @@ import * as params from '@params';
   input.addEventListener('input', event => {
     if (!owned) return;
     event.stopImmediatePropagation();
+    showTitles(true);
     if (fullLink) {
       const url = new URL(fullLink.href), query = input.value.trim();
       if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');

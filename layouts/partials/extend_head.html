@@ -98,7 +98,9 @@
 {{- $searchControllerJS := slice (resources.Get "js/vendor/fuse.min.js") $searchPaletteJS | resources.Concat "js/search-controller.js" | fingerprint }}
 {{- $searchBootstrapJS := resources.Get "js/search-bootstrap.js" | js.Build (dict
       "minify" hugo.IsProduction
+      "targetPath" (printf "js/search-bootstrap.%s.js" .Lang)
       "params" (dict
+        "titles" (partialCached "search-titles.html" . .Lang)
         "controllerSrc" $searchControllerJS.RelPermalink
         "controllerIntegrity" $searchControllerJS.Data.Integrity
       )
