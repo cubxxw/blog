@@ -198,7 +198,10 @@
     }
     // Lazy load search data
     updateFullSearchLink(input?.value || '');
-    if (!fuse) loadSearchData();
+    if (indexRequest) {
+      input?.setAttribute('aria-busy', 'true');
+      showLocalStatus('loading');
+    } else if (!fuse) loadSearchData();
     else doSearch(input?.value || '');
   }
 
@@ -287,9 +290,12 @@
   }
 
   // One owned, bounded request for this language's static local index.
-  async function loadSearchData(retry = false) {
-    if (!isOpen || indexRequest) return;
-    if (fuse) {doSearch(input?.value || ''); return;}
+  document.addEventListener('search:warm', () => {
+    if (!isOpen && !fuse && indexState === 'idle') loadSearchData(false, true);
+  }, {once:true});
+  async function loadSearchData(retry = false, warm = false) {
+    if ((!isOpen && !warm) || indexRequest) return;
+    if (fuse) {if (isOpen) doSearch(input?.value || ''); return;}
     const langMatch = window.location.pathname.match(/^\/(zh|en)/);
     const indexPath = langMatch && langMatch[1] !== 'en' ? `/${langMatch[1]}/index.json` : '/index.json';
     const controller = new AbortController();
@@ -298,18 +304,20 @@
       request.onAbort = () => reject(new DOMException(request.timedOut ? 'Index timed out' : 'Index cancelled', request.timedOut ? 'TimeoutError' : 'AbortError'));
     });
     controller.signal.addEventListener('abort', request.onAbort, {once:true});
-    const owns = () => isOpen && indexRequest === request && request.id === indexSerial;
+    const owns = () => (warm || isOpen) && indexRequest === request && request.id === indexSerial;
     // Keep recovery in the same place while its shorter loading copy is shown.
     // Measure the actual wrapped text, including a user's enlarged type.
     if (retry && !emptyMsg.hidden) emptyMsg.style.minHeight = `${emptyMsg.getBoundingClientRect().height}px`;
     else emptyMsg.style.removeProperty('min-height');
     indexRequest = request; indexState = 'loading';
-    clearLocalResults(); input?.setAttribute('aria-busy', 'true');
-    if (indexRetry && !retry) indexRetry.hidden = true;
-    showLocalStatus('loading');
+    if (isOpen) {
+      clearLocalResults(); input?.setAttribute('aria-busy', 'true');
+      if (indexRetry && !retry) indexRetry.hidden = true;
+      showLocalStatus('loading');
+    }
     request.timer = setTimeout(() => {request.timedOut = true; controller.abort();}, 15000);
     try {
-      const response = await Promise.race([fetch(indexPath, {signal:controller.signal}), interrupted]);
+      const response = await Promise.race([fetch(indexPath, {signal:controller.signal, priority:warm ? 'low' : 'auto'}), interrupted]);
       if (!owns()) return;
       if (!response.ok) throw new Error(`Search index error (${response.status})`);
       const data = await Promise.race([response.json(), interrupted]);
@@ -335,10 +343,12 @@
         });
       if (!owns()) return;
       fuse = nextFuse; searchData = data; indexState = 'ready'; indexRequest = null;
+      if (!isOpen) return;
       input?.setAttribute('aria-busy', 'false');
       doSearch(input?.value || '');
     } catch (error) {
       if (!owns()) return;
+      if (!isOpen) {indexRequest = null; indexState = 'idle'; return;}
       indexRequest = null; indexState = request.timedOut ? 'timeout' : 'error';
       input?.setAttribute('aria-busy', 'false'); clearLocalResults(); showLocalStatus(indexState);
     } finally {cleanupIndex(request);}
