@@ -6,7 +6,7 @@ export function mountJournal(panel, t, signal) {
   const format = new Intl.DateTimeFormat(t('zh-CN','en-GB'), { dateStyle:'medium',timeStyle:'short' });
   const drafts = new Map();
   let revision, agent;
-  const select = watchJournal(panel,signal,feed=>{
+  const select = watchJournal(panel,signal,t('zh','en'),feed=>{
     if (!feed) {
       list.replaceChildren();
       revision = undefined;
@@ -31,12 +31,7 @@ export function mountJournal(panel, t, signal) {
         date.textContent = format.format(new Date(note.published));
         const text = document.createElement('p');
         text.textContent = note.text;
-        const ask = document.createElement('button');
-        ask.type = 'button';
-        ask.dataset.open = 'agent';
-        ask.dataset.payload = t('帮我读读这条 Tormie 手记，作者在思考什么？','What is Bear exploring in this Tormie note?') + '  #' + note.id.slice(0,8);
-        ask.textContent = t('和 Bear 聊这条手记 ↗','Ask Bear about this note ↗');
-        item.append(date, text, ask);
+        item.append(date, text);
         if (feed.tormie === true) {
           const form = directQuestion(note.id, () => revision, drafts, t, signal);
           form.open = wasOpen || drafts.has(note.id);
@@ -66,7 +61,7 @@ export function mountJournal(panel, t, signal) {
 }
 
 // Only the open, visible reader polls. Deactivation also cancels a slow response.
-export function watchJournal(panel,signal,receive,busy=()=>{}) {
+export function watchJournal(panel,signal,language,receive,busy=()=>{}) {
   let timer, request, selected = false, visible = true;
   const active = () => selected && visible && !document.hidden && !signal.aborted;
   function pause() {
@@ -83,13 +78,13 @@ export function watchJournal(panel,signal,receive,busy=()=>{}) {
     const timeout = setTimeout(() => controller.abort(), 10000);
     busy(true);
     try {
-      const response = await fetch('/.netlify/functions/public-journal', {
+      const response = await fetch('/.netlify/functions/public-journal?lang='+language, {
         credentials:'omit', cache:'no-store', signal:controller.signal, redirect:'error',
       });
       if (!response.ok) throw Error();
       const feed = await response.json();
       if (request !== controller || !active()) return;
-      if (!Number.isSafeInteger(feed.revision) || !Array.isArray(feed.notes)) throw Error();
+      if (feed.language!==language || !Number.isSafeInteger(feed.revision) || !Array.isArray(feed.notes)) throw Error();
       receive(feed);
     } catch {
       if (request === controller) receive(null);

@@ -271,9 +271,7 @@ function mountDesktop(root) {
     if (!state.windows.some(w => w.app === app)) return t('窗口已满。先关闭一个窗口。','Close a window before opening another.');
     if(entering)entering.then(()=>{if(state.active===app)focusWindow(app);});else focusWindow(app);
     if (app==='agent') {
-      const fromJournal = payload?.fromJournal === true;
-      const question = fromJournal ? payload.question : payload;
-      root.dispatchEvent(new CustomEvent('bear:agent-prefill',{detail:{focus:companionFocus,question:question || '',fromJournal}}));
+      root.dispatchEvent(new CustomEvent('bear:agent-prefill',{detail:{focus:companionFocus,question:payload || ''}}));
     }
     return t(`已打开：${labels[app]}`,`Opened: ${labels[app]}`);
   }
@@ -544,11 +542,7 @@ function mountDesktop(root) {
     const opener=target.closest('[data-open]');
     if(opener){
       closeMenu();
-      const fromJournal=opener.dataset.open==='agent' && Boolean(opener.closest('[data-journal-entries]'));
-      if (fromJournal) {
-        bookmarkOrigin=opener;
-        open('agent',{fromJournal:true,question:opener.dataset.payload});
-      } else open(opener.dataset.open,opener.hasAttribute('data-payload') ? opener.dataset.payload : undefined);
+      open(opener.dataset.open,opener.hasAttribute('data-payload') ? opener.dataset.payload : undefined);
       return;
     }
     const action=target.closest('[data-window-action]');

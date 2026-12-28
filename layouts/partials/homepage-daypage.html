@@ -470,14 +470,6 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
   layer.addEventListener('click',function(e){if(e.target === layer) closeChat();});
   // Desktop stays open while reading. Leave keyboard focus with the reader.
   var sentFromY = 0;
-  var notePrefill = '';
-  root.addEventListener('notebook:ask', function(event) {
-    captureDraft();
-    if (!loading && (!draft.trim() || draft === notePrefill)) draft = notePrefill = event.detail;
-    opener = study.querySelector('.study-notebook');
-    if (chatOpen) renderChat(true);
-    else openChat(null);
-  });
   function present() {
     if (layer.open) layer.close();
     if (mobile.matches) layer.showModal(); else layer.show();
@@ -665,7 +657,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
     var inp  = document.getElementById('hp-chat-input');
     var send = document.getElementById('hp-chat-send');
     if (inp) {
-      inp.addEventListener('input', function() { notePrefill = ''; draft = this.value; send.disabled = !this.value.trim() || loading; });
+      inp.addEventListener('input', function() { draft = this.value; send.disabled = !this.value.trim() || loading; });
       inp.addEventListener('keydown', function(e) {
         if (e.isComposing || e.keyCode === 229) return;
         if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); if (!loading && this.value.trim()) sendMsg(this.value); }

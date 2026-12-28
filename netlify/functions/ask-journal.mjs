@@ -1,5 +1,5 @@
 import { getStore } from '@netlify/blobs';
-import { askTormie, configured } from '../lib/tormie-public.mjs';
+import { askTormie, configured, journalFor } from '../lib/tormie-public.mjs';
 
 const reply = (status,data={}) => Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 export const config = {rateLimit:{windowLimit:4,windowSize:60,aggregateBy:['ip']}};
@@ -17,21 +17,23 @@ async function reserve(store) {
 export function askHandler(env=process.env, open=()=>getStore({name:'public-journal',consistency:'strong'}), ask=askTormie) {
   return async request => {
     if (request.method!=='POST') return reply(405);
-    if (!configured(env)) return reply(503);
     if (new URL(request.url).origin!=='https://cubxxw.com' || request.headers.get('origin')!=='https://cubxxw.com') return reply(403);
     if (request.headers.get('content-type')?.split(';')[0]!=='application/json') return reply(415);
     try {
       const body = await request.text();
       if (body.length>4096) return reply(400);
       const {id,revision,question,language} = JSON.parse(body);
+      const journal = journalFor(language, env);
+      if (!journal) return reply(400);
+      if (!configured(journal.env)) return reply(503);
       if (typeof question!=='string' || !question.trim() || question.length>500) return reply(400);
       const store = open();
-      const feed = await store.get('feed-v1',{type:'json'});
+      const feed = await store.get(journal.entry,{type:'json'});
       const note = feed?.notes.find(item=>item.id===id);
       if (!note || feed.revision!==revision) return reply(409);
       if (!await reserve(store)) return reply(429);
-      const answer=await ask({env,note,question,language,signal:AbortSignal.timeout(22000)});
-      if ((await store.get('feed-v1',{type:'json'}))?.revision!==revision) return reply(409);
+      const answer=await ask({env:journal.env,note,question,language,signal:AbortSignal.timeout(22000)});
+      if ((await store.get(journal.entry,{type:'json'}))?.revision!==revision) return reply(409);
       return reply(200,{answer});
     } catch { return reply(503); }
   };

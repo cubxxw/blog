@@ -44,8 +44,8 @@ export function openNotebook(book, link) {
   const get = selector => book.querySelector(selector);
   const month = get('select'), cards = get('ol'), toggle = get('.nb-toggle');
   const search = get('.nb-search'), query = get('input'), empty = get('.nb-empty');
-  const page = get('.nb-scroll'), article = get('article'), discuss = get('.nb-discuss');
-  const body = get('.nb-body'), pictures = get('.nb-pictures');
+  const page = get('.nb-scroll'), stream = get('.nb-stream'), template = get('template');
+  const tail = get('.nb-tail'), retryMonth = get('.nb-retry-month');
   const source = get('.nb-source'), state = get('.nb-state'), retry = get('.nb-retry');
   const prev = get('.nb-prev'), next = get('.nb-next');
   const lifetime = new AbortController();
@@ -56,47 +56,51 @@ export function openNotebook(book, link) {
   const short = format({month:'short',day:'numeric'});
   const clock = format({hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const drafts = new Map(), questions = new Map();
-  let archive = [], notes = [], position = -1, revision, agent, request, latestId;
+  const options = Array.from(month.options);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const failure = t('暂时读不到手记。可以重试，或选另一个月份。','Couldn’t load these notes. Try again or choose another month.');
+  const opening = t('正在翻开手记…','Opening the journal…');
+  let rows = [], current, section, request, frame, revision, agent, latestId;
+  let watching = false, failed = false, advance = false;
 
   function showIndex(open) {
     book.toggleAttribute('data-index',open);
     toggle.setAttribute('aria-expanded',String(open));
     if (open) cards.querySelector('[aria-current]')?.focus();
-  }
-  function clear(message, failed=false) {
-    notes = [];
-    position = -1;
-    revision = undefined;
-    cards.replaceChildren();
-    toggle.disabled = true;
-    showIndex(false);
-    page.scrollTop = 0;
-    state.hidden = false;
-    retry.hidden = !failed;
-    state.querySelector('[role=status]').textContent = message;
-    article.hidden = get('.nb-pager').hidden = true;
-    body.textContent = get('h3').textContent = '';
-    pictures.replaceChildren();
-    discuss.replaceChildren();
-    source.href = month.value || link.href;
-    source.textContent = month.value ? t('整月原文 ↗','Full month ↗') : t('在空间打开 ↗','Open in Space ↗');
+    else schedule();
   }
 
-  function actions(note) {
-    discuss.replaceChildren();
-    if (month.value) return;
-    if (document.querySelector('#hp-avatar-btn:not([hidden])')) {
-      const ask = document.createElement('button');
-      ask.type = 'button';
-      ask.textContent = t('和 Bear 聊聊 ↗','Ask Bear ↗');
-      ask.onclick = () => {
-        close();
-        const detail = t('帮我读读这条 Tormie 手记，作者在思考什么？','What is Bear exploring in this Tormie note?') + '  #' + note.id.slice(0,8);
-        link.dispatchEvent(new CustomEvent('notebook:ask',{bubbles:true,detail}));
-      };
-      discuss.append(ask);
-    }
-    if (agent) {
+  function picture({src,alt}) {
+    const original = document.createElement('a');
+    original.href = src;
+    original.target = '_blank';
+    original.rel = 'noopener noreferrer';
+    const img = document.createElement('img');
+    img.alt = alt || t('查看大图','Open full image');
+    img.decoding = 'async';
+    img.loading = 'lazy';
+    img.onerror = () => { original.textContent = img.alt+' ↗'; };
+    img.src = src;
+    original.append(img);
+    return original;
+  }
+
+  function articleFor(note, live) {
+    const article = template.content.firstElementChild.cloneNode(true);
+    const find = selector=>article.querySelector(selector);
+    article.dataset.id = note.id;
+    const date = new Date(note.published);
+    find('time').dateTime = note.published;
+    find('time').textContent = full.format(date);
+    find('.nb-byline').textContent = (live?t('Tormie · 发布于 ','Tormie · Published at '):t('记录于 ','Written at '))+clock.format(date);
+    const standalone = note.title===note.text;
+    const title = find('h3');
+    title.hidden = !note.title || standalone;
+    if (!title.hidden) title.textContent = note.title;
+    const body = find('.nb-body');
+    body.textContent = note.text;
+    if (standalone && note.text.length<=84 && !note.images?.length) body.classList.add('nb-line');
+    if (live && agent) {
       if (!questions.has(note.id)) {
         const question = directQuestion(note.id,()=>revision,drafts,t,signal);
         question.ontoggle = () => {
@@ -104,78 +108,20 @@ export function openNotebook(book, link) {
         };
         questions.set(note.id,{text:note.text,question});
       }
-      discuss.append(questions.get(note.id).question);
+      find('.nb-discuss').append(questions.get(note.id).question);
     }
+    return article;
   }
 
-  function turn(index, keepPage=false) {
-    if (!notes[index]) return;
-    const note = notes[index];
-    const animate = !keepPage && position>=0 && index!==position;
-    const direction = index>position ? 1 : -1;
-    position = index;
-    if (!month.value) latestId = note.id;
-    const previous = cards.querySelector('[aria-current]');
-    if (previous) {
-      previous.removeAttribute('aria-current');
-      previous.tabIndex = -1;
-    }
-    const current = cards.children[index].firstElementChild;
-    current.tabIndex = 0;
-    current.setAttribute('aria-current','true');
-    if (cards.clientHeight) current.scrollIntoView({block:'nearest'});
-    prev.disabled = index===0;
-    next.disabled = index===notes.length-1;
-    get('output').value = (index+1)+' / '+notes.length;
-    if (keepPage) return;
-    state.hidden = true;
-    article.hidden = get('.nb-pager').hidden = false;
-    const date = new Date(note.published);
-    get('time').dateTime = note.published;
-    get('time').textContent = full.format(date);
-    get('.nb-byline').textContent = (month.value?t('记录于 ','Written at '):t('Tormie · 发布于 ','Tormie · Published at '))+clock.format(date);
-    const standalone = note.title===note.text;
-    get('h3').hidden = !note.title || standalone;
-    get('h3').textContent = standalone ? '' : note.title || '';
-    body.textContent = note.text;
-    body.classList.toggle('nb-line', standalone && note.text.length<=84 && !note.images?.length);
-    pictures.replaceChildren();
-    for (const {src,alt} of note.images || []) {
-      const original = document.createElement('a');
-      original.href = src;
-      original.target = '_blank';
-      original.rel = 'noopener noreferrer';
-      const img = document.createElement('img');
-      img.alt = alt || t('查看大图','Open full image');
-      img.decoding = 'async';
-      img.loading = 'lazy';
-      img.src = src;
-      img.onerror = () => { original.textContent = img.alt+' ↗'; };
-      original.append(img);
-      pictures.append(original);
-    }
-    if (month.value) {
-      source.href = month.value+'#'+note.id;
-      source.textContent = t('查看原文 ↗','Original entry ↗');
-    }
-    actions(note);
-    page.scrollTop = 0;
-    if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      article.animate?.([{opacity:.5,transform:`translateX(${direction*12}px)`},{opacity:1,transform:'none'}],{duration:190,easing:'ease-out'});
-    }
-  }
-
-  function render(entries, keepPage=false) {
-    const oldId = month.value ? notes[position]?.id : latestId;
-    const focus = cards.contains(document.activeElement) ? document.activeElement.dataset.id : null;
-    notes = entries;
+  function renderCards(group) {
     const list = document.createDocumentFragment();
-    for (const note of notes) {
+    for (const [index,note] of group.notes.entries()) {
       const row = document.createElement('li');
       const card = document.createElement('button');
       card.type = 'button';
       card.tabIndex = -1;
       card.dataset.id = note.id;
+      card.dataset.index = index;
       const date = new Date(note.published);
       const label = document.createElement('small');
       label.textContent = short.format(date)+'  ·  '+clock.format(date);
@@ -187,114 +133,300 @@ export function openNotebook(book, link) {
       list.append(row);
     }
     cards.replaceChildren(list);
+    month.selectedIndex = group.number;
     toggle.disabled = false;
-    const same = notes.findIndex(note=>note.id===oldId);
-    turn(same<0 ? 0 : same,keepPage && same>=0);
-    if (focus) (cards.children[notes.findIndex(n=>n.id===focus)]?.firstElementChild || cards.querySelector('[aria-current]')).focus();
+    search.hidden = group.live || group.all.length<2;
+    empty.hidden = group.notes.length>0;
   }
 
-  // Filtering stays local to the selected month. Keep the index open on small screens.
-  function filter() {
-    const term = query.value.trim().toLowerCase();
-    const entries = term ? archive.filter(note=>[note.title,note.text,note.published.slice(0,10),...note.images.map(img=>img.alt)]
-      .some(text=>text?.toLowerCase().includes(term))) : archive;
-    empty.hidden = entries.length>0;
-    if (!entries.length) {
-      const readingIndex = book.hasAttribute('data-index');
-      clear(empty.textContent);
-      toggle.disabled = false;
-      showIndex(readingIndex);
+  function setWatch(enabled) {
+    if (enabled===watching) return;
+    watching=enabled;
+    watch(enabled);
+  }
+
+  function activate(row) {
+    if (!row || current===row) return;
+    const {group,index,note,el} = row;
+    if (current?.group!==group) renderCards(group);
+    current?.el.removeAttribute('data-current');
+    advance = false;
+    current = row;
+    el.dataset.current = '';
+    if (group.live) latestId = note.id;
+    setWatch(group.live);
+    const previous = cards.querySelector('[aria-current]');
+    if (previous) {
+      previous.removeAttribute('aria-current');
+      previous.tabIndex = -1;
+    }
+    const card = cards.children[index].firstElementChild;
+    card.tabIndex = 0;
+    card.setAttribute('aria-current','true');
+    if (cards.clientHeight) card.scrollIntoView({block:'nearest'});
+    prev.disabled = rows[0]===row;
+    next.disabled = index===group.notes.length-1 && (group.filtered || group.number===options.length-1);
+    get('.nb-pager').hidden = false;
+    get('output').value = (index+1)+' / '+group.notes.length;
+    source.href = group.live ? link.href : options[group.number].value+'#'+note.id;
+    source.textContent = group.live ? t('在空间打开 ↗','Open in Space ↗') : t('查看原文 ↗','Original entry ↗');
+    if (note.images?.length && !el.querySelector('.nb-pictures a')) {
+      el.querySelector('.nb-pictures').append(...note.images.map(picture));
+    }
+  }
+
+  // Keep the native scroll surface intact. Append in small batches and use
+  // the same measured row offsets for wheel, touch, keyboard and index jumps.
+  function appendRows(group, end) {
+    const batch = document.createDocumentFragment();
+    for (let i=group.loaded; i<Math.min(end,group.notes.length); i++) {
+      const note=group.notes[i], el=articleFor(note,group.live);
+      if (!i) el.dataset.chapter=options[group.number].textContent;
+      rows.push({group,index:i,note,el});
+      batch.append(el);
+      group.loaded++;
+    }
+    stream.append(batch);
+  }
+
+  function reveal(row, animate=false) {
+    if (!row) return;
+    if (page.clientHeight) {
+      const top = row.el.offsetTop;
+      const smooth = animate && !reduced.matches && Math.abs(page.scrollTop-top)<page.clientHeight*2;
+      page.scrollTo({top,behavior:smooth?'smooth':'instant'});
+      // During an animated turn let the scroll position own the active card.
+      if (smooth) return;
+    }
+    activate(row);
+    schedule();
+  }
+
+  function move(delta, animate=true) {
+    if (!current) return;
+    const target = rows.indexOf(current)+delta;
+    if (target>=rows.length) {
+      if (section.loaded<section.notes.length) appendRows(section,section.loaded+10);
+      else if (!section.filtered && options[section.number+1]) {
+        advance=true;
+        if (!request) fetchMonth(section.number+1);
+        return;
+      }
+    }
+    reveal(rows[target],animate);
+  }
+
+  function track() {
+    frame = 0;
+    if (!rows.length || !page.clientHeight || signal.aborted) return;
+    const top = page.scrollTop+Math.min(92,page.clientHeight*.23);
+    let lo=0, hi=rows.length;
+    while (lo+1<hi) {
+      const middle=(lo+hi)>>1;
+      if (rows[middle].el.offsetTop<=top) lo=middle;
+      else hi=middle;
+    }
+    activate(rows[lo]);
+    if (request || failed || page.scrollHeight-page.scrollTop>page.clientHeight*2.4) return;
+    if (section.loaded<section.notes.length) {
+      appendRows(section,section.loaded+10);
+      schedule();
+    } else if (!section.filtered && options[section.number+1]) {
+      fetchMonth(section.number+1);
+    }
+  }
+  function schedule() {
+    if (!frame && !signal.aborted) frame=requestAnimationFrame(track);
+  }
+
+  function reset() {
+    request?.abort();
+    request=null;
+    advance=failed=false;
+    current=section=null;
+    rows=[];
+    page.scrollTop=0;
+    stream.replaceChildren();
+    cards.replaceChildren();
+    get('.nb-pager').hidden = tail.hidden = empty.hidden = true;
+  }
+
+  function status(message,error=false) {
+    state.hidden = false;
+    retry.hidden = !error;
+    state.querySelector('[role=status]').textContent = message;
+  }
+
+  function addGroup(number, all, notes=all) {
+    section = {number,all,notes,live:!options[number].value,filtered:notes!==all,loaded:0};
+    state.hidden = tail.hidden = true;
+    const offset=rows.length;
+    appendRows(section,10);
+    if (!offset || advance) reveal(rows[offset]);
+    advance=false;
+    schedule();
+  }
+
+  async function fetchMonth(number, manual=false) {
+    if (request || !options[number]?.value) return;
+    const url=options[number].value;
+    const controller=request=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),25000);
+    failed=false;
+    if (rows.length) {
+      tail.hidden=false;
+      retryMonth.hidden=tail.querySelector('a').hidden=true;
+      tail.querySelector('span').textContent=t('正在翻到上个月…','Loading earlier entries…');
+    } else status(opening);
+    try {
+      const response=await fetch(url,{mode:'same-origin',redirect:'error',signal:controller.signal});
+      if (!response.ok) throw Error();
+      const html=await response.text();
+      if (request!==controller || signal.aborted) return;
+      const notes=readMonth(html);
+      if (!notes.length) throw Error();
+      addGroup(number,notes);
+      if (manual && toggle.offsetWidth && notes.length>1) showIndex(true);
+    } catch {
+      if (request!==controller || signal.aborted) return;
+      failed=true;
+      if (!rows.length) status(failure,true);
+      else {
+        tail.querySelector('span').textContent=t('暂时读不到上个月。','Earlier entries are unavailable.');
+        retryMonth.hidden=tail.querySelector('a').hidden=false;
+        tail.querySelector('a').href=url;
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (request===controller) request=null;
+    }
+  }
+
+  function load(number, manual=false) {
+    setWatch(false);
+    reset();
+    revision=undefined;
+    query.value='';
+    search.hidden=toggle.disabled=true;
+    showIndex(false);
+    month.selectedIndex=number;
+    source.href=month.value || link.href;
+    source.textContent=month.value ? t('整月原文 ↗','Full month ↗') : t('在空间打开 ↗','Open in Space ↗');
+    if (month.value) fetchMonth(number,manual);
+    else {
+      status(opening);
+      setWatch(true);
+    }
+  }
+
+  const watch = watchJournal(book,signal,book.lang,feed=>{
+    if (!feed) {
+      reset();
+      search.hidden=true;
+      revision=undefined;
+      toggle.disabled=true;
+      showIndex(false);
+      status(failure,true);
       return;
     }
-    render(entries);
-  }
-
-  const failure = t('暂时读不到手记。可以重试，或选另一个月份。','Couldn’t load these notes. Try again or choose another month.');
-  const select = watchJournal(book,signal,feed=>{
-    if (!feed) return clear(failure,true);
     if (revision===feed.revision && agent===feed.tormie) return;
-    // A reply can arrive while the reader is browsing the archive. Reattach it
-    // only if this exact note is still publicly available and unchanged.
+    // Keep only conversations whose exact public source still exists.
     for (const [id,saved] of questions) {
-      const entry = feed.notes.find(n=>n.id===id);
-      if (!feed.tormie || entry?.text!==saved.text) {
+      if (!feed.tormie || feed.notes.find(n=>n.id===id)?.text!==saved.text) {
         questions.delete(id);
         drafts.delete(id);
       }
     }
-    if (!feed.notes.length) return clear(t('还没有新手记，选一个月份读读往期吧。','No recent notes yet. Choose a month to read the archive.'));
-    const old = notes[position], current = old && feed.notes.find(n=>n.id===old.id);
-    const keep = current && current.text===old.text && current.published===old.published && agent===feed.tormie;
-    revision = feed.revision;
-    agent = feed.tormie;
-    render(feed.notes,keep);
+    if (!feed.notes.length) {
+      if (options[1]) return load(1);
+      reset();
+      status(t('还没有公开手记。','No public notes yet.'));
+      return;
+    }
+    const focus=stream.contains(document.activeElement)?document.activeElement:null;
+    const focusedCard=cards.contains(document.activeElement);
+    const offset=current ? page.scrollTop-current.el.offsetTop : 0;
+    const index=feed.notes.findIndex(n=>n.id===latestId);
+    reset();
+    revision=feed.revision;
+    agent=feed.tormie;
+    addGroup(0,feed.notes);
+    if (index>=0) {
+      appendRows(section,index+1);
+      reveal(rows[index]);
+      page.scrollTop+=offset;
+    }
+    if (focus?.isConnected) focus.focus({preventScroll:true});
+    if (focusedCard) cards.querySelector('[aria-current]')?.focus({preventScroll:true});
   });
 
-  async function load() {
-    request?.abort();
-    archive = [];
-    query.value = '';
-    empty.hidden = search.hidden = true;
-    clear(t('正在翻开手记…','Opening the journal…'));
-    select(!month.value);
-    if (!month.value) return;
-    const controller = request = new AbortController();
-    const timeout = setTimeout(()=>controller.abort(),15000);
-    try {
-      const response = await fetch(month.value,{mode:'same-origin',redirect:'error',signal:controller.signal});
-      if (!response.ok) throw Error();
-      const html = await response.text();
-      if (signal.aborted || request!==controller || !month.value) return;
-      const entries = readMonth(html);
-      if (!entries.length) throw Error();
-      archive = entries;
-      search.hidden = entries.length<2;
-      render(entries);
-      if (toggle.offsetWidth && entries.length>1) showIndex(true);
-    } catch {
-      if (!signal.aborted && request===controller && month.value) clear(failure,true);
-    } finally { clearTimeout(timeout); }
+  function filter() {
+    if (!section) return;
+    const {number,all}=current?.group || section;
+    const term=query.value.trim().toLowerCase();
+    const entries=term ? all.filter(note=>[note.title,note.text,note.published.slice(0,10),...note.images.map(img=>img.alt)]
+      .some(text=>text?.toLowerCase().includes(term))) : all;
+    reset();
+    addGroup(number,all,entries);
+    if (!entries.length) {
+      empty.hidden=false;
+      status(empty.textContent);
+      source.href=options[number].value;
+      source.textContent=t('整月原文 ↗','Full month ↗');
+    }
   }
+
+  function pick(index) {
+    const group=current?.group;
+    if (!group?.notes[index]) return;
+    if (index>=group.loaded) appendRows(group,index+4);
+    reveal(rows.find(row=>row.group===group && row.index===index));
+  }
+  listen(page,'scroll',schedule);
+  listen(window,'resize',schedule);
   listen(query,'input',filter);
-  listen(month,'change',load);
-  listen(retry,'click',load);
+  listen(month,'change',()=>load(month.selectedIndex,true));
+  listen(retry,'click',()=>load(month.selectedIndex));
+  listen(retryMonth,'click',()=>fetchMonth(section.number+1));
   listen(toggle,'click',()=>showIndex(!book.hasAttribute('data-index')));
   listen(cards,'click',event=>{
-    const button = event.target.closest('button');
+    const button=event.target.closest('button');
     if (!button) return;
     showIndex(false);
-    turn(notes.findIndex(n=>n.id===button.dataset.id));
-    if (toggle.offsetWidth) page.focus();
+    pick(Number(button.dataset.index));
+    if (toggle.offsetWidth) page.focus({preventScroll:true});
   });
-  listen(prev,'click',()=>turn(position-1));
-  listen(next,'click',()=>turn(position+1));
+  listen(prev,'click',()=>move(-1));
+  listen(next,'click',()=>move(1));
   listen(book,'keydown',event=>{
-    if (event.target.matches('textarea,select,input') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const inIndex = cards.contains(event.target);
-    const moves = {ArrowLeft:position-1,ArrowRight:position+1};
-    if (inIndex) Object.assign(moves,{ArrowDown:position+1,ArrowUp:position-1,Home:0,End:notes.length-1});
-    if (!Object.hasOwn(moves,event.key)) return;
+    if (!current || event.target.matches('textarea,select,input') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const inIndex=cards.contains(event.target);
+    if (event.key==='ArrowLeft' || event.key==='ArrowRight') move(event.key==='ArrowRight'?1:-1,!inIndex);
+    else if (inIndex) {
+      const moves={ArrowDown:current.index+1,ArrowUp:current.index-1,Home:0,End:current.group.notes.length-1};
+      if (!Object.hasOwn(moves,event.key)) return;
+      pick(moves[event.key]);
+    } else return;
     event.preventDefault();
-    turn(moves[event.key]);
     if (inIndex) cards.querySelector('[aria-current]')?.focus();
   });
   let start;
   listen(page,'touchstart',event=>{
-    start = !event.target.closest('.nb-discuss') && event.touches.length===1 && event.touches[0];
+    start=!event.target.closest('.nb-discuss,a,button') && event.touches.length===1 && event.touches[0];
   });
+  listen(page,'touchcancel',()=>{start=null;});
   listen(page,'touchend',event=>{
     if (!start || event.touches.length || !window.getSelection()?.isCollapsed) return;
-    const end = event.changedTouches[0], dx = end.clientX-start.clientX;
-    if (Math.abs(dx)>60 && Math.abs(dx)>2*Math.abs(end.clientY-start.clientY)) turn(position+(dx<0?1:-1));
-    start = null;
+    const end=event.changedTouches[0], dx=end.clientX-start.clientX;
+    if (Math.abs(dx)>60 && Math.abs(dx)>2*Math.abs(end.clientY-start.clientY)) move(dx<0?1:-1);
+    start=null;
   });
   function close() {
-    // The native close event is queued. Stop polling synchronously on dismissal.
     lifetime.abort();
+    cancelAnimationFrame(frame);
     book.close();
-    request?.abort();
-    clear('');
-    month.selectedIndex = 0;
+    reset();
+    month.selectedIndex=0;
     if (document.activeElement===document.body) link.focus({preventScroll:true});
   }
   listen(get('.nb-close'),'click',close);
@@ -302,5 +434,5 @@ export function openNotebook(book, link) {
   listen(book,'cancel',event=>{event.preventDefault();close();});
   listen(book,'close',()=>{if (!book.open) close();});
   book.showModal();
-  load();
+  load(0);
 }

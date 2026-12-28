@@ -1,11 +1,10 @@
 import { getStore } from '@netlify/blobs';
 import { createPublicKey, verify } from 'node:crypto';
-import { configured } from '../lib/tormie-public.mjs';
+import { configured, journalFor } from '../lib/tormie-public.mjs';
 import author from './journal-author.json' with { type: 'json' };
 
 const key = createPublicKey({key:author, format:'jwk'});
 const store = () => getStore({name:'public-journal',consistency:'strong'});
-const entry = 'feed-v1';
 const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const reply = (status, data = {}) => Response.json(data, {status,headers});
 const validID = id => typeof id === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
@@ -16,6 +15,10 @@ const validText = text => typeof text === 'string' && text.trim() && [...text].l
 export function journalHandler(open = store, publicKey = key) {
   return async request => {
     try {
+      const language = new URL(request.url).searchParams.get('lang') ?? 'zh';
+      const journal = journalFor(language, process.env);
+      if (!journal) return reply(400);
+      const {entry} = journal;
       let change;
       if (request.method === 'POST') {
         if (new URL(request.url).origin !== 'https://cubxxw.com') return reply(403);
@@ -24,7 +27,7 @@ export function journalHandler(open = store, publicKey = key) {
         const body = await request.text();
         if (body.length > 640000 || !verify(null, Buffer.from(body), publicKey, Buffer.from(signature,'base64url'))) return reply(403);
         change = JSON.parse(body);
-        if (change.site !== 'cubxxw.com' || !Number.isSafeInteger(change.time) ||
+        if ((change.language ?? 'zh') !== language || change.site !== 'cubxxw.com' || !Number.isSafeInteger(change.time) ||
             Math.abs(Date.now()-change.time)>60000) return reply(400);
         if (change.action==='sync') {
           const batch=change.notes;
@@ -38,7 +41,7 @@ export function journalHandler(open = store, publicKey = key) {
       const blobs = open();
       const current = await blobs.getWithMetadata(entry, {type:'json'});
       const feed = current?.data ?? {revision:0,notes:[]};
-      if (!change) return reply(200,{revision:feed.revision,notes:feed.notes,tormie:configured(process.env)});
+      if (!change) return reply(200,{language,revision:feed.revision,notes:feed.notes,tormie:configured(journal.env)});
       if (change.revision !== feed.revision || (current && !current.etag)) return reply(409);
       const published = new Date().toISOString();
       // Withdrawals survive publisher restarts. Only the signed publisher

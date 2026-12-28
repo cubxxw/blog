@@ -32,9 +32,10 @@ async function journalContext(event, question, language, read = fetch) {
   // offline, and never make article answers depend on journal availability.
   if (!event?.rawUrl && !event?.blobs && !process.env.SITE_ID) return '';
   try {
-    const response = await read(endpoint,{cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(1800)});
+    const response = await read(endpoint+'?lang='+(language==='zh'?'zh':'en'),{cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(1800)});
     if (!response.ok) return '';
-    return selectNotes(await response.json(),question,language);
+    const feed=await response.json();
+    return feed.language===language ? selectNotes(feed,question,language) : '';
   } catch { return ''; }
 }
 module.exports = { journalContext, guidance, selectNotes };
