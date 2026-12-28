@@ -93,7 +93,8 @@ for (const locale of ['zh', 'en']) for (const theme of ['light', 'dark']) {
       } else expect(social.y).toBeGreaterThanOrEqual(bear.y + bear.height - 1);
       const targets = await hero.locator('.study-spot').evaluateAll(nodes =>
         nodes.map(n => n.getBoundingClientRect().toJSON()));
-      expect(targets).toHaveLength(3);
+      expect(targets).toHaveLength(4);
+      await expect(hero.locator('.study-notebook')).toHaveAttribute('href', /\/projects\/#thoughts$/);
       for (const [i, rect] of targets.entries()) {
         expect(rect.width).toBeGreaterThanOrEqual(44);
         expect(rect.height).toBeGreaterThanOrEqual(44);

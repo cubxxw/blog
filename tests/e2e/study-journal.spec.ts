@@ -70,15 +70,25 @@ for (const locale of ['zh','en']) {
     await expect(list.locator('li')).toHaveCount(0);
   });
 }
-test('desktop homepage floats on either side without remounting the study',async({page})=>{
+test('the homepage companion moves on desktop and docks on phones without remounting the study',async({page})=>{
   await page.goto('/zh/');
   const mark=page.locator('#hp-bear-ai [data-bear-bookmark]');
   const chat=page.locator('#hp-bear-popover');
   await mark.click();
-  await expect(page.locator('#hp-avatar-btn')).toBeVisible();
-  const x=(await chat.boundingBox())!.x;
-  await chat.locator('#hp-chat-side').click();
-  expect((await chat.boundingBox())!.x).toBeLessThan(x-200);
+  const viewport=page.viewportSize()!;
+  if (viewport.width<=700) {
+    await expect(chat).toBeVisible();
+    await expect(chat.locator('#hp-chat-side')).toBeHidden();
+    expect(await chat.evaluate(el=>el.matches(':modal'))).toBe(true);
+    const rect=(await chat.boundingBox())!;
+    expect(rect.width).toBeCloseTo(viewport.width,0);
+    expect(rect.y+rect.height).toBeCloseTo(viewport.height,0);
+  } else {
+    await expect(page.locator('#hp-avatar-btn')).toBeVisible();
+    const x=(await chat.boundingBox())!.x;
+    await chat.locator('#hp-chat-side').click();
+    expect((await chat.boundingBox())!.x).toBeLessThan(x-200);
+  }
   await chat.locator('#hp-chat-close').click();
   await expect(mark).toBeFocused();
 });
