@@ -97,8 +97,8 @@ html[lang^="en"] .space .space-finder-profile p.space-profile__mission {font-sty
 }
 .space .space-journal ol {padding:0;margin:14px 0;list-style:none}
 .space .space-journal li {padding:20px 0;border-top:1px solid var(--sp-line)}
-.space .space-journal time {color:var(--study-accent);font:italic 17px/1.4 var(--study-book)}
-.space .space-journal li p {white-space:pre-wrap;overflow-wrap:anywhere;color:var(--study-ink)}
+.space .space-journal time {color:var(--study-accent);font:500 15px/1.4 var(--font-body)}
+.space .space-journal li p {font:400 16px/1.8 var(--font-body);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--study-ink)}
 .space .space-journal a,.space .space-journal button {color:var(--study-accent);min-height:44px}
 .space .space-journal a:hover,.space .space-journal button:hover {text-decoration:underline}
 @container (max-width:790px) {

@@ -1,4 +1,8 @@
 // A public projection only. No account, notebook or assistant context crosses this boundary.
+// Both locales share the author's original notes. Only the UI and answers
+// follow the site language. Use Chinese glyphs for Chinese text on either site.
+export const containsHan = text => /\p{Script=Han}/u.test(text);
+
 export function mountJournal(panel, t, signal) {
   const status = panel.querySelector('[data-journal-status]');
   const list = panel.querySelector('[data-journal-entries]');
@@ -31,12 +35,8 @@ export function mountJournal(panel, t, signal) {
         date.textContent = format.format(new Date(note.published));
         const text = document.createElement('p');
         text.textContent = note.text;
-        const ask = document.createElement('button');
-        ask.type = 'button';
-        ask.dataset.open = 'agent';
-        ask.dataset.payload = t('帮我读读这条 Tormie 手记，作者在思考什么？','What is Bear exploring in this Tormie note?') + '  #' + note.id.slice(0,8);
-        ask.textContent = t('和 Bear 聊这条手记 ↗','Ask Bear about this note ↗');
-        item.append(date, text, ask);
+        if (containsHan(note.text)) text.lang='zh-Hans';
+        item.append(date, text);
         if (feed.tormie === true) {
           const form = directQuestion(note.id, () => revision, drafts, t, signal);
           form.open = wasOpen || drafts.has(note.id);

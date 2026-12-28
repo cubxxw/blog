@@ -244,11 +244,6 @@ export function mountAgent({ host, catalog, execute, getState, notify, getContex
   contextDetails.addEventListener('keydown',event=>{if(event.key==='Escape'&&contextDetails.open){event.preventDefault();event.stopPropagation();contextDetails.open=false;contextDetails.querySelector('summary').focus({preventScroll:true});}});
   const prefill = event => {
     if (disposed) return;
-    if (event.detail?.fromJournal && (busy || input.value.trim())) {
-      notify?.(t('保留了当前对话。完成后再从手记提问。','Your current conversation is intact. Finish it before asking about the note.'));
-      input.focus({preventScroll:true});
-      return;
-    }
     if (!event.detail?.question && input.value.trim()) { input.focus({preventScroll:true});return; }
     selectedText = event.detail?.selection || '';
     focus = passageQuestion(event.detail?.question || input.value) && !String(selectedText).trim() ? null : event.detail?.focus || null; drawContext();

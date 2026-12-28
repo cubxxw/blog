@@ -208,3 +208,21 @@ test('a signed withdrawal works without Tormie and survives a publisher restart'
   assert.deepEqual(feed.notes,[]);
   assert.ok(!JSON.stringify(feed).includes(id));
 });
+
+test('both site languages use one published original and one chat account, with localized answers',async()=>{
+  const {request,store}=fixture();
+  await request({action:'publish',text:note.text,revision:0});
+  const ask=askHandler(env,()=>store,async data=>{
+    assert.equal(data.note.id,id);
+    assert.equal(data.note.text,note.text);
+    assert.equal(data.env.TORMIE_PUBLIC_USER_ID,user);
+    assert.equal(data.env.TORMIE_PUBLIC_CHAT_TOKEN,env.TORMIE_PUBLIC_CHAT_TOKEN);
+    return data.language==='zh'?'中文回答':'English answer';
+  });
+  for (const language of ['zh','en']) {
+    const response=await ask(new Request(site,{method:'POST',headers:{origin:site,'Content-Type':'application/json'},
+      body:JSON.stringify({id,question:'why?',revision:1,language})}));
+    assert.equal(response.status,200);
+    assert.equal((await response.json()).answer,language==='zh'?'中文回答':'English answer');
+  }
+});
