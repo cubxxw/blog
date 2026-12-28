@@ -1,4 +1,18 @@
-<!-- Calendly inline widget begin -->
-<div class="calendly-inline-widget" data-url="https://calendly.com/cubxxw/30min" style="min-width:320px;height:700px;"></div>
-<script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
-<!-- Calendly inline widget end -->
+{{- $zh := eq .Page.Lang "zh" -}}
+{{- $link := "https://calendly.com/cubxxw/30min" -}}
+<details class="meeting-times">
+  <summary>{{ if $zh }}查看 30 分钟会面的可选时间{{ else }}See times for a 30-minute conversation{{ end }}</summary>
+  <a href="{{ $link }}" target="_blank" rel="noopener noreferrer">{{ if $zh }}在 Calendly 上预约{{ else }}Book directly on Calendly{{ end }}</a>
+</details>
+<script>
+(function (panel) {
+  panel.addEventListener('toggle', function () {
+    if (!panel.open || panel.querySelector('iframe')) return;
+    var frame = document.createElement('iframe');
+    frame.title = panel.querySelector('summary').textContent;
+    frame.style.cssText = 'width:100%;height:700px;border:0;display:block';
+    frame.src = panel.querySelector('a').href + '?embed_domain=' + encodeURIComponent(location.hostname) + '&embed_type=Inline';
+    panel.appendChild(frame);
+  });
+})(document.currentScript.previousElementSibling);
+</script>

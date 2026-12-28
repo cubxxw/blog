@@ -387,4 +387,4 @@ cover:
 {{< calendly-date >}}
 
 
-<a href="https://www.buymeacoffee.com/cubxxw"><img src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=cubxxw&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" /></a>
+[请我喝杯咖啡](https://www.buymeacoffee.com/cubxxw)
