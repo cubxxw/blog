@@ -8,7 +8,7 @@ export function selectLivePages({pageMap,changeSet}) {
   const changed=new Set(changeSet.files.flatMap(f=>[f.path,f.oldPath].filter(Boolean)));
   for(const file of [...changed])if(file.startsWith('content/'))changed.add(file.replace(/^content\/(en|zh)\//,(_,lang)=>`content/${lang==='en'?'zh':'en'}/`));
   const all=changeSet.baseSha===null||[...changed].some(file=>file==='netlify.toml'||file==='static/_redirects'||file==='static/_headers');
-  const representative=new Set(['/','/zh/','/projects/','/zh/projects/','/engineering/posts/go-release-tools/','/zh/engineering/posts/go-release-tools/']);
+  const representative=new Set(['/','/zh/','/space/','/zh/space/','/engineering/posts/go-release-tools/','/zh/engineering/posts/go-release-tools/']);
   const errorPages=new Set(['/404.html','/zh/404.html','/404/','/zh/404/']);
   const selected=pageMap.pages.filter(p=>p.kind!=='alias'&&!errorPages.has(canonicalUrl(p.url).pathname)&&(all||changed.has(p.source)||representative.has(canonicalUrl(p.url).pathname)));
   if(!selected.length||selected.length>1000)throw new Error('Live page probe scope is empty or too large');

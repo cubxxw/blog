@@ -1,6 +1,6 @@
 # Bear 书房与 Tormie 公开手记
 
-首页原有书房的熊和红书签打开同一浮窗。桌面端可以左右换边，手机端从底部展开。空间的 /zh/projects/?profile=about 和 /projects/?profile=about 保留 Finder、照片背面、个人经历、阅读地图与完整履历。手记分别位于 /zh/projects/#thoughts 和 /projects/#thoughts。
+首页原有书房的熊和红书签打开同一浮窗。桌面端可以左右换边，手机端从底部展开。空间的 /zh/space/?profile=about 和 /space/?profile=about 保留 Finder、照片背面、个人经历、阅读地图与完整履历。手记分别位于 /zh/space/#thoughts 和 /space/#thoughts。
 
 ## 桌上的手记本
 

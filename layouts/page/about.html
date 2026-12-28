@@ -167,7 +167,7 @@
           <nav aria-label="{{ if $isZH }}实践主题{{ else }}Practice topics{{ end }}">
             <a href="{{ "ai-agent/" | relLangURL }}">{{ if $isZH }}智能体{{ else }}AI agents{{ end }}</a>
             <a href="{{ "engineering/" | relLangURL }}">{{ if $isZH }}工程方法{{ else }}Engineering{{ end }}</a>
-            <a href="{{ "projects/" | relLangURL }}">{{ if $isZH }}开源项目{{ else }}Open projects{{ end }}</a>
+            <a href="{{ "/space/" | relLangURL }}">{{ if $isZH }}开源项目{{ else }}Open projects{{ end }}</a>
           </nav>
         </article>
 
@@ -276,7 +276,7 @@
       <div class="studio-products__intro">
         <h2 id="studio-products-title">{{ if $isZH }}做过的产品{{ else }}Products{{ end }}</h2>
         <div class="studio-products__actions">
-          <a href="{{ "projects/" | relLangURL }}">{{ if $isZH }}全部产品{{ else }}All products{{ end }}</a>
+          <a href="{{ "/space/" | relLangURL }}">{{ if $isZH }}全部产品{{ else }}All products{{ end }}</a>
           <div class="studio-deck-controls studio-rail-status">
             <span role="status" aria-live="polite" aria-atomic="true"><b data-card-current>01</b> / {{ printf "%02d" (len $products) }}</span>
           </div>

@@ -6,14 +6,14 @@ test.beforeEach(async({page})=>{test.setTimeout(90_000);const errors:string[]=[]
 test.afterEach(async({page})=>expect(failures.get(page)).toEqual([]));
 const root=(page:Page)=>page.locator('[data-bear-workspace]');
 async function desk(page:Page,lang='zh',framed=false){
-  await page.goto(lang==='zh'?'/zh/projects/':'/projects/');await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});await expect(root(page)).toHaveAttribute('data-world-ready','true',{timeout:30_000});
+  await page.goto(lang==='zh'?'/zh/space/':'/space/');await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});await expect(root(page)).toHaveAttribute('data-world-ready','true',{timeout:30_000});
   await page.keyboard.press('Control+k');await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');await page.locator('[data-space-search-close]').click();
   await expect(root(page)).toHaveAttribute('data-computer-view','expanded');
   if(framed){await page.locator('[data-mac-menu="view"]').click();await page.locator('[data-computer-display="framed"]').click();await expect(root(page)).toHaveAttribute('data-computer-view','framed');}
 }
 async function home(page:Page){await page.evaluate(()=>(window as any).BearSpace.execute('open',{app:'welcome',payload:''}));}
 async function physicalDesk(page:Page){
-  await page.goto('/zh/projects/?vista=image');await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
+  await page.goto('/zh/space/?vista=image');await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
   await expect(root(page)).toHaveAttribute('data-world-ready','true',{timeout:30_000});await hitRoomObject(page,'computer');
   await expect(root(page)).toHaveAttribute('data-computer-view','expanded');await page.locator('[data-mac-menu="view"]').click();await page.locator('[data-computer-display="framed"]').click();
   await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');await expect(root(page)).toHaveAttribute('data-computer-view','framed');

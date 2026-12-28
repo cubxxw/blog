@@ -11,12 +11,12 @@
           <a class="hp-footer-brand" href="{{ "/" | relLangURL }}" aria-label="{{ if $isZh }}CUBXXW 首页{{ else }}CUBXXW home{{ end }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="m3 9.5 13 7.5 13-7.5M16 17v13M9.5 5.8l13 7.5v7.5"/></svg><span>CUBXXW</span></a>
           <p class="hp-footer-bio">{{ if $isZh }}{{ $d.hero.footerBioZh }}{{ else }}{{ $d.hero.footerBioEn }}{{ end }}</p>
         </div>
-        <a class="hp-footer-space" href="{{ "/projects/" | relLangURL }}"><span>{{ if $isZh }}进入我的空间{{ else }}Enter my space{{ end }}<small>CUBXXW OS</small></span><b aria-hidden="true">↗</b></a>
+        <a class="hp-footer-space" href="{{ "/space/" | relLangURL }}"><span>{{ if $isZh }}进入我的空间{{ else }}Enter my space{{ end }}<small>CUBXXW OS</small></span><b aria-hidden="true">↗</b></a>
       </div>
       <nav class="hp-footer-col" aria-label="{{ if $isZh }}阅读导航{{ else }}Reading navigation{{ end }}">
         <h4>{{ if $isZh }}阅读{{ else }}Explore{{ end }}</h4>
         <ul>
-          <li><a href="{{ "/projects/" | relLangURL }}#start-here">{{ if $isZh }}阅读地图{{ else }}Reading paths{{ end }}</a></li>
+          <li><a href="{{ "/space/" | relLangURL }}#start-here">{{ if $isZh }}阅读地图{{ else }}Reading paths{{ end }}</a></li>
           <li><a href="{{ "/articles/" | relLangURL }}">{{ if $isZh }}全部文章{{ else }}All Posts{{ end }}</a></li>
           <li><a href="{{ "/columns/" | relLangURL }}">{{ if $isZh }}专栏{{ else }}Columns{{ end }}</a></li>
           <li><a href="{{ "/travel/" | relLangURL }}">{{ if $isZh }}旅行{{ else }}Travel{{ end }}</a></li>

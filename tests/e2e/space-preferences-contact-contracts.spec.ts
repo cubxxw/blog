@@ -53,7 +53,7 @@ for(const view of cases)test.describe(`${view.width}×${view.height} ${view.loca
     });
     try {
       await reserveWorldJourney(page);
-      await page.goto(view.locale==='zh'?'/zh/projects/':'/projects/');await enterWorkspace(page);
+      await page.goto(view.locale==='zh'?'/zh/space/':'/space/');await enterWorkspace(page);
       await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-ready','true');
       expect(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches)).toBe(view.coarse);
       await page.evaluate(theme=>(window as any).BearSpace.execute('theme',{value:theme}),view.theme);
@@ -155,7 +155,7 @@ test.describe('pending settings status lifecycle',()=>{
       };
     });
     await reserveWorldJourney(page);
-    await page.goto('/zh/projects/');await enterWorkspace(page);
+    await page.goto('/zh/space/');await enterWorkspace(page);
     const settings=await openApp(page,'settings'),status=settings.locator('[data-runtime-status]');
     await expect.poll(()=>page.evaluate(()=>(window as any).__runtimeChecks.length)).toBe(1);
     await expect(status).toHaveText('正在检查本地连接');

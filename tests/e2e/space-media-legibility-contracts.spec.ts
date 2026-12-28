@@ -15,7 +15,7 @@ const win=(page:Page,app='photos')=>page.locator(`[data-space-window="${app}"]`)
 const frames=(page:Page)=>page.evaluate(()=>new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
 async function setup(page:Page,lang='zh',theme='light'){
   await reserveWorldJourney(page);
-  await page.goto(`${lang==='zh'?'/zh':''}/projects/`);await enterWorkspace(page);
+  await page.goto(`${lang==='zh'?'/zh':''}/space/`);await enterWorkspace(page);
   await page.evaluate(value=>(window as any).BearSpace.execute('theme',{value}),theme);await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-theme',theme);
   return page.locator('[data-space-catalog]').evaluate(el=>JSON.parse(el.textContent||'{}')) as Promise<{photos:Photo[];labels:Record<string,string>}>;
 }

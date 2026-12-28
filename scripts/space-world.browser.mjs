@@ -21,7 +21,7 @@ const mode=(p,value)=>p.waitForFunction(value=>{const d=document.querySelector('
 const pose=()=>root.getAttribute('data-world-pose').then(JSON.parse);
 async function check(name,action){await action();checks.push(name);console.log('PASS',name);}
 try {
-  await page.goto(base+'/zh/projects/');await ready(page);
+  await page.goto(base+'/zh/space/');await ready(page);
   await check('the game entry renders real geometry without a photographic backdrop',async()=>{
     await page.waitForFunction(()=>Number(document.querySelector('[data-bear-workspace]').dataset.worldTriangles)>10000);
     assert.equal(await page.locator('[data-cafe-image]').count(),0);
@@ -72,7 +72,7 @@ try {
   });
   await check('language and reload restore the computer, theme and private draft',async()=>{
     await page.locator('[data-space-dock] [data-open="settings"]').click();
-    await page.locator('[data-set-language="en"]').click();await page.waitForURL('**/projects/**');await ready(page);await mode(page,'workspace');
+    await page.locator('[data-set-language="en"]').click();await page.waitForURL('**/space/**');await ready(page);await mode(page,'workspace');
     assert.equal(await root.getAttribute('data-world-theme'),'coast');
     await page.locator('[data-space-dock] [data-open="notes"]').click();
     assert.equal(await page.locator('[data-note-editor]').inputValue(),'LOCAL 3D café — a draft that stays with me.');
@@ -82,7 +82,7 @@ try {
   await check('touch movement and the floating workspace fit a phone',async()=>{
     const phone=await spatialContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     const mobile=await phone.newPage();mobile.on('pageerror',error=>errors.push(error.message));
-    await mobile.goto(base+'/zh/projects/');await ready(mobile);
+    await mobile.goto(base+'/zh/space/');await ready(mobile);
     await mode(mobile,'roam');
     const initial=await mobile.locator('[data-bear-workspace]').getAttribute('data-world-pose');
     const control=await mobile.locator('[data-world-walk="forward"]').boundingBox();await mobile.mouse.move(control.x+control.width/2,control.y+control.height/2);await mobile.mouse.down();
@@ -98,20 +98,20 @@ try {
   await check('module failure retains a usable ordinary workspace',async()=>{
     const fallback=await spatialContext({viewport:{width:1280,height:800}}),p=await fallback.newPage();
     await p.route('**/world-cafe.*.js',route=>route.abort());
-    await p.goto(base+'/zh/projects/');await p.waitForFunction(()=>document.querySelector('[data-bear-workspace]')?.dataset.worldFailed==='true');
+    await p.goto(base+'/zh/space/');await p.waitForFunction(()=>document.querySelector('[data-bear-workspace]')?.dataset.worldFailed==='true');
     await p.locator('[data-space-boot]').waitFor({state:'hidden'});await p.waitForFunction(()=>document.querySelector('[data-bear-workspace]').dataset.cafeMode==='desktop');
     await p.locator('[data-space-dock] [data-open="notes"]').click();await p.locator('[data-note-editor]').fill('Fallback still works.');await fallback.close();
   });
   await check('camera travel is continuous and settles at the desk',async()=>{
     const cinematic=await spatialContext({viewport:{width:1280,height:800}}),p=await cinematic.newPage();
-    await p.goto(base+'/zh/projects/');await ready(p);const initial=await p.locator('[data-bear-workspace]').getAttribute('data-world-pose');
+    await p.goto(base+'/zh/space/');await ready(p);const initial=await p.locator('[data-bear-workspace]').getAttribute('data-world-pose');
     await p.locator('[data-cafe-enter]').click();await p.waitForTimeout(550);
     assert.notEqual(await p.locator('[data-bear-workspace]').getAttribute('data-world-pose'),initial);
     assert.equal(await p.locator('[data-bear-workspace]').getAttribute('data-world-travel'),'true');await mode(p,'workspace');await cinematic.close();
   });
   await check('a lost graphics context releases travel and preserves a usable workspace',async()=>{
     const loss=await spatialContext({viewport:{width:1280,height:800},reducedMotion:'reduce'}),p=await loss.newPage();
-    await p.goto(base+'/zh/projects/');await ready(p);await mode(p,'roam');
+    await p.goto(base+'/zh/space/');await ready(p);await mode(p,'roam');
     await p.locator('.space-world__canvas').evaluate(canvas=>canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
     await p.waitForFunction(()=>document.querySelector('[data-bear-workspace]').dataset.worldFailed==='true');
     await p.waitForFunction(()=>document.querySelector('[data-bear-workspace]').dataset.cafeMode==='desktop');

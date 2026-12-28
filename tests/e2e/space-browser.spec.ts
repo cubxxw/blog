@@ -15,7 +15,7 @@ async function app(page:Page,name:string){await page.locator('[data-mac-menu="fi
 // Only the two visitor continuity journeys opt in to the closed input owner.
 // Escape must still restore canvas focus through the real product handler.
 async function desk(page:Page,closedSpeakerDriver=false){
- await page.goto('/zh/projects/?vista=image&room-hour=21');await expectRoomAttributes(page,{'data-boot-state':'complete'},30000);
+ await page.goto('/zh/space/?vista=image&room-hour=21');await expectRoomAttributes(page,{'data-boot-state':'complete'},30000);
  if(closedSpeakerDriver)await withRoomPointerBatch(page,async pointer=>{
   await pointer.speakerKey('Enter');await expectRoomAttributes(page,{'data-room-sound':'playing'},30000);
   await pointer.speakerKey('Escape');
@@ -62,7 +62,7 @@ test.beforeEach(async({page})=>{
 test.afterEach(async({page},info)=>{await info.attach('native-room-pointer-evidence',{contentType:'application/json',body:JSON.stringify({events:pointerEvidence.get(page)??[],limits:'passive native dispatch observations, not a raycast or proof that a later pointer-up was not captured'})});pointerEvidence.delete(page);});
 
 test('keyboard object menu Escape restores the physical room target without moving it or stopping sound',async({page},info)=>{
- await page.goto('/zh/projects/?vista=image&room-hour=21');await expectRoomAttributes(page,{'data-boot-state':'complete'},30000);
+ await page.goto('/zh/space/?vista=image&room-hour=21');await expectRoomAttributes(page,{'data-boot-state':'complete'},30000);
  const speaker=page.locator('[data-room-object="speaker"]'),canvas=page.locator('.space-world__canvas');
  await speaker.press('Enter');await expectRoomAttributes(page,{'data-room-sound':'playing'},30000);
  const point=await projectRoomObject(page,'computer');
@@ -100,7 +100,7 @@ test('the Mac browser has real project bookmarks, address navigation and site hi
 });
 
 test('the desk drawer opens a live website from a physical card and Companion stays on demand',async({page})=>{
- await page.goto('/zh/projects/');
+ await page.goto('/zh/space/');
  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-ready','true',{timeout:30_000});
  await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
  await expect(page.locator('.space-work-entry')).toHaveCount(0);
@@ -116,7 +116,7 @@ test('the desk drawer opens a live website from a physical card and Companion st
 });
 
 test('alternate scenes also keep the room free of the floating work strip',async({page})=>{
- await page.goto('/zh/projects/');
+ await page.goto('/zh/space/');
  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-ready','true',{timeout:30_000});
  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
  await page.locator('.space-cafe__header [data-cafe-picker]').click();

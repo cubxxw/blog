@@ -94,7 +94,7 @@ for (const locale of ['zh', 'en']) for (const theme of ['light', 'dark']) {
       const targets = await hero.locator('.study-spot').evaluateAll(nodes =>
         nodes.map(n => n.getBoundingClientRect().toJSON()));
       expect(targets).toHaveLength(4);
-      await expect(hero.locator('.study-notebook')).toHaveAttribute('href', /\/projects\/#thoughts$/);
+      await expect(hero.locator('.study-notebook')).toHaveAttribute('href', /\/space\/#thoughts$/);
       for (const [i, rect] of targets.entries()) {
         expect(rect.width).toBeGreaterThanOrEqual(44);
         expect(rect.height).toBeGreaterThanOrEqual(44);
@@ -126,7 +126,7 @@ test('hero grid follows rendered capability without empty columns or rows', asyn
     const hero = page.locator('#hp-about'), hasBear = await hero.locator('#hp-bear-ai').count() === 1;
     const columns = await hero.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
     await expect(hero.locator('.study-window')).toHaveCount(1);
-    await expect(hero.locator('.study-caption a')).toHaveAttribute('href', /\/projects\/$/);
+    await expect(hero.locator('.study-caption a')).toHaveAttribute('href', /\/space\/$/);
     await expect(hero.locator('#hp-avatar-btn')).toHaveCount(hasBear ? 1 : 0);
     await expect(hero).toHaveClass(/hp-hero--with-bear/);
     expect(columns).toBe(width > 768 ? 2 : 1);

@@ -9,7 +9,7 @@ const checks=[];
 async function check(name,fn){await fn();checks.push(name);console.log('PASS',name);}
 try {
   await page.addInitScript(()=>{window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;});
-  await page.goto(`${base}/zh/projects/`);await page.waitForFunction(()=>window.BearSpace);
+  await page.goto(`${base}/zh/space/`);await page.waitForFunction(()=>window.BearSpace);
   await check('keyboard opens one compact nonmodal companion and preserves workspace',async()=>{
     await page.keyboard.press('Control+j');await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-space-window="agent"]')).opacity==='1');
     assert.equal(await page.locator('[data-companion-mode="compact"]').count(),1);

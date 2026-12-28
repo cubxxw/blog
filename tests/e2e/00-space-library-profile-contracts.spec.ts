@@ -15,7 +15,7 @@ async function openApp(page:Page,app:string){
 }
 async function setup(page:Page,locale='zh',theme='light'){
   await reserveWorldJourney(page);
-  await page.goto(locale==='zh'?'/zh/projects/':'/projects/');await enterWorkspace(page);await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-ready','true');
+  await page.goto(locale==='zh'?'/zh/space/':'/space/');await enterWorkspace(page);await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-ready','true');
   await page.evaluate(theme=>(window as any).BearSpace.execute('theme',{value:theme}),theme);
 }
 async function hit(control:Locator){

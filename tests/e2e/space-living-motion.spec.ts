@@ -11,7 +11,7 @@ const pose=async(page:Page,observed=false)=>observed?readRoomObservation(page,()
 async function object(page:Page,kind:string){const button=page.locator(`[data-room-object="${kind}"]`);await button.focus();await button.press('Enter');}
 async function open(page:Page,observed=false){
  await page.addInitScript(()=>{localStorage.setItem('space:cafe:theme:v2','jiangnan');localStorage.setItem('space:cafe:onboarding:v1','seen');localStorage.setItem('space:cafe:quiet:v1','no');});
- await page.goto('/zh/projects/?vista=image&room-hour=14');
+ await page.goto('/zh/space/?vista=image&room-hour=14');
  if(observed){await expectRoomAttributes(page,{'data-boot-state':'complete'},30000);await expectRoomAttributes(page,{'data-cat-loaded':'true'},30000);}
  else{await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30000});await expect(root(page)).toHaveAttribute('data-cat-loaded','true',{timeout:30000});}
 }

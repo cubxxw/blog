@@ -22,7 +22,7 @@ const send=async text=>{await page.locator('[data-agent-input]').fill(text);awai
 const history=()=>page.locator('[data-agent-history]').click();
 async function check(name,fn){await fn();checks.push(name);console.log('PASS',name);}
 try {
-  await page.goto(base+'/zh/projects/');await ready();await page.keyboard.press('Control+j');await page.locator('[data-agent-root][data-ready="true"]').waitFor();
+  await page.goto(base+'/zh/space/');await ready();await page.keyboard.press('Control+j');await page.locator('[data-agent-root][data-ready="true"]').waitFor();
   readerURL=await page.evaluate(()=>JSON.parse(document.querySelector('[data-space-catalog]').textContent).articles[0].url);
   await check('existing task records migrate intact and opening history sends no model request',async()=>{
     await page.locator('.bear-agent__question').filter({hasText:'之前聊过的 Agent 文章'}).waitFor();
@@ -65,7 +65,7 @@ try {
   });
   await check('language and a narrow screen preserve the same sessions and drafts',async()=>{
     await page.locator('[data-agent-input]').fill('保留这条草稿');await page.locator('[data-space-dock] [data-open="settings"]').click();
-    await page.locator('[data-set-language="en"]').click();await page.waitForURL(url=>url.pathname==='/projects/');await ready();
+    await page.locator('[data-set-language="en"]').click();await page.waitForURL(url=>url.pathname==='/space/');await ready();
     await page.keyboard.press('Control+j');assert.equal(await page.locator('[data-agent-input]').inputValue(),'保留这条草稿');
     await page.setViewportSize({width:390,height:844});await history();await page.locator('[data-agent-session]').first().waitFor();
     assert.equal(await page.locator('[data-agent-session]').count(),2);

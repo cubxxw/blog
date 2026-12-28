@@ -132,7 +132,7 @@ test('Bear selects a requested note ahead of recent posts and only reads the pub
   const data=JSON.parse(context.selectNotes(feed,'#'+id.slice(0,8),'zh'));
   assert.equal(data.notes[0].text,note.text);
   assert.equal(data.notes.length,5);
-  assert.equal(data.journal,site+'/zh/projects/#thoughts');
+  assert.equal(data.journal,site+'/zh/space/#thoughts');
   assert.equal(await context.journalContext({rawUrl:site},'text','en',async()=>{throw Error();}),'');
   const block=await context.journalContext({rawUrl:'https://untrusted.invalid'},'桑树','en',async(url,init)=>{
     assert.equal(url,site+'/.netlify/functions/public-journal');

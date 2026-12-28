@@ -6,14 +6,14 @@ test.use({reducedMotion:'reduce',channel:'chromium',launchOptions:{args:process.
 test.beforeEach(async({page})=>{test.setTimeout(90_000);const failures:string[]=[];errors.set(page,failures);page.on('pageerror',e=>failures.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/THREE.WebGLProgram|Shader Error|GL_INVALID/.test(m.text()))failures.push(m.text());});await observeRoomAudio(page);await page.addInitScript(()=>{localStorage.setItem('space:cafe:theme:v2','jiangnan');localStorage.setItem('space:cafe:onboarding:v1','seen');localStorage.setItem('space:cafe:music-enabled:v1','no');});});
 test.afterEach(async({page})=>expect(errors.get(page)).toEqual([]));
 const root=(page:Page)=>page.locator('[data-bear-workspace]');
-async function ready(page:Page){await page.goto('/zh/projects/');await expect(root(page)).toHaveAttribute('data-world-ready','true',{timeout:30_000});await expect(root(page)).toHaveAttribute('data-boot-state','complete');}
+async function ready(page:Page){await page.goto('/zh/space/');await expect(root(page)).toHaveAttribute('data-world-ready','true',{timeout:30_000});await expect(root(page)).toHaveAttribute('data-boot-state','complete');}
 async function point(page:Page,name:string){return page.evaluate(async name=>{const specifier='three',THREE=await import(specifier),el=document.querySelector<HTMLElement>('[data-bear-workspace]')!,p=JSON.parse(el.dataset.worldPose!),target=JSON.parse(el.dataset.worldTargets!)[name];const c=new THREE.PerspectiveCamera(p.fov,el.clientWidth/el.clientHeight,.04,160);c.position.set(p.x,p.y,p.z);c.rotation.set(p.pitch,p.yaw,0,'YXZ');c.updateMatrixWorld();const v=new THREE.Vector3(...target).project(c),b=el.getBoundingClientRect();return{x:b.x+(v.x+1)*b.width/2,y:b.y+(1-v.y)*b.height/2};},name);}
 async function hit(page:Page,name:string){await hitRoomObject(page,name);}
 
 test('the room opens without floating entry actions and keeps quiet scene utilities',async({page})=>{
  await ready(page);
  for(const selector of ['.space-cafe__footer','.space-fullscreen','.jiangnan-guidance','.space-world-touch','.space-world-hud__workspace'])await expect(page.locator(selector)).toBeHidden();
- await expect(page.locator('.space-cafe__header')).toBeVisible();await expect(page.locator('.space-cafe__brand')).toBeHidden();
+ await expect(page.locator('.space-cafe__header')).toBeVisible();await expect(page.locator('.space-cafe__brand')).toBeVisible();
  const utilities=page.locator('.space-cafe__utilities');
  for(const action of ['language','quiet','picker'])await expect(utilities.locator(`[data-cafe-${action}]`)).toBeVisible();
  const roam=page.locator('.space-world-hud__roam');await expect(roam).toBeHidden();

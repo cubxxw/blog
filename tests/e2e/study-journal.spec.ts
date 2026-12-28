@@ -8,7 +8,7 @@ for (const locale of ['zh','en']) {
     await page.setViewportSize(locale==='zh'?{width:1440,height:900}:{width:390,height:844});
     let requests=0;
     await page.route('**/.netlify/functions/public-journal',route=>{requests++;return route.fulfill({json:{revision:0,notes:[]}});});
-    await page.goto(base+'projects/?profile=about');
+    await page.goto(base+'space/?profile=about');
     const profile=page.locator('[data-finder-view="profile"]');
     const mark=profile.locator('[data-bear-bookmark]');
     await expect(page.locator('[data-space-window="welcome"] [data-window-drag]')).toHaveCount(1);
@@ -40,7 +40,7 @@ for (const locale of ['zh','en']) {
       posted=route.request().postDataJSON();
       return route.fulfill({json:{answer:'<b>answer</b>'}});
     });
-    await page.goto(base+'projects/#thoughts');
+    await page.goto(base+'space/#thoughts');
     const list=page.locator('[data-journal-entries]');
     await expect(list).toContainText('中文原文 <b>note</b>');
     await expect(list.locator('li > p')).toHaveAttribute('lang','zh-Hans');
@@ -94,7 +94,7 @@ test('the desktop stylesheet retries a dropped connection once and keeps its int
     return urls.length===1 ? route.abort('connectionclosed') : route.fallback();
   });
   await page.route('**/.netlify/functions/public-journal',route=>route.fulfill({json:{revision:0,notes:[]}}));
-  await page.goto('/zh/projects/#thoughts');
+  await page.goto('/zh/space/#thoughts');
   const css=page.locator('link[rel="stylesheet"][href*="/css/bear-os.min."]');
   await expect(css).toHaveAttribute('integrity',/^sha256-/);
   await expect.poll(()=>urls.length).toBe(2);

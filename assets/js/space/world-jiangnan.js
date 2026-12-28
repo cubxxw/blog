@@ -169,7 +169,8 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     const lens=halfWidth=>THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(halfWidth))/aspect));
     if(aspect<.88)return jiangnanLook([-1.06,1.20,.36],[.39,1.18,-2.06],Math.min(66,Math.max(49,lens(15.6))));
     if(Number.isFinite(worldRenderBudget(renderer.getContext()).maxPixels))return jiangnanLook([2.25,1.14,1.25],[.20,1.15,-1.65],lens(34));
-    return jiangnanLook([1.20,1.34,1.65],[-.13,1.18,-1.40],Math.min(55,Math.max(42,lens(36.5))));
+    // Keep the bridge above the monitor and the notebook clear of the chair.
+    return jiangnanLook([1.48,1.52,1.54],[.06,1.12,-1.40],Math.min(55,Math.max(42,lens(37.5))));
   }
   function resetInspection(){if(inspection?.kind.startsWith('drawer:'))room.setDrawer(null);magicClock?.hide();inspection=null;delete root.dataset.worldInspect;onInspect?.(null);}
   function syncDoorStill(){const still=excursion.setStill(quiet||reduced.matches);doorFade.update(0);root.dataset.roomDoorStill=String(still);doorPanel?.classList.toggle('space-cafe-door--still',still);}

@@ -56,7 +56,7 @@ for (const locale of locales) {
       route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Product</title>' }));
     const spaceRequests: string[] = [];
     context.on('request', request => {
-      if (request.isNavigationRequest() && /^\/(?:zh\/)?projects\//.test(new URL(request.url()).pathname)) spaceRequests.push(request.url());
+      if (request.isNavigationRequest() && /^\/(?:zh\/)?space\//.test(new URL(request.url()).pathname)) spaceRequests.push(request.url());
     });
     const originalURL = page.url();
     const imstage = cards.filter({ has: page.getByRole('heading', { name: 'IMStage', exact: true }) });

@@ -31,7 +31,7 @@ async function openApp(app) {
   else { await page.locator('[data-space-menu-trigger]').click(); await page.locator('.space-menu [data-space-launchpad-trigger]').click(); await page.locator(`[data-launchpad-app="${app}"]`).click(); }
 }
 try {
-  await page.goto(`${base}/zh/projects/`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${base}/zh/space/`, { waitUntil: 'domcontentloaded' });
   assert.equal(await page.locator('[data-bear-workspace]').count(), 1, 'BEAR must provide an interactive desktop');
   await page.waitForFunction(() => document.querySelector('[data-bear-workspace]')?.dataset.ready === 'true');
   await check('café opens the real desktop and its Dock apps', async () => {
@@ -190,7 +190,7 @@ try {
     await page.locator('[data-space-window="settings"]').waitFor();
   });
   await check('English workspace has localized labels and true products', async () => {
-    await page.goto(`${base}/projects/`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${base}/space/`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.querySelector('[data-bear-workspace]')?.dataset.ready === 'true');
     await enterWorkspace(page);
     await page.waitForFunction(()=>document.querySelector('[data-bear-workspace]').dataset.cafeMode==='desktop');

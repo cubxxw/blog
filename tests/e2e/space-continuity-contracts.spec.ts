@@ -30,7 +30,7 @@ async function setup(page:Page){
     localStorage.setItem('bear-video-positions:v1',JSON.stringify({version:1,entries:[{id:video,seconds:62}]}));
     sessionStorage.setItem('space:visited:v2','yes');sessionStorage.setItem('get441:seeded','yes');
   },{state:workspace(),video:VIDEO});
-  await page.goto('/projects/');await enterWorkspace(page);
+  await page.goto('/space/');await enterWorkspace(page);
   await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-mode','desktop');
 }
 async function openApp(page:Page,app:string){

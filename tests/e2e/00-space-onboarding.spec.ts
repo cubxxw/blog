@@ -23,7 +23,7 @@ for(const language of ['zh','en'])test(`the default personal room boots visibly 
   let release!:()=>void;const gate=new Promise<void>(resolve=>release=resolve);
   await page.route('**/world-jiangnan.*.js',async route=>{await gate;await route.continue();});
   const evidence=process.env.SPACE_BOOT_EVIDENCE_DIR;
-  await page.goto(language==='zh'?'/zh/projects/':'/projects/');
+  await page.goto(language==='zh'?'/zh/space/':'/space/');
   try{
     await expect(page.locator('.space-boot__body')).toBeVisible();
     const panel=(await page.locator('[data-space-boot]').boundingBox())!,body=(await page.locator('.space-boot__body').boundingBox())!;
@@ -51,7 +51,7 @@ test('a saved room is identified before the workspace module arrives',async({pag
   let release!:()=>void;const gate=new Promise<void>(resolve=>release=resolve);
   await page.route('**/bear-workspace.*.js',async route=>{await gate;await route.continue();});
   try{
-    await page.goto('/projects/',{waitUntil:'commit'});
+    await page.goto('/space/',{waitUntil:'commit'});
     await expect(page.locator('[data-boot-title]')).toHaveText('Zen Courtyard');
     await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','zen');
     await page.locator('.space-boot__log summary').click();
@@ -64,7 +64,7 @@ test('a saved room is identified before the workspace module arrives',async({pag
 test('the centered loader stays visible until a real scene frame',async({page})=>{
   let release!:()=>void;const gate=new Promise<void>(resolve=>release=resolve);
   await page.route('**/world-cafe.*.js',async route=>{await gate;await route.continue();});
-  await page.goto('/zh/projects/');
+  await page.goto('/zh/space/');
   try {
     await expect(page.locator('[data-space-boot]')).toBeVisible();
     await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','zen');
@@ -80,7 +80,7 @@ test('the centered loader stays visible until a real scene frame',async({page})=
 });
 
 test('changing renderer keeps the terminal visible until the replacement room paints',async({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/projects/');await room(page);
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/space/');await room(page);
   let release!:()=>void;const gate=new Promise<void>(resolve=>release=resolve);
   await page.route('**/world-jiangnan.*.js',async route=>{await gate;await route.continue();});
   await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
@@ -99,7 +99,7 @@ test('changing renderer keeps the terminal visible until the replacement room pa
 });
 
 test('a stalled replacement renderer times out to a usable workspace',async({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/projects/');await room(page);
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/space/');await room(page);
   await page.clock.install();
   let release!:()=>void;const gate=new Promise<void>(resolve=>release=resolve);
   await page.route('**/world-jiangnan.*.js',async route=>{await gate;await route.continue();});
@@ -116,7 +116,7 @@ test('a stalled replacement renderer times out to a usable workspace',async({pag
 });
 
 test('opening a seat or terrace from the workspace preserves notes and allows returning',async({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/projects/');await enterWorkspace(page);
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/space/');await enterWorkspace(page);
   await page.evaluate(()=>(window as unknown as {BearSpace:{execute:(n:string,a:object)=>void}}).BearSpace.execute('open',{app:'notes'}));
   await page.locator('[data-note-editor]').fill('The same private draft.');
   await page.locator('[data-note-editor]').evaluate(el=>(el as HTMLElement).dataset.instance='resident');
@@ -135,7 +135,7 @@ test('opening a seat or terrace from the workspace preserves notes and allows re
 test('a cancelled read transition cannot steal a replayed café visit',async({page})=>{
   await page.clock.install({time:new Date('2026-10-17T00:00:00Z')});
   try{
-    await page.goto('/zh/projects/');await room(page);
+    await page.goto('/zh/space/');await room(page);
     await page.clock.pauseAt(new Date('2026-10-17T01:00:00Z'));
     await clickStaticRoomControl(page,'[data-cafe-read]');
     await expect(page.locator(root)).toHaveAttribute('data-world-travel','true');
@@ -155,7 +155,7 @@ test('a cancelled read transition cannot steal a replayed café visit',async({pa
 });
 
 test('a completed onboarding recovers immediately after graphics context loss',async({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/projects/');await room(page);
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/space/');await room(page);
   await page.locator('.space-world__canvas').evaluate(canvas=>(canvas as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
   await expect(page.locator(root)).toHaveAttribute('data-world-failed','true');
   await expect(page.locator(root)).toHaveAttribute('data-cafe-mode','desktop');
@@ -167,7 +167,7 @@ test('a completed onboarding recovers immediately after graphics context loss',a
 
 test('module failure automatically reveals the ordinary workspace',async({page})=>{
   await page.route('**/world-cafe.*.js',route=>route.abort());
-  await page.goto('/zh/projects/');await expect(page.locator(root)).toHaveAttribute('data-world-failed','true');
+  await page.goto('/zh/space/');await expect(page.locator(root)).toHaveAttribute('data-world-failed','true');
   await expect(page.locator('[data-space-boot]')).toBeHidden();
   await expect(page.locator(root)).toHaveAttribute('data-room-diagnostics',/module-load/);
   await expect(page.locator(root)).toHaveAttribute('data-cafe-mode','desktop');
@@ -176,7 +176,7 @@ test('module failure automatically reveals the ordinary workspace',async({page})
 
 test('a failed deep link automatically restores focus to its document',async({page})=>{
   await page.route('**/world-cafe.*.js',route=>route.abort());
-  await page.goto('/zh/projects/#identity');
+  await page.goto('/zh/space/#identity');
   await expect(page.locator(root)).toHaveAttribute('data-world-failed','true');
   await expect(page.locator('[data-space-boot]')).toBeHidden();
   await expect(page.locator('[data-space-window="welcome"]')).toBeVisible();
@@ -185,7 +185,7 @@ test('a failed deep link automatically restores focus to its document',async({pa
 
 test('the optional resident can fail without blocking the room or workspace',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});await page.route('**/models/space/cat.glb',route=>route.abort());
-  await page.goto('/zh/projects/');await room(page);await expect(page.locator(root)).toHaveAttribute('data-cat-loaded','false');
+  await page.goto('/zh/space/');await room(page);await expect(page.locator(root)).toHaveAttribute('data-cat-loaded','false');
   await page.locator('[data-cafe-read]').click();await expect(page.locator(root)).toHaveAttribute('data-cafe-mode','desktop');
   await expect(page.locator('[data-space-window="reader"]')).toBeVisible();
 });
@@ -194,7 +194,7 @@ test('a graphics failure during the reveal cannot leave an invisible modal behin
   await page.clock.install({time:new Date('2026-10-17T00:00:00Z')});
   await page.clock.pauseAt(new Date('2026-10-17T01:00:00Z'));
   try{
-    await page.goto('/zh/projects/');
+    await page.goto('/zh/space/');
     await expect(page.locator(root)).toHaveAttribute('data-boot-stage','2',{timeout:30000});
     // The router now loads the spatial engine lazily after this stage.
     // Wait for its actual canvas before advancing the paused animation clock.
@@ -210,7 +210,7 @@ test('a graphics failure during the reveal cannot leave an invisible modal behin
 });
 
 test('graphics recovery preserves the original editor, focus and selection',async({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/projects/');await enterWorkspace(page);
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/space/');await enterWorkspace(page);
   await page.evaluate(()=>(window as unknown as {BearSpace:{execute:(n:string,a:object)=>void}}).BearSpace.execute('open',{app:'notes'}));
   const editor=page.locator('[data-note-editor]');await editor.click();await page.keyboard.type('A quiet draft.');
   await expect(editor).toBeFocused();
@@ -223,7 +223,7 @@ test('graphics recovery preserves the original editor, focus and selection',asyn
 });
 
 test('returning from a hidden Product Lab waits for readiness and restores keyboard entry',async({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/projects/#product-lab');
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/zh/space/#product-lab');
   await expect(page.locator(root)).toHaveAttribute('data-ready','true');
   await expect(page.locator(root)).toBeHidden();
   await page.setViewportSize({width:568,height:320});

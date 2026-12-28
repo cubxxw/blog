@@ -3,7 +3,7 @@ test.use({reducedMotion:'reduce'});
 
 for(const width of [390,1440]) {
   test(`knowledge filters match their real collections at ${width}px`,async({page})=>{
-    await page.setViewportSize({width,height:900});await page.goto('/zh/projects/#product-lab');
+    await page.setViewportSize({width,height:900});await page.goto('/zh/space/#product-lab');
     const data=JSON.parse((await page.locator('[data-space-knowledge]').textContent())!);
     await page.getByRole('button',{name:'进入知识空间'}).click();
     const host=page.locator('[data-bks-host]');

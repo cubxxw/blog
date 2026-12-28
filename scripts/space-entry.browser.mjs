@@ -18,7 +18,7 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     page.on('request',request => requests.push(request.url()));
     await page.route('**/*',route => route.request().url().startsWith(base)?route.continue():route.abort());
-    await page.goto(`${base}${lang==='zh'?'/zh':''}/projects/`,{waitUntil:'domcontentloaded'});
+    await page.goto(`${base}${lang==='zh'?'/zh':''}/space/`,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(() => window.BearSpace && document.querySelector('[data-bear-workspace]').dataset.ready === 'true');
     await page.evaluate(theme => window.BearSpace.execute('theme',{value:theme}),theme);
     assert.equal(await page.locator('[data-space-cafe]').isVisible(),true);
@@ -48,7 +48,7 @@ try {
     const before=await page.evaluate(() => {window.BearSpace.execute('note',{text:'A private note · 私人笔记'});window.BearSpace.execute('draft',{text:'Draft kept across language'});window.BearSpace.execute('wallpaper',{value:'dusk'});return window.BearSpace.snapshot();});
     const target=lang==='zh'?'en':'zh';
     await page.locator(`[data-set-language="${target}"]`).click();
-    await page.waitForURL(`${base}${target==='zh'?'/zh':''}/projects/`);
+    await page.waitForURL(`${base}${target==='zh'?'/zh':''}/space/`);
     await page.waitForFunction(() => document.querySelector('[data-bear-workspace]')?.dataset.ready==='true');
     assert.equal(await page.locator('[data-space-window="settings"]').isVisible(),true);
     assert.equal(await page.locator(`[data-set-language="${target}"]`).getAttribute('aria-pressed'),'true');
@@ -61,17 +61,17 @@ try {
   }
   const routed = await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
   const routedPage = await routed.newPage();
-  await routedPage.goto(`${base}/zh/projects/?profile=about#identity`);
+  await routedPage.goto(`${base}/zh/space/?profile=about#identity`);
   await routedPage.waitForFunction(() => document.querySelector('[data-bear-workspace]')?.dataset.ready==='true');
   await routedPage.locator('[data-space-dock] [data-open="settings"]').click();
   await routedPage.locator('[data-set-language="en"]').click();
-  await routedPage.waitForURL(`${base}/projects/?profile=about#identity`);
+  await routedPage.waitForURL(`${base}/space/?profile=about#identity`);
   await routedPage.waitForFunction(() => document.querySelector('[data-bear-workspace]')?.dataset.ready==='true');
   assert.equal(await routedPage.evaluate(() => window.BearSpace.snapshot().active),'settings','language changes must not replay an old profile deep link over Settings');
   await routed.close();
   console.log('PASS language preserves legacy profile URL without stealing the active window');
   const readingContext=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'}), reading=await readingContext.newPage();
-  await reading.goto(`${base}/zh/projects/`);
+  await reading.goto(`${base}/zh/space/`);
   await reading.waitForFunction(() => window.BearSpace);
   const articleURL=await reading.evaluate(() => {
     const catalog=JSON.parse(document.querySelector('[data-space-catalog]').textContent);
@@ -84,7 +84,7 @@ try {
   const originalText=await reading.locator('[data-reader-body]').innerText();
   await reading.locator('[data-space-dock] [data-open="settings"]').click();
   await reading.locator('[data-set-language="en"]').click();
-  await reading.waitForURL(`${base}/projects/`);
+  await reading.waitForURL(`${base}/space/`);
   await reading.waitForFunction(() => window.BearSpace);
   await reading.locator('[data-space-dock] [data-open="reader"]').click();
   await reading.locator('[data-reader-body] .post-content').waitFor();
@@ -97,7 +97,7 @@ try {
   const recovery=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
   await recovery.addInitScript(() => localStorage.setItem('bear-space:v1',JSON.stringify({version:1,initialized:true,windows:[{id:'notes',app:'notes',payload:'',rect:{x:20,y:20,width:500,height:400},minimized:false,maximized:false}],active:'notes',note:'Existing private note'})));
   const recovering=await recovery.newPage();
-  await recovering.goto(`${base}/zh/projects/`);
+  await recovering.goto(`${base}/zh/space/`);
   await recovering.waitForFunction(() => window.BearSpace);
   assert.equal(await recovering.locator('[data-space-window]:visible').count(),0);
   const beforeCafeEscape=await recovering.evaluate(()=>window.BearSpace.snapshot());
@@ -106,7 +106,7 @@ try {
   await enterWorkspace(recovering);
   assert.equal(await recovering.locator('[data-space-window="notes"]').isVisible(),true,'opening the computer restores the prior workspace');
   assert.equal(await recovering.locator('[data-note-editor]').inputValue(),'Existing private note');
-  await recovering.goto(`${base}/zh/projects/`);
+  await recovering.goto(`${base}/zh/space/`);
   await recovering.waitForFunction(() => window.BearSpace);
   assert.equal(await recovering.locator('[data-space-window]:visible').count(),0);
   assert.equal(await recovering.locator('[data-space-cafe]').isVisible(),true,'a normal entry opens the café even after an earlier visit');
@@ -116,13 +116,13 @@ try {
   const unavailable=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
   await unavailable.addInitScript(() => {const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(this===localStorage)throw new DOMException('No storage','QuotaExceededError');return original.call(this,key,value);};});
   const unsaved=await unavailable.newPage();
-  await unsaved.goto(`${base}/zh/projects/`);
+  await unsaved.goto(`${base}/zh/space/`);
   await unsaved.waitForFunction(() => window.BearSpace);
   await unsaved.evaluate(() => window.BearSpace.execute('note',{text:'Unsaved private note'}));
   await enterWorkspace(unsaved);
   await unsaved.locator('[data-space-dock] [data-open="settings"]').click();
   await unsaved.locator('[data-set-language="en"]').click();
-  assert.equal(new URL(unsaved.url()).pathname,'/zh/projects/');
+  assert.equal(new URL(unsaved.url()).pathname,'/zh/space/');
   assert.equal(await unsaved.evaluate(() => window.BearSpace.snapshot().note),'Unsaved private note');
   const downloaded=unsaved.waitForEvent('download');
   await unsaved.locator('[data-space-export]').click();
@@ -134,12 +134,12 @@ try {
   const sessionless=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
   await sessionless.addInitScript(() => {const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(this===sessionStorage)throw new DOMException('No session storage','QuotaExceededError');return original.call(this,key,value);};});
   const sessionPage=await sessionless.newPage();
-  await sessionPage.goto(`${base}/zh/projects/?profile=about#identity`);
+  await sessionPage.goto(`${base}/zh/space/?profile=about#identity`);
   await sessionPage.waitForFunction(() => window.BearSpace);
   await sessionPage.locator('[data-space-dock] [data-open="settings"]').click();
   const sessionBefore=await sessionPage.evaluate(() => window.BearSpace.snapshot());
   await sessionPage.locator('[data-set-language="en"]').click();
-  await sessionPage.waitForURL(`${base}/projects/?profile=about#identity`);
+  await sessionPage.waitForURL(`${base}/space/?profile=about#identity`);
   await sessionPage.waitForFunction(() => document.querySelector('[data-bear-workspace]')?.dataset.ready==='true');
   assert.deepEqual(await sessionPage.evaluate(() => window.BearSpace.snapshot()),sessionBefore);
   assert.equal(await sessionPage.locator('[data-space-window="settings"]').isVisible(),true);
@@ -150,7 +150,7 @@ try {
 
 
   const context=await browser.newContext({viewport:{width:1440,height:900}}), page=await context.newPage();
-  await page.goto(`${base}/zh/projects/`);
+  await page.goto(`${base}/zh/space/`);
   await page.waitForFunction(() => document.querySelector('[data-bear-workspace]')?.dataset.ready==='true');
   await enterWorkspace(page);
   await page.waitForFunction(() => document.querySelector('[data-bear-workspace]')?.dataset.cafeMode==='desktop');

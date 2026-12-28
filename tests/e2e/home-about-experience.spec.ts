@@ -180,7 +180,7 @@ test.describe('Homepage runtime and progressive decoration', () => {
     await page.locator('.study-computer').hover();
     await expect(page.locator('.study-scene')).toHaveCSS('transform', 'none');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await expect(page.locator('.study-computer')).toHaveAttribute('href', '/zh/projects/');
+    await expect(page.locator('.study-computer')).toHaveAttribute('href', '/zh/space/');
     await expect(page.locator('#hp-about canvas')).toHaveCount(0);
     expect(downloads).toEqual([]);
   });

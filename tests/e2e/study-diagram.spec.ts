@@ -24,7 +24,7 @@ for (const lang of ['/', '/zh/']) {
       await page.goto(lang);
       await page.locator('.study-shelf summary').click();
       await expect(page.locator('.study-shelf a').last()).toHaveAttribute('href', lang+'columns/');
-      await expect(page.locator('.study-caption a')).toHaveAttribute('href',lang+'projects/');
+      await expect(page.locator('.study-caption a')).toHaveAttribute('href',lang+'space/');
       await page.goto(route);
       await expect(page.locator('.eval-case:visible')).toHaveCount(3);
     });

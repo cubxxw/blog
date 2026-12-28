@@ -213,7 +213,7 @@ async function main() {
     const latest = await apply(feed,change);
     const item = latest.notes.find(n=>n.id===change.id);
     if (latest.revision<=feed.revision || (action==='withdraw' ? item : item?.text!==text)) refuse('Readback did not confirm the change.');
-    console.log('Verified',action,change.id,'https://cubxxw.com/zh/projects/#thoughts');
+    console.log('Verified',action,change.id,'https://cubxxw.com/zh/space/#thoughts');
   } finally { terminal.close(); }
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {

@@ -68,6 +68,8 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   function commit(id) {
     theme=id;root.dataset.cafeTheme=id;const scene=themes.find(scene=>scene.id===id);
     root.querySelector('[data-cafe-name]').textContent=scene.name;
+    root.querySelector('[data-room-name]').textContent=scene.name;
+    root.querySelector('[data-room-number]').textContent=String(themes.indexOf(scene)+1).padStart(2,'0');
     root.querySelector('[data-cafe-note]').textContent=scene.note;
     choices.querySelectorAll('[data-cafe-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cafeTheme===id)));
     syncPhotoLight();
@@ -102,7 +104,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     ++attempt;startupController?.abort();startupController=null;initializing=false;
     world?.dispose();world=null;catTravel=false;root.dataset.computerView='expanded';
     for(const key of ['worldReady','worldMode','worldTravel','worldLoading'])delete root.dataset[key];
-    root.querySelectorAll('[data-cafe-enter],[data-cafe-start],[data-cafe-outside],[data-cafe-visit]').forEach(button=>{button.disabled=false;});
+    root.querySelectorAll('[data-cafe-enter],[data-room-desk],[data-cafe-start],[data-cafe-outside],[data-cafe-visit]').forEach(button=>{button.disabled=false;});
   }
   function failWorld(message) {
     if(disposed||failed)return;
@@ -119,7 +121,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     desiredMode='desktop';setMode('desktop');onEnter();
     boot.dismiss();
     pickerStatus.textContent=message;
-    root.querySelectorAll('[data-cafe-enter],[data-cafe-start],[data-cafe-outside],[data-cafe-visit]').forEach(button=>{button.disabled=false;});
+    root.querySelectorAll('[data-cafe-enter],[data-room-desk],[data-cafe-start],[data-cafe-outside],[data-cafe-visit]').forEach(button=>{button.disabled=false;});
     notify(message);
     if(!boot.active&&!failureFocusManaged){
       const target=focused?.isConnected&&root.contains(focused)&&!focused.closest('[inert]')&&focused.getClientRects().length&&getComputedStyle(focused).visibility==='visible'?focused:focusDesktop();
@@ -143,7 +145,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
         onDiagnostic:code=>{if(current())diagnostics.record(code);},
         onBootStage:stage=>{if(current())boot.event(stage);},
         isBlocked:()=>boot.active||dialog.open||Boolean(root.querySelector('dialog[open]'))||root.hidden||root.dataset.roomPageOpen==='true',
-        onTravel:busy=>{if(!current())return;catTravel=busy;syncCat();root.querySelectorAll('[data-cafe-enter],[data-cafe-start],[data-cafe-outside],[data-cafe-visit]').forEach(button=>{button.disabled=busy;});}
+        onTravel:busy=>{if(!current())return;catTravel=busy;syncCat();root.querySelectorAll('[data-cafe-enter],[data-room-desk],[data-cafe-start],[data-cafe-outside],[data-cafe-visit]').forEach(button=>{button.disabled=busy;});}
       });
       world.setQuiet(quiet);
       const startup=desiredMode==='desktop'?world.focus(false):world.start({animate:false,focus:false});
@@ -233,7 +235,9 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     if(target.closest('[data-cafe-bookzoom]')&&world?.mode==='inspect'){++revision;world.inspect(root.dataset.worldInspect==='spines'?'books':'spines');}
     const booklistToggle=target.closest('[data-cafe-booklist-toggle]');if(booklistToggle){const expanded=booklistToggle.getAttribute('aria-expanded')==='true';booklistToggle.setAttribute('aria-expanded',String(!expanded));root.querySelector('#space-cafe-booklist').hidden=expanded;}
     if(target.closest('[data-cafe-start]'))visit('seat');
-    if(target.closest('[data-cafe-enter]'))enterDesktop(true);
+    const shelf=target.closest('[data-room-library]');
+    if(shelf)inspect('books',shelf);
+    if(target.closest('[data-cafe-enter],[data-room-desk]'))enterDesktop(true);
     if(target.closest('[data-cafe-read]')){if(await enterDesktop())execute('open',{app:'reader'});}
     if(target.closest('[data-cafe-photos]')){if(await enterDesktop())execute('open',{app:'photos'});}
     if(target.closest('[data-cafe-visit]'))visit();

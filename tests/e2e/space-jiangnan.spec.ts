@@ -9,7 +9,7 @@ const root=(page:Page)=>page.locator('[data-bear-workspace]');
 const pose=async(page:Page)=>JSON.parse((await root(page).getAttribute('data-world-pose'))!);
 const afterPaint=async(page:Page)=>page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
 async function ready(page:Page,lang='zh'){
-  await page.goto(lang==='zh'?'/zh/projects/':'/projects/');
+  await page.goto(lang==='zh'?'/zh/space/':'/space/');
   await expect(root(page)).toHaveAttribute('data-world-renderer','jiangnan',{timeout:30_000});
   await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
   await expect(root(page)).toHaveAttribute('data-world-travel','false');
@@ -101,7 +101,7 @@ test('the full-viewport explorable room renders its distant environment inside t
 test('a failed distant environment falls back to geometry and remains explorable',async({page})=>{
   // Geometry remains the last resort if both the inline preview and primary
   // photograph are unavailable; a primary 404 alone now retains the preview.
-  await page.route('**/zh/projects/',async route=>{
+  await page.route('**/zh/space/',async route=>{
     const response=await route.fetch(),body=(await response.text()).replace(/"vistaPreview":"data:image\/webp;base64,[^"]*"/,'"vistaPreview":""');
     await route.fulfill({response,body});
   });
@@ -116,7 +116,7 @@ test('cold entry keeps the room covered until its current photographic window is
   const requested=page.waitForRequest(/jiangnan-vista-study-v\d+.*\.webp/);
   await page.route(/jiangnan-vista-study-v\d+.*\.webp/,async route=>{await pending;await route.continue();});
   try{
-    await page.goto('/projects/',{waitUntil:'domcontentloaded'});await requested;
+    await page.goto('/space/',{waitUntil:'domcontentloaded'});await requested;
     await expect(root(page)).toHaveAttribute('data-world-frames',/^[1-9]\d*$/,{timeout:30_000});
     await expect.poll(async()=>Number(await root(page).getAttribute('data-world-pbr-maps'))).toBeGreaterThanOrEqual(5);
     await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:10000});
@@ -308,7 +308,7 @@ test('scene switches keep one renderer and keep the same notebook',async({page})
 
 test('a failed WebGL context restores the ordinary usable workspace',async({page})=>{
   await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,type:string,...args:any[]){return /webgl/.test(type)?null:Reflect.apply(get,this,[type,...args]);} as typeof get;});
-  await page.goto('/zh/projects/');await expect(root(page)).toHaveAttribute('data-world-failed','true');if(await page.locator('[data-boot-skip]').isVisible())await page.locator('[data-boot-skip]').click();await expect(page.locator('[data-space-dock]')).toBeVisible();await expect(page.locator('.jiangnan-workspace')).toHaveCount(0);
+  await page.goto('/zh/space/');await expect(root(page)).toHaveAttribute('data-world-failed','true');if(await page.locator('[data-boot-skip]').isVisible())await page.locator('[data-boot-skip]').click();await expect(page.locator('[data-space-dock]')).toBeVisible();await expect(page.locator('.jiangnan-workspace')).toHaveCount(0);
 });
 
 test('losing the graphics context at the coffee machine closes room controls and gives back the desktop',async({page})=>{

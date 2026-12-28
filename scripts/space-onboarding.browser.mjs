@@ -17,7 +17,7 @@ try{
     let release;const gate=new Promise(resolve=>{release=resolve;});
     await page.route('**/world-cafe.*.js',async route=>{await gate;await route.continue();});
     try{
-      await page.goto(base+'/zh/projects/');await page.locator('[data-space-boot]').waitFor();
+      await page.goto(base+'/zh/space/');await page.locator('[data-space-boot]').waitFor();
       assert.equal(await page.locator('[data-boot-skip]').isVisible(),true);
       await page.screenshot({path:path.join(evidence,`terminal-${name}.png`)});
     }finally{release();}

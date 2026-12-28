@@ -28,7 +28,7 @@ test.beforeEach(async({page})=>{
 test.afterEach(async({page})=>{expect(failures.get(page)).toEqual([]);});
 
 async function ready(page:Page) {
-  await page.goto('/zh/projects/?room-hour=22');
+  await page.goto('/zh/space/?room-hour=22');
   await expect(root(page)).toHaveAttribute('data-world-renderer','jiangnan',{timeout:30_000});
   await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
   await expect(root(page)).toHaveAttribute('data-world-ready','true',{timeout:30_000});

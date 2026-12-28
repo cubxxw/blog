@@ -26,7 +26,7 @@ async function setup(page:Page){
   page.on('request',request=>{
     if(new URL(request.url()).pathname==='/.netlify/functions/bear-agent')providerRequests.push(request.url());
   });
-  await page.goto('/projects/');await enterWorkspace(page);
+  await page.goto('/space/');await enterWorkspace(page);
   const article=await page.locator('[data-space-catalog]').evaluate(el=>JSON.parse(el.textContent||'{}').articles[0]) as {title:string,url:string};
   expect(article?.title).toBeTruthy();expect(article?.url).toBeTruthy();
   const source=new URL(article.url,page.url()).href;

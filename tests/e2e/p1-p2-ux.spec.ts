@@ -73,7 +73,7 @@ test.describe('P1-P2 UX regression', () => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await reserveWorldJourney(page);
-    await page.goto('/zh/projects/');
+    await page.goto('/zh/space/');
     await enterWorkspace(page);
     await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-mode', 'desktop');
     const workspace = page.locator('[data-bear-workspace]');
@@ -137,7 +137,7 @@ test.describe('P1-P2 UX regression', () => {
 
   test('space defaults to CUBXXW OS and switches to Product Lab and back', async ({ page }) => {
     await reserveWorldJourney(page);
-    await page.goto('/zh/projects/');
+    await page.goto('/zh/space/');
     await enterWorkspace(page);
     await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-mode', 'desktop');
 
@@ -172,7 +172,7 @@ test.describe('P1-P2 UX regression', () => {
 
   test('BEAR OS product search uses workspace search and restores the selected product', async ({ page }) => {
     await reserveWorldJourney(page);
-    await page.goto('/zh/projects/');
+    await page.goto('/zh/space/');
     await enterWorkspace(page);
     await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-mode', 'desktop');
     const workspace = page.locator('[data-bear-workspace]');
@@ -223,7 +223,7 @@ test.describe('P1-P2 UX regression', () => {
 
   test('Space language changes preserve private work and the open article', async ({ page }) => {
     await reserveWorldJourney(page);
-    await page.goto('/zh/projects/?profile=about#identity');
+    await page.goto('/zh/space/?profile=about#identity');
     const workspace = page.locator('[data-bear-workspace]');
     await expect(workspace).toHaveAttribute('data-ready', 'true');
     await enterWorkspace(page);
@@ -249,7 +249,7 @@ test.describe('P1-P2 UX regression', () => {
     const snapshot = () => page.evaluate(() => (window as unknown as { BearSpace: { snapshot: () => unknown } }).BearSpace.snapshot());
     const before = await snapshot();
     await page.locator('[data-set-language="en"]').click();
-    await expect(page).toHaveURL(/\/projects\/\?profile=about#identity$/);
+    await expect(page).toHaveURL(/\/space\/\?profile=about#identity$/);
     await expect(workspace).toHaveAttribute('data-ready', 'true');
     await enterWorkspace(page);
     await expect(page.locator('[data-set-language="en"]')).toHaveAttribute('aria-pressed', 'true');
@@ -274,7 +274,7 @@ test.describe('P1-P2 UX regression', () => {
         };
       }, blocked);
       await reserveWorldJourney(page);
-      await page.goto('/zh/projects/?profile=about#identity');
+      await page.goto('/zh/space/?profile=about#identity');
       const workspace = page.locator('[data-bear-workspace]');
       await expect(workspace).toHaveAttribute('data-ready', 'true');
       await enterWorkspace(page);
@@ -291,10 +291,10 @@ test.describe('P1-P2 UX regression', () => {
       const before = await snapshot();
       await page.locator('[data-set-language="en"]').click();
       if (blocked === 'local') {
-        await expect(page).toHaveURL(/\/zh\/projects\/\?profile=about#identity$/);
+        await expect(page).toHaveURL(/\/zh\/space\/\?profile=about#identity$/);
         await expect(workspace.locator('[data-space-toast]')).toContainText('导出');
       } else {
-        await expect(page).toHaveURL(/\/projects\/\?profile=about#identity$/);
+        await expect(page).toHaveURL(/\/space\/\?profile=about#identity$/);
         await enterWorkspace(page);
         await expect(page.locator('[data-set-language="en"]')).toHaveAttribute('aria-pressed', 'true');
       }
@@ -305,7 +305,7 @@ test.describe('P1-P2 UX regression', () => {
 
   test('Product Lab can enter BEAR knowledge space and return without leaving lab', async ({ page }) => {
     await reserveWorldJourney(page);
-    await page.goto('/zh/projects/');
+    await page.goto('/zh/space/');
     await enterWorkspace(page);
     await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-mode', 'desktop');
 
@@ -331,7 +331,7 @@ test.describe('P1-P2 UX regression', () => {
 
   test('an already open global search owns shortcuts above the BEAR workspace', async ({ page }) => {
     await reserveWorldJourney(page);
-    await page.goto('/zh/projects/');
+    await page.goto('/zh/space/');
     await enterWorkspace(page);
     await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-mode', 'desktop');
     const globalSearch=page.locator('#search-command-palette');
@@ -356,7 +356,7 @@ test.describe('P1-P2 UX regression', () => {
       await route.fallback();
     });
     await reserveWorldJourney(page);
-    await page.goto('/zh/projects/');
+    await page.goto('/zh/space/');
     await enterWorkspace(page);
     await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-mode', 'desktop');
     await page.locator('[data-space-menu-trigger]').click();
@@ -376,7 +376,7 @@ test.describe('P1-P2 UX regression', () => {
       await route.fallback();
     });
     await reserveWorldJourney(page);
-    await page.goto('/zh/projects/');
+    await page.goto('/zh/space/');
     await enterWorkspace(page);
     await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-mode', 'desktop');
     await page.locator('[data-space-menu-trigger]').click();

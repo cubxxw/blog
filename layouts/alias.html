@@ -16,6 +16,12 @@
     <link rel="canonical" href="{{ $canonical }}">
     <meta name="robots" content="{{ if $backup }}noindex, follow{{ else }}noindex{{ end }}">
     <meta charset="utf-8">
+    {{- if and .Page (eq .Page.Kind "section") (eq .Page.Section "projects") }}
+    {{- /* Static hosts have no Netlify redirects. Keep profile, view and article state. */}}
+    <script>location.replace({{ .Page.RelPermalink }} + location.search + location.hash);</script>
+    <meta http-equiv="refresh" content="1; url={{ .Page.RelPermalink }}">
+    {{- else }}
     <meta http-equiv="refresh" content="0; url={{ .Permalink }}">
+    {{- end }}
   </head>
 </html>

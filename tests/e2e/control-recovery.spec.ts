@@ -38,7 +38,7 @@ test('newsletter timeout releases the busy form and preserves the email',async({
 
 test('library empty search and empty bookmarks offer a working way back',async({page})=>{
   await reserveWorldJourney(page);
-  await page.goto('/zh/projects/');await enterWorkspace(page);
+  await page.goto('/zh/space/');await enterWorkspace(page);
   await page.locator('[data-space-dock] [data-open="reader"]').click();
   const reader=page.locator('[data-space-window="reader"]');
   const query=reader.locator('[data-library-query]');

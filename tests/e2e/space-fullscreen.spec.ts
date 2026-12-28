@@ -14,7 +14,7 @@ test.beforeEach(async({page})=>{
 const root=(page:Page)=>page.locator('[data-bear-workspace]');
 const roomControl=(page:Page)=>page.locator('.space-fullscreen[data-space-fullscreen]');
 async function openRoom(page:Page,lang='zh'){
-  await page.goto(lang==='zh'?'/zh/projects/':'/projects/');
+  await page.goto(lang==='zh'?'/zh/space/':'/space/');
   await expect(root(page)).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
 }
 async function computerMenu(page:Page){
@@ -101,7 +101,7 @@ test('a 320 pixel room keeps light utilities usable and fullscreen inside the co
   for(const lang of ['zh','en']){
     await openRoom(page,lang);
     await expect(page.locator('.space-cafe__header')).toBeVisible();await expect(roomControl(page)).toBeHidden();
-    await expect(page.locator('.space-cafe__brand')).toBeHidden();
+    await expect(page.locator('.space-cafe__brand')).toBeVisible();
     // The author-added picture light is the fourth utility, including at 320px.
     const utilities=page.locator('.space-cafe__utilities > button');await expect(utilities).toHaveCount(4);
     for(const name of ['language','photo-light','quiet','picker'])await expect(page.locator(`.space-cafe__utilities > button[data-cafe-${name}]`)).toHaveCount(1);

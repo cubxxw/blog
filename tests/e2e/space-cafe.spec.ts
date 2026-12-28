@@ -5,7 +5,7 @@ test.beforeEach(({page})=>reserveWorldJourney(page));
 
 test.describe('Space café',()=>{
   test('the café entry offers the night room and six spatial scenes, then opens the real workspace search',async({page})=>{
-    await page.goto('/zh/projects/');const space=page.locator('[data-bear-workspace]');
+    await page.goto('/zh/space/');const space=page.locator('[data-bear-workspace]');
     await expect(space).toHaveAttribute('data-ready','true');await expect(space).toHaveAttribute('data-cafe-mode','cafe');
     await expect(page.locator('[data-space-dock]')).toBeHidden();
     expect(await page.locator('[data-space-windows]').evaluate(el=>(el as HTMLElement).inert)).toBe(true);
@@ -27,7 +27,7 @@ test.describe('Space café',()=>{
   });
 
   test('the landscape room controls stay clickable at low height',async({page})=>{
-    await page.setViewportSize({width:568,height:320});await page.goto('/zh/projects/');
+    await page.setViewportSize({width:568,height:320});await page.goto('/zh/space/');
     const space=page.locator('[data-bear-workspace]');
     await page.waitForFunction(()=>{const d=document.querySelector<HTMLElement>('[data-bear-workspace]')?.dataset;return d?.worldFailed==='true'||d?.bootState==='complete';},undefined,{timeout:30_000});
     test.skip(await space.getAttribute('data-world-failed')==='true','This engine has no WebGL; ordinary workspace fallback is tested separately.');
@@ -39,12 +39,12 @@ test.describe('Space café',()=>{
   });
 
   test('an old About route can return to the room across language and reload',async({page})=>{
-    await page.goto('/zh/projects/?profile=about#identity');const space=page.locator('[data-bear-workspace]');
+    await page.goto('/zh/space/?profile=about#identity');const space=page.locator('[data-bear-workspace]');
     await expect(space).toHaveAttribute('data-ready','true');await expect(space).toHaveAttribute('data-cafe-mode','desktop');
     await page.locator('[data-space-menu-trigger]').click();await page.locator('.space-menu [data-cafe-visit]').click();
     await page.locator('.space-cafe__utilities [data-cafe-picker]').click();await page.locator('button[data-cafe-theme="garden"]').click();
     await expect(space).toHaveAttribute('data-cafe-theme','garden');await page.locator('[data-cafe-language]').click();
-    await expect(page).toHaveURL(/\/projects\/$/);await expect(space).toHaveAttribute('data-cafe-mode','cafe');
+    await expect(page).toHaveURL(/\/space\/$/);await expect(space).toHaveAttribute('data-cafe-mode','cafe');
     const compact=await page.evaluate(()=>matchMedia('(max-width:640px)').matches);
     await expect(page.locator('.space-cafe__utilities [data-cafe-picker]')).toHaveAccessibleName(compact?'Scenes':'Change the scene');
     await expect(page.locator('[data-cafe-name]')).toHaveText('Scholar’s Garden');await page.reload();
@@ -52,7 +52,7 @@ test.describe('Space café',()=>{
   });
 
   test('visiting the room preserves the exact note editor and private workspace',async({page})=>{
-    await page.goto('/zh/projects/');await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-ready','true');await enterWorkspace(page);
+    await page.goto('/zh/space/');await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-ready','true');await enterWorkspace(page);
     await page.evaluate(()=>(window as unknown as {BearSpace:{execute:(name:string,args:object)=>unknown}}).BearSpace.execute('open',{app:'notes'}));
     await page.locator('[data-note-editor]').fill('A private note beside the window.');
     await page.locator('[data-note-editor]').evaluate(el=>(el as HTMLElement).dataset.instance='original');

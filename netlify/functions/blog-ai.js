@@ -80,7 +80,7 @@ const AUTHOR_PROFILE_FALLBACK = [
   "Name: 熊鑫伟 (Xinwei Xiong), handle cubxxw / BEAR. Born 2001 in China.",
   "Identity: AI product builder, open-source contributor, digital nomad and writer. Believes AI + Human = Superhuman. Core contributor to OpenIM; Sealos contributor.",
   "Life mission: 更了解自己，更了解世界 (to know myself more, and to know the world more).",
-  "Products & projects: DayPage, Solo Compass, Apply Agent, Telepace, Talent Signal, IMStage — shelf: https://cubxxw.com/projects/",
+  "Products & projects: DayPage, Solo Compass, Apply Agent, Telepace, Talent Signal, IMStage — shelf: https://cubxxw.com/space/",
   "Contact channels:",
   "- WeChat (微信, the fastest way to reach him) — WeChat ID: cubxxw_com.",
   "- Email: 3293172751nss@gmail.com",

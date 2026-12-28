@@ -18,7 +18,7 @@ export function browserDestination(value,bookmarks,origin){
  const project=bookmarks.find(p=>p.url===url)||bookmarks.find(p=>p.url!==p.github&&new URL(p.url).origin===target.origin);
  if(project?.browserURL&&target.pathname==='/'&&!target.search&&!target.hash)url=project.url;
  const local=target.origin===new URL(origin).origin;
- const recursive=(local||['cubxxw.com','www.cubxxw.com'].includes(target.hostname))&&/^(?:\/(?:zh|en))?\/projects(?:\/|$)/.test(target.pathname);
+ const recursive=(local||['cubxxw.com','www.cubxxw.com'].includes(target.hostname))&&/^(?:\/(?:zh|en))?\/(?:projects|space)(?:\/|$)/.test(target.pathname);
  // A manually entered HTTPS address can run in the sandbox. Catalog sites
  // that explicitly disallow framing keep a separate, working destination.
  const embeddable=local||(!project&&target.protocol==='https:')||project?.embed;

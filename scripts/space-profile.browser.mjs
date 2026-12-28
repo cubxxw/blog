@@ -11,13 +11,13 @@ const browser = await chromium.launch();
 const checks = [];
 const errors = [];
 try {
-  for (const [language, prefix, label] of [['zh', '/zh', '空间'], ['en', '', 'Space']]) {
+  for (const [language, prefix, label] of [['zh', '/zh', 'Space'], ['en', '', 'Space']]) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`${base}${prefix}/`, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('#menu > li').count(), 2);
-    assert.equal(await page.locator(`#menu a[href$="${prefix}/projects/"]`).innerText(), label);
-    await page.goto(`${base}${prefix}/projects/`, { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator(`#menu a[href$="${prefix}/space/"]`).innerText(), label);
+    await page.goto(`${base}${prefix}/space/`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.querySelector('[data-bear-workspace]')?.dataset.ready === 'true');
     await enterWorkspace(page);
     await page.waitForFunction(()=>document.querySelector('[data-bear-workspace]').dataset.cafeMode==='desktop');
@@ -42,7 +42,7 @@ try {
     await page.locator('[data-note-editor]').fill(`Preserve this note: ${language}`);
     await page.goto(`${base}${prefix}/about/#identity`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.querySelector('[data-bear-workspace]')?.dataset.ready === 'true');
-    assert.match(new URL(page.url()).pathname, /\/projects\/$/);
+    assert.match(new URL(page.url()).pathname, /\/space\/$/);
     assert.equal(new URL(page.url()).hash, '#identity');
     assert.equal(await page.locator('[data-space-window="welcome"]').isVisible(), true);
     await page.locator('[data-space-dock] [data-open="notes"]').click();
@@ -65,7 +65,7 @@ try {
     await page.locator('[data-set-theme="light"]').click();
     await page.locator('[data-space-dock] [data-open="welcome"]').click();
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${base}${prefix}/projects/#story`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${base}${prefix}/space/#story`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.querySelector('[data-bear-workspace]')?.dataset.ready === 'true');
     assert.equal(await page.locator('[data-space-window="welcome"]').isVisible(), true);
     assert.equal(await page.locator('[data-space-dock] [data-mobile-destination]').count(), 5);
@@ -77,7 +77,7 @@ try {
     await page.close();
   }
   const staticPage = await browser.newPage({ javaScriptEnabled: false });
-  await staticPage.goto(`${base}/zh/projects/`, { waitUntil: 'domcontentloaded' });
+  await staticPage.goto(`${base}/zh/space/`, { waitUntil: 'domcontentloaded' });
   assert.equal(await staticPage.locator('noscript [data-profile-chapter]').count(), 5);
   assert.equal(await staticPage.locator('noscript [data-space-profile]').isVisible(), true);
   await staticPage.locator('noscript [data-space-profile] > summary').click();

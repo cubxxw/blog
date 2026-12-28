@@ -20,6 +20,7 @@ test('HTTPS addresses open in the browser without inheriting another site\'s ide
  assert.equal(model.browserDestination('https://leafhour.com.evil.test',marks,origin).project,undefined);
  assert.equal(model.browserDestination('https://unlisted.test',marks,origin).kind,'page');
  assert.equal(model.browserDestination('/zh/articles/',marks,origin).kind,'page');
+ assert.equal(model.browserDestination('/zh/space/?profile=about',marks,origin).kind,'external');
  assert.equal(model.browserDestination('/zh/projects/?vista=image',marks,origin).kind,'external','do not recursively render another room');
  assert.equal(model.browserDestination('',marks,origin).kind,'home');
 });

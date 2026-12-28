@@ -33,7 +33,7 @@ before(() => {
   for (const language of languages) {
     const content = join(fixture, 'content', language);
     put(join(content, '_index.md'), '---\ntitle: Fixture Home\n---\n');
-    put(join(content, 'projects/_index.md'), '---\ntitle: Products\n---\n');
+    put(join(content, 'projects/_index.md'), `---\ntitle: Space\nurl: /${language === 'zh' ? 'zh/' : ''}space/\n---\n`);
     put(join(content, 'travel.md'), '---\ntitle: Travel\nlayout: travel\n---\n');
     put(join(content, 'engineering/posts/go-release-tools.md'), '---\ntitle: GoReleaser Fixture\ndate: 2026-01-01T12:00:00+08:00\ntype: posts\nshowtoc: true\ndescription: A fixture article.\nauthor: [Xinwei Xiong]\ntags: [Go]\nfaq:\n  - q: What is tested?\n    a: Static backup behavior.\n---\n\n## Name template\n\n| Variable | Description |\n| --- | --- |\n| `.Version` | Release version |\n');
     put(join(content, 'engineering/posts/canonical-override.md'), '---\ntitle: Canonical Override\ndate: 2026-01-01T12:00:00+08:00\ntype: posts\ncanonicalURL: https://cubxxw.com/original-source/\n---\n\n## Original\n\nOriginal content.\n');
@@ -74,7 +74,7 @@ after(() => { if (fixture) rmSync(fixture, { recursive: true, force: true }); })
 
 test('backup pages use noindex and primary-domain canonical URLs for both languages', () => {
   for (const prefix of ['', 'zh/']) {
-    for (const route of ['', 'engineering/posts/go-release-tools/', 'projects/']) {
+    for (const route of ['', 'engineering/posts/go-release-tools/', 'space/']) {
       const parsed = htmlNodes('backup', `${prefix}${route}index.html`);
       assert.equal(attr(parsed.find((node) => node.tagName === 'meta' && attr(node, 'name') === 'robots'), 'content'), 'noindex, follow');
       assert.equal(attr(parsed.find((node) => node.tagName === 'link' && attr(node, 'rel') === 'canonical'), 'href'), `https://cubxxw.com/${prefix}${route}`);
@@ -146,7 +146,7 @@ test('primary site retains AI, newsletter, indexability and default CUBXXW OS sp
   const article = htmlNodes('production', 'engineering/posts/go-release-tools/index.html');
   assert.ok(article.some((node) => attr(node, 'data-tab') === 'ai'));
   assert.ok(attr(article.find((node) => attr(node, 'name') === 'robots'), 'content').startsWith('index,'));
-  for (const target of ['production', 'backup']) assert.ok(read(target, 'projects/index.html').includes('CUBXXW OS'));
+  for (const target of ['production', 'backup']) assert.ok(read(target, 'space/index.html').includes('CUBXXW OS'));
 });
 
 test('backup travel keeps the bookshelf while omitting unavailable book AI actions', () => {
@@ -179,7 +179,7 @@ test('backup navigation and local script/style URLs retain the Pages subpath', (
         if (url.origin === new URL(backupBase).origin) assert.ok(url.pathname.startsWith('/blog/'), path);
       }
     }
-    assert.ok(parsed.some((node) => node.tagName === 'a' && new URL(attr(node, 'href') || '#', backupBase).pathname === `/blog/${prefix}projects/`));
+    assert.ok(parsed.some((node) => node.tagName === 'a' && new URL(attr(node, 'href') || '#', backupBase).pathname === `/blog/${prefix}space/`));
   }
 });
 
