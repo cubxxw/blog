@@ -53,11 +53,25 @@ test('the physical notebook opens and turns in place without entering the comput
     await expect(book).toBeHidden();
   }
   const shortcut=room.locator('[data-room-object="notebook"]');
+  // Hold the first month in flight while the reader explicitly asks for it.
+  let downloads=0, release!:()=>void;
+  const held=new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/growth/posts/*-thought-notes/',async route=>{
+    downloads++;
+    await held;
+    await route.continue();
+  });
   await shortcut.press('Enter');
   await expect(book.locator('output')).toHaveText('1 / 2');
-  await book.locator('.nb-monthly').click();
+  try {
+    await expect.poll(()=>downloads).toBe(1);
+    await book.locator('.nb-monthly').click();
+  } finally { release(); }
   await expect(page).toHaveURL(/\/projects\/$/);
   await expect(book.locator('.nb-source')).toHaveAttribute('href',/growth\/posts\/.*#/);
+  expect(downloads).toBe(1);
+  await book.locator('.nb-prev').click();
+  await expect(book.locator('output')).toHaveText('2 / 2');
   await book.locator('.nb-close').click();
   await expect(shortcut).toBeFocused();
 });

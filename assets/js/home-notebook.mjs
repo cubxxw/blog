@@ -431,7 +431,13 @@ export function openNotebook(book, link, paper) {
   if (monthly) listen(monthly,'click',()=>{
     const first=rows.find(row=>!row.group.live);
     if (first) reveal(first,true);
-    else if (options[1]) load(1);
+    else if (section?.live && options[1]) {
+      // Use the same continuation as Next, including any in-flight prefetch.
+      // Keep the live entries (and their Tormie forms) above the month.
+      appendRows(section,section.notes.length);
+      reveal(rows.at(-1));
+      move(1);
+    } else if (options[1]) load(1);
     page.focus({preventScroll:true});
   });
   listen(retry,'click',()=>load(month.selectedIndex));
