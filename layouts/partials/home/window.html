@@ -1,0 +1,22 @@
+{{- $zh := eq .Lang "zh" -}}
+<div class="study-window">
+  <div class="study-view">
+    <div class="study-scene">
+      <img src="{{ "images/study-window.avif" | relURL }}" width="828" height="552" fetchpriority="high"
+        alt="{{ if $zh }}雨落在山间，书架旁的台灯照着电脑、手记和一只小熊。{{ else }}Rain over the hills. A desk lamp lights the computer, field notes and a little bear.{{ end }}">
+      <details class="study-shelf">
+        <summary class="study-spot" aria-label="{{ if $zh }}打开书架{{ else }}Open bookshelf{{ end }}"><span>{{ if $zh }}书架{{ else }}Books{{ end }}</span></summary>
+        <div>
+          <a href="#hp-books">{{ if $zh }}旅行书{{ else }}Field notebooks{{ end }}</a>
+          <a href="{{ "/columns/" | relLangURL }}">{{ if $zh }}专栏{{ else }}Columns{{ end }}</a>
+        </div>
+      </details>
+      <a class="study-spot study-computer" href="{{ "/projects/" | relLangURL }}" aria-label="{{ if $zh }}桌面电脑 · CUBXXW OS{{ else }}Computer · CUBXXW OS{{ end }}"><span>CUBXXW OS</span></a>
+      <button type="button" hidden class="study-spot study-bear" id="hp-avatar-btn" data-no-ripple aria-label="{{ if $zh }}与 Bear 对话{{ else }}Talk to Bear{{ end }}"><span>{{ if $zh }}问 Bear{{ else }}Ask Bear{{ end }}</span></button>
+    </div>
+  </div>
+  <div class="study-caption">
+    <span>{{ partial "bear-mark.html" . }}{{ if $zh }}熊的书房{{ else }}Bear’s study{{ end }}</span>
+    <a href="{{ "/projects/" | relLangURL }}">{{ if $zh }}推门进入 3D 书房{{ else }}Enter Study{{ end }} <span aria-hidden="true">↗</span></a>
+  </div>
+</div>

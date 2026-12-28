@@ -12,7 +12,8 @@ test('mobile AI enhancement occupies its reserved space without moving the writi
     await page.goto('/', { waitUntil: 'commit' });
     const layer = page.locator('#hp-bear-layer');
     await expect(layer).toHaveCSS('min-height', '80px');
-    await expect(layer.locator('#hp-orbit')).toHaveCount(0);
+    await expect(layer.locator('.study-view img')).toBeVisible();
+    await expect(layer.locator('#hp-avatar-btn')).toBeHidden();
     await expect(page.locator('.hp-posts-grid .hp-featured').first()).toBeVisible();
     const before = await page.locator('#hp-posts').boundingBox();
     releaseModule();

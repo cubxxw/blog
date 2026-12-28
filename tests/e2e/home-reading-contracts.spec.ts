@@ -29,7 +29,9 @@ for (const width of [320, 390]) for (const locale of ['zh', 'en']) {
     const socialBox = (await social.boundingBox())!;
     const bear = (await page.locator('#hp-about #hp-bear-ai').boundingBox())!;
     expect(socialBox.y).toBeGreaterThanOrEqual(intro.y + intro.height - 1);
-    expect(bear.y).toBeGreaterThanOrEqual(socialBox.y + socialBox.height - 1);
+    expect(bear.y).toBeGreaterThanOrEqual(intro.y + intro.height - 1);
+    expect(socialBox.y).toBeGreaterThanOrEqual(bear.y + bear.height - 1);
+    await expect(page.locator('#hp-avatar-btn')).toBeInViewport();
     const controls = social.locator('a,button');
     await expect(controls).toHaveCount(10);
     const boxes = await controls.evaluateAll(nodes => nodes.map(el => {
@@ -88,36 +90,18 @@ for (const locale of ['zh', 'en']) for (const theme of ['light', 'dark']) {
       if (width > 768) {
         expect(bear.x).toBeGreaterThanOrEqual(intro.x + intro.width - 1);
         expect(bear.x).toBeGreaterThanOrEqual(social.x + social.width - 1);
-        // Every real prompt must fit every slot; random sampling alone can
-        // miss a long English label at the narrowest two-column width.
-        const collisions = await hero.locator('#hp-orbit').evaluate(orbit => {
-          const root = orbit.closest<HTMLElement>('#hp-bear-ai')!;
-          const pool: string[] = JSON.parse(root.dataset.lang === 'zh' ? root.dataset.bubblesZh! : root.dataset.bubblesEn!);
-          const boundary = root.getBoundingClientRect();
-          const avatar = orbit.querySelector('#hp-avatar-btn')!.getBoundingClientRect();
-          const caption = root.querySelector('.hp-bear-cta-line')!.getBoundingClientRect();
-          const failures: { slot: string | undefined; question: string; target: string }[] = [];
-          for (const button of Array.from(orbit.querySelectorAll<HTMLButtonElement>('.hp-bear-bubble'))) {
-            const original = button.textContent;
-            for (const question of pool) {
-              button.textContent = question;
-              const box = button.getBoundingClientRect();
-              if (box.left < boundary.left - 1 || box.right > boundary.right + 1) {
-                failures.push({ slot: button.dataset.slot, question, target: 'column boundary' });
-              }
-              const overlapX = Math.min(box.right, avatar.right) - Math.max(box.left, avatar.left);
-              const overlapY = Math.min(box.bottom, avatar.bottom) - Math.max(box.top, avatar.top);
-              if (overlapX > 1 && overlapY > 1) failures.push({ slot: button.dataset.slot, question, target: 'portrait' });
-              if (box.right > caption.left && box.left < caption.right && box.bottom > caption.top && box.top < caption.bottom) {
-                failures.push({ slot: button.dataset.slot, question, target: 'caption' });
-              }
-            }
-            button.textContent = original;
-          }
-          return failures;
-        });
-        expect(collisions, `${locale} questions must fit the column and clear the portrait and caption at ${width}px`).toEqual([]);
-      } else expect(bear.y).toBeGreaterThanOrEqual(social.y + social.height - 1);
+      } else expect(social.y).toBeGreaterThanOrEqual(bear.y + bear.height - 1);
+      const targets = await hero.locator('.study-spot').evaluateAll(nodes =>
+        nodes.map(n => n.getBoundingClientRect().toJSON()));
+      expect(targets).toHaveLength(3);
+      for (const [i, rect] of targets.entries()) {
+        expect(rect.width).toBeGreaterThanOrEqual(44);
+        expect(rect.height).toBeGreaterThanOrEqual(44);
+        expect(rect.left).toBeGreaterThanOrEqual(bear.x - 1);
+        expect(rect.right).toBeLessThanOrEqual(bear.x + bear.width + 1);
+        for (const other of targets.slice(i + 1))
+          expect(rect.right <= other.left || other.right <= rect.left || rect.bottom <= other.top || other.bottom <= rect.top).toBe(true);
+      }
       const heroBox = (await hero.boundingBox())!, postsBox = (await page.locator('#hp-posts').boundingBox())!;
       expect(postsBox.y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height - 1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -160,13 +144,14 @@ test('hero Bear retains its question, reply and focus across chat reopening', as
     return !!(bear.compareDocumentPosition(posts) & Node.DOCUMENT_POSITION_FOLLOWING);
   })).toBe(true);
   const root = page.locator('#hp-bear-ai'), original = await root.elementHandle();
-  await expect(root.locator('.hp-bear-avatar-status')).toHaveText('AI 分身');
+  await root.locator('#hp-avatar-btn').click();
+  await expect(root.locator('.hp-bear-chat-quick-btn')).toHaveCount(6);
   await expect(root.locator('.hp-bear-hud')).toHaveCount(0);
-  const question = (await root.locator('.hp-bear-bubble').first().textContent())!;
+  const question = (await root.locator('.hp-bear-chat-quick-btn').first().textContent())!;
   await root.getByRole('button', { name: question, exact: true }).click();
   await expect(root.locator('#hp-chat-body')).toContainText('这是一条用于验证原会话的受控回复。');
   await root.locator('#hp-chat-close').click();
-  await expect(root.getByRole('button', { name: question, exact: true })).toBeFocused();
+  await expect(root.locator('#hp-avatar-btn')).toBeFocused();
   await root.locator('#hp-avatar-btn').click();
   await expect(root.locator('#hp-chat-body')).toContainText(question);
   await expect(root.locator('#hp-chat-body')).toContainText('这是一条用于验证原会话的受控回复。');

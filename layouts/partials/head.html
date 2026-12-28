@@ -13,6 +13,10 @@
      not depend on an external stylesheet finishing. Keeping this tiny rule
      inline prevents a desktop/mobile flash while preserving keyboard access. */}}
 <style>
+.logo .bear-mark,.study-guide .bear-mark,.tw-hero__server .bear-mark,.search-palette__ai-trigger-icon .bear-mark{display:inline-block;vertical-align:middle;width:1.2em;height:1.2em;margin-right:.32em;flex:none}
+.study-guide{display:flex;align-items:center;font:500 13px/1.5 system-ui,sans-serif;letter-spacing:.04em}
+.space-boot .study-guide{color:#fbf0d9;margin-bottom:8px}
+
 .skip-link{position:fixed;top:8px;left:16px;z-index:10000;padding:8px 16px;border:2px solid var(--primary,#111);border-radius:4px;background:var(--theme,#fff);color:var(--primary,#111);font:600 14px/1.4 system-ui,sans-serif;text-decoration:none;opacity:0;pointer-events:none;transform:translateY(calc(-100% - 16px))}
 .skip-link:focus,.skip-link:focus-visible{opacity:1;pointer-events:auto;transform:translateY(0)}
 </style>
@@ -319,6 +323,7 @@
        loaded only where its selectors render and after the main bundle, so
        its rules keep the same cascade priority they had when concatenated. */}}
 {{- $conditionalCSS := slice }}
+{{- if .HasShortcode "interactive-diagram" }}{{ $conditionalCSS = $conditionalCSS | append (resources.Get "css/eval-matrix.css") }}{{ end }}
 {{- if .IsHome }}{{ $conditionalCSS = $conditionalCSS | append $homepageCSS }}{{ end }}
 {{- if eq .Layout "travel" }}{{ $conditionalCSS = $conditionalCSS | append $travelCSS }}{{ end }}
 {{- if and (eq .Kind "section") (eq .Section "projects") }}

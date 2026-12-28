@@ -448,3 +448,14 @@ body.dark .post-comments {
     animation: none !important;
   }
 }
+
+.article-signature {
+  display: flex;
+  justify-content: end;
+  gap: 8px;
+  align-items: center;
+  margin-block: 2em;
+  color: var(--color-ink-muted);
+  font: 500 14px/1.5 var(--font-body);
+}
+.article-signature .bear-mark { color: var(--color-accent); transform: rotate(-8deg); }

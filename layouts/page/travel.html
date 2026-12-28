@@ -59,8 +59,8 @@
 
     <div class="tw-hero__content">
       <div class="tw-hero__server tw-reveal">
-        <span class="tw-online-dot"></span>
-        <span class="tw-hero__server-txt">SERVER&nbsp;·&nbsp;EARTH</span>
+        {{ partial "bear-mark.html" . }}
+        <span class="tw-hero__server-txt">{{ if $isZh }}熊的书房 · 旅行存档{{ else }}Bear’s study · Field notes{{ end }}</span>
         <span class="tw-hero__server-sep">/</span>
         <span class="tw-hero__server-txt">PLAYER&nbsp;·&nbsp;CUBXXW</span>
       </div>

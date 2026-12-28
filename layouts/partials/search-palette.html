@@ -39,7 +39,7 @@
         <button type="button" class="search-palette__ai-trigger" id="search-ai-btn"
                 title="{{ $aiLabel }}" aria-label="{{ $aiLabel }}"
                 aria-keyshortcuts="Meta+Enter Control+Enter" disabled>
-          <span class="search-palette__ai-trigger-icon" aria-hidden="true">✦</span>
+          <span class="search-palette__ai-trigger-icon" aria-hidden="true">{{ partial "bear-mark.html" . }}</span>
           <span class="search-palette__ai-trigger-text">{{ $aiLabel }}</span>
         </button>
         <div class="search-palette__shortcut"

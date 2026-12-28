@@ -1,3 +1,4 @@
+import { roomRenderer } from './room-renderer.js';
 import * as THREE from 'three';
 import { CSS3DRenderer, CSS3DObject } from '../vendor/CSS3DRenderer.js';
 import { worldRenderBudget, worldPixelRatio } from './world-render-budget.mjs';
@@ -27,7 +28,7 @@ export function createCafeSteppingStones(ground,parent,geometry,material){
 // real DOM plane in the room; apps and their private state are never duplicated.
 export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, isBlocked, catAsset, photoAsset, latteAsset, mapleAsset, materialBase, books=[], onDetail, onInspect, onCat, composition='human' }) {
   const host=document.createElement('div');host.className='space-world';
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+  const renderer=roomRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
   root.prepend(host);
   const renderBudget=worldRenderBudget(renderer.getContext());
   renderer.setPixelRatio(worldPixelRatio(root.clientWidth||innerWidth,root.clientHeight||innerHeight,devicePixelRatio,renderBudget));

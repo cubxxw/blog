@@ -131,6 +131,9 @@
 
     {{- partial "article/author-audio.html" (dict "page" . "placement" "afterword") }}
 
+    {{- if eq .Type "posts" }}
+    <p class="article-signature">{{ partial "bear-mark.html" . }} {{ if eq .Lang "zh" }}熊鑫伟{{ else }}Xinwei Xiong{{ end }}</p>
+    {{- end }}
     <footer class="post-footer">
       {{- $tags := .Language.Params.Taxonomies.tag | default "tags" }}
       <ul class="post-tags">

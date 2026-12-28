@@ -1,9 +1,10 @@
+import { roomRenderer } from './room-renderer.js';
 import * as THREE from 'three';
 
 // One brief entrance, with no idle render loop or retained GPU context.
 export function playEntrance(host) {
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true }); }
+  try { renderer = roomRenderer({ alpha: true, antialias: true }); }
   catch { return; }
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1.4, .1, 20);
