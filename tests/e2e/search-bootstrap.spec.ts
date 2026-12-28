@@ -288,3 +288,20 @@ test('a selected title retains its destination when both downloads finish', asyn
     await page.waitForURL(url => url.pathname === destination);
   } finally { allowEngine(); allowIndex(); }
 });
+
+test('choosing an AI suggestion clears title matches for the previous query', async ({page}) => {
+  await page.route('**/index.json', route => route.fulfill({status:503}));
+  await page.route('**/.netlify/functions/blog-ai', route => route.fulfill({json:{answer:'sample',candidates:[]}}));
+  await page.goto('/');
+  await page.keyboard.press('Control+k');
+  const input = page.locator('.search-palette__input');
+  await input.fill('Agent');
+  await expect(page.locator('#search-index-retry')).toBeVisible();
+  await expect(page.locator('#search-title-shortcuts a').first()).toBeVisible();
+  const suggestion = page.locator('.search-palette__ai-suggestion').first();
+  const question = await suggestion.getAttribute('data-q');
+  await suggestion.evaluate((node: HTMLButtonElement) => node.click());
+  await expect(input).toHaveValue(question!);
+  await expect(page.locator('#search-title-shortcuts')).toBeHidden();
+  expect(new URL((await page.locator('#search-full-link').getAttribute('href'))!,page.url()).searchParams.get('q')).toBe(question);
+});
