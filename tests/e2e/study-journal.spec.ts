@@ -82,3 +82,20 @@ test('desktop homepage floats on either side without remounting the study',async
   await chat.locator('#hp-chat-close').click();
   await expect(mark).toBeFocused();
 });
+
+test('the desktop stylesheet retries a dropped connection once and keeps its integrity check',async({page})=>{
+  const urls:string[]=[];
+  await page.route(/\/css\/bear-os\.min\.[0-9a-f]+\.css(?:\?.*)?$/,route=>{
+    urls.push(route.request().url());
+    return urls.length===1 ? route.abort('connectionclosed') : route.fallback();
+  });
+  await page.route('**/.netlify/functions/public-journal',route=>route.fulfill({json:{revision:0,notes:[]}}));
+  await page.goto('/zh/projects/#thoughts');
+  const css=page.locator('link[rel="stylesheet"][href*="/css/bear-os.min."]');
+  await expect(css).toHaveAttribute('integrity',/^sha256-/);
+  await expect.poll(()=>urls.length).toBe(2);
+  await expect(page.locator('.space-window-layer')).toHaveCSS('position','absolute');
+  expect(urls).toEqual([urls[0],urls[0]+'?retry=1']);
+  expect(await css.evaluate((el:HTMLLinkElement)=>el.onerror===null)).toBe(true);
+  await expect(page.locator('[data-finder-view="profile"] [data-bear-bookmark]')).toBeVisible();
+});
