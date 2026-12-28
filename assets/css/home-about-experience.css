@@ -34,9 +34,9 @@
 
   /* Start absent even before the deferred enhancement loads. Reveal only
      when the first section reaches the reading line, without moving layout. */
-  .page-wayfinder { --wayfinder-rest-opacity: .68; color: var(--wayfinder-ink); opacity: 0; translate: 0 6px; pointer-events: none; transition: opacity 280ms ease, translate 280ms cubic-bezier(.2, .7, .2, 1); }
+  .page-wayfinder { --wayfinder-rest-opacity: .68; color: var(--wayfinder-ink); opacity: 0; translate: 0 6px; pointer-events: none; transition: opacity 220ms cubic-bezier(.22,1,.36,1), translate 220ms cubic-bezier(.22,1,.36,1); }
   .page-wayfinder:is([data-wayfinder-state="reading"], [data-wayfinder-state="quiet"], :focus-within) { opacity: 1; translate: 0 0; pointer-events: auto; }
-  .page-wayfinder :is(a, .page-wayfinder__label) { transition: opacity 220ms ease; }
+  .page-wayfinder :is(a, .page-wayfinder__label) { transition: opacity 220ms cubic-bezier(.22,1,.36,1); }
   /* Leave the current chapter legible. The quieter links still clear AA
      against the page in both themes; attention returns on hover or focus. */
   .page-wayfinder[data-wayfinder-state="quiet"]:not(:hover):not(:focus-within) :is(a:not([aria-current]), .page-wayfinder__label) { opacity: var(--wayfinder-rest-opacity); transition-duration: 500ms; }
@@ -67,18 +67,11 @@
 .homepage-root .hp-hero-socials .hp-social-icon { display: flex; flex: 0 0 44px; box-shadow: none; }
 .homepage-root .hp-hero-socials .hp-social-icon:hover { background: var(--accent-soft); border-color: var(--border-default); }
 .hp-entry-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-.hp-entry-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 16px; min-height: 48px; padding: 0 22px; border: 1px solid var(--border-default); border-radius: 6px; font-size: 14px; font-weight: 600; transition: background-color 160ms ease, border-color 160ms ease; }
+.hp-entry-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 16px; min-height: 48px; padding: 0 22px; border: 1px solid var(--border-default); border-radius: 6px; font-size: 14px; font-weight: 600; transition: background-color 220ms cubic-bezier(.22,1,.36,1), border-color 220ms cubic-bezier(.22,1,.36,1); }
 .hp-entry-actions a:first-child { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .hp-entry-actions a:first-child:hover { background: var(--accent-hover); }
 .hp-entry-actions a + a:hover { background: var(--accent-soft); border-color: var(--accent); }
 .homepage-root .hp-section { padding-top: 38px; }
-/* The caption follows the orbit in flow, clear of every question card.
-   On phones it remains the label inside the compact conversation button. */
-@media (min-width: 769px) {
-  .homepage-root .hp-bear-layer { flex-direction: column; height: auto; gap: 24px; }
-  .homepage-root .hp-bear-orbit { width: 100%; max-width: 420px; flex-shrink: 0; }
-  .homepage-root .hp-bear-cta-line { position: static; transform: none; max-width: 100%; white-space: normal; text-align: center; }
-}
 /* The normal transcript keeps its existing scroll behavior. On a short
    viewport, the transcript and suggestions share the available middle. */
 .hp-bear-chat-scroll { display: contents; }
@@ -95,16 +88,10 @@
 /* Native, zero-library navigation transitions; unsupported browsers navigate normally. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: cubic-bezier(.22,1,.36,1); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hp-entry-actions a { transition: none; }
-}
-/* Keep the portrait hit area clear of the surrounding questions when
-   the two-column hero is narrower than the full desktop composition. */
-@media (min-width: 769px) and (max-width: 1024px) {
-  .homepage-root .hp-bear-avatar-btn { width: min(84px, calc(25% - 4px)); height: auto; aspect-ratio: 1; }
-  .homepage-root .hp-bear-avatar-core { width: calc(100% - 12px); height: calc(100% - 12px); }
 }
 @media (max-width: 768px) {
   .homepage-root .hp-hero { min-height: 0; padding: 38px 0 32px; gap: 28px; }
@@ -117,20 +104,9 @@
   .homepage-root .hp-hero-chibi { width: 34px; height: 34px; }
   .homepage-root .hp-hero-socials { flex-wrap: wrap; gap: 8px; overflow: visible; padding: 0; margin: 0; }
   .homepage-root .hp-hero-socials .hp-social-icon { flex: 0 0 44px; }
-  /* Keep useful chat on phones without the 420px decorative orbit. The
-     existing avatar button spans the compact card, including its label. */
   .homepage-root .hp-bear-orbit-wrap { display: block; min-height: 0; max-width: none; }
-  /* Reserve the compact orbit before the deferred controller inserts it. */
+  /* Keep the conversation button reachable on small screens. */
   .homepage-root .hp-bear-layer { height: auto; min-height: 80px; }
-  .homepage-root .hp-bear-orbit { width: 100%; height: 80px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--surface-white); }
-  .homepage-root .hp-bear-avatar-btn { width: 100%; height: 100%; padding: 14px; justify-content: flex-start; border-radius: inherit; }
-  .homepage-root .hp-bear-avatar-core { width: 48px; height: 48px; flex: 0 0 48px; border-width: 1px; box-shadow: none; }
-  .homepage-root .hp-bear-chibi { width: 40px; height: 40px; }
-  .homepage-root .hp-bear-cta-line { top: 50%; bottom: auto; left: 78px; right: 18px; transform: translateY(-50%); white-space: normal; font: 500 13px/1.5 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--fg-muted); pointer-events: none; z-index: 4; }
-  .homepage-root .hp-bear-stage, .homepage-root .hp-orb-avatar,
-  .homepage-root .hp-bear-orbit-rings, .homepage-root .hp-bear-hud,
-  .homepage-root .hp-bear-bubble, .homepage-root .hp-bear-avatar-pulse,
-  .homepage-root .hp-bear-avatar-status { display: none; }
   .homepage-root .is-chat-open .hp-bear-chat { min-height: 360px; max-height: min(560px, 80dvh); }
   .homepage-root .hp-bear-chat-input { font-size: 16px; }
   .page-wayfinder { gap: 0; }
@@ -194,7 +170,7 @@
   isolation: isolate;
   border-radius: 8px;
   box-shadow: 0 12px 28px -17px #3a201f69;
-  transition: transform 230ms cubic-bezier(.22,1,.36,1);
+  transition: transform 220ms cubic-bezier(.22,1,.36,1);
 }
 .study-scene img {
   display: block;
@@ -227,7 +203,7 @@ body.dark .study-scene img { filter: brightness(.82) saturate(.92); }
   background: #fff8e2;
   border-radius: 50%;
   box-shadow: 0 0 0 5px #2d1a0c77, 0 0 0 6px #fff8e2cf, 0 2px 12px #19100a;
-  transition: transform 200ms cubic-bezier(.22,1,.36,1);
+  transition: transform 220ms cubic-bezier(.22,1,.36,1);
 }
 .study-spot span {
   position: absolute;
@@ -240,7 +216,7 @@ body.dark .study-scene img { filter: brightness(.82) saturate(.92); }
   border-radius: 4px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
+  transition: opacity 220ms cubic-bezier(.22,1,.36,1);
 }
 .study-spot:is(:hover,:focus-visible)::before { transform: scale(1.3); }
 .study-spot:is(:hover,:focus-visible) span { opacity: 1; }

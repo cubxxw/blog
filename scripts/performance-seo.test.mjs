@@ -56,7 +56,13 @@ test('ordinary articles omit unrelated channel/decorative CSS and column article
   const member = css('/ai-agent/posts/agent-identity-from-locke-to-openclaw/');
   assert.match(member, /\.column-outro\{/);
   assert.match(css('/zh/columns/agent-engineering/'), /\.column-page\{/);
-  assert.match(css('/'), /\.hp-hero-field\{position:absolute/);
+  for (const route of ['/', '/zh/']) {
+    assert.doesNotMatch(css(route), /\.hp-hero-field\{|hp-orbit-spin|hp-chibi-bob/);
+    const nodes = page(route);
+    assert.ok(nodes.some(n => n.tagName === 'img' && attribute(n, 'src') === '/images/study-window.avif'));
+    assert.ok(!nodes.some(n => /three\.module|hero-field|bear-orb/.test(attribute(n,'src') || attribute(n,'href') || '')));
+    assert.ok(fs.statSync(path.join(root,'images/study-window.avif')).size < 40000);
+  }
 });
 
 test('first-screen font and cover contracts avoid late swaps and oversized mobile requests', () => {

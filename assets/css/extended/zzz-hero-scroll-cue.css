@@ -22,7 +22,7 @@
   /* Start hidden; JS adds .is-in on the next frame so it eases up. */
   opacity: 0;
   transform: translate(-50%, 0);
-  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: opacity 220ms cubic-bezier(.22,1,.36,1), transform 220ms cubic-bezier(.22,1,.36,1);
 }
 
 .hero-scroll-cue.is-in {
@@ -53,13 +53,6 @@
   height: 20px;
   display: block;
   color: var(--color-accent, currentColor);
-  animation: hero-scroll-cue-bob 1.9s ease-in-out infinite;
-}
-
-/* Gentle downward nudge so the eye reads "keep going". */
-@keyframes hero-scroll-cue-bob {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(4px); }
 }
 
 /* Pointer affordance: warm slightly on hover (desktop) and give a
