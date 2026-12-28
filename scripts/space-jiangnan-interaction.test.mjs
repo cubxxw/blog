@@ -216,3 +216,26 @@ test('the speaker and deck share a player that keeps song titles when art fails'
   }
   view.dispose();
 });
+
+test('short touch flicks coast by the same bounded angle at 30 and 120 Hz; a pause or mouse stops immediately',()=>{
+  function release(pointerType='touch',lift=50){
+    const drag=beginRoomPointer({pointerId:5,pointerType,clientX:50,clientY:20,timeStamp:0});
+    for(const n of [1,2,3])drag.move({pointerId:5,clientX:50+n*36,clientY:20+n*12,timeStamp:n*16});
+    return drag.glide({pointerId:5,timeStamp:lift});
+  }
+  function integrate(hz){
+    const motion=release();
+    let x=0,y=0;
+    for(let t=50;t<350;t+=1000/hz){
+      const {dx,dy,done}=motion(t);
+      x+=dx;y+=dy;
+      if(done)return Math.hypot(x,y);
+    }
+    assert.fail('flick should end within 300 ms');
+  }
+  for(const hz of [30,60,120])assert.ok(Math.abs(integrate(hz)-44)<1e-6);
+  assert.equal(release('mouse'),null);
+  assert.equal(release('touch',120),null);
+  const tap=beginRoomPointer({pointerId:5,pointerType:'touch',clientX:1,clientY:2,timeStamp:0});
+  assert.equal(tap.glide({pointerId:5,timeStamp:20}),null);
+});

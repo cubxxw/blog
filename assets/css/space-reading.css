@@ -38,3 +38,17 @@
 @media (prefers-reduced-motion: reduce) {
   .space .space-reading-tools *, .space .space-excerpt-shelf * { animation: none; transition: none; scroll-behavior: auto; }
 }
+
+/* A compositor-driven reading position. No per-scroll measurements, and no
+   change to the toolbar height when a document replaces the library. */
+@supports (animation-timeline:scroll()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .space:not([data-environment-paused="true"]) .space-reading-document .space-reader-toolbar::after {
+      content:""; position:absolute; inset:auto 0 -1px; height:2px; pointer-events:none;
+      background:var(--sp-accent); transform-origin:left; transform:scaleX(0);
+      animation:space-reading-position linear both;
+      animation-timeline:scroll(nearest block);
+    }
+    @keyframes space-reading-position { to { transform:scaleX(1); } }
+  }
+}

@@ -2,6 +2,7 @@ import { languageDestination, handoffEntryFocus } from './entry.mjs';
 import { mountCafe } from './cafe.js';
 import { mountFullscreen } from './fullscreen.js';
 import { mountDesktopControls } from './desk-controls.js';
+import { mountDesktopScroll } from './desktop-scroll.mjs';
 import { mountClassicDesktop } from './classic-desktop.js';
 import { cafeTheme } from './cafe.mjs';
 import { publicFocus } from './companion.mjs';
@@ -31,6 +32,7 @@ function mountDesktop(root) {
   const layer = root.querySelector('[data-space-windows]');
   let bookmarkOrigin;
   const viewport = () => windowViewport(root);
+  mountDesktopScroll(root, layer);
   mountClassicDesktop({root,execute,notify,closeSystemMenu:closeMenu});
   const stateViewport = () => windowViewport(root,{durable:true});
   const storageKey = 'bear-space:v1';
@@ -54,7 +56,18 @@ function mountDesktop(root) {
   const completeEntry = () => { onboarding = false; root.removeAttribute('data-onboarding'); try { sessionStorage.setItem('space:visited:v2', 'yes'); } catch {} };
   let toastTimer, searchIndex = 0;
   const canMove = id => id!=='agent' && !usesSingleWindow(root.clientWidth) && root.dataset.readingFocus!=='true';
+  // The monitor and full desktop have different usable rectangles. Only a
+  // new, untouched Finder follows both centres. Never persist the projection.
+  let centerFinder = false;
+  function finderRect({width,height}) {
+    const w=Math.min(934,width-48), h=Math.min(590,Math.max(340,height-140));
+    return {x:(width-w)/2,y:Math.max(12,Math.round((height-h-100)*.44)),width:w,height:h};
+  }
+  function projectedRect(win,view) {
+    return fitRect(centerFinder && win.id==='welcome' ? finderRect(view) : win.rect,view);
+  }
   const cancelWindowGesture = mountWindowGestures({
+    projectedRect,
     layer,preview:root.querySelector('[data-space-snap]'),viewport,getState:()=>state,canMove,update,
   });
   const search = root.querySelector('[data-space-search]');
@@ -94,7 +107,7 @@ function mountDesktop(root) {
     const commit=()=>{
       const result=commitWorkspaceRestore({getState:()=>state,next,expected,store,viewport:stateViewport(),isCurrent});
       if(result.saved){
-        state=result.state;saveFailure=false;readingFocus=false;readingFocusReturn=null;
+        state=result.state;centerFinder=false;saveFailure=false;readingFocus=false;readingFocusReturn=null;
         for(const [id,entry] of nodes)if(entry.el.dataset.app!=='settings'){apps.dispose(id);entry.rendered=false;}
         render();root.dispatchEvent(new CustomEvent('bear:workspace-change',{detail:{type:'restore',active:state.active,saved:true}}));
       }else if(!result.reason){saveFailure=true;}
@@ -114,6 +127,7 @@ function mountDesktop(root) {
   }
   function update(action, redraw = true) {
     const positioning = action.type==='arrange' || action.type==='geometry';
+    if (action.type==='arrange' || (action.id==='welcome' && ['geometry','close'].includes(action.type))) centerFinder=false;
     state = reduceWorkspace(state,action,positioning?viewport():stateViewport());
     const saved=persist(); if (redraw) render();
     root.dispatchEvent(new CustomEvent('bear:workspace-change',{ detail:{type:action.type,active:state.active,saved} }));
@@ -181,7 +195,7 @@ function mountDesktop(root) {
         : win.maximized ? t('还原窗口','Restore window') : t('最大化窗口','Maximize window');
       maximize.setAttribute('aria-label',maximize.title);
       Object.assign(el.style,{ left:'0px',top:'0px',zIndex:String(10+index) });
-      paintWindowRect(el,win.maximized ? fullRect : fitRect(win.rect,view));
+      paintWindowRect(el,win.maximized ? fullRect : projectedRect(win,view));
       el.dataset.maximized = String(win.maximized);
       if(entry.rendered&&win.app==='browser'&&entry.payload!==win.payload){apps.navigateBrowser(win.id,win.payload);entry.payload=win.payload;}
       else if (entry.payload !== win.payload || !entry.rendered) {
@@ -345,9 +359,9 @@ function mountDesktop(root) {
   }
   function home(payload='') {
     // Center only a new Finder. Restoring a window keeps its saved geometry.
-    const {width,height} = usesSingleWindow(root.clientWidth) ? {width:1280,height:768} : viewport();
-    const w = Math.min(934,width-48), h = Math.min(590, Math.max(340,height-140));
-    update({type:'open',app:'welcome',payload,rect:{x:(width-w)/2,y:Math.max(12,Math.round((height-h-100)*.44)),width:w,height:h}});
+    const view=usesSingleWindow(root.clientWidth) ? {width:1280,height:768} : viewport();
+    if (!state.windows.some(w=>w.id==='welcome')) centerFinder=true;
+    update({type:'open',app:'welcome',payload,rect:finderRect(view)});
     update({type:'focus',id:'welcome'});
     update({type:'initialized'});
   }
@@ -606,7 +620,7 @@ function mountDesktop(root) {
       const w=state.windows.find(w=>w.id===state.active);
       if(!w||w.maximized)return;
       event.preventDefault();
-      const rect=fitRect(w.rect,viewport());
+      const rect=projectedRect(w,viewport());
       update({type:'geometry',id:w.id,rect:{...rect,x:rect.x+(event.key==='ArrowRight'?20:event.key==='ArrowLeft'?-20:0),y:rect.y+(event.key==='ArrowDown'?20:event.key==='ArrowUp'?-20:0)}});
     }
   });

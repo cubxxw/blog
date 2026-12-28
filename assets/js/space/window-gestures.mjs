@@ -56,7 +56,7 @@ function snapTarget(x,y,view) {
 
 // Only a completed gesture writes to the workspace. The framed 3D monitor can
 // scale each axis independently, so measure the real window plane at grab time.
-export function mountWindowGestures({layer,preview,viewport,getState,canMove,update}) {
+export function mountWindowGestures({layer,preview,viewport,getState,canMove,update,projectedRect=(win,view)=>fitRect(win.rect,view)}) {
   const doc=layer.ownerDocument, browser=doc.defaultView;
   let drag=null;
   const interactive=target=>target.closest('button,a,[role="button"]')||isEditableTarget(target);
@@ -85,7 +85,7 @@ export function mountWindowGestures({layer,preview,viewport,getState,canMove,upd
     const bounds=layer.getBoundingClientRect(), view=viewport();
     if(!bounds.width || !bounds.height) return;
     const sx=layer.clientWidth/bounds.width, sy=layer.clientHeight/bounds.height;
-    const fitted=fitRect(win.rect,view);
+    const fitted=projectedRect(win,view);
     const start=win.maximized ? maximizedRect(view) : fitted;
     const anchor=((event.clientX-bounds.left)*sx-start.x)/start.width;
     const rect=win.maximized ? {...fitted,x:start.x+anchor*(start.width-fitted.width),y:start.y} : start;

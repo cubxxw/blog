@@ -21,13 +21,13 @@
 .space .space-window-layer { inset:var(--mac-menu-height) 0 0; isolation:isolate; }
 .space .space-window-layer::before { content:''; position:absolute; inset:0; z-index:-1; background:#adc9c6 url('/images/space/landscape.svg') center/cover no-repeat; filter:var(--mac-wallpaper); pointer-events:none; }
 .space .space-window {
-  background:var(--sp-paper); border:1px solid #112d3840; border-radius:12px;
+  background:var(--sp-paper); border:1px solid #112d3840; border-radius:17px;
   box-shadow:0 5px 18px #152b3224; transition:box-shadow .16s ease;
 }
 .space[data-theme="dark"] .space-window { border-color:#c0e3ee47; }
 .space .space-window[data-active="true"] { box-shadow:var(--sp-shadow),inset 0 1px 0 #fff5; }
 .space .space-window__bar {
-  background:linear-gradient(var(--sp-surface),var(--sp-chrome)); border-color:var(--mac-rule);
+  background:var(--sp-surface); border-color:var(--mac-rule);
   box-shadow:inset 0 1px #fff3; -webkit-user-select:none;
 }
 .space .space-window__bar::before { display:none; }
@@ -108,7 +108,7 @@
 .space .space-bottom { bottom:12px; }
 .space .space-dock {
   padding:7px 10px 5px; gap:6px; border:1px solid #f8fffa85; border-radius:18px;
-  background:color-mix(in srgb,var(--sp-chrome) 82%,transparent);
+  background:color-mix(in srgb,var(--sp-chrome) 73%,transparent);
   backdrop-filter:blur(20px) saturate(1.2); box-shadow:0 0 0 1px #183a402b,0 6px 20px #11282230;
 }
 .space[data-theme="dark"] .space-dock { border-color:#c3e1e740; }
@@ -120,7 +120,7 @@
 .space .space-dock button[data-active] :is(.space-dock__label,.space-dock__mobile-label) { font-weight:600; }
 .space :is(.space-mac-desktop-icons,.space-dock) .space-icon {
   border:1px solid #263e432b; box-shadow:inset 0 1px 1px #fff9,0 1px 2px #0a242536,0 3px 6px #19372d1a;
-  transition:transform .14s cubic-bezier(.22,.68,.3,1),filter .1s;
+  transition:transform .23s cubic-bezier(.23,1.25,.35,1),filter .1s;
 }
 /* The illustrated glyphs fill their tile. Keep movement on the icon, never the target. */
 .space :is(.space-mac-desktop-icons,.space-dock) .space-app-art { overflow:hidden; }
@@ -166,7 +166,6 @@
   padding:6px 9px; font-size:14px; border-radius:7px;
 }
 .space .space-finder-home__sidebar button:hover { background:var(--mac-rule); }
-.space .space-finder-home__sidebar [aria-current="page"] { background:color-mix(in srgb,var(--sp-accent) 16%,transparent); color:var(--sp-ink); font-weight:550; }
 .space .space-finder-home__sidebar .space-icon { width:20px; height:20px; border:0; box-shadow:none; background:none; color:var(--sp-accent); }
 .space .space-finder-home__sidebar .space-icon svg { width:20px; height:20px; }
 .space-finder-home__files {
@@ -181,7 +180,7 @@
 .space .space-finder-home__item:is(:focus-visible,:active) strong { background:var(--mac-selection); color:white; }
 .space .space-finder-home__item:focus-visible { outline-offset:-2px; }
 .space .space-finder-home__item small { font-size:12px; line-height:1.6; color:var(--sp-muted); }
-/* Tinted paper dividers for the six folders on the Space desktop. */
+/* Sidebar ink follows the colours of the six illustrated objects. */
 .space-finder-home [data-open="products"] { --folder:#617ea9; }
 .space-finder-home [data-open="reader"] { --folder:#b46d46; }
 .space-finder-home [data-open="photos"] { --folder:#5c9288; }
@@ -191,36 +190,69 @@
 .space .space-finder-home__sidebar [data-open] .space-icon {
   color:color-mix(in srgb,var(--folder) 72%,var(--sp-ink));
 }
-.finder-folder {
-  --tint:var(--folder,#4da4cc);
-  --seam:color-mix(in srgb,var(--tint) 82%,black);
-  position:relative; width:68px; height:48px; margin-top:9px; display:grid; place-items:center;
-  border:1px solid var(--seam); border-radius:4px 6px 7px 7px; background:var(--tint);
-  box-shadow:0 2px 2px #164d7024,0 4px 7px -4px #174c7061;
-  transition:transform .14s ease-out,filter .12s;
+.space .finder-object {
+  display:block; width:80px; max-width:100%; height:64px; margin-block:-3px -4px; overflow:visible;
+  filter:drop-shadow(0 1px 1px #15262020) drop-shadow(0 6px 4px #192d3b1c);
 }
-.finder-folder::before {
-  content:''; position:absolute; top:-9px; left:-1px; width:32px; height:10px;
-  border:1px solid var(--seam); border-bottom:0; border-radius:5px 8px 0 0;
-  background:linear-gradient(color-mix(in srgb,var(--tint),white 28%),var(--tint)); transform:skewX(15deg); transform-origin:bottom;
+.space .space-finder-home__overview .space-finder-home__item { border-radius:13px; }
+.space .space-finder-home__overview .space-finder-home__item strong { font-weight:550; }
+.space .space-finder-home .space-finder-home__controls [data-space-launchpad-trigger] {
+  display:inline-flex; align-items:center; gap:7px; border-radius:10px;
 }
-.finder-folder::after {
-  content:''; position:absolute; inset:5px -1px -1px; border-radius:5px 5px 7px 7px;
-  background:linear-gradient(color-mix(in srgb,var(--tint),white 63%),color-mix(in srgb,var(--tint),white 22%)); border:1px solid var(--tint);
-  box-shadow:inset 0 1px #fffc,0 -4px 0 -1px #fffcf4,0 -6px 0 -2px #eae2d4; transform-origin:bottom;
-  transition:transform .15s ease;
+.space .space-finder-toolbar .finder-signature {
+  display:flex; align-items:center; gap:9px; font:600 22px/1.15 Georgia,serif; letter-spacing:-.035em;
 }
-.space .finder-folder .space-icon {
-  position:relative; z-index:1; margin-top:6px; width:28px; height:28px; border:0;
-  background:none; color:color-mix(in srgb,var(--tint),black 43%); box-shadow:none; filter:drop-shadow(0 1px 0 #fff5);
+.finder-signature::before {
+  content:''; width:17px; height:14px;
+  background:linear-gradient(#d55f3e 0 28%,transparent 28% 36%,#df9e43 36% 64%,transparent 64% 72%,#38877d 72%);
 }
-.space .finder-folder .space-icon svg { width:25px; height:25px; }
+.space .space-finder-home__overview > .space-finder-toolbar { background:transparent; padding-inline:20px 10px; }
+.space .space-finder-home__overview .space-finder-home__sidebar {
+  background:linear-gradient(165deg,color-mix(in srgb,var(--sp-soft) 40%,transparent),transparent 70%);
+  padding:20px 12px;
+}
+.space .space-finder-home__sidebar [aria-current="page"] {
+  color:var(--sp-ink); font-weight:600;
+  background:color-mix(in srgb,var(--sp-paper) 85%,transparent);
+  box-shadow:inset 0 1px 1px #fff3,0 2px 6px #1937400e,0 0 0 1px var(--mac-rule);
+}
+.space .space-finder-home__sidebar .space-icon[data-icon] { background:none; }
+.space .space-finder-home__files,.space .space-finder-home .space-finder-recent { background:var(--sp-paper); }
+.space .space-finder-home__body { background:linear-gradient(to right,transparent var(--rail,174px),var(--sp-paper) var(--rail,174px)); }
+.space .space-finder-home .space-finder-recent > div > button {
+  border-color:transparent; border-radius:9px; padding-inline:10px;
+}
+.space .space-finder-home .space-finder-recent > div > button:nth-child(odd) {
+  background:color-mix(in srgb,var(--sp-surface) 60%,transparent);
+}
+.space .space-finder-home .space-finder-recent > div > button:is(:hover,:focus-visible) { background:var(--sp-soft); }
+.space .space-finder-home .space-finder-recent > header { padding-inline:9px 4px; }
+.space .space-finder-home .space-finder-recent h2 { font-size:16px; font-weight:620; }
+.space .space-finder-home .space-finder-recent time { font-size:13px; }
+.space .space-window[data-app="welcome"]:has([data-finder-view="home"]) {
+  background:var(--sp-surface);
+}
+@media (prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference) {
+  .space .space-spatial-screen[data-surface="desktop"] .space-window[data-app="welcome"]:has([data-finder-view="home"]):not([data-dragging]) {
+    background:color-mix(in srgb,var(--sp-surface) 83%,transparent);
+    backdrop-filter:blur(28px) saturate(1.15);
+  }
+}
+.space .space-window:has([data-finder-view="home"]) .space-window__bar {
+  background:transparent; border-color:transparent;
+}
 @media(hover:hover) {
-  .space-finder-home__item:hover .finder-folder { transform:translateY(-2px); }
-  .space-finder-home__item:hover .finder-folder::after { transform:perspective(140px) rotateX(-10deg); }
-  .space .space-finder-home__item:hover { background:color-mix(in srgb,var(--sp-soft) 50%,transparent); }
+  .space .space-finder-home__item:hover { background:color-mix(in srgb,var(--sp-soft) 54%,transparent); }
 }
-.space .space-finder-home__item:active .finder-folder { transform:scale(.94); filter:brightness(.9); transition-duration:.06s; }
+@media(prefers-reduced-motion:no-preference) {
+  .space .finder-object,.space .finder-object__insert { transition:translate .32s cubic-bezier(.21,1.48,.36,1),scale .18s ease; }
+  .space .space-finder-home__item { transition:background-color .14s; }
+  .space .space-finder-home__item:active .finder-object { scale:.92; transition-duration:.06s; }
+  @media(hover:hover) {
+    .space .space-finder-home__item:hover .finder-object { translate:0 -3px; }
+    .space .space-finder-home__item:hover .finder-object__insert { translate:0 -4px; }
+  }
+}
 .space .space-finder-status {
   display:flex; align-items:center; justify-content:center; gap:2px 16px; flex-shrink:0; flex-wrap:wrap;
   min-height:32px; padding:3px 13px; border-top:1px solid var(--mac-rule);
@@ -257,7 +289,7 @@
 .space .space-spatial-screen:not([data-surface="desktop"]) .space-finder-home__sidebar p { font-size:15px; }
 .space .space-spatial-screen:not([data-surface="desktop"]) .space-finder-home__sidebar button { min-height:47px; }
 .space .space-spatial-screen:not([data-surface="desktop"]) .space-finder-home__sidebar { width:184px; }
-.space .space-spatial-screen:not([data-surface="desktop"]) .space-finder-home__body { grid-template-columns:184px minmax(0,1fr); }
+.space .space-spatial-screen:not([data-surface="desktop"]) .space-finder-home__body { --rail:184px; grid-template-columns:184px minmax(0,1fr); }
 .space .space-spatial-screen:not([data-surface="desktop"]) .space-finder-home__item strong { font-size:20px; }
 .space .space-spatial-screen:not([data-surface="desktop"]) .space-finder-home__item small,.space .space-spatial-screen:not([data-surface="desktop"]) .space-finder-status { font-size:15px; }
 .space .space-spatial-screen:not([data-surface="desktop"]) .space-finder-status button { min-height:34px; font-size:15px; }
@@ -269,7 +301,7 @@
 
 @container (max-width:650px) {
   .space-finder-home__sidebar { display:none; }
-  .space-finder-home__body { grid-template-columns:minmax(0,1fr)!important; }
+  .space-finder-home__body { --rail:0px; grid-template-columns:minmax(0,1fr)!important; }
   .space-finder-home__files { padding:18px 15px; gap:12px 8px; }
 }
 @container (max-width:480px) {
@@ -316,12 +348,15 @@
   .space .space-dock__mobile-label { font-size:12px; font-weight:500; }
   .space .space-dock-menu button { min-height:44px; }
   .space .space-finder-home .space-finder-home__item strong { font-size:15px; }
+  .space .finder-object { width:68px; height:54px; }
+  .space .space-finder-home__overview > .space-finder-toolbar { padding-inline:13px 6px; }
+  .space .space-finder-home .space-finder-recent > div > button { padding-inline:8px; }
   .space .space-finder-home .space-finder-recent { grid-row:1; margin:0 14px 8px; border-top:0; padding:0; }
   .space .space-finder-home .space-finder-home__files { grid-row:2; }
   .space .space-dock .space-icon { width:32px; height:32px; border-radius:7px; }
 
   .space .space-bottom { bottom:max(9px,env(safe-area-inset-bottom)); }
-  .space .space-finder-home__body { grid-template-columns:minmax(0,1fr); }
+  .space .space-finder-home__body { --rail:0px; grid-template-columns:minmax(0,1fr); }
   .space .space-finder-home__sidebar { display:none; }
   .space .space-finder-home__files,.space .space-product-home .space-finder-home__files { grid-template-columns:repeat(2,minmax(0,1fr)); padding:25px 12px; gap:19px 8px; }
   .space .space-finder-toolbar { padding:6px 12px; min-height:52px; }
@@ -342,7 +377,7 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .space :is(.space-dock,.space-mac-desktop-icons) button .space-icon,
-  .space .space-finder-home__item .finder-folder,.space .space-finder-home__item .finder-folder::after { transform:none!important; }
+   .space .finder-object { transform:none!important; }
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
   .space .space-bottom :is(.space-dock,.space-dock-menu) { background:var(--sp-surface); backdrop-filter:none; }

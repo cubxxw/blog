@@ -25,6 +25,7 @@ function canvas() {
 
 const roomSource = (await readFile(new URL('../assets/js/space/jiangnan-room.js', import.meta.url),'utf8'))
   .replace("from 'three'", `from '${new URL('../assets/js/vendor/three.module.min.js',import.meta.url).href}'`)
+  .replace("from './retro-computer.mjs'", `from '${new URL('../assets/js/space/retro-computer.mjs',import.meta.url).href}'`)
   .replace("from './jiangnan-state.mjs'", `from '${new URL('../assets/js/space/jiangnan-state.mjs',import.meta.url).href}'`)
   .replace("from './jiangnan-layout.mjs'", `from '${new URL('../assets/js/space/jiangnan-layout.mjs',import.meta.url).href}'`)
   .replace("from './jiangnan-floor.mjs'", `from '${new URL('../assets/js/space/jiangnan-floor.mjs',import.meta.url).href}'`)
@@ -107,6 +108,22 @@ test('the working screen stays in place and the photograph moves off the desk on
   const display=room.group.getObjectByName('physical-computer').children.find(o=>o.geometry?.type==='PlaneGeometry'&&o.geometry.parameters.width===.8);
   assert.ok(display);
   assert.ok(display.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(.8,1.16,-2.052))<1e-6);
+});
+
+test('the compact case clears the usable screen and stays between desk and glass',()=>{
+  const body=room.group.getObjectByName('space-workstation');
+  const bounds=new THREE.Box3().setFromObject(body);
+  assert.ok(bounds.min.z>JIANGNAN_DESK.backZ);
+  assert.ok(bounds.min.y>=JIANGNAN_DESK.topY-.001);
+  assert.ok(bounds.max.z-bounds.min.z>.29);
+  for(const dx of [-.399,.399])for(const dy of [-.249,.249]){
+    const from=[.8,1.11,-1.02],to=[.8+dx,1.16+dy,-2.05];
+    const first=rayHit(from,to);
+    assert.equal(first.object.geometry.type,'PlaneGeometry');
+    assert.equal(first.object.geometry.parameters.width,.80);
+    assert.equal(action(first.object),'computer');
+  }
+  for(const name of ['ventilation-and-drive','power','space-badge'])assert.equal(action(body.getObjectByName(name)),'computer');
 });
 
 test('the centred desk physically supports the complete workstation at its lower height', () => {

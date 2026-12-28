@@ -197,6 +197,19 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     const listHost = host.querySelector('[data-library-list]');
     const controller = new AbortController();
     host.scrollTop = 0;
+    // Preserve the live position synchronously, but keep storage writes off
+    // the scroll path. Navigation and tab suspension flush the final sample.
+    let pendingSave = 0, previousScroll = -Infinity;
+    function savePosition() {
+      clearTimeout(pendingSave);
+      pendingSave = 0;
+      saveLibrary();
+    }
+    function flushPosition() {
+      if (pendingSave) savePosition();
+    }
+    window.addEventListener('pagehide',flushPosition,{signal:controller.signal});
+    document.addEventListener('visibilitychange',flushPosition,{signal:controller.signal});
     let returnURL = libraryOrigin;
     libraryOrigin = '';
     let disposed = false, restoring = true, restoreFrame = 0;
@@ -250,12 +263,13 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
     disposers.set(windowElement?.dataset.spaceWindow || 'reader', () => {
       disposed = true;
       resetLibrary = null;
+      flushPosition();
       controller.abort();
       stopRestoring();
       root.removeEventListener('space:surfacechange', surfaceChanged);
     });
     const draw = () => {
-      libraryView.query = queryInput.value; saveLibrary();
+      libraryView.query = queryInput.value; savePosition();
       const query = queryInput.value.trim().toLocaleLowerCase();
       const {matches:list,total} = selectLibrary({articles,documents,favorites:getState().favorites,filter,query});
       const sectionLabel = filters.find(([id]) => id === filter)?.[1] || filters[0][1];
@@ -304,12 +318,22 @@ export function mountApps({ root, catalog, execute, getState, getContext, getSto
       libraryOrigin = item.dataset.payload;
       // A keyboard user can activate a row before its scroll event is delivered.
       libraryView.scroll = listHost.scrollTop;
-      saveLibrary();
+      savePosition();
     }, { signal: controller.signal });
     queryInput.addEventListener('input', () => { stopRestoring(); libraryView.scroll = 0; draw(); listHost.scrollTop = 0; });
     host.querySelectorAll('[data-library-filter]').forEach(b => b.addEventListener('click', () => choose(b.dataset.libraryFilter)));
     picker.addEventListener('change', () => choose(picker.value));
-    listHost.addEventListener('scroll', () => { if (disposed || restoring || !listHost.isConnected || !listHost.clientHeight) return; libraryView.scroll = listHost.scrollTop; saveLibrary(); }, { passive: true });
+    listHost.addEventListener('scroll', () => {
+      if (disposed || restoring || !listHost.isConnected || !listHost.clientHeight) return;
+      libraryView.scroll = listHost.scrollTop;
+      const now = performance.now();
+      if (now-previousScroll>140) savePosition();
+      else {
+        clearTimeout(pendingSave);
+        pendingSave = window.setTimeout(savePosition,140);
+      }
+      previousScroll = now;
+    }, { passive:true, signal:controller.signal });
     draw(); scheduleRestore();
   }
   async function showReader(host, url, windowID) {

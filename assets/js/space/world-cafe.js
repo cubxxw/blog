@@ -1,5 +1,6 @@
 import { roomRenderer } from './room-renderer.js';
 import * as THREE from 'three';
+import { buildDesktopCase, buildKeycaps } from './retro-computer.mjs';
 import { CSS3DRenderer, CSS3DObject } from '../vendor/CSS3DRenderer.js';
 import { worldRenderBudget, worldPixelRatio } from './world-render-budget.mjs';
 import { stepWalk, travelPose, screenFit } from './world-state.mjs';
@@ -195,8 +196,10 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     },undefined,()=>{});
   }
   const computer=new THREE.Group();computer.position.set(3.65,0,-2.68);room.add(computer);
-  box(0,1.105,.05,.66,.05,.3,stone,computer);cyl(0,1.29,0,.045,.36,stone,computer);
-  const monitor=box(0,1.86,0,1.62,1.03,.09,paper,computer);
+  computer.userData.inspect='computer';
+  const chassis=buildDesktopCase({THREE,parent:computer,resources,textures,shell:paper,trim:stone});
+  chassis.position.set(0,1.89,.052);chassis.scale.set(1.875,1.8,1.6);
+  box(0,1.125,-.11,1.38,.09,.48,stone,computer);
   const c=document.createElement('canvas');c.width=1024;c.height=640;const ctx=c.getContext('2d');
   ctx.fillStyle='#162d29';ctx.fillRect(0,0,1024,640);
   const glow=ctx.createRadialGradient(560,260,20,520,320,530);glow.addColorStop(0,'#467468');glow.addColorStop(1,'#122521');ctx.fillStyle=glow;ctx.fillRect(0,0,1024,640);
@@ -204,8 +207,9 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   const screenTexture=new THREE.CanvasTexture(c);screenTexture.colorSpace=THREE.SRGBColorSpace;textures.add(screenTexture);
   const display=mesh(geometry(new THREE.PlaneGeometry(1.5,.9)),new THREE.MeshBasicMaterial({map:screenTexture}),0,1.89,.051,computer);resources.add(display.material);
   box(0,1.11,.55,.83,.035,.3,paper,computer);
-  const keyGeometry=geometry(new THREE.BoxGeometry(.043,.012,.043)),keyMaterial=mat('#c8c9bb'),keyMesh=new THREE.InstancedMesh(keyGeometry,keyMaterial,60),dummy=new THREE.Object3D();
-  let ki=0;for(let row=0;row<4;row++)for(let col=0;col<15;col++){dummy.position.set(-.36+col*.05,1.135,.45+row*.055);dummy.updateMatrix();keyMesh.setMatrixAt(ki++,dummy.matrix);}computer.add(keyMesh);
+  const dummy=new THREE.Object3D();
+  const keysOnDesk=buildKeycaps({THREE,parent:computer,resources,material:paper});
+  keysOnDesk.position.set(0,1.128,.55);keysOnDesk.scale.setScalar(1.5);
   box(.59,1.11,.57,.15,.035,.24,stone,computer);
   // Pendants are small warm islands, rather than overexposed global lighting.
   const lampMaterial=mat('#e9dbc0',.6,{emissive:'#ffe0a0',emissiveIntensity:.3});
@@ -525,7 +529,6 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     const bounds=renderer.domElement.getBoundingClientRect();pointer.set(((event.clientX-bounds.left)/bounds.width)*2-1,-((event.clientY-bounds.top)/bounds.height)*2+1);
     raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(room.children,true).find(hit=>!hit.object.material?.transparent);
     const cat=resident?.hit(raycaster);if(cat&&(!hit||cat.distance<hit.distance))return 'cat';
-    if(hit?.object===monitor||hit?.object===display)return 'computer';
     for(let object=hit?.object;object&&object!==room;object=object.parent)if(object.userData.inspect)return object.userData.inspect;
     return null;
   }

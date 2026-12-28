@@ -1,5 +1,6 @@
 import { backChevron, bindCollectionKeys, nextChevron } from './finder-navigation.js';
 
+import { finderObject } from './finder-objects.js';
 import { mountJournal } from './public-journal.mjs';
 
 const profileOrigins = new WeakMap();
@@ -25,9 +26,9 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
   host.innerHTML = `<article class="space-welcome space-finder-home" data-finder-home data-finder-view="home">
     <div class="space-finder-home__overview">
       <header class="space-finder-toolbar">
-        <strong>Space</strong>
+        <strong class="finder-signature">Space</strong>
         <div class="space-finder-home__controls">
-          <button type="button" data-space-launchpad-trigger aria-haspopup="dialog">${t('所有应用', 'All apps')}</button>
+          <button type="button" data-space-launchpad-trigger aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="1.5" width="5" height="5" rx="1.2"/><rect x="9.5" y="1.5" width="5" height="5" rx="1.2"/><rect x="1.5" y="9.5" width="5" height="5" rx="1.2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/></svg>${t('所有应用', 'All apps')}</button>
           <button type="button" data-space-search-trigger aria-haspopup="dialog" aria-label="${searchTitle}" title="${searchTitle}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
         </div>
       </header>
@@ -37,7 +38,7 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
           <nav aria-label="${t('个人收藏', 'Favorites')}">${route('welcome', t('我的空间', 'My Space'), '', '', true)}${folders.map(([app, label, value]) => route(app, label, value)).join('')}</nav>
         </aside>
         <div class="space-finder-home__files" role="group" aria-label="${t('我的空间文件夹', 'My Space folders')}">
-          ${folders.map(([app, label, value]) => `<button type="button" class="space-finder-home__item" data-open="${html(app)}" data-payload="${html(value)}"><span class="finder-folder" aria-hidden="true">${icon(app)}</span><strong>${html(label)}</strong></button>`).join('')}
+          ${folders.map(([app, label, value]) => `<button type="button" class="space-finder-home__item" data-open="${html(app)}" data-payload="${html(value)}">${finderObject(app)}<strong>${html(label)}</strong></button>`).join('')}
         </div>
         ${recent.length ? `<section class="space-finder-recent" aria-label="${t('最近写下的文章', 'Recent writing')}">
           <header><h2>${t('最近写下的', 'Recent writing')}</h2><button type="button" data-finder-all-writing>${t('全部文章', 'All writing')}${chevron}</button></header>
