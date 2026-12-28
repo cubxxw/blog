@@ -11,6 +11,7 @@ for (const locale of ['zh','en']) {
     await page.goto(base+'projects/?profile=about');
     const profile=page.locator('[data-finder-view="profile"]');
     const mark=profile.locator('[data-bear-bookmark]');
+    await expect(page.locator('[data-space-window="welcome"] [data-window-drag]')).toHaveCount(1);
     await profile.locator('.field-photo').click();
     await expect(profile.locator('.field-photo')).toHaveAttribute('aria-pressed','true');
     await mark.click();

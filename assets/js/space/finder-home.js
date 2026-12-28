@@ -103,6 +103,8 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
     const journal = profile?.querySelector('.space-journal');
     const showJournal = journal && mountJournal(journal, t, signal);
     const tabs = [...profileView.querySelectorAll('nav [data-profile-target]')];
+    const titlebar = windowElement?.querySelector('.space-window__bar');
+    const profileBar = profile?.querySelector('.space-profile__nav');
     const reveal = value => {
       if (value === 'about') value = 'identity';
       const target = [...profileView.querySelectorAll('[data-profile-section]')]
@@ -112,6 +114,12 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
       const focused = document.activeElement;
       overview.hidden = true;
       profileView.hidden = false;
+      // Transfer the single drag handle to the visible title strip.
+      if (titlebar && profileBar && article.dataset.finderView !== 'profile') {
+        titlebar.removeAttribute('data-window-drag');
+        profileBar.setAttribute('data-window-drag','');
+        signal.addEventListener('abort',()=>titlebar.setAttribute('data-window-drag',''),{once:true});
+      }
       article.dataset.finderView = 'profile';
       profile.open = true;
       for (const section of profile.querySelectorAll('section[data-profile-section]')) section.hidden = section !== target;

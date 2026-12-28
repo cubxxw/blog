@@ -6,7 +6,7 @@
 <details class="space-profile" data-space-profile>
   <summary>{{ if $zh }}个人介绍与经历{{ else }}About me and my story{{ end }} <span aria-hidden="true">↗</span></summary>
   <div class="space-profile__content" id="about" data-profile-section="about">
-    <nav data-window-drag class="space-profile__nav" aria-label="{{ if $zh }}个人介绍目录{{ else }}Profile sections{{ end }}">
+    <nav class="space-profile__nav" aria-label="{{ if $zh }}个人介绍目录{{ else }}Profile sections{{ end }}">
       <button type="button" data-finder-return aria-label="{{ if $zh }}我的空间{{ else }}My space{{ end }}"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m13 4-6 6 6 6"/></svg><span>{{ if $zh }}我的空间{{ else }}My space{{ end }}</span></button>
       <button type="button" data-profile-target="identity">{{ if $zh }}个人档案{{ else }}Profile{{ end }}</button>
       <button type="button" data-profile-target="story">{{ if $zh }}这些年{{ else }}Timeline{{ end }}</button>
