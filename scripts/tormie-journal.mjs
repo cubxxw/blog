@@ -21,13 +21,13 @@ function tormie(args,input) {
   } catch { refuse('Tormie did not confirm this request. Check the pinned account and read grant.'); }
 }
 
-export function checkIdentity(status,expected) {
+export function checkIdentity(status,expected,expectedID) {
   const email = status?.account?.email?.toLowerCase();
-  if (!expected || !status?.authenticated || !status.account?.id ||
-      email !== expected.toLowerCase() || email === 'test@cubxxw.com' ||
+  if (!expected || !expectedID || !status?.authenticated || status.account?.id !== expectedID ||
+      email !== expected.toLowerCase() ||
       status.origin !== 'https://api.tormie.com' ||
       !status.effective_scopes?.some(s=>['records:read','knowledge:read'].includes(s))) {
-    refuse('Select your own Tormie cloud account and set TORMIE_EXPECTED_EMAIL. Test accounts cannot publish.');
+    refuse('Select your own Tormie cloud account and set TORMIE_EXPECTED_EMAIL and TORMIE_EXPECTED_USER_ID.');
   }
   return status.account.id;
 }
@@ -45,7 +45,7 @@ export function original(card,source) {
 }
 
 async function selectText(terminal) {
-  const user = checkIdentity(tormie(['agent','status']),process.env.TORMIE_EXPECTED_EMAIL);
+  const user = checkIdentity(tormie(['agent','status']),process.env.TORMIE_EXPECTED_EMAIL,process.env.TORMIE_EXPECTED_USER_ID);
   const pin = ['--expected-user-id',user];
   const candidates = tormie(['search','--tag','cubxxw-public','--limit','20',...pin]);
   const rows = candidates.items?.filter(c=>c.ref?.coordinate==='original_text') || [];
@@ -64,15 +64,26 @@ async function readFeed() {
   return res.json();
 }
 
-function signingKey() {
-  const stat = lstatSync(keyPath);
-  if (!stat.isFile() || stat.uid!==process.getuid() || (stat.mode & 0o077)) refuse('Check the local author key permissions.');
-  return readFileSync(keyPath);
+function privateFile(path) {
+  const stat = lstatSync(path);
+  if (!stat.isFile() || stat.uid!==process.getuid() || (stat.mode & 0o077)) refuse('Check local author file permissions.');
+  return readFileSync(path);
+}
+
+function selections(path) {
+  if (!path) return [];
+  const rows=JSON.parse(privateFile(path));
+  if (!Array.isArray(rows) || rows.length>5 || rows.some(row=>
+    !/^\d{4}-\d{2}-\d{2}$/.test(row?.date) || !Array.isArray(row.ids) || !row.ids.length ||
+    row.ids.some(id=>typeof id!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)))) {
+    refuse('Invalid journal selection file.');
+  }
+  return rows;
 }
 
 async function apply(feed, payload) {
   const body = JSON.stringify({site:'cubxxw.com',revision:feed.revision,time:Date.now(),...payload});
-  const signature = sign(null,Buffer.from(body),signingKey()).toString('base64url');
+  const signature = sign(null,Buffer.from(body),privateFile(keyPath)).toString('base64url');
   const result = await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Journal-Signature':signature},
     redirect:'error',body,signal:AbortSignal.timeout(12000)});
   if(!result.ok) refuse('Change not confirmed. Read the public list again before retrying.');
@@ -82,39 +93,54 @@ async function apply(feed, payload) {
 
 // Stable, site-specific public identifiers. Source IDs and revision hashes
 // stay on the publisher, including when an entry is edited in place.
-function publicID(user,id) {
+export function publicID(user,id) {
   const hex=createHash('sha256').update(JSON.stringify(['cubxxw.com',user,id])).digest('hex');
   return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20,32)].join('-');
 }
 
-export function snapshot({user,all,limit,read=tormie,cache=new Map(),withdrawn=new Set()}) {
-  const pin=['--expected-user-id',user];
-  const args=['search','--sort','captured_desc','--limit','20',...pin];
-  if (!all) args.push('--tag','cubxxw-public');
-  const notes=[], live=new Set();
+function* sources(read,pin,filter) {
+  const args=[...filter,'--sort','captured_desc','--limit','20',...pin];
   let cursor;
-  for (let i=0; i<3 && notes.length<limit; i++) {
+  for (let i=0; i<3; i++) {
     const page=read(cursor?[...args,'--cursor',cursor]:args);
     if (!Array.isArray(page.items) || !(page.next_cursor===null || typeof page.next_cursor==='string')) refuse('Incomplete source page.');
     for (const {ref} of page.items) {
       if (!ref?.record_id || !ref.source_hash) refuse('Incomplete source identity.');
       if (ref.coordinate!=='original_text') continue;
+      yield ref;
+    }
+    cursor=page.next_cursor;
+    if (!cursor) break;
+  }
+}
+
+// A reviewed selection is tied to the site ID and capture day, never to a
+// search term. Only a matching source can bypass the exact public tag.
+export function snapshot({user,all,limit,read=tormie,cache=new Map(),withdrawn=new Set(),selected=[]}) {
+  const pin=['--expected-user-id',user];
+  const notes=[], live=new Set(), seen=new Set(withdrawn);
+  const groups=all ? [{filter:['search']}] : [
+    {filter:['search','--tag','cubxxw-public'],requireTag:true},
+    ...selected.map(({date,ids})=>({filter:['on-date','--date',date,'--timezone','Asia/Shanghai'],ids:new Set(ids)})),
+  ];
+  for (const {filter,requireTag,ids} of groups) {
+    if (notes.length>=limit) break;
+    for (const ref of sources(read,pin,filter)) {
       const id=publicID(user,ref.record_id);
-      if (withdrawn.has(id)) continue;
-      const version=JSON.stringify([id,ref.version,ref.source_hash,all]);
+      if (seen.has(id) || (ids && !ids.has(id))) continue;
+      const version=JSON.stringify([id,ref.version,ref.source_hash,!!requireTag]);
       live.add(version);
       if (!cache.has(version)) {
         const card=read(['read','--input-stdin',...pin],{...ref,offset:0,length:2001});
         // A tag search includes descendants. Recheck the exact tag at read time.
-        if (!all && !card.metadata?.tags?.includes('cubxxw-public')) continue;
+        if (requireTag && !card.metadata?.tags?.includes('cubxxw-public')) continue;
         if (card.total_codepoints>2000 || !card.text?.trim() || terminalControl.test(card.text)) continue;
         cache.set(version,original(card,ref));
       }
+      seen.add(id);
       notes.push({id,text:cache.get(version)});
       if (notes.length>=limit) break;
     }
-    cursor=page.next_cursor;
-    if (!cursor) break;
   }
   for (const key of cache.keys()) if (!live.has(key)) cache.delete(key);
   return notes;
@@ -124,10 +150,9 @@ export function matches(feed,notes) {
   const synced=feed.notes.filter(note=>note.synced);
   return synced.length===notes.length && notes.every(n=>synced.some(s=>s.id===n.id && s.text===n.text));
 }
-export async function synchronize(action,all,{read=tormie,delay=wait,expected=process.env.TORMIE_EXPECTED_EMAIL}={}) {
-  if (!expected) refuse('Set TORMIE_EXPECTED_EMAIL to the publishing account.');
+export async function synchronize(action,all,{read=tormie,delay=wait,expected=process.env.TORMIE_EXPECTED_EMAIL,expectedID=process.env.TORMIE_EXPECTED_USER_ID,selectionPath=process.env.TORMIE_JOURNAL_SELECTION}={}) {
+  if (!expected || !expectedID) refuse('Set TORMIE_EXPECTED_EMAIL and TORMIE_EXPECTED_USER_ID to the publishing account.');
   const cache=new Map(),withdrawn=new Set();
-  let pinned;
   do {
     let status;
     try { status=read(['agent','status']); }
@@ -138,13 +163,11 @@ export async function synchronize(action,all,{read=tormie,delay=wait,expected=pr
       continue;
     }
     // A confirmed identity mismatch or revoked scope is a hard stop.
-    const user=checkIdentity(status,expected);
-    if (pinned && pinned!==user) refuse('Account changed. Stopped.');
-    pinned=user;
+    const user=checkIdentity(status,expected,expectedID);
     try {
       const feed=await readFeed();
       const limit=50-feed.notes.filter(note=>!note.synced).length;
-      const notes=snapshot({user,all,cache,limit,read,withdrawn});
+      const notes=snapshot({user,all,cache,limit,read,withdrawn,selected:selections(selectionPath)});
       if (!matches(feed,notes)) {
         const latest=await apply(feed,{action:'sync',notes});
         for (const id of latest.ignored) withdrawn.add(id);

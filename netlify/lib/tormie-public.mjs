@@ -7,7 +7,7 @@ export function configured(env) {
   return Boolean(env.TORMIE_PUBLIC_CHAT_TOKEN && idPattern.test(env.TORMIE_PUBLIC_USER_ID));
 }
 
-// The chat grant belongs to an empty, dedicated public service account.
+// The site uses a separate chat-only API grant pinned to the approved account.
 // Every visitor gets a fresh topic. No record, memory or tool grant is accepted.
 export async function askTormie({env, question, note, language, signal, send=fetch}) {
   requireFact(configured(env));
@@ -28,7 +28,7 @@ export async function askTormie({env, question, note, language, signal, send=fet
     return response.json();
   }
   const { user, token } = await api('/auth/session');
-  requireFact(user?.id===expected && user.email?.toLowerCase()!=='test@cubxxw.com' &&
+  requireFact(user?.id===expected &&
     token?.kind==='api' && Array.isArray(token.scopes) &&
     [...token.scopes].sort().join() === 'agent:run,messages:read,messages:write');
   const { conversation } = await api('/conversations',{title:'cubxxw.com · Public journal'});

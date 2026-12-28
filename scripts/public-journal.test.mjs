@@ -37,10 +37,11 @@ function fixture() {
 }
 
 test('only the pinned cloud writer and complete original qualify',()=>{
-  assert.equal(checkIdentity(grant,grant.account.email),user);
-  for (const data of [{account:{id:user,email:'test@cubxxw.com'}},{origin:'http://localhost'},{authenticated:false},{effective_scopes:['messages:read']}])
-    assert.throws(()=>checkIdentity({...grant,...data},data.account?.email||grant.account.email));
-  assert.throws(()=>checkIdentity(grant,'wrong@example.invalid'));
+  assert.equal(checkIdentity(grant,grant.account.email,user),user);
+  for (const data of [{account:{id:randomUUID(),email:grant.account.email}},{origin:'http://localhost'},{authenticated:false},{effective_scopes:['messages:read']}])
+    assert.throws(()=>checkIdentity({...grant,...data},grant.account.email,user));
+  assert.throws(()=>checkIdentity(grant,'wrong@example.invalid',user));
+  assert.throws(()=>checkIdentity(grant,grant.account.email));
   assert.equal(original(card,ref),note.text);
   for (const data of [{text_truncated:true},{ref:{...ref,version:4}},{coordinate:'derived_transcript'},{total_codepoints:3}])
     assert.throws(()=>original({...card,...data},ref));
@@ -68,6 +69,35 @@ test('exact tags, updates, deletions and opaque stable public IDs',()=>{
   assert.equal(run(true).length,1);
   source=null;
   assert.deepEqual(run(true),[]);
+});
+test('reviewed originals follow edits and removals without including other notes on that day',()=>{
+  let source=card, reads=0, tagged=false;
+  const read=(args,request)=>{
+    if(args[0]==='search') return {items:tagged?[{ref}]:[],next_cursor:null};
+    if(args[0]==='on-date') {
+      assert.ok(args.includes('2026-01-05') && args.includes('Asia/Shanghai'));
+      const items=[{ref:{...ref,record_id:randomUUID()}}];
+      if(source) items.push({ref:source.ref});
+      return {items,next_cursor:null};
+    }
+    assert.equal(request.record_id,ref.record_id);
+    reads++;
+    return source;
+  };
+  tagged=true;
+  const [entry]=snapshot({read,user,limit:5});
+  const selected=[{date:'2026-01-05',ids:[entry.id]}];
+  const run=(extra={})=>snapshot({read,user,selected,limit:5,...extra});
+  assert.deepEqual(run(),[entry]);
+  tagged=false;
+  source={...card,metadata:{tags:[]},ref:{...ref,version:4},text:'New!'};
+  assert.deepEqual(run(),[{id:entry.id,text:'New!'}]);
+  assert.deepEqual(run({withdrawn:new Set([entry.id])}),[]);
+  assert.deepEqual(run({user:randomUUID()}),[]);
+  source=null;
+  assert.deepEqual(run(),[]);
+  assert.equal(reads,3);
+  assert.throws(()=>run({read:()=>({items:null})}),/Incomplete/);
 });
 test('only signed fresh writes against the current revision can change the journal',async()=>{
   const {read,handler,request}=fixture();
@@ -124,6 +154,12 @@ test('a chat-only identity uses a fresh Tormie topic and returns just the matche
   for (const token of [{kind:'api',scopes:['records:read']},{kind:'session'}]) {
     await assert.rejects(askTormie({...input,send:async()=>Response.json({user:{id:user},token})}));
   }
+  const token=replies[0].token;
+  for(const session of [{user:{id:randomUUID()},token},{user:{id:user},token:{...token,scopes:[...token.scopes,'space:read']}}]) {
+    let calls=0;
+    await assert.rejects(askTormie({...input,send:async()=>{calls++;return Response.json(session)}}));
+    assert.equal(calls,1);
+  }
   const answer=await askTormie({...input,send:async(url,init)=>{
     assert.equal(new URL(url).origin,'https://api.tormie.com');
     if(url.endsWith('/agent/run')){
@@ -155,7 +191,7 @@ test('watch retries an unavailable identity check, then stops on confirmed misma
     if (++calls===1) throw Error('offline');
     return {...grant,account:{id:user,email:'another@example.invalid'}};
   };
-  await assert.rejects(synchronize('watch',false,{read,expected:grant.account.email,delay:async ms=>{
+  await assert.rejects(synchronize('watch',false,{read,expected:grant.account.email,expectedID:user,delay:async ms=>{
     assert.equal(ms,60000);delays++;
   }}),/own Tormie/);
   assert.equal(calls,2);
