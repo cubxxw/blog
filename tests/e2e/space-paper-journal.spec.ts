@@ -1,5 +1,5 @@
 import {test,expect} from '../helpers/frozen-site';
-import {lookAtRoomObject} from '../helpers/room-interaction';
+import {lookAtRoomObject,dragRoomTouch} from '../helpers/room-interaction';
 
 test.use({reducedMotion:'reduce',channel:'chromium',launchOptions:{
   args:process.platform==='darwin' && process.env.SPACE_SOFTWARE_QA!=='1'
@@ -34,7 +34,10 @@ test('the physical notebook opens and turns in place without entering the comput
   await expect(room).toHaveAttribute('data-cafe-mode','cafe');
   await expect(room.locator('[data-space-window="notes"]')).toBeHidden();
   await expect(book.locator('.nb-case')).toBeHidden();
-  await book.locator('.nb-next').click();
+  if (isMobile) {
+    const box=(await book.locator('.nb-scroll').boundingBox())!;
+    await dragRoomTouch(page,{x:box.x+box.width*.8,y:box.y+60},{x:box.x+box.width*.2,y:box.y+60});
+  } else await book.locator('.nb-next').click();
   await expect(book.locator('output')).toHaveText('2 / 2');
   await expect(book.locator('.desk-leaf')).toHaveCount(0);
   await book.locator('.nb-scroll').press('ArrowLeft');
@@ -43,6 +46,12 @@ test('the physical notebook opens and turns in place without entering the comput
   await expect(book).toBeHidden();
   await expect(room).toHaveAttribute('data-world-mode','roam');
   await expect(room).toHaveAttribute('data-world-pose',pose!);
+  if (isMobile) {
+    await page.touchscreen.tap(p.x,p.y+19);
+    await expect(book).toBeVisible();
+    await book.locator('.nb-close').click();
+    await expect(book).toBeHidden();
+  }
   const shortcut=room.locator('[data-room-object="notebook"]');
   await shortcut.press('Enter');
   await expect(book.locator('output')).toHaveText('1 / 2');

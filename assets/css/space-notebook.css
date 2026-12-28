@@ -88,6 +88,7 @@
 }
 #notebook .desk-print { overflow:hidden; background:var(--grain),var(--paper); overflow-wrap:anywhere; }
 #notebook .desk-print > * { position:absolute; inset-inline:var(--margin); }
+#notebook .desk-print > .nb-line { margin-block:0; }
 #notebook .desk-leaf::after { background:linear-gradient(90deg,#48321229,transparent 16%,#fff1 62%,#704a1426); }
 @media (min-width:741px) {
   #notebook[data-desk-journal] .nb-book { grid-template-columns:var(--spine) minmax(0,1fr); }
@@ -120,7 +121,7 @@
 /* Computer Notes. The writing pad and clippings share one scroll area so
    moving between them never replaces the native textarea or selection. */
 .space .space-notes {
-  display:grid; grid-template-columns: min(25%,166px) minmax(0,1fr);
+  display:grid; grid-template-columns: 162px minmax(0,1fr);
   grid-template-rows:minmax(0,1fr); min-height:0; container-type:inline-size;
   background:var(--sp-paper); color:var(--sp-ink);
 }
@@ -174,7 +175,7 @@
 }
 .space [data-space-window="notes"] .space-window__body { container:note-window / inline-size; }
 @container note-window (max-width:570px) {
-  .space .space-notes { grid-template-rows:auto minmax(0,1fr); }
+  .space .space-notes { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
 }
 
 /* Public journal index inside Finder. */

@@ -381,6 +381,19 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
   const fromClock=event=>Boolean(magicClock&&event.composedPath().includes(magicClock.element));
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),direction=new THREE.Vector3();
   function action(object){for(let node=object;node;node=node.parent)if(node.userData.action)return node.userData.action;return null;}
+  function notebookPoint(){
+    const point=new THREE.Vector3(...targets.notebook).project(camera);
+    if(Math.abs(point.x)>1 || Math.abs(point.y)>1 || Math.abs(point.z)>1)return null;
+    const rect=renderer.domElement.getBoundingClientRect();
+    return {x:rect.left+(1+point.x)*rect.width/2,y:rect.top+(1-point.y)*rect.height/2};
+  }
+  // In perspective the binding can be only a few pixels tall. Expand touch
+  // near its centre only on an unclaimed tap, never through an occluder.
+  function nearNotebook(press){
+    const p=notebookPoint();
+    return p && Math.hypot(press.clientX-p.x,press.clientY-p.y)<=22 &&
+      targetAction(hit({clientX:p.x,clientY:p.y}))==='notebook';
+  }
   function activate(kind,source=renderer.domElement){
     if(isBlocked()||!['roam','inspect'].includes(mode))return;
     // Pointerup can attach the live monitor before the browser emits click.
@@ -408,14 +421,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       onDetail?.(kind,source);
     }
     else if(['lamp','fan','shelf-light','photo-light'].includes(kind))toggleObject(kind);
-    else if(kind==='notebook'){
-      const point=new THREE.Vector3(...targets.notebook).project(camera);
-      const rect=renderer.domElement.getBoundingClientRect();
-      const inView=Math.abs(point.x)<=1 && Math.abs(point.y)<=1 && Math.abs(point.z)<=1;
-      onNotebook?.(source,inView
-        ? {x:rect.left+(1+point.x)*rect.width/2,y:rect.top+(1-point.y)*rect.height/2}
-        : {x:rect.left+rect.width/2,y:rect.top+rect.height/2});
-    }
+    else if(kind==='notebook')onNotebook?.(source,notebookPoint() || {x:innerWidth/2,y:innerHeight/2});
     else if(kind==='photo'||kind.startsWith('photo:')){const id=kind==='photo'?photos[0]?.id:kind.slice(6);if(photos.some(photo=>photo.id===id))onPhoto?.(id);}
     else if(kind==='window'&&inspection?.kind==='window')restoreInspection();
     else if(kind==='door')beginDoorExcursion(source);
@@ -811,6 +817,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
         const target=hit(press),kind=targetAction(target);
         if(kind)activate(kind);
         else if(mode==='inspect')restoreInspection();
+        else if(event.pointerType==='touch' && nearNotebook(press))activate('notebook');
         else if(navigate()&&event.pointerType==='touch'&&Math.abs(target?.point.y)<.06)travel(jiangnanDestination(pose,target.point),650);
       }
       if(event.pointerType!=='touch'&&!moving)picker.move(event,{defer:tapped});
