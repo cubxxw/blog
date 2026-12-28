@@ -11,7 +11,7 @@
 {{- $rssOpmlHint      := cond $isZH "OPML 一键导入全部频道" "OPML — import all channels at once" -}}
 {{- $emailTitle     := cond $isZH "邮件订阅" "Email Newsletter" -}}
 {{- $emailDescription := cond $isZH "新文章和月度思考将通过邮件发送给你。默认双重确认，可随时退订。" "Get new posts and monthly notes by email. Double opt-in by default, unsubscribe anytime." -}}
-{{- $emailPlaceholder := "you@example.com" -}}
+{{- $emailPlaceholder := cond $isZH "输入邮箱，接收新文章" "Your email for new essays" -}}
 {{- $emailConsent   := cond $isZH "我同意接收博客更新邮件，并理解可随时取消订阅。" "I agree to receive blog update emails and understand I can unsubscribe anytime." -}}
 {{- $emailTopicsLabel := cond $isZH "内容偏好" "Topics" -}}
 {{- $emailStatusIdle  := cond $isZH "输入邮箱后即可订阅。" "Enter your email to subscribe." -}}

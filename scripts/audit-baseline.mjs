@@ -76,7 +76,7 @@ function inspect() {
       font:s.fontFamily,size:s.fontSize,line:s.lineHeight,tracking:s.letterSpacing,width:el.getBoundingClientRect().width};
   }
   const cue = all('.hero-scroll-cue').find(visible)?.getBoundingClientRect();
-  const blocks = all('.hp-hero h1,.hp-hero p,.hp-hero a,.hp-hero button,.hp-reading,.hp-section-head,.hp-post-card,.page-wayfinder,.hp-rail,.study-window,.hp-start').filter(visible);
+  const blocks = all('.hp-hero h1,.hp-hero p,.hp-hero a,.hp-hero button:not(.hero-scroll-cue),.hp-reading,.hp-section-head,.hp-post-card,.page-wayfinder,.hp-rail,.study-window,.hp-start').filter(visible);
   const gaps = cue && blocks.map(el=>{
     const b = el.getBoundingClientRect();
     const x = Math.max(b.left,cue.left)-Math.min(b.right,cue.right), y = Math.max(b.top,cue.top)-Math.min(b.bottom,cue.bottom);

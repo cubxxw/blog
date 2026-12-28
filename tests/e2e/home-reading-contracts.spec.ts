@@ -60,9 +60,15 @@ for (const width of [320, 390]) for (const locale of ['zh', 'en']) {
     await expect(latest.locator('.hp-post-card:not(.hp-featured)')).toHaveCount(2);
     for (const excerpt of await latest.locator('.hp-post-excerpt').all()) await expect(excerpt).toBeVisible();
     await expect(latest.locator('.hp-posts-list-row')).toHaveCount(4);
-    // Older entries can fold into a column; the newest essay stays featured.
-    const newestHref = await page.locator('.hp-recent-post-link').first().getAttribute('href');
-    await expect(latest.locator('.hp-featured')).toHaveAttribute('href', newestHref!);
+    // The calendar and the topic channels must no longer repeat the lead.
+    const hrefs = await page.locator('#hp-root a[href*="/posts/"]').evaluateAll(nodes =>
+      nodes.map(node => (node as HTMLAnchorElement).pathname));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    await expect(page.locator('.hp-start a')).toHaveCount(3);
+    const count = await page.locator('.hp-rail-tab-count').first().innerText();
+    await expect(page.locator('.hp-travel-stat-num').first()).toHaveText(count);
+    await page.goto(home(locale) + 'articles/');
+    await expect(page.locator('#posts-result-count')).toHaveText(count);
   });
 }
 

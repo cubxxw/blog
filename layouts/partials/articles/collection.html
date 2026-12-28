@@ -1,0 +1,2 @@
+{{- /* One source for archive pagination, homepage totals and the calendar. */ -}}
+{{- return (where (where site.RegularPages "Lang" .Lang) "Section" "in" site.Params.mainSections).ByDate.Reverse -}}

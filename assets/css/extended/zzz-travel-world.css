@@ -560,27 +560,18 @@ body.dark .tw-area__status { color: #6fe0a8; }
 }
 /* no-image placeholder: a hue-tinted "unrendered map" */
 .tw-card__media--void {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    repeating-linear-gradient(-45deg,
-      transparent 0 10px,
-      hsla(var(--tw-hue), 45%, 45%, 0.06) 10px 20px),
-    linear-gradient(135deg,
-      hsla(var(--tw-hue), 50%, 46%, 0.16),
-      hsla(var(--tw-hue), 40%, 30%, 0.08));
+  display: grid;
+  place-items: center;
+  color: var(--color-ink);
+  background: linear-gradient(90deg, transparent 8%, #b1732c60 8% calc(8% + 1px), transparent 0),
+    repeating-linear-gradient(transparent 0 23px, #b1732c22 23px 24px), var(--color-paper);
 }
 .tw-card__void-mark {
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  letter-spacing: 0.28em;
-  color: var(--tw-area);
-  opacity: 0.75;
-  border: 1px dashed color-mix(in srgb, var(--tw-area) 45%, transparent);
-  padding: 6px 12px;
-  border-radius: 4px;
+  font: 500 11px/24px var(--font-body);
+  letter-spacing: .14em;
+  text-align: center;
 }
+.tw-card__void-mark strong { font: 600 21px/24px Georgia, "Songti SC", serif; }
 
 .tw-card__body {
   display: flex;

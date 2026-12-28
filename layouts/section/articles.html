@@ -2,9 +2,7 @@
 
 {{- $lang := .Lang }}
 {{- $isZh := eq $lang "zh" }}
-{{- $allPages := where site.RegularPages "Lang" $lang }}
-{{- $allPages = where $allPages "Section" "in" (slice "ai-agent" "engineering" "growth" "projects") }}
-{{- $allPages = $allPages.ByDate.Reverse }}
+{{- $allPages := partialCached "articles/collection.html" . .Lang }}
 {{- $totalCount := len $allPages }}
 {{- $paginator := partial "paginate-articles.html" . }}
 

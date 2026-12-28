@@ -1,7 +1,7 @@
 {{- /* Travel quest-log card, styled as a save slot.
      dict args: page, isZh, featured, num (1-based slot number within its area)
      Card image: frontmatter cover.image → first inline markdown image in
-     the body → region-hued gradient placeholder (no image markup at all). */ -}}
+     the body → a dated field notebook. */ -}}
 {{- $p := .page }}
 {{- $isZh := .isZh }}
 {{- $featured := .featured }}
@@ -50,7 +50,7 @@
   </div>
   {{- else }}
   <div class="tw-card__media tw-card__media--void" aria-hidden="true">
-    <span class="tw-card__void-mark">{{ if $isZh }}未渲染区域{{ else }}UNRENDERED{{ end }}</span>
+    <span class="tw-card__void-mark">FIELD NOTES<br><strong>{{ if $isZh }}路线{{ else }}Route{{ end }} {{ printf "%02d" $num }}</strong><br>{{ $p.Date.Format "2006 · 01" }}</span>
   </div>
   {{- end }}
   <div class="tw-card__body">

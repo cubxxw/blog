@@ -1451,7 +1451,8 @@ body.dark .hp-topbar { background: rgba(28, 25, 22, 0.85); }
 }
 
 .hp-rail-tab-name {
-  letter-spacing: -0.01em;
+  font-weight: 550;
+  letter-spacing: .02em;
 }
 
 .hp-rail-tab-count {
@@ -2686,4 +2687,43 @@ body.dark .hp-product__shot .hp-product__status {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Keep the lead product and grid order. Smaller previews share the row with
+   their description; the action in the footer already names the destination. */
+.hp-products-grid .hp-product:not(.hp-product--featured) {
+  min-height: 0;
+  container-type: inline-size;
+}
+.hp-product:not(.hp-product--featured) .hp-product__main {
+  display: grid;
+  grid-template-columns: 30% minmax(0,1fr);
+  align-items: center;
+}
+.hp-product:not(.hp-product--featured) .hp-product__shot {
+  height: auto;
+  aspect-ratio: 1.35;
+  margin-left: 12px;
+  border-radius: 4px;
+  border: 0;
+}
+.hp-product:not(.hp-product--featured) .hp-product__text { padding: 15px; }
+.hp-product:not(.hp-product--featured) .hp-product__status {
+  border: 0;
+  border-radius: 0;
+  margin: 0 0 6px;
+  padding: 0;
+}
+.hp-product:not(.hp-product--featured) h3 { font-size: 21px; overflow-wrap: anywhere; }
+.hp-product:not(.hp-product--featured) .hp-product__headline { margin: 6px 0 3px; }
+.hp-product:not(.hp-product--featured) .hp-product__foot { padding: 9px 15px; }
+.hp-product:not(.hp-product--featured) .hp-product__more { display: none; }
+@container (max-width: 410px) {
+  .hp-product:not(.hp-product--featured) .hp-product__main { grid-template-columns: 28% minmax(0,1fr); }
+  .hp-product:not(.hp-product--featured) .hp-product__shot { align-self: start; margin-top: 15px; aspect-ratio: 1; }
+  .hp-product:not(.hp-product--featured) .hp-product__text { padding: 14px 12px; }
+}
+@container (max-width: 300px) {
+  .hp-product:not(.hp-product--featured) .hp-product__main { grid-template-columns: 1fr; }
+  .hp-product:not(.hp-product--featured) .hp-product__shot { margin: 0; aspect-ratio: 2.8; }
 }

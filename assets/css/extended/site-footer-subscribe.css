@@ -242,23 +242,16 @@
 }
 .fsub-chip {
   display: inline-block;
-  padding: 3px 10px;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
+  padding: 5px 4px;
+  font: 500 12px/1.5 var(--font-body, system-ui, sans-serif);
   color: var(--color-ink-muted);
-  background: var(--color-paper);
-  border: 1px solid var(--color-rule);
-  border-radius: 999px;
   text-decoration: none;
-  transition: color var(--dur-hover) var(--ease-standard),
-              border-color var(--dur-hover) var(--ease-standard),
-              transform var(--dur-press) var(--ease-out);
+  text-underline-offset: 4px;
+  transition: color var(--dur-hover) var(--ease-standard);
 }
 .fsub-chip:hover {
   color: var(--color-accent);
-  border-color: var(--color-accent);
-  transform: translateY(-1px);
+  text-decoration: underline;
 }
 
 .fsub-honeypot {

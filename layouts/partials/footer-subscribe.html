@@ -74,7 +74,7 @@
       <label class="fsub-field">
         <span class="fsub-visually-hidden">{{ if $isZH }}邮箱地址{{ else }}Email address{{ end }}</span>
         <input class="fsub-input" type="email" name="email" inputmode="email"
-               placeholder="you@example.com" autocomplete="email" required
+               placeholder="{{ if $isZH }}输入邮箱，接收新文章{{ else }}Your email for new essays{{ end }}" autocomplete="email" required
                aria-describedby="{{ $statusID }}" aria-invalid="false">
       </label>
       <button class="fsub-go" type="submit" aria-label="{{ if $isZH }}订阅{{ else }}Subscribe{{ end }}">
@@ -92,8 +92,8 @@
          migrated from the homepage's old hp-subscribe-channels. Text
          chips, no color dots: footer stays calm. */ -}}
     <div class="fsub-feeds">
-      <span class="fsub-feeds-label">{{ if $isZH }}更喜欢 RSS？{{ else }}Prefer RSS?{{ end }}</span>
-      <a class="fsub-chip" href="{{ "/index.xml" | relLangURL }}" target="_blank" rel="noopener">{{ if $isZH }}全部{{ else }}All{{ end }} · RSS</a>
+      <span class="fsub-feeds-label">{{ if $isZH }}订阅{{ else }}Subscribe{{ end }}</span>
+      <a class="fsub-chip" href="{{ "/index.xml" | relLangURL }}" target="_blank" rel="noopener">RSS</a>
       {{- with (site.GetPage "/").OutputFormats.Get "JSONFeed" }}
       <a class="fsub-chip" href="{{ .RelPermalink }}" target="_blank" rel="noopener" title="JSON Feed 1.1">JSON</a>
       {{- end }}

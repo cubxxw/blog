@@ -48,7 +48,7 @@
 /* …and lift the actual hero columns above the field. The hero is a
    two-column grid; its direct children are the text block and the
    AI-orbit block. Raise everything except the field. */
-.hp-hero > *:not(.hp-hero-field) {
+.hp-hero > *:not(.hp-hero-field, .hero-scroll-cue) {
   position: relative;
   z-index: 1;
 }
