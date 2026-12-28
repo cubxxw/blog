@@ -35,6 +35,30 @@ A numeric score is invalid if any of these fail:
 5. Check the deployed routes and CI after pushing.
 6. Record evidence for every deduction. Never award points for intent alone.
 
+## Embedding a product in an article
+
+Set `product: pile-in` in the article front matter for both languages. This
+associates the story with Pile In in Projects. Place `{{< product >}}` where
+readers first see what the product does. For a second product, use
+`{{< product id="tormie" >}}` without changing the main association.
+
+Keep shared information in `data/products.yml`. The shortcode uses the
+localized URL, stage, headline and screenshot. An optional `icon` replaces
+the letter mark. Products without a screenshot retain a compact caption and
+links. Only distinct demo and GitHub destinations appear as extra links.
+
+Use an article-specific screenshot when the story depends on a particular
+version or experiment. Put the file under `static/images/`, include descriptive
+alt text and mention demo data or local requirements in the caption.
+
+```md
+{{< product image="/images/posts/pile-in/mac-chat.webp" alt="Pile In on Mac with a Claude Code release checklist" caption="The demo uses fictional conversations." >}}
+```
+
+Run `node --test scripts/article-product.test.mjs` with Hugo installed.
+After building, check the article in both languages, its link from Projects,
+keyboard zoom and the narrowest mobile layout.
+
 ## BEAR OS dual-view acceptance
 
 The Products landing page keeps **BEAR OS as its default experience**. Product

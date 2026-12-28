@@ -1,0 +1,51 @@
+{{- /* The main product also links the post back from the Projects workspace. */ -}}
+{{- $id := .Get "id" | default .Page.Params.product -}}
+{{- $matches := where site.Data.products.products "id" $id -}}
+{{- if ne (len $matches) 1 -}}
+  {{- errorf "product: expected one catalog entry for %q at %s" $id .Position -}}
+{{- else -}}
+  {{- $p := index $matches 0 -}}
+  {{- $ctx := dict "product" $p "lang" .Page.Lang -}}
+  {{- $zh := eq .Page.Lang "zh" -}}
+  {{- $url := partial "products/url.html" $ctx -}}
+  {{- $demo := cond (ne $p.demo $url) $p.demo "" -}}
+  {{- $code := cond (and (ne $p.github $url) (ne $p.github $demo)) $p.github "" -}}
+  {{- $shot := partial "products/shot.html" $ctx -}}
+  {{- $src := cond $shot.exists $shot.path "" -}}
+  {{- $alt := $shot.alt -}}
+  {{- with .Get "image" -}}
+    {{- $src = . -}}
+    {{- $alt = $.Get "alt" -}}
+    {{- if not (and $alt (hasPrefix $src "/images/") (not (in $src "..")) (fileExists (printf "static%s" $src))) -}}
+      {{- errorf "product: expected a local image and alt text at %s" $.Position -}}
+    {{- end -}}
+  {{- end -}}
+  <figure class="article-product" data-product="{{ $id }}" aria-label="{{ $p.name }}">
+    <figcaption class="article-product__bar">
+      <a class="article-product__site" href="{{ $url }}">
+        {{- with $p.icon }}
+          <img class="article-product__icon" src="{{ . }}" width="44" height="44" alt="" loading="lazy" decoding="async">
+        {{- else }}
+          <span class="article-product__mark" aria-hidden="true">{{ $p.mark }}</span>
+        {{- end }}
+        <span><b>{{ $p.name }}</b><small>{{ $shot.domain }}</small></span>
+      </a>
+      <span class="article-product__stage">{{ cond $zh $p.stage_zh $p.stage_en }}</span>
+    </figcaption>
+    {{- with $src }}
+      {{- $size := imageConfig (printf "static%s" .) -}}
+      <div class="article-product__shot">
+        <img src="{{ . }}" alt="{{ $alt }}" width="{{ $size.Width }}" height="{{ $size.Height }}" loading="lazy" decoding="async">
+      </div>
+    {{- end }}
+    <div class="article-product__foot">
+      <span>{{ $.Get "caption" | default (cond $zh $p.headline_zh $p.headline_en) }}</span>
+      {{- if or $demo $code }}
+        <div class="article-product__links">
+          {{- with $demo }}<a class="article-product__demo" href="{{ . }}">{{ if $zh }}体验演示{{ else }}Try demo{{ end }} <span aria-hidden="true">↗</span></a>{{ end }}
+          {{- with $code }}<a href="{{ . }}">GitHub <span aria-hidden="true">↗</span></a>{{ end }}
+        </div>
+      {{- end }}
+    </div>
+  </figure>
+{{- end -}}
