@@ -50,6 +50,21 @@
 .space[data-world-renderer="jiangnan"] .jiangnan-workspace[data-surface="computer"] { position:absolute; z-index:30; pointer-events:auto; overflow:visible; filter:none; }
 .jiangnan-workspace__viewport { position:absolute; inset:0; overflow:hidden; }
 .jiangnan-computer-expand { display:none; }
+.space [data-case-control] { display:none; }
+.space[data-world-mode="workspace"][data-cafe-mode="desktop"][data-computer-view="framed"][data-world-travel="false"]>[data-case-control] {
+  display:block; position:absolute; z-index:31; border-radius:8px;
+}
+.space [data-case-control]::before {
+  content:""; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:max(100%,44px); height:max(100%,44px);
+}
+/* Grow toward the outer bezel, away from the neighbouring eject button. */
+.space [data-case-control="power-seat"]::before { left:max(50%,19px); }
+.space [data-case-control]:is(:hover,:focus-visible) {
+  box-shadow:inset 0 0 0 2px #ffeabaad,0 0 12px #f9db9159;
+  outline-color:#ffedb8; background:#ffefc412;
+}
+.space [data-case-control]:active { box-shadow:inset 0 2px 6px #3328188c; background:#4b321b26; }
 .space[data-world-renderer="jiangnan"] .jiangnan-workspace[data-surface="desktop"] { position:absolute; inset:0; z-index:30; width:100%!important; height:100%!important; transform:none!important; pointer-events:auto; }
 .space[data-world-renderer="jiangnan"] .jiangnan-workspace .space-window__bar::before { display:none; }
 .space[data-world-renderer="jiangnan"] .jiangnan-workspace .space-dock { border-radius:16px; background:color-mix(in srgb,var(--sp-chrome) 85%,transparent); backdrop-filter:blur(18px); }

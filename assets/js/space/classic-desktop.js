@@ -5,6 +5,18 @@ export function mountClassicDesktop({root,execute,notify,closeSystemMenu}) {
   const listen=(el,type,fn)=>el.addEventListener(type,fn,{signal:abort.signal});
   const zh=document.documentElement.lang.startsWith('zh');
   const layer=root.querySelector('[data-space-windows]');
+  const shelf=root.querySelector('[data-mac-desktop-icons]');
+  if(shelf)listen(shelf,'keydown',event=>{
+    if(event.defaultPrevented||event.isComposing||event.keyCode===229||event.metaKey||event.altKey||event.ctrlKey||event.shiftKey)return;
+    const items=[...shelf.querySelectorAll('button')], i=items.indexOf(event.target);
+    if(i<0)return;
+    const next={Home:0,End:items.length-1,ArrowDown:i+1,ArrowUp:i-1}[event.key];
+    if(next===undefined)return;
+    event.preventDefault();
+    const target=items[(next+items.length)%items.length];
+    target.focus({preventScroll:true});
+    if(shelf.scrollHeight>shelf.clientHeight)target.scrollIntoView({block:'nearest'});
+  });
   const buttons=[...root.querySelectorAll('[data-mac-menu]')];
   const itemSelector='button:not(:disabled),summary,a[href]';
   const visible=el=>!!el?.getClientRects().length&&!el.closest('[hidden],[inert]');

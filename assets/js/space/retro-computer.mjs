@@ -26,7 +26,7 @@ export function buildDesktopCase({ THREE, parent, resources, textures, shell, tr
       return p;
     }
     const shape = outline(THREE.Shape,width-2*bevel,height-2*bevel,corner,0);
-    if (opening) shape.holes.push(outline(THREE.Path,opening[0]+2*bevel,opening[1]+2*bevel,opening[2],-y));
+    if (opening) shape.holes.push(outline(THREE.Path,opening[0]+2*bevel,opening[1]+2*bevel,opening[2],opening[3]??-y));
     const g = new THREE.ExtrudeGeometry(shape, {
       depth:depth-2*bevel, bevelSize:bevel, bevelThickness:bevel,
       bevelSegments:3, curveSegments:5,
@@ -41,7 +41,7 @@ export function buildDesktopCase({ THREE, parent, resources, textures, shell, tr
   mould('front-housing',shell,-.029,-.035,.95,.662,.125,.035,.012,[.844,.544,.018]);
   mould('glass-reveal',graphite,0,-.006,.862,.562,.041,.024,.005,[.812,.512,.006]);
 
-  // The vents, drive and speaker openings take a single draw call, including
+  // The vents, drive recess and speaker openings share a draw call, including
   // the slots visible from the low angle on phones.
   const slots = [];
   for (let i=0;i<15;i++) slots.push([-.274+i*.013,-.315,.0276,.006,.043,.002]);
@@ -49,8 +49,9 @@ export function buildDesktopCase({ THREE, parent, resources, textures, shell, tr
     for (const side of [-1,1]) slots.push([side*.438,.121,-.121-i*.014,.002,.155,.007]);
     slots.push([0,.263,-.121-i*.014,.656,.002,.007]);
   }
-  slots.push([.244,-.307,.028,.224,.012,.003],[.244,-.313,.028,.039,.017,.003],
-    [.336,-.329,.028,.04,.01,.003],[.402,-.315,.028,.041,.036,.003]);
+  // The shadow behind the slot is deeper than the surrounding hairline seam.
+  slots.push([.236,-.307,.0305,.225,.012,.0003],[.342,-.329,.0334,.035,.011,.001],
+    [.133,-.329,.0334,.020,.008,.001]);
   const openings = keep(new THREE.InstancedMesh(keep(new THREE.BoxGeometry()),graphite,slots.length));
   const dummy = new THREE.Object3D();
   slots.forEach(([x,y,z,w,h,d],i) => {
@@ -59,15 +60,43 @@ export function buildDesktopCase({ THREE, parent, resources, textures, shell, tr
   });
   openings.name = 'ventilation-and-drive';
   body.add(openings);
-  part(new THREE.BoxGeometry(.034,.006,.008),trim,.336,-.329,.031,'eject');
-  part(new THREE.BoxGeometry(.033,.028,.013),trim,.402,-.315,.032,'power');
+  // The drive face has a real through-cut. Its inner bevel catches the same
+  // light as the screen surround, even viewed from across the table.
+  const drive=(name,mat,x,y,z,w,h,d,r,b,hole)=>{
+    const mesh=mould(name,mat,y,z,w,h,d,r,b,hole);
+    mesh.position.x=x;
+    mesh.castShadow=false;
+    return mesh;
+  };
+  drive('drive-lip',trim,.236,-.315,.0288,.259,.054,.003,.006,.001);
+  drive('drive-face',shell,.236,-.315,.0311,.255,.050,.0044,.005,.0015,
+    [.221,.008,.001,.008]);
+  drive('eject',shell,.342,-.329,.035,.032,.009,.005,.0015,.001);
+  // Two fine grip ridges and a recessed, round-cornered power switch.
+  for(const dx of [-.003,.003]) {
+    part(new THREE.BoxGeometry(.001,.004,.0007),trim,.342+dx,-.329,.0376,'eject-ridge').castShadow=false;
+  }
+  drive('power-seat',graphite,.404,-.315,.029,.043,.043,.004,.009,.0015);
+  drive('power',shell,.403,-.314,.034,.036,.036,.009,.007,.002);
   // The recessed switch has its own small embossed standby mark.
   const mark = part(new THREE.TorusGeometry(.007,.00085,5,24,Math.PI*1.65),
-    graphite,.402,-.316,.0386,'power-ring');
+    graphite,.403,-.315,.0386,'power-ring');
   mark.rotation.z = Math.PI*.675;
-  part(new THREE.BoxGeometry(.0016,.009,.0015),graphite,.402,-.311,.039,'power-line');
-  part(new THREE.BoxGeometry(.017,.006,.004),
-    keep(new THREE.MeshBasicMaterial({ color:'#b8ff94' })),.142,-.329,.029,'phosphor');
+  part(new THREE.BoxGeometry(.0016,.009,.0015),graphite,.403,-.310,.039,'power-line');
+  const lamp=keep(new THREE.MeshBasicMaterial({color:'#a9e9ad',toneMapped:false}));
+  drive('phosphor',lamp,.133,-.329,.034,.016,.005,.002,.001,.00045);
+  // A single soft pulse on launch, sampled by the existing room clock.
+  const idle=new THREE.Color('#a9e9ad'), lit=new THREE.Color('#faffca');
+  let launchTime=null;
+  body.userData.driveLight={
+    start(stamp){launchTime=stamp;},
+    sample(stamp,active) {
+      if(launchTime===null)return;
+      const t=active ? Math.max(0,(stamp-launchTime)/480) : 1;
+      lamp.color.lerpColors(idle,lit,t>=1?0:Math.sin(t*Math.PI)**2);
+      if(t>=1)launchTime=null;
+    },
+  };
 
   const badge = document.createElement('canvas');
   badge.width = 320; badge.height = 84;

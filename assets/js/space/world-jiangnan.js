@@ -72,13 +72,39 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     const selected=window.getSelection(),ranges=!selection&&selected?.anchorNode&&workspace.contains(selected.anchorNode)?Array.from({length:selected.rangeCount},(_,i)=>selected.getRangeAt(i).cloneRange()):[];
     return()=>{if(!active.isConnected||active.closest('[inert],[hidden]')||!active.getClientRects().length)return;active.focus({preventScroll:true});if(selection)active.setSelectionRange(...selection);if(ranges.length){selected.removeAllRanges();for(const range of ranges)selected.addRange(range);}};
   }
+  // Use the actual front-panel meshes, not a second set of bezel coordinates.
+  // The ARIA controls survive a camera resize without shifting off the case.
+  const caseButtons=[];
+  function caseButton(part,label) {
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.caseControl=part;
+    button.title=label;
+    button.setAttribute('aria-label',label);
+    button.hidden=true;
+    root.append(button);
+    caseButtons.push({button,mesh:room.group.getObjectByName(part)});
+    return button;
+  }
   function clearScreenBounds(){
+    for(const {button} of caseButtons)button.hidden=true;
     delete root.dataset.computerScreenBounds;
     for(const name of ['left','top','width','height'])root.style.removeProperty('--computer-'+name);
   }
   function screenBounds(){
     if(workspace.dataset.surface!=='computer'){clearScreenBounds();return;}
     camera.updateMatrixWorld();
+    for(const {button,mesh} of caseButtons){
+      const {min,max}=new THREE.Box3().setFromObject(mesh);
+      min.z=max.z;
+      min.project(camera);max.project(camera);
+      const w=root.clientWidth/2,h=root.clientHeight/2;
+      Object.assign(button.style,{
+        left:(min.x+1)*w+'px',top:(1-max.y)*h+'px',
+        width:(max.x-min.x)*w+'px',height:(max.y-min.y)*h+'px',
+      });
+      button.hidden=false;
+    }
     const [x,y,z]=room.screen.position,halfWidth=room.screen.width/2,halfHeight=room.screen.height/2;
     const points=[[-1,-1],[-1,1],[1,-1],[1,1]].map(([dx,dy])=>new THREE.Vector3(x+dx*halfWidth,y+dy*halfHeight,z).project(camera));
     const xs=points.map(p=>(p.x+1)*root.clientWidth/2),ys=points.map(p=>(1-p.y)*root.clientHeight/2);
@@ -126,8 +152,8 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     // Fit the complete monitor and its foot, including the nearest bezel edge.
     const [x,screenY,z]=room.screen.position,distance=.36/Math.tan(THREE.MathUtils.degToRad(20));
     // Widen the lens on narrow screens instead of moving behind the chair.
-    const tangent=Math.max(.36,.515/camera.aspect)/distance,fov=THREE.MathUtils.radToDeg(2*Math.atan(tangent));
-    return {x,y:screenY-.05,z:z+distance+.04,yaw:0,pitch:0,fov};
+    const tangent=Math.max(.367,.517/camera.aspect)/distance,fov=THREE.MathUtils.radToDeg(2*Math.atan(tangent));
+    return {x,y:screenY-.055,z:z+distance+.04,yaw:0,pitch:0,fov};
   }
   function attachComputer(){
     if(['desktop','computer'].includes(workspace.dataset.surface))workspaceScroll.capture(workspace);
@@ -634,6 +660,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     // Scenery is analytical; the resident owns its own bounded substeps.
     // Preserve visible wall time here even when a software-rendered frame is slow.
     if(environmentActive)environmentTime+=elapsed;
+    room.driveLight?.sample(stamp,framed&&environmentActive);
     doorFade.update(elapsed,{at:stamp/1000,active:!isBlocked()});
     // Physics uses bounded steps; a deliberate camera flight uses visible wall
     // time. Otherwise a busy frame stretches a short approach into a long wait.
@@ -696,7 +723,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
   function visibility(){doorFade.setActive(visible()&&!isBlocked(),{at:performance.now()/1000});excursion.setPaused(!visible());stop();keys.clear();touchKeys.clear();drag=null;recenterHover();if(!visible()){magicClock?.settle();if(clockReturn){clockReturn=null;roomTime.returnNow();syncRoomTime();}}else wake();}
   function dispose(){
     if(disposed)return;disposed=true;clearPointerFeedback();stop();stopWeather?.();magicClock?.dispose();clockReturn=null;excursion.dispose();doorFade.dispose();workspaceScroll.dispose();hideDoorPanel();doorWater?.remove();doorWater=null;doorExit?.remove();doorExit=null;doorReturn=null;cancelTravel();clearTimeout(firstTimer);abort.abort();observer?.disconnect();blockedObserver?.disconnect();hiddenObserver?.disconnect();audio?.dispose();resident?.dispose();
-    cssObject?.removeFromParent();for(const [node,anchor] of anchors)if(anchor.isConnected){movePreservingState(anchor.parentNode,node,anchor);anchor.remove();}workspace?.remove();computerExpand?.remove();pbr?.dispose();for(const object of resources)object.dispose?.();for(const map of textures)map.dispose();renderer?.dispose();renderer?.forceContextLoss();host?.remove();settleFirst(false);
+    cssObject?.removeFromParent();for(const [node,anchor] of anchors)if(anchor.isConnected){movePreservingState(anchor.parentNode,node,anchor);anchor.remove();}workspace?.remove();computerExpand?.remove();for(const {button} of caseButtons)button.remove();pbr?.dispose();for(const object of resources)object.dispose?.();for(const map of textures)map.dispose();renderer?.dispose();renderer?.forceContextLoss();host?.remove();settleFirst(false);
     if(outsideButton)outsideButton.textContent=outsideLabel;
     clearScreenBounds();surfaceChanged();
     for(const key of ['worldRenderer','worldScreenVisible','worldScreenPreview','worldTargets','worldEnvironmentTime','roomBoat','roomBoatPose','roomBoatHeading','computerDepthBlur','worldVista','roomObjects','roomCat','roomCatBreath','catLoaded','roomTime','roomDoorState','roomDoorStill'])delete root.dataset[key];
@@ -773,6 +800,10 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     // A flat inner viewport clips the exact same live nodes to the glass.
     const viewport=document.createElement('div');viewport.className='jiangnan-workspace__viewport';workspace.append(viewport);
     for(const node of [root.querySelector('[data-space-windows]'),root.querySelector('[data-space-snap]'),root.querySelector('.space-bottom'),root.querySelector('.space-menu')]){const anchor=document.createComment('jiangnan workspace return');node.before(anchor);anchors.push([node,anchor]);viewport.append(node);}
+    const drive=caseButton('drive-lip',t('打开所有应用','Show all apps'));
+    drive.dataset.spaceLaunchpadTrigger='';
+    drive.setAttribute('aria-haspopup','dialog');
+    caseButton('power-seat',t('回到书房','Return to the study'));
     computerExpand=document.createElement('button');computerExpand.type='button';computerExpand.className='jiangnan-computer-expand';computerExpand.dataset.computerDisplay='expanded';computerExpand.textContent=t('放大屏幕','Enlarge screen');root.append(computerExpand);
     attachMonitor();
     // Phone Finder uses a tall single-window layout. Until the first visit,
@@ -786,6 +817,9 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     }
     const catalog=JSON.parse(root.querySelector('[data-cafe-catalog]').textContent);
     firstFrame.then(painted=>{if(!painted||disposed)return;exterior.loadOptional();audio=mountRoomAudio({root,assets:{...catalog.night,ambience:catalog.night.rain||catalog.night.ambience},tracks:records,zh,defaultEnabled:true,independentAmbience:true,backgroundPlayback:true,initialQuiet:quiet,embedded:true,onStateChange:state=>{room.setAudioState?.(state);publishObjects();root.dispatchEvent(new CustomEvent('space:roomaudio',{detail:state}));wake();}});stopWeather=watchJiangnanWeather(roomTime,day=>{audio.setRainLevel(day.rain);root.dataset.roomTime=JSON.stringify({...day,rate:10});wake();});if(audio.credits)root.querySelector('[data-mac-panel="help"]')?.append(audio.credits);});
+    listen(root,'bear:workspace-change',event=>{
+      if(event.detail?.type==='open'&&workspace.dataset.surface==='computer'&&!quiet&&!reduced.matches)room.driveLight.start(performance.now());
+    });
     listen(root,'click',event=>{const button=event.target.closest('[data-computer-display]');if(button)changeComputerView(button.dataset.computerDisplay);});
     if(outsideButton)outsideButton.textContent=t('去窗边看看 ↗','Window view ↗');onCat?.('loading');
     listen(renderer.domElement,'pointerdown',event=>{
@@ -838,7 +872,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       }
       if(event.pointerType!=='touch'&&!moving)picker.move(event,{defer:tapped});
     });
-    listen(root,'click',event=>{if(ignoreOpeningClick){ignoreOpeningClick=false;return;}if(mode==='workspace'&&computerView()==='framed'&&!fromScreen(event)&&!event.target.closest('dialog,[data-space-menu-trigger],.space-menu,.jiangnan-computer-expand,.jiangnan-object-controls'))retreat();});
+    listen(root,'click',event=>{if(ignoreOpeningClick){ignoreOpeningClick=false;return;}if(mode==='workspace'&&computerView()==='framed'&&!fromScreen(event)&&!event.target.closest('dialog,[data-space-launchpad-trigger],[data-space-menu-trigger],.space-menu,.jiangnan-computer-expand,.jiangnan-object-controls'))retreat();});
     listen(root,'wheel',event=>{
       // Scrolling a document can continue after the pointer crosses the
       // bezel. Keep the tail of this gesture out of the room's exit control.

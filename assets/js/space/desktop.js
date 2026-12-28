@@ -7,6 +7,7 @@ import { mountClassicDesktop } from './classic-desktop.js';
 import { cafeTheme } from './cafe.mjs';
 import { publicFocus } from './companion.mjs';
 import { APPS, createWorkspace, reduceWorkspace, serializeWorkspace, fitRect, planWindowArrangement } from './state.mjs';
+import { mountDialogGestures } from './dialog-gestures.js';
 import { mountWindowGestures, maximizedRect, paintWindowRect, resizeHandles, windowViewport } from './window-gestures.mjs';
 import { mountApps, escapeHTML } from './apps.js';
 import { findApplications, searchWorkspace, resultIndex, isEditableTarget, escapeAction, resolveSpaceRoute } from './navigation.mjs';
@@ -60,8 +61,11 @@ function mountDesktop(root) {
   // new, untouched Finder follows both centres. Never persist the projection.
   let centerFinder = false;
   function finderRect({width,height}) {
-    const w=Math.min(934,width-48), h=Math.min(590,Math.max(340,height-140));
-    return {x:(width-w)/2,y:Math.max(12,Math.round((height-h-100)*.44)),width:w,height:h};
+    // Leave the launch shelf and the lantern clear on smaller laptops.
+    // Do not limit deliberate moves, resizing or restored arrangements.
+    const edge=usesSingleWindow(width)?24:Math.ceil(width*.117)+8;
+    const w=Math.min(934,width-edge-24), h=Math.min(590,Math.max(340,height-124));
+    return {x:Math.min((width-w)/2,width-w-edge),y:Math.max(12,Math.round((height-h-100)*.44)),width:w,height:h};
   }
   function projectedRect(win,view) {
     return fitRect(centerFinder && win.id==='welcome' ? finderRect(view) : win.rect,view);
@@ -74,6 +78,10 @@ function mountDesktop(root) {
   const searchInput = root.querySelector('[data-space-search-input]');
   const overview = root.querySelector('[data-space-overview]');
   const launchpad = root.querySelector('[data-space-launchpad]');
+  const registerFloatingPanel=mountDialogGestures(root,[search,launchpad,overview],t(
+    '拖动窗口，或按方向键移动，按 Home 或双击复位',
+    'Drag or use arrow keys to move. Press Home or double-click to reset.'
+  ));
   const launchpadInput = root.querySelector('[data-space-launchpad-input]');
   const dialogFocus = new WeakMap();
   const menu = root.querySelector('[data-space-menu-trigger]');
@@ -179,7 +187,7 @@ function mountDesktop(root) {
     const movable = root.dataset.workspaceLayout==='windows' && root.dataset.readingFocus!=='true';
     const view=viewport(), fullRect=maximizedRect(view);
     for (const [id,entry] of nodes) {
-      if (!state.windows.some(w => w.id === id)) { apps.dispose(id); entry.el.remove(); nodes.delete(id); }
+      if (!state.windows.some(w => w.id === id)) { entry.stopMoving?.(); apps.dispose(id); entry.el.remove(); nodes.delete(id); }
     }
     state.windows.forEach((win,index) => {
       let entry = nodes.get(win.id);
@@ -190,6 +198,7 @@ function mountDesktop(root) {
         el.innerHTML = `<header class="space-window__bar" data-window-drag><div class="space-window-controls"><button type="button" data-window-action="close" aria-label="${t('关闭窗口','Close window')}"></button><button type="button" data-window-action="minimize" aria-label="${t('最小化窗口','Minimize window')}"></button><button type="button" data-window-action="maximize" aria-label="${t('最大化或恢复窗口','Maximize or restore window')}"></button></div><strong></strong><button class="space-window__layout" type="button" data-window-action="arrange" aria-label="${t('窗口并排','Arrange windows')}"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="2.25" y="3.75" width="15.5" height="12.5" rx="2.25"/><path d="M10 4v12"/></svg></button></header><div class="space-window__body" data-window-body></div>${resizeHandles}`;
         for (const button of el.querySelectorAll('[data-window-action]')) button.title=button.getAttribute('aria-label');
         layer.append(el); entry = { el,payload:null }; nodes.set(win.id,entry);
+        if(win.app==='agent')entry.stopMoving=registerFloatingPanel(el);
       }
       const {el} = entry;
       el.hidden = win.minimized || (onboarding && win.app !== 'welcome'); el.dataset.active = String(win.id === state.active);
@@ -220,7 +229,7 @@ function mountDesktop(root) {
     });
     root.querySelector('[data-active-label]').textContent = state.windows.find(w => w.id === state.active)?.app ? labels[state.windows.find(w => w.id === state.active).app] : t('工作区','Workspace');
     root.querySelector('[data-mac-active-app]').textContent=state.active&&state.active!=='welcome'?labels[state.windows.find(w=>w.id===state.active)?.app]||'Finder':'Finder';
-    root.querySelectorAll('[data-space-dock] [data-open]').forEach(button => {
+    root.querySelectorAll(':is([data-space-dock],[data-mac-desktop-icons]) [data-open]').forEach(button => {
       const app = button.dataset.open;
       button.toggleAttribute('data-running',state.windows.some(w => w.app === app));
       button.toggleAttribute('data-active',state.windows.some(w => w.id === state.active && w.app === app));

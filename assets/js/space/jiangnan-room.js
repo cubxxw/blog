@@ -1426,6 +1426,7 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     targets,
     resources,
     soundTarget,
+    driveLight:chassis.userData.driveLight,
     setDrawer(action){openDrawer=action;wake();},
     door,
     screen: { position: [...JIANGNAN_TARGETS.computer], width: .80, height: .50 },
