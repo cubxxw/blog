@@ -90,6 +90,8 @@ Look at what happened before the refund. The **outcome** is what you can observe
 - The refund was correct, but the agent asked for confirmation afterward. **Outcome passes. Trajectory fails.**
 - The tool call failed, and the agent accurately reported that and handed the case to a human. **Refund incomplete. The trajectory can pass, depending on the handoff policy.**
 
+{{< interactive-diagram id="agent-eval-matrix" >}}
+
 Pin down the ordering that matters, such as validating authorization before moving money. Checking the order and checking the policy can usually happen in either order. You can also record how many extra turns the user spent and whether the agent checked the refund status after a timeout. Those observations help with different questions. A good score elsewhere can’t make up for failing the authorization gate.
 
 Google ADK’s evaluation documentation<sup>[11]</sup> separates the tool trajectory from the final reply and offers both reference trajectories and rubrics for tool evaluation. Anthropic<sup>[3]</sup> notes that grading against a fixed sequence of tool calls can reject a different but valid solution. A closer example is τ-bench<sup>[12]</sup>. It checks the final database and the required information in the reply, and the authors note that a refund issued without confirmation can still satisfy its reward criteria. Separate outcome and trajectory checks let you record both facts.
