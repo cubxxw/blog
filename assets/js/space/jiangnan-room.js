@@ -1292,15 +1292,24 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     const worn = ring(0, 0, .079, radius, .0022, ash, head, arc); worn.rotation.z = start; worn.castShadow = false;
   }
 
-  // A little closed notebook keeps the workstation personal without a standing frame.
+  // The moss linen, ochre foil and bookmark reappear on the opened cover.
   const notebook=makeGroup('cloth-notebook',...JIANGNAN_WORKSTATION.notebook,group,'notebook');
   targets.notebook=[...JIANGNAN_WORKSTATION.notebook];
-  notebook.rotation.y = -.17;
-  box(0, 0, 0, .20, .024, .265, darkLinen, notebook, .004);
-  box(0, .005, 0, .187, .013, .25, paper, notebook, .002);
-  box(0, .014, 0, .20, .004, .265, darkLinen, notebook, .002);
-  tube([[-.07, .023, -.09], [.07, .023, .09]], .003, darkWood, notebook, 3);
-  tube([[.035, .022, -.03], [.052, .022, -.03], [.055, .022, -.07], [.038, .022, -.07], [.039, .022, -.039], [.049, .022, -.039]], .0014, agedBrass, notebook, 8).castShadow = false;
+  notebook.rotation.y=-.17;
+  const cloth=material('#346457',.93,{map:linenMap,bumpMap:linenMap,bumpScale:.0014});
+  const foil=material('#e8be75',.51,{metalness:.35});
+  box(0,-.009,0,.216,.004,.278,cloth,notebook,.001);
+  box(0,.002,0,.204,.018,.266,paper,notebook,.002);
+  box(-.103,.002,0,.012,.026,.278,cloth,notebook,.003);
+  box(0,.013,0,.216,.005,.278,cloth,notebook,.001);
+  box(.055,.006,.127,.013,.002,.08,material('#b64322'),notebook,.0004).name='cloth-bookmark';
+  const band=box(.081,.003,0,.009,.029,.28,seam,notebook,.001);
+  band.castShadow=false;
+  const seal=ring(-.006,.016,-.023,.034,.0017,foil,notebook);
+  seal.rotation.x=-Math.PI/2;
+  seal.castShadow=false;
+  tube([[-.032,.016,-.015],[-.014,.016,-.037],[.002,.016,-.022],[.009,.016,-.03],[.021,.016,-.015]],.0016,foil,notebook,14).castShadow=false;
+  box(-.006,.016,.042,.043,.001,.002,foil,notebook,0).castShadow=false;
   const pencilPot=makeGroup('pencils-in-stoneware',...JIANGNAN_WORKSTATION.pencilPot);
   lathe([[.03, 0], [.046, .01], [.048, .13], [.045, .14], [.040, .135], [.037, .015]], ceramic, 0, 0, 0, pencilPot, 32).castShadow = false;
   for (let i = 0; i < 4; i++) {

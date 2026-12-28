@@ -127,6 +127,12 @@ test('the centred desk physically supports the complete workstation at its lower
   }
 });
 
+test('the cloth journal on the desk is its own reachable room action',()=>{
+  const book=room.group.getObjectByName('cloth-notebook');
+  assert.ok(book?.getObjectByName('cloth-bookmark'));
+  assert.equal(action(rayHit([1.2,1.34,1.65],room.targets.notebook)?.object),'notebook');
+});
+
 test('the lamp cord passes behind the desk and terminates inside its plug',()=>{
   const cord=room.group.getObjectByName('lamp-cord');
   const end=cord.geometry.parameters.path.getPoint(1).applyMatrix4(cord.matrixWorld);

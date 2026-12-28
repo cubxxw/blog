@@ -10,6 +10,24 @@ export function mountJournal(panel, t, signal) {
   const format = new Intl.DateTimeFormat(t('zh-CN','en-GB'), { dateStyle:'medium',timeStyle:'short' });
   const drafts = new Map();
   let revision, agent;
+  const find=panel.querySelector('[data-journal-find]');
+  function filter(){
+    const term=find?.value.trim().toLowerCase();
+    let matches=0;
+    for (const row of list.children) {
+      const time=row.querySelector('time');
+      row.hidden=Boolean(term && ![row.querySelector('p').textContent,time.dateTime,time.textContent]
+        .some(value=>value.toLowerCase().includes(term)));
+      if (!row.hidden) matches++;
+    }
+    if (revision===undefined) return;
+    status.textContent = !list.childElementCount
+      ? t('暂时还没有公开手记。','No notes have been shared yet.')
+      : !term ? t('有新手记时，这里会自动更新。','New notes appear here automatically.')
+      : matches ? t(`找到 ${matches} 条手记`,`Matches · ${matches}`)
+      : t('没有匹配的手记，试试别的词。','No matches. Try another word.');
+  }
+  find?.addEventListener('input',filter,{signal});
   const select = watchJournal(panel,signal,feed=>{
     if (!feed) {
       list.replaceChildren();
@@ -54,9 +72,7 @@ export function mountJournal(panel, t, signal) {
       revision = feed.revision;
       agent = feed.tormie;
     }
-    status.textContent = list.childElementCount
-      ? t('有新手记时，这里会自动更新。','New notes appear here automatically.')
-      : t('暂时还没有公开手记。','No notes have been shared yet.');
+    filter();
   },loading=>{
     refresh.disabled = loading;
     if (loading && !revision) status.textContent = t('正在取回手记…','Loading notes…');
@@ -68,7 +84,9 @@ export function mountJournal(panel, t, signal) {
 // Only the open, visible reader polls. Deactivation also cancels a slow response.
 export function watchJournal(panel,signal,receive,busy=()=>{}) {
   let timer, request, selected = false, visible = true;
-  const active = () => selected && visible && !document.hidden && !signal.aborted;
+  // A modal on top of Finder stays in the viewport. Pause the covered feed too.
+  const cover = panel.matches('[data-desk-journal]') ? null : panel.closest('[data-bear-workspace]')?.querySelector('[data-desk-journal]');
+  const active = () => selected && visible && !cover?.open && !document.hidden && !signal.aborted;
   function pause() {
     clearTimeout(timer);
     request?.abort();
@@ -106,6 +124,7 @@ export function watchJournal(panel,signal,receive,busy=()=>{}) {
     if (entry.isIntersecting !== visible) { visible = entry.isIntersecting; update(); }
   });
   observer?.observe(panel);
+  cover?.addEventListener('toggle',update,{signal});
   document.addEventListener('visibilitychange', update, {signal});
   window.addEventListener('pagehide',pause,{signal});
   window.addEventListener('pageshow',update,{signal});

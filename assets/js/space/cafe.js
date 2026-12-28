@@ -1,3 +1,4 @@
+import { mountDeskJournal } from './desk-journal.js';
 import { cafeTheme, cafeEntryMode } from './cafe.mjs';
 import { mountOnboarding } from './onboarding.js';
 import {coffeePreferences,mountRoomInspection} from './room-inspection.js';
@@ -13,6 +14,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   const pickerStatus=root.querySelector('[data-cafe-picker-status]');
   const desktop=[root.querySelector('[data-space-windows]'),root.querySelector('.space-bottom'),root.querySelector('.space-menu')];
   const abort=new AbortController();let disposed=false,initializing=true,failureFocusManaged=false;
+  const journal=mountDeskJournal(root,abort.signal);
   const diagnostics=createRoomDiagnostics(root);let startupController,attempt=0;
   let theme='jiangnan',savedMode,mode,desiredMode,world,failed=false,trigger,revision=0,quiet=false,inspectTrigger,catCode='loading',catTravel=false;
   const inspectPanel=root.querySelector('[data-cafe-inspect-panel]');
@@ -136,7 +138,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
       const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
       let module;try{module=await import(config.module);}catch(error){throw roomStartupError('module-load',error);}
       if(!current())return null;
-      world=module.createCafeWorld({root,theme,drawers,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,mapleAsset:catalog.mapleAsset,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:async()=>{if(await enterDesktop())execute('open',{app:'notes'});},onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
+      world=module.createCafeWorld({root,theme,drawers,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,mapleAsset:catalog.mapleAsset,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:journal.open,onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
         onFailure:error=>{if(current()){diagnostics.record(error);failWorld(t('场景已暂停，工作区仍可使用。','The room has paused. Your workspace is available.'));}},
         onDiagnostic:code=>{if(current())diagnostics.record(code);},
         onBootStage:stage=>{if(current())boot.event(stage);},
@@ -265,5 +267,5 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     }
   },{signal:abort.signal});
   window.addEventListener('pagehide',event=>{if(!event.persisted){disposed=true;abort.abort();boot.dispose();roomInspection.dispose();listeningPages.dispose();cancelRoom();}},{signal:abort.signal});
-  return {get ready(){return ready;},get active(){return mode==='cafe';},get modalOpen(){return dialog.open||boot.active;},get mode(){return mode;},get spatial(){return Boolean(world);},enterDesktop,visit,openPicker,escape(){if(world?.mode==='inspect')restoreInspect();else if(world?.mode==='roam')world.start();}};
+  return {get ready(){return ready;},get active(){return mode==='cafe';},get modalOpen(){return dialog.open||boot.active||journal.active;},get mode(){return mode;},get spatial(){return Boolean(world);},enterDesktop,visit,openPicker,escape(){if(world?.mode==='inspect')restoreInspect();else if(world?.mode==='roam')world.start();}};
 }

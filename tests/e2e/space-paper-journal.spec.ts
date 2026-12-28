@@ -1,0 +1,101 @@
+import {test,expect} from '../helpers/frozen-site';
+import {lookAtRoomObject} from '../helpers/room-interaction';
+
+test.use({reducedMotion:'reduce',channel:'chromium',launchOptions:{
+  args:process.platform==='darwin' && process.env.SPACE_SOFTWARE_QA!=='1'
+    ? ['--enable-gpu','--use-angle=metal']
+    : ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],
+}});
+test.beforeEach(async({page})=>{
+  test.setTimeout(90_000);
+  await page.addInitScript(()=>{
+    localStorage.setItem('space:cafe:theme:v2','jiangnan');
+    localStorage.setItem('space:cafe:onboarding:v1','seen');
+  });
+  await page.route('**/.netlify/functions/public-journal',route=>route.fulfill({json:{
+    revision:1,tormie:true,notes:[
+      {id:'b7b91a8b-3e41-4294-b138-60846771a863',published:'2026-11-04T12:00:00Z',text:'池塘边的柳树'},
+      {id:'00000000-0000-0000-0000-000000000002',published:'2026-11-03T12:00:00Z',text:'山里的风'},
+    ],
+  }}));
+});
+
+test('the physical notebook opens and turns in place without entering the computer',async({page,isMobile})=>{
+  await page.goto(isMobile?'/projects/':'/zh/projects/');
+  const room=page.locator('[data-bear-workspace]'),book=room.locator('[data-desk-journal]');
+  await expect(room).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
+  await expect(room).toHaveAttribute('data-world-renderer','jiangnan');
+  await expect(room).toHaveAttribute('data-world-travel','false');
+  const p=await lookAtRoomObject(page,'notebook');
+  const pose=await room.getAttribute('data-world-pose');
+  if (isMobile) await page.touchscreen.tap(p.x,p.y);
+  else await page.mouse.click(p.x,p.y);
+  await expect(book.locator('[data-current] .nb-body')).toHaveText('池塘边的柳树');
+  await expect(room).toHaveAttribute('data-cafe-mode','cafe');
+  await expect(room.locator('[data-space-window="notes"]')).toBeHidden();
+  await expect(book.locator('.nb-case')).toBeHidden();
+  await book.locator('.nb-next').click();
+  await expect(book.locator('output')).toHaveText('2 / 2');
+  await expect(book.locator('.desk-leaf')).toHaveCount(0);
+  await book.locator('.nb-scroll').press('ArrowLeft');
+  await expect(book.locator('output')).toHaveText('1 / 2');
+  await page.keyboard.press('Escape');
+  await expect(book).toBeHidden();
+  await expect(room).toHaveAttribute('data-world-mode','roam');
+  await expect(room).toHaveAttribute('data-world-pose',pose!);
+  const shortcut=room.locator('[data-room-object="notebook"]');
+  await shortcut.press('Enter');
+  await expect(book.locator('output')).toHaveText('1 / 2');
+  await book.locator('.nb-monthly').click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(book.locator('.nb-source')).toHaveAttribute('href',/growth\/posts\/.*#/);
+  await book.locator('.nb-close').click();
+  await expect(shortcut).toBeFocused();
+});
+
+test('the computer preserves private text and selection, searches public entries and can reopen the book',async({page,isMobile})=>{
+  await page.goto((isMobile?'/':'/zh/')+'projects/#thoughts');
+  const finder=page.locator('.space-journal');
+  await expect(finder.locator('[data-journal-entries] li')).toHaveCount(2,{timeout:30_000});
+  const openNotes=()=>page.evaluate(()=>(window as any).BearSpace.execute('open',{app:'notes'}));
+  await openNotes();
+  const notes=page.locator('.space-notes'),editor=notes.locator('[data-note-editor]');
+  const draft='a private draft';
+  await editor.fill(draft);
+  await editor.evaluate(el=>(el as HTMLTextAreaElement).setSelectionRange(2,6));
+  const rule=notes.locator('[data-note-rule]');
+  const state=await rule.getAttribute('aria-pressed');
+  await rule.click();
+  await expect(rule).not.toHaveAttribute('aria-pressed',state!);
+  await notes.locator('[data-note-clips]').click();
+  await expect(notes.locator('[data-excerpt-shelf]')).toBeFocused();
+  await notes.locator('[data-note-write]').click();
+  await expect(editor).toBeFocused();
+  expect(await editor.evaluate((el:HTMLTextAreaElement)=>[el.selectionStart,el.selectionEnd])).toEqual([2,6]);
+  await notes.locator('[data-open="welcome"]').click();
+  const search=finder.locator('[data-journal-find]');
+  await search.fill('山里');
+  await expect(finder.locator('[data-journal-entries] li:visible p').first()).toHaveText('山里的风');
+  await expect(finder.locator('[data-journal-entries] li:visible')).toHaveCount(1);
+  await search.fill(draft);
+  await expect(finder.locator('[data-journal-entries] li:visible')).toHaveCount(0);
+  await search.fill('');
+  await expect(finder.locator('[data-journal-entries] li:visible')).toHaveCount(2);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const trigger=finder.locator('[data-paper-journal]');
+  await trigger.click();
+  const book=page.locator('[data-desk-journal]');
+  await expect(book.locator('output')).toHaveText('1 / 2');
+  await expect(book).not.toContainText(draft);
+  expect(await book.locator('.nb-next').evaluate((el:HTMLButtonElement)=>{
+    el.click();
+    const sheet=document.querySelector<HTMLElement>('.desk-leaf');
+    return sheet?.inert && !sheet.querySelector('textarea,form,input,[id]');
+  })).toBe(true);
+  await expect(book.locator('output')).toHaveText('2 / 2');
+  await expect(book.locator('.desk-leaf')).toHaveCount(0);
+  await book.locator('.nb-close').click();
+  await expect(trigger).toBeFocused();
+  await openNotes();
+  await expect(editor).toHaveValue(draft);
+});

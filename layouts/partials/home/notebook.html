@@ -1,10 +1,10 @@
 {{- $zh := eq .Lang "zh" -}}
 {{- $live := (partial "site-capabilities.html" .).ai -}}
 {{- $months := where site.RegularPages "Params.tags" "intersect" (slice "Monthly Notes") -}}
-{{- $script := resources.Get "js/home-notebook.mjs" | js.Build (dict "format" "esm" "minify" hugo.IsProduction) | fingerprint -}}
-{{- $style := resources.Get "css/home-notebook.css" | minify | fingerprint -}}
+{{- $desk := eq .Section "projects" -}}
 {{- $name := cond $zh "熊的手记" "Bear’s journal" -}}
-<dialog id="notebook" aria-label="{{ $name }}" lang="{{ .Lang }}">
+<dialog id="notebook" {{ if $desk }}data-desk-journal{{ end }} aria-label="{{ $name }}" lang="{{ .Lang }}">
+  {{ if $desk }}<div class="nb-case" aria-hidden="true"><div>{{ partial "bear-mark.html" . }}<strong>{{ $name }}</strong><span>cubxxw</span></div></div>{{ end }}
   <div class="nb-book">
     <button type="button" class="nb-close" autofocus aria-label="{{ if $zh }}合上手记{{ else }}Close journal{{ end }}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
@@ -79,6 +79,7 @@
         </div>
       </section>
       <div class="nb-foot">
+        {{ if $desk }}<button type="button" class="nb-monthly" hidden>{{ if $zh }}翻到月记{{ else }}Monthly notes{{ end }}</button>{{ end }}
         <a class="nb-source" href="{{ "/projects/" | relLangURL }}#thoughts">{{ if $zh }}全部手记{{ else }}All notes{{ end }} ↗</a>
         <div class="nb-pager">
           <button type="button" class="nb-prev" aria-label="{{ if $zh }}上一条{{ else }}Previous note{{ end }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
@@ -89,6 +90,9 @@
     </div>
   </div>
 </dialog>
+{{ if not $desk }}
+{{- $script := resources.Get "js/home-notebook.mjs" | js.Build (dict "format" "esm" "minify" hugo.IsProduction) | fingerprint -}}
+{{- $style := resources.Get "css/home-notebook.css" | minify | fingerprint -}}
 <script type="module">
   const link = document.querySelector('.study-notebook');
   const book = document.getElementById('notebook');
@@ -122,3 +126,4 @@
     });
   }
 </script>
+{{ end }}

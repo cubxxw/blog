@@ -39,13 +39,14 @@ function readMonth(html) {
   return entries.sort((a,b)=>b.published.localeCompare(a.published));
 }
 
-export function openNotebook(book, link) {
+export function openNotebook(book, link, paper) {
   const t = (zh,en) => book.lang==='zh' ? zh : en;
   const get = selector => book.querySelector(selector);
   const month = get('select'), cards = get('ol'), toggle = get('.nb-toggle');
   const search = get('.nb-search'), query = get('input'), empty = get('.nb-empty');
   const page = get('.nb-scroll'), stream = get('.nb-stream'), template = get('template');
   const tail = get('.nb-tail'), retryMonth = get('.nb-retry-month');
+  const monthly = get('.nb-monthly');
   const source = get('.nb-source'), state = get('.nb-state'), retry = get('.nb-retry');
   const prev = get('.nb-prev'), next = get('.nb-next');
   const lifetime = new AbortController();
@@ -178,6 +179,10 @@ export function openNotebook(book, link) {
     get('output').value = (index+1)+' / '+group.notes.length;
     source.href = group.live ? link.href : options[group.number].value+'#'+note.id;
     source.textContent = group.live ? t('在空间打开 ↗','Open in Space ↗') : t('查看原文 ↗','Original entry ↗');
+    if (monthly) {
+      monthly.hidden=!group.live || !options[1];
+      source.hidden=group.live;
+    }
     if (note.images?.length && !el.querySelector('.nb-pictures a')) {
       el.querySelector('.nb-pictures').append(...note.images.map(picture));
     }
@@ -199,14 +204,17 @@ export function openNotebook(book, link) {
 
   function reveal(row, animate=false) {
     if (!row) return;
+    const direction=paper && animate && current && row!==current ? rows.indexOf(row)-rows.indexOf(current) : 0;
+    if (direction>0) paper.turn(current,direction);
     if (page.clientHeight) {
       const top = row.el.offsetTop;
-      const smooth = animate && !reduced.matches && Math.abs(page.scrollTop-top)<page.clientHeight*2;
+      const smooth = !paper && animate && !reduced.matches && Math.abs(page.scrollTop-top)<page.clientHeight*2;
       page.scrollTo({top,behavior:smooth?'smooth':'instant'});
       // During an animated turn let the scroll position own the active card.
       if (smooth) return;
     }
     activate(row);
+    if (direction<0) paper.turn(row,direction);
     schedule();
   }
 
@@ -273,7 +281,7 @@ export function openNotebook(book, link) {
     state.hidden = tail.hidden = true;
     const offset=rows.length;
     appendRows(section,10);
-    if (!offset || advance) reveal(rows[offset]);
+    if (!offset || advance) reveal(rows[offset],Boolean(paper && advance));
     advance=false;
     schedule();
   }
@@ -323,6 +331,10 @@ export function openNotebook(book, link) {
     search.hidden=toggle.disabled=true;
     showIndex(false);
     month.selectedIndex=number;
+    if (monthly) {
+      monthly.hidden=Boolean(month.value) || !options[1];
+      source.hidden=!month.value;
+    }
     source.href=month.value || link.href;
     source.textContent=month.value ? t('整月原文 ↗','Full month ↗') : t('在空间打开 ↗','Open in Space ↗');
     if (month.value) fetchMonth(number,manual);
@@ -410,12 +422,18 @@ export function openNotebook(book, link) {
     const group=current?.group;
     if (!group?.notes[index]) return;
     if (index>=group.loaded) appendRows(group,index+4);
-    reveal(rows.find(row=>row.group===group && row.index===index));
+    reveal(rows.find(row=>row.group===group && row.index===index),Boolean(paper));
   }
   listen(page,'scroll',schedule);
   listen(window,'resize',schedule);
   listen(query,'input',filter);
   listen(month,'change',()=>load(month.selectedIndex,true));
+  if (monthly) listen(monthly,'click',()=>{
+    const first=rows.find(row=>!row.group.live);
+    if (first) reveal(first,true);
+    else if (options[1]) load(1);
+    page.focus({preventScroll:true});
+  });
   listen(retry,'click',()=>load(month.selectedIndex));
   listen(retryMonth,'click',()=>fetchMonth(section.number+1));
   listen(toggle,'click',()=>showIndex(!book.hasAttribute('data-index')));
@@ -457,11 +475,12 @@ export function openNotebook(book, link) {
     book.close();
     reset();
     month.selectedIndex=0;
-    if (document.activeElement===document.body) link.focus({preventScroll:true});
+    if (paper || document.activeElement===document.body) link.focus({preventScroll:true});
   }
-  listen(get('.nb-close'),'click',close);
-  listen(book,'click',event=>{if (event.target===book) close();});
-  listen(book,'cancel',event=>{event.preventDefault();close();});
+  const dismiss=()=>paper ? paper.close(close) : close();
+  listen(get('.nb-close'),'click',dismiss);
+  listen(book,'click',event=>{if (event.target===book) dismiss();});
+  listen(book,'cancel',event=>{event.preventDefault();dismiss();});
   listen(book,'close',()=>{if (!book.open) close();});
   book.showModal();
   load(0);

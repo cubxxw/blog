@@ -408,7 +408,14 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       onDetail?.(kind,source);
     }
     else if(['lamp','fan','shelf-light','photo-light'].includes(kind))toggleObject(kind);
-    else if(kind==='notebook')onNotebook?.();
+    else if(kind==='notebook'){
+      const point=new THREE.Vector3(...targets.notebook).project(camera);
+      const rect=renderer.domElement.getBoundingClientRect();
+      const inView=Math.abs(point.x)<=1 && Math.abs(point.y)<=1 && Math.abs(point.z)<=1;
+      onNotebook?.(source,inView
+        ? {x:rect.left+(1+point.x)*rect.width/2,y:rect.top+(1-point.y)*rect.height/2}
+        : {x:rect.left+rect.width/2,y:rect.top+rect.height/2});
+    }
     else if(kind==='photo'||kind.startsWith('photo:')){const id=kind==='photo'?photos[0]?.id:kind.slice(6);if(photos.some(photo=>photo.id===id))onPhoto?.(id);}
     else if(kind==='window'&&inspection?.kind==='window')restoreInspection();
     else if(kind==='door')beginDoorExcursion(source);
@@ -682,7 +689,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     const budget=worldRenderBudget(renderer.getContext()),software=Number.isFinite(budget.maxPixels);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
     reflectionDone=software;
     scene=new THREE.Scene();scene.background=new THREE.Color('#192a3c');scene.fog=new THREE.FogExp2('#273d50',.019);camera=new THREE.PerspectiveCamera(63,1,.04,160);camera.rotation.order='YXZ';
-    host=document.createElement('div');host.className='space-world space-world--jiangnan';root.prepend(host);renderer.domElement.className='space-world__canvas';renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label',t('三维咖啡馆。拖动环视，方向键或 WASD 行走，点击电脑和相框。','3D café. Drag to look, arrows or WASD to walk. Click the Mac or photograph.'));renderer.domElement.setAttribute('aria-describedby','jiangnan-controls');host.append(renderer.domElement);
+    host=document.createElement('div');host.className='space-world space-world--jiangnan';root.prepend(host);renderer.domElement.className='space-world__canvas';renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label',t('三维咖啡馆。拖动环视，方向键或 WASD 行走，点击电脑、手记和相框。','3D café. Drag to look, arrows or WASD to walk. Click the Mac, journal or photograph.'));renderer.domElement.setAttribute('aria-describedby','jiangnan-controls');host.append(renderer.domElement);
     doorWater=document.createElement('div');doorWater.className='space-cafe-door-water';doorWater.style.opacity=String(doorFade.value);doorWater.setAttribute('aria-hidden','true');root.append(doorWater);root.dataset.roomDoorState='indoor';syncDoorStill();
     doorExit=document.createElement('button');doorExit.type='button';doorExit.className='space-cafe-door-exit';doorExit.textContent=t('回到暖光里','Back to the warm light');listen(doorExit,'click',escapeDoorExcursion);root.append(doorExit);
     const guidance=document.createElement('p');guidance.id='jiangnan-controls';guidance.className='jiangnan-guidance';guidance.textContent=t('按 Tab 浏览物件，用上下方向键选择，按回车使用，按 Esc 返回。','Tab to browse objects, up or down to choose, Enter to use, Escape to return.');host.append(guidance);
@@ -709,7 +716,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       ['photo-light',t('开关照片墙照明','Switch the photo wall light')],
       ['fan',t('开关风扇','Switch the fan')],
       ['shelf-light',t('开关书架照明','Switch the shelf lights')],
-      ['notebook',t('打开笔记本','Open Notes')],
+      ['notebook',t('翻开熊的手记','Open Bear’s journal')],
       ['coffee',t('看看桌上的咖啡','Look at the coffee')],
       ['vase',t('看看窗边的花瓶','Look at the vase')],
       ['books',t('走近书架','Browse the bookshelf')],
