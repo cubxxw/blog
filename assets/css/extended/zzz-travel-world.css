@@ -286,7 +286,7 @@ body.dark .tw-page {
   margin: calc(-22px + var(--tap-y, 0px)) 0 0 calc(-22px + var(--tap-x, 0px));
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 3px;
 }
 /* Stagger adjacent touch targets while preserving the actual coordinates
    of each visible dot. Latitude spans 150 degrees across this projection. */
@@ -311,6 +311,7 @@ body.dark .tw-page {
   transition: transform 200ms var(--ease-out, ease-out), box-shadow 200ms var(--ease-standard, ease);
 }
 .tw-wm__blip-core::after {
+  pointer-events: none;
   content: "";
   position: absolute;
   inset: -7px;
@@ -386,6 +387,19 @@ body.dark .tw-page {
 .tw-wm__blip--edge:hover .tw-wm__tip,
 .tw-wm__blip--edge:focus-visible .tw-wm__tip {
   transform: translateY(0);
+}
+
+/* Close coordinates also have separate, named touch targets. */
+.tw-wm__regions { display: none; }
+@media (max-width: 720px), (pointer: coarse) {
+  .tw-wm__regions { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px 12px; margin: 12px auto 0; }
+  .tw-wm__regions a {
+    display: inline-flex; align-items: center; min-height: 44px;
+    font: 500 13px/1.45 system-ui, sans-serif; gap: 6px;
+    color: #f6efe2; text-underline-offset: 4px;
+  }
+  .tw-wm__regions a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: hsl(var(--tw-hue), 85%, 70%); }
+  .tw-wm__regions a:is(:hover,:focus-visible) { text-decoration: underline; }
 }
 
 /* legend */
