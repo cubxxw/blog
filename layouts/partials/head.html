@@ -159,7 +159,15 @@
 {{- /* Filter in place: section styles must still precede hover reset and
      press feedback. A composition key shares identical page bundles while
      preventing resources.Concat from caching another section's CSS. */ -}}
+{{- /* Keep section cards, archive controls and the start atlas out of
+       articles. The open-source grid uses the section spacing tokens.
+       Responsive prose images and badges live in zzz-utility-reading.css. */ -}}
+{{- $post := and .IsPage (eq .Type "posts") -}}
 {{- $owners := dict
+  "editorial-sections.css" (or (not $post) (.HasShortcode "opensource"))
+  "zzz-card-tilt.css" (not $post)
+  "zzz-start-here.css" (or (not $post) (.HasShortcode "start-here"))
+  "zzz-utility-editorial.css" (not $post)
   "columns.css" (or (eq .Section "columns") .Params.columns)
   "section-ai-agent.css" (and (eq .Kind "section") (eq .Section "ai-agent"))
   "section-engineering.css" (and (eq .Kind "section") (eq .Section "engineering"))
@@ -216,6 +224,7 @@
     "zzz-press-feedback.css"
     "zzz-theme-toggle-reveal.css"
     "zzz-utility-editorial.css"
+    "zzz-utility-reading.css"
     "zzz-wechat-contact.css"
   -}}
   {{- $homeShellFiles := slice -}}

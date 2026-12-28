@@ -175,12 +175,18 @@ try {
   if (paired) {
     // Recreate every failed timing comparison plus any shifted page. Alternate
     // order across trials, keeping viewport, network and cache policies identical.
-    const failures = JSON.parse(fs.readFileSync(path.join(dir,stage+'-checks.json')));
-    const selected = new Set(['LCP vs baseline','LCP','CLS'].flatMap(name =>
-      (failures[name] || []).map(([id])=>id)));
+    // Derive the cohort from this matrix, even when a previous check file
+    // is present in the evidence directory.
     const source = JSON.parse(fs.readFileSync(path.join(dir,stage+'.json')));
-    const rows = source.pages.filter(p=>selected.has([p.route,p.width,p.heightPx,p.theme,p.mode].join(' ')));
-    if(!rows.length || rows.length!==selected.size) throw new Error('Expected timing failures from a completed matrix');
+    const reference = JSON.parse(fs.readFileSync(path.join(dir,'baseline.json')));
+    const id = p=>[p.route,p.width,p.heightPx,p.theme,p.mode].join(' ');
+    const originals = new Map(reference.pages.map(p=>[id(p),p]));
+    if (originals.size!==124 || source.pages.length!==124 ||
+        new Set(source.pages.map(id)).size!==124 || source.pages.some(p=>!originals.has(id(p))))
+      throw new Error('Expected two complete, matching matrices');
+    const rows = source.pages.filter(p=>['normal','4g'].includes(p.mode) &&
+      (!(p.lcp>0 && p.lcp<=1500 && p.lcp<=originals.get(id(p)).lcp) || !(p.cls<=.02)));
+    if(!rows.length) throw new Error('No failed timing comparisons');
     if(source.sha!==report.sha || source.candidateBuild?.digest!==report.candidateBuild.digest)
       throw new Error('Paired trials must match the original matrix build');
     for (trial=0;trial<7;trial++) {

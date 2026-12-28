@@ -53,6 +53,10 @@ test('ordinary articles omit unrelated channel/decorative CSS and column article
   assert.match(ordinary, /\.article-layout\{/);
   assert.doesNotMatch(ordinary, /\.aia-page\{max-width:860px|\.eng-page\{max-width:920px|\.column-outro\{/);
   assert.doesNotMatch(ordinary, /\.hp-hero-field\{position:absolute/);
+  assert.doesNotMatch(ordinary, /\.archives-hero__title\{|\.sh-lead\{|\.eip-grid\{perspective:1100px/);
+  assert.match(ordinary, /\.post-content img\[width\]\{height:auto/);
+  assert.match(ordinary, /\.marginalia-pr-badge\{white-space:nowrap/);
+  assert.match(css('/archives/'), /\.archives-hero__title\{/);
   const member = css('/ai-agent/posts/agent-identity-from-locke-to-openclaw/');
   assert.match(member, /\.column-outro\{/);
   assert.match(css('/zh/columns/agent-engineering/'), /\.column-page\{/);
