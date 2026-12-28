@@ -33,9 +33,14 @@ import * as params from '@params';
   function showTitles(pending) {
     // Do not replace a keyboard user's chosen link between ArrowDown and
     // Enter, even if the full index has just become available.
-    releaseOnBlur = !pending && !palette.hidden && shortcuts?.contains(document.activeElement);
+    const current = palette.hidden ? '' : input.value.trim().toLowerCase();
+    const focused = shortcuts?.contains(document.activeElement);
+    releaseOnBlur = !pending && focused && current && current === titleQuery;
     if (releaseOnBlur) return;
-    const query = pending && !palette.hidden ? input.value.trim().toLowerCase() : '';
+    // Programmatically choosing an AI prompt can leave focus on an old
+    // shortcut. Move it before removing those links for the new query.
+    if (focused && !palette.hidden && current !== titleQuery) input.focus({preventScroll: true});
+    const query = pending ? current : '';
     if (titleQuery === query) return;
     titleQuery = query;
     clearTimeout(titleTimer);

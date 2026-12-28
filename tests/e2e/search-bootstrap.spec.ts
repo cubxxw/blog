@@ -306,3 +306,32 @@ test('choosing an AI suggestion clears title matches for the previous query', as
   await expect(page.locator('#search-title-shortcuts')).toBeHidden();
   expect(new URL((await page.locator('#search-full-link').getAttribute('href'))!,page.url()).searchParams.get('q')).toBe(question);
 });
+
+test('AI suggestions release a focused shortcut when the full index has arrived', async ({page}) => {
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/index.json', async route => {
+    await gate;
+    await route.fulfill({json:[{title:'Agent alternate result', permalink:'/articles/', content:'Agent'}]});
+  });
+  await page.route('**/.netlify/functions/blog-ai', route => route.fulfill({json:{answer:'sample',candidates:[]}}));
+  try {
+    await page.goto('/');
+    await page.keyboard.press('Control+k');
+    const input = page.locator('.search-palette__input');
+    await input.fill('Agent');
+    const shortcut = page.locator('#search-title-shortcuts a').first();
+    await expect(shortcut).toBeVisible();
+    await input.press('ArrowDown');
+    await expect(shortcut).toBeFocused();
+    release();
+    await expect(page.locator('#search-results-list [role="option"]').first()).toContainText('alternate result');
+    await expect(shortcut).toBeFocused();
+    const suggestion = page.locator('.search-palette__ai-suggestion').first();
+    const question = await suggestion.getAttribute('data-q');
+    await suggestion.evaluate((node: HTMLButtonElement) => node.click());
+    await expect(input).toHaveValue(question!);
+    await expect(page.locator('#search-title-shortcuts')).toBeHidden();
+    await expect(input).toBeFocused();
+  } finally { release(); }
+});
