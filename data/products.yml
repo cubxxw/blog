@@ -96,6 +96,7 @@ products:
 
   - id: pile-in
     name: Pile In
+    icon: /images/products/pile-in-logo.png
     stage_zh: Mac 公开 Alpha
     stage_en: Public Mac alpha
     headline_zh: 朋友和常用的 AI，在同一个群里。
