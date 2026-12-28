@@ -106,7 +106,7 @@ function directQuestion(id, currentRevision, drafts, t, signal) {
   summary.textContent = t('问 Tormie Agent','Ask Tormie Agent');
   const form = document.createElement('form');
   const disclosure = document.createElement('p');
-  disclosure.textContent = t('提问和这条手记会发送并保存在本站的 Tormie 服务账号中。请勿填写私人信息。','This question and note will be sent to and stored in the site’s Tormie service account. Leave out private details.');
+  disclosure.textContent = t('这条手记和问答会保存在作者的 Tormie 账号中，作者可查看。请勿填写私人信息。','This note and conversation will be saved in the author’s Tormie account and visible to the author. Leave out private details.');
   const input = document.createElement('textarea');
   input.maxLength = 500;
   input.required = true;
