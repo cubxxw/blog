@@ -114,6 +114,7 @@ function inspect() {
 }
 const launch = (args=[]) => chromium.launch({executablePath:process.env.AUDIT_CHROME,args});
 async function run(browser, route, width, height, theme, mode='normal') {
+  if (process.argv.includes('--home-only') && !['/','/zh/'].includes(route)) return;
   const page = await browser.newPage({viewport:{width,height},colorScheme:theme, reducedMotion:mode==='reduce'?'reduce':'no-preference',serviceWorkers:'block'});
   const errors=[], external=[];
   page.on('pageerror',e=>errors.push(e.message));
