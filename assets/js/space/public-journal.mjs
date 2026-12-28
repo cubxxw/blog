@@ -4,14 +4,76 @@ export function mountJournal(panel, t, signal) {
   const list = panel.querySelector('[data-journal-entries]');
   const refresh = panel.querySelector('[data-refresh-journal]');
   const format = new Intl.DateTimeFormat(t('zh-CN','en-GB'), { dateStyle:'medium',timeStyle:'short' });
-  let timer, request, revision, agent, selected = false, visible = true;
   const drafts = new Map();
+  let revision, agent;
+  const select = watchJournal(panel,signal,feed=>{
+    if (!feed) {
+      list.replaceChildren();
+      revision = undefined;
+      status.textContent = t('暂时无法读取手记，请稍后再试。','Notes are unavailable. Please try again shortly.');
+      return;
+    }
+    if (revision !== feed.revision || agent !== feed.tormie) {
+      const old = new Map([...list.children].map(item=>[item.dataset.noteId,item]));
+      const next = [];
+      for (const note of feed.notes) {
+        let item = old.get(note.id);
+        if (item && agent===feed.tormie && item.querySelector('time').dateTime===note.published &&
+            item.querySelector('p').textContent===note.text) {
+          next.push(item);
+          continue;
+        }
+        const wasOpen = item?.querySelector('details')?.open;
+        item = document.createElement('li');
+        item.dataset.noteId = note.id;
+        const date = document.createElement('time');
+        date.dateTime = note.published;
+        date.textContent = format.format(new Date(note.published));
+        const text = document.createElement('p');
+        text.textContent = note.text;
+        const ask = document.createElement('button');
+        ask.type = 'button';
+        ask.dataset.open = 'agent';
+        ask.dataset.payload = t('帮我读读这条 Tormie 手记，作者在思考什么？','What is Bear exploring in this Tormie note?') + '  #' + note.id.slice(0,8);
+        ask.textContent = t('和 Bear 聊这条手记 ↗','Ask Bear about this note ↗');
+        item.append(date, text, ask);
+        if (feed.tormie === true) {
+          const form = directQuestion(note.id, () => revision, drafts, t, signal);
+          form.open = wasOpen || drafts.has(note.id);
+          item.append(form);
+        }
+        next.push(item);
+      }
+      for (const item of old.values()) if (!next.includes(item)) item.remove();
+      const focused = list.contains(document.activeElement) ? document.activeElement : null;
+      next.forEach((item,i)=>{
+        if (list.children[i]!==item) list.insertBefore(item,list.children[i] || null);
+      });
+      if (focused && document.activeElement!==focused) focused.focus({preventScroll:true});
+      for (const id of drafts.keys()) if (!feed.notes.some(note=>note.id===id)) drafts.delete(id);
+      revision = feed.revision;
+      agent = feed.tormie;
+    }
+    status.textContent = list.childElementCount
+      ? t('有新手记时，这里会自动更新。','New notes appear here automatically.')
+      : t('暂时还没有公开手记。','No notes have been shared yet.');
+  },loading=>{
+    refresh.disabled = loading;
+    if (loading && !revision) status.textContent = t('正在取回手记…','Loading notes…');
+  });
+  refresh.addEventListener('click',()=>select(true),{signal});
+  return select;
+}
+
+// Only the open, visible reader polls. Deactivation also cancels a slow response.
+export function watchJournal(panel,signal,receive,busy=()=>{}) {
+  let timer, request, selected = false, visible = true;
   const active = () => selected && visible && !document.hidden && !signal.aborted;
   function pause() {
     clearTimeout(timer);
     request?.abort();
     request = null;
-    refresh.disabled = false;
+    busy(false);
   }
   async function update() {
     pause();
@@ -19,8 +81,7 @@ export function mountJournal(panel, t, signal) {
     const controller = new AbortController();
     request = controller;
     const timeout = setTimeout(() => controller.abort(), 10000);
-    refresh.disabled = true;
-    if (!revision) status.textContent = t('正在取回手记…','Loading notes…');
+    busy(true);
     try {
       const response = await fetch('/.netlify/functions/public-journal', {
         credentials:'omit', cache:'no-store', signal:controller.signal, redirect:'error',
@@ -29,61 +90,14 @@ export function mountJournal(panel, t, signal) {
       const feed = await response.json();
       if (request !== controller || !active()) return;
       if (!Number.isSafeInteger(feed.revision) || !Array.isArray(feed.notes)) throw Error();
-      if (revision !== feed.revision || agent !== feed.tormie) {
-        const old = new Map([...list.children].map(item=>[item.dataset.noteId,item]));
-        const next = [];
-        for (const note of feed.notes) {
-          let item = old.get(note.id);
-          if (item && agent===feed.tormie && item.querySelector('time').dateTime===note.published &&
-              item.querySelector('p').textContent===note.text) {
-            next.push(item);
-            continue;
-          }
-          const wasOpen = item?.querySelector('details')?.open;
-          item = document.createElement('li');
-          item.dataset.noteId = note.id;
-          const date = document.createElement('time');
-          date.dateTime = note.published;
-          date.textContent = format.format(new Date(note.published));
-          const text = document.createElement('p');
-          text.textContent = note.text;
-          const ask = document.createElement('button');
-          ask.type = 'button';
-          ask.dataset.open = 'agent';
-          ask.dataset.payload = t('帮我读读这条 Tormie 手记，作者在思考什么？','What is Bear exploring in this Tormie note?') + '  #' + note.id.slice(0,8);
-          ask.textContent = t('和 Bear 聊这条手记 ↗','Ask Bear about this note ↗');
-          item.append(date, text, ask);
-          if (feed.tormie === true) {
-            const form = directQuestion(note.id, () => revision, drafts, t, signal);
-            form.open = wasOpen || drafts.has(note.id);
-            item.append(form);
-          }
-          next.push(item);
-        }
-        for (const item of old.values()) if (!next.includes(item)) item.remove();
-        const focused = list.contains(document.activeElement) ? document.activeElement : null;
-        next.forEach((item,i)=>{
-          if (list.children[i]!==item) list.insertBefore(item,list.children[i] || null);
-        });
-        if (focused && document.activeElement!==focused) focused.focus({preventScroll:true});
-        for (const id of drafts.keys()) if (!feed.notes.some(note=>note.id===id)) drafts.delete(id);
-        revision = feed.revision;
-        agent = feed.tormie;
-      }
-      status.textContent = list.childElementCount
-        ? t('有新手记时，这里会自动更新。','New notes appear here automatically.')
-        : t('暂时还没有公开手记。','No notes have been shared yet.');
+      receive(feed);
     } catch {
-      if (request === controller) {
-        list.replaceChildren();
-        revision = undefined;
-        status.textContent = t('暂时无法读取手记，请稍后再试。','Notes are unavailable. Please try again shortly.');
-      }
+      if (request === controller) receive(null);
     } finally {
       clearTimeout(timeout);
       if (request === controller) {
         request = null;
-        refresh.disabled = false;
+        busy(false);
         if (active()) timer = setTimeout(update, 30000);
       }
     }
@@ -92,7 +106,6 @@ export function mountJournal(panel, t, signal) {
     if (entry.isIntersecting !== visible) { visible = entry.isIntersecting; update(); }
   });
   observer?.observe(panel);
-  refresh.addEventListener('click',update,{signal});
   document.addEventListener('visibilitychange', update, {signal});
   window.addEventListener('pagehide',pause,{signal});
   window.addEventListener('pageshow',update,{signal});
@@ -100,7 +113,7 @@ export function mountJournal(panel, t, signal) {
   return enabled => { selected = enabled; update(); };
 }
 
-function directQuestion(id, currentRevision, drafts, t, signal) {
+export function directQuestion(id, currentRevision, drafts, t, signal) {
   const details = document.createElement('details');
   const summary = document.createElement('summary');
   summary.textContent = t('问 Tormie Agent','Ask Tormie Agent');

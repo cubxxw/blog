@@ -397,6 +397,8 @@
   </div><!-- .hp-page -->
 </div><!-- .homepage-root -->
 
+{{ partial "home/notebook.html" . }}
+
 <script>
 (function() {
   var study = document.querySelector('.study-window');
@@ -468,6 +470,13 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
   layer.addEventListener('click',function(e){if(e.target === layer) closeChat();});
   // Desktop stays open while reading. Leave keyboard focus with the reader.
   var sentFromY = 0;
+  root.addEventListener('notebook:ask', function(event) {
+    captureDraft();
+    if (!draft.trim() && !loading) draft = event.detail;
+    opener = study.querySelector('.study-notebook');
+    if (chatOpen) renderChat(true);
+    else openChat(null);
+  });
   function present() {
     if (layer.open) layer.close();
     if (mobile.matches) layer.showModal(); else layer.show();
