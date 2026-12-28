@@ -13,6 +13,14 @@ const dir = process.env.AUDIT_DIR || 'audit';
 const shots = stage === 'baseline' ? 'before' : stage;
 fs.mkdirSync(path.join(dir, shots), { recursive: true });
 const root = process.env.SITE_OUTPUT_DIR || 'public';
+// Diagnostics always use a separate output. Never replace a matrix or its failures.
+const paired = process.argv.includes('--paired');
+const control = process.env.AUDIT_CONTROL_DIR;
+if (paired && (!control || path.resolve(control) === path.resolve(root))) {
+  throw new Error('Paired trials require a separate original build in AUDIT_CONTROL_DIR');
+}
+let serving = root;
+const reportFile = path.join(dir, stage + (paired ? '-paired.json' : '.json'));
 const origin = 'http://127.0.0.1:' + (process.env.SITE_PORT || 15181);
 const articles = ['ai-agent/posts/agent-eval-from-failures/', 'growth/posts/2026-annual-review/'];
 const routes = ['/', '/zh/'].flatMap(prefix =>
@@ -22,7 +30,7 @@ const mime = { html:'text/html; charset=utf-8', js:'application/javascript', mjs
   jpg:'image/jpeg', jpeg:'image/jpeg', avif:'image/avif', gif:'image/gif', png:'image/png', woff2:'font/woff2', mp3:'audio/mpeg' };
 const cache = new Map();
 const server = createServer((req, res) => {
-  const file = resolveOutputFile(root, req.url);
+  const file = resolveOutputFile(serving, req.url);
   if (!file) return res.writeHead(404).end();
   const ext = path.extname(file).slice(1);
   res.setHeader('Content-Type', mime[ext] || 'application/octet-stream');
@@ -137,27 +145,47 @@ async function run(browser, route, width, height, theme, mode='normal') {
   await page.waitForTimeout(mode==='4g'?1200:650);
   const data = await page.evaluate(inspect);
   const file = [route.slice(1,-1).replaceAll('/','-')||'en',width,theme,mode].join('-')+'.png';
-  if(mode!=='4g') await page.screenshot({path:path.join(dir,shots,file),timeout:30000});
-  report.pages.push({route,width,heightPx:height,theme,mode,file:mode==='4g'?null:file,
+  if(!paired && mode!=='4g') await page.screenshot({path:path.join(dir,shots,file),timeout:30000});
+  report.pages.push({route,width,heightPx:height,theme,mode,file:paired||mode==='4g'?null:file,
+    ...(paired ? {build:serving===root?'candidate':'control'} : {}),
     status:response.status(),errors,external,...data});
-  fs.writeFileSync(path.join(dir,stage+'.json'),JSON.stringify(report,null,2)+'\n');
+  fs.writeFileSync(reportFile,JSON.stringify(report,null,2)+'\n');
   await page.close();
   if(report.pages.length%10===0) console.log(report.pages.length,file);
 }
 let browser = await launch(['--use-angle=metal']);
 try {
-  for (const [w,h] of [[1440,900],[390,844],[1920,1080]]) for(const theme of ['light','dark'])
-    for(const route of routes) await run(browser,route,w,h,theme);
-  for(const prefix of ['/','/zh/']) {
-    await run(browser,prefix,1366,680,'light');
-    for(const slug of ['',...articles]) await run(browser,prefix+slug,390,844,'light','4g');
+  if (paired) {
+    // Recreate every failed timing comparison plus any shifted page. Alternate
+    // order across trials, keeping viewport, network and cache policies identical.
+    const failures = JSON.parse(fs.readFileSync(path.join(dir,stage+'-checks.json')));
+    const selected = new Set(['LCP vs baseline','LCP','CLS'].flatMap(name =>
+      (failures[name] || []).map(([id])=>id)));
+    const source = JSON.parse(fs.readFileSync(path.join(dir,stage+'.json')));
+    const rows = source.pages.filter(p=>selected.has([p.route,p.width,p.heightPx,p.theme,p.mode].join(' ')));
+    if(!rows.length || rows.length!==selected.size) throw new Error('Expected timing failures from a completed matrix');
+    report.control = JSON.parse(fs.readFileSync(path.join(dir,'baseline.json'))).sha;
+    for (let trial=0;trial<7;trial++) {
+      for (const p of rows) {
+        for (serving of trial%2===0 ? [control,root] : [root,control]) {
+          await run(browser,p.route,p.width,p.heightPx,p.theme,p.mode);
+        }
+      }
+    }
+  } else {
+    for (const [w,h] of [[1440,900],[390,844],[1920,1080]]) for(const theme of ['light','dark'])
+      for(const route of routes) await run(browser,route,w,h,theme);
+    for(const prefix of ['/','/zh/']) {
+      await run(browser,prefix,1366,680,'light');
+      for(const slug of ['',...articles]) await run(browser,prefix+slug,390,844,'light','4g');
+    }
+    for(const route of routes) await run(browser,route,1440,900,'light','reduce');
+    await browser.close();
+    browser = await launch(['--disable-webgl']);
+    for(const route of routes.filter(r=>/^\/(zh\/)?(projects\/)?$/.test(r))) await run(browser,route,1440,900,'light','no-gl');
   }
-  for(const route of routes) await run(browser,route,1440,900,'light','reduce');
-  await browser.close();
-  browser = await launch(['--disable-webgl']);
-  for(const route of routes.filter(r=>/^\/(zh\/)?(projects\/)?$/.test(r))) await run(browser,route,1440,900,'light','no-gl');
 } finally {
-  fs.writeFileSync(path.join(dir,stage+'.json'),JSON.stringify(report,null,2)+'\n');
+  fs.writeFileSync(reportFile,JSON.stringify(report,null,2)+'\n');
   await browser.close();
   server.close();
 }
