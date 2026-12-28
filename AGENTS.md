@@ -130,6 +130,15 @@ description: >
 - `keywords: []` 比伪 SEO 关键词更安全，避免低质量重复
 - `description` 只承担摘要职责，不承担宣传文案职责
 
+#### 文章里的产品卡片
+
+写到自己的产品时，先讲清读者遇到的问题。在正文第一次展示产品如何解决这个问题的地方，优先用博客的产品卡片。顺带提到某款产品时，文字链接就够了。
+
+- **主产品**　在中英文文章的 front matter 中填同一个 ID，例如 `product: pile-in`。正文写 `{{< product >}}`。产品中心会按这个字段关联对应语言的文章。
+- **其他产品**　需要展示第二款产品时，用 `{{< product id="tormie" >}}`，保留主产品字段。ID 查 [产品目录](data/products.yml)，例如 Leafhour 用 `leafhour`，Roamorrow 用 `solo-compass`。
+- **日常维护**　名称、图标、发布阶段、双语简介、默认截图和链接统一在产品目录维护。复用现有短码，让组件按可用资料显示官网、演示和源码入口，不在文章中另写卡片 HTML 或样式。
+- **特定版本或实验**　把可公开的真实截图放在 `static/images/` 下，用 `image="/images/..."` 指定图片，同时填写对应语言的 `alt`。用 `caption` 交代模拟数据、使用前提或验证范围。参考[嵌入示例](docs/product-integration-rubric.md#embedding-a-product-in-an-article)。
+
 ### 3. 文件路径规范
 
 ```yaml
@@ -256,10 +265,12 @@ hugo --minify
 - [ ] 外部事实有相邻行内引用，文章最后有完整去重的 `参考资料` / `References`
 - [ ] 有 cover image（可选但推荐）
 - [ ] 双语文章翻译完整
+- [ ] 含产品卡片时，核对发布阶段、截图、各入口及产品中心的文章链接。检查对应语言、手机窄屏、深浅色和键盘放大截图
 - [ ] keywords 自动生成
 
 ### 模板修改检查
 
+- [ ] 修改产品卡片或目录时，运行 `node --test scripts/article-product.test.mjs`，构建后运行 `npm run products:check`
 - [ ] 修改后运行 `hugo server` 测试
 - [ ] 检查移动端响应式
 - [ ] 检查深色模式
