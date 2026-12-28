@@ -408,6 +408,8 @@
     top:calc(var(--computer-top) + min(64px,var(--computer-height)*.1));
     width:var(--panel-size); max-width:none; max-height:calc(var(--computer-height)*.81);
   }
+}
+@media(min-width:1001px) {
   .space[data-computer-view="framed"] .space-launchpad {
     --panel-width:690px; --app-size:clamp(34px,calc(var(--computer-height)*.084),48px);
     padding:24px 20px 10px;
@@ -420,7 +422,9 @@
     grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(4px,calc(var(--computer-height)*.08 - 30px),16px) 5px;
     margin:10px 0 0;
   }
-  .space[data-computer-view="framed"] .space-launchpad__app { padding:5px 2px!important; gap:5px; }
+  .space[data-computer-view="framed"] .space-launchpad__app {
+    padding:clamp(3px,calc(var(--computer-height)*.04 - 14px),5px) 2px!important; gap:5px;
+  }
   .space[data-computer-view="framed"] .space-launchpad__app .space-icon {
     width:var(--app-size); height:var(--app-size); border-radius:24%;
   }

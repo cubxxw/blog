@@ -115,6 +115,10 @@ test('framed popups track the pointer in screen pixels, restore and stay on the 
   const grid=apps.locator('[data-space-launchpad-list]');
   await expect(grid.locator('[data-launchpad-app]')).toHaveCount(13);
   expect(await grid.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+  for(const [width,height] of [[1001,640],[1001,620],[1440,900]]) {
+    await page.setViewportSize({width,height});
+    await expect.poll(()=>grid.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+  }
   await drag(page,apps.locator('.space-dialog-grip'),-520,-100);
   await inside(apps,screen);
   await apps.locator('[data-space-launchpad-close]').click();
