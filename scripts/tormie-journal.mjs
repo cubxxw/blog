@@ -26,7 +26,8 @@ export function checkIdentity(status,expected,expectedID) {
   if (!expected || !expectedID || !status?.authenticated || status.account?.id !== expectedID ||
       email !== expected.toLowerCase() ||
       status.origin !== 'https://api.tormie.com' ||
-      !status.effective_scopes?.some(s=>['records:read','knowledge:read'].includes(s))) {
+      !Array.isArray(status.effective_scopes) || status.effective_scopes.length!==1 ||
+      !['records:read','knowledge:read'].includes(status.effective_scopes[0])) {
     refuse('Select your own Tormie cloud account and set TORMIE_EXPECTED_EMAIL and TORMIE_EXPECTED_USER_ID.');
   }
   return status.account.id;

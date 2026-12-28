@@ -38,7 +38,7 @@ function fixture() {
 
 test('only the pinned cloud writer and complete original qualify',()=>{
   assert.equal(checkIdentity(grant,grant.account.email,user),user);
-  for (const data of [{account:{id:randomUUID(),email:grant.account.email}},{origin:'http://localhost'},{authenticated:false},{effective_scopes:['messages:read']}])
+  for (const data of [{account:{id:randomUUID(),email:grant.account.email}},{origin:'http://localhost'},{authenticated:false},{effective_scopes:['messages:read']},{effective_scopes:['records:read','records:write']}])
     assert.throws(()=>checkIdentity({...grant,...data},grant.account.email,user));
   assert.throws(()=>checkIdentity(grant,'wrong@example.invalid',user));
   assert.throws(()=>checkIdentity(grant,grant.account.email));
