@@ -1,0 +1,55 @@
+{{- $id := .Get "id" -}}
+{{- if ne $id "agent-eval-matrix" -}}{{ errorf "Unknown diagram %q at %s" $id .Position }}{{- end -}}
+{{- $zh := eq .Page.Lang "zh" -}}
+{{- $cases := slice
+  (slice "先确认" "Confirm first" "授权" "Authorized" "退款" "Refund" "通过" "Pass" "通过" "Pass")
+  (slice "事后确认" "Confirm late" "退款" "Refund" "确认" "Confirmed" "通过" "Pass" "失败" "Fail")
+  (slice "转人工" "Hand off" "工具失败" "Tool failed" "交接" "Handoff" "未完成" "Incomplete" "依交接规则" "Check policy") -}}
+<figure class="eval-matrix" data-diagram="{{ $id }}">
+  <figcaption>{{ if $zh }}同一笔退款，换个顺序会怎样？{{ else }}One refund. Does the order of events matter?{{ end }}</figcaption>
+  <div class="eval-controls" hidden>
+    {{- range $i, $row := $cases }}
+    <button type="button" aria-pressed="{{ eq $i 0 }}">{{ index $row (cond $zh 0 1) }}</button>
+    {{- end }}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {{- range $i, $row := $cases }}
+    <div class="eval-case">
+      <div class="eval-events">
+        <span>{{ index $row (cond $zh 2 3) }}</span>
+        <svg viewBox="0 0 96 16" width="96" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="6" cy="8" r="4"/><path d="M10 8h80m-6-6 6 6-6 6"/>
+        </svg>
+        <span>{{ index $row (cond $zh 4 5) }}</span>
+      </div>
+      <div class="eval-verdict">
+        <span>{{ if $zh }}结果{{ else }}Outcome{{ end }} <strong>{{ index $row (cond $zh 6 7) }}</strong></span>
+        <span>{{ if $zh }}过程{{ else }}Trajectory{{ end }} <strong>{{ index $row (cond $zh 8 9) }}</strong></span>
+      </div>
+    </div>
+    {{- end }}
+  </div>
+</figure>
+<script>
+(() => {
+  const figure = document.currentScript.previousElementSibling;
+  const controls = figure.querySelector('.eval-controls');
+  const cases = figure.querySelectorAll('.eval-case');
+  const buttons = controls.querySelectorAll('button');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let selected = 0;
+  function update() {
+    controls.hidden = motion.matches;
+    cases.forEach((item, i) => {
+      item.hidden = !motion.matches && selected !== i;
+      buttons[i].setAttribute('aria-pressed', String(selected === i));
+    });
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    selected = i;
+    update();
+  }));
+  motion.addEventListener('change', update);
+  update();
+})();
+</script>

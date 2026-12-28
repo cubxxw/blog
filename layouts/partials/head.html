@@ -13,6 +13,10 @@
      not depend on an external stylesheet finishing. Keeping this tiny rule
      inline prevents a desktop/mobile flash while preserving keyboard access. */}}
 <style>
+.logo .bear-mark,.study-guide .bear-mark,.tw-hero__server .bear-mark,.search-palette__ai-trigger-icon .bear-mark{display:inline-block;vertical-align:middle;width:1.2em;height:1.2em;margin-right:.32em;flex:none}
+.studio-signature p.study-guide,.study-guide{display:flex;align-items:center;font:500 13px/1.5 system-ui,sans-serif;letter-spacing:.04em}
+.space-boot .study-guide{justify-content:center;color:#fbf0d9;margin-bottom:8px}
+
 .skip-link{position:fixed;top:8px;left:16px;z-index:10000;padding:8px 16px;border:2px solid var(--primary,#111);border-radius:4px;background:var(--theme,#fff);color:var(--primary,#111);font:600 14px/1.4 system-ui,sans-serif;text-decoration:none;opacity:0;pointer-events:none;transform:translateY(calc(-100% - 16px))}
 .skip-link:focus,.skip-link:focus-visible{opacity:1;pointer-events:auto;transform:translateY(0)}
 </style>
@@ -22,6 +26,13 @@
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 {{- else }}
 <meta name="robots" content="noindex, nofollow">
+{{- end }}
+
+{{- /* The Latin Fraunces face is shared across title weights. Discover it
+       alongside the CSS on desktops. On narrow screens reserving the
+       connection for the stylesheet and document improves first paint. */ -}}
+{{- if and .IsPage (eq .Type "posts") (eq .Lang "en") }}
+<link rel="preload" media="(min-width: 769px)" as="font" type="font/woff2" crossorigin href="{{ "fonts/web/v1/fraunces-a13be4a478091af9.woff2" | relURL }}">
 {{- end }}
 
 {{- /* Title */}}
@@ -62,9 +73,9 @@
 {{- $isProjectsLanding := and (eq .Kind "section") (eq .Section "projects") -}}
 {{- if $isProjectsLanding }}
 {{- partial "space/preload.html" . -}}
-{{- /* Opt in before the workspace stylesheet in the body arrives. The
+{{- /* Opt in before the workspace stylesheet arrives. The
      browser determines cross-document transition eligibility at reveal. */}}
-<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:160ms}}</style>
+<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:220ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}}</style>
 {{- end }}
 
 {{- /* includes */}}
@@ -148,13 +159,21 @@
 {{- /* Filter in place: section styles must still precede hover reset and
      press feedback. A composition key shares identical page bundles while
      preventing resources.Concat from caching another section's CSS. */ -}}
+{{- /* Keep section cards, archive controls and the start atlas out of
+       articles. The open-source grid uses the section spacing tokens.
+       Responsive prose images and badges live in zzz-utility-reading.css. */ -}}
+{{- $post := and .IsPage (eq .Type "posts") -}}
 {{- $owners := dict
+  "custom-archives.css" (not $post)
+  "editorial-sections.css" (or (not $post) (.HasShortcode "opensource"))
+  "zzz-card-tilt.css" (not $post)
+  "zzz-start-here.css" (or (not $post) (.HasShortcode "start-here"))
+  "zzz-utility-editorial.css" (not $post)
   "columns.css" (or (eq .Section "columns") .Params.columns)
   "section-ai-agent.css" (and (eq .Kind "section") (eq .Section "ai-agent"))
   "section-engineering.css" (and (eq .Kind "section") (eq .Section "engineering"))
   "opensource-grid.css" (.HasShortcode "opensource")
-  "zzz-bear-orb.css" .IsHome
-  "zzz-hero-field.css" .IsHome
+  "zzz-bear-chat.css" .IsHome
   "zzz-hero-scroll-cue.css" .IsHome
   "zzz-homepage-reveal.css" .IsHome
 -}}
@@ -182,6 +201,7 @@
        supplies shared search, mobile navigation and body-mounted controls;
        removing it wholesale would break states absent from initial HTML. */ -}}
   {{- $homeShellNames := slice
+    "custom-archives.css"
     "custom.css"
     "interaction-polish.css"
     "micro-interactions.css"
@@ -193,9 +213,8 @@
     "zz-scroll-detail.css"
     "zz-theme-toggle-fx.css"
     "zzz-ai-agent-steps.css"
-    "zzz-bear-orb.css"
+    "zzz-bear-chat.css"
     "zzz-card-title-draw.css"
-    "zzz-hero-field.css"
     "zzz-hero-scroll-cue.css"
     "zzz-homepage-reveal.css"
     "zzz-hover-touch-reset.css"
@@ -207,6 +226,7 @@
     "zzz-press-feedback.css"
     "zzz-theme-toggle-reveal.css"
     "zzz-utility-editorial.css"
+    "zzz-utility-reading.css"
     "zzz-wechat-contact.css"
   -}}
   {{- $homeShellFiles := slice -}}
@@ -319,6 +339,10 @@
        loaded only where its selectors render and after the main bundle, so
        its rules keep the same cascade priority they had when concatenated. */}}
 {{- $conditionalCSS := slice }}
+{{- if .HasShortcode "interactive-diagram" }}
+  {{- $diagram := resources.Get "css/eval-matrix.css" | minify }}
+  <style>{{ $diagram.Content | safeCSS }}</style>
+{{- end }}
 {{- if .IsHome }}{{ $conditionalCSS = $conditionalCSS | append $homepageCSS }}{{ end }}
 {{- if eq .Layout "travel" }}{{ $conditionalCSS = $conditionalCSS | append $travelCSS }}{{ end }}
 {{- if and (eq .Kind "section") (eq .Section "projects") }}
@@ -456,6 +480,11 @@
 <script>
 (function() {
     var gaId = '{{ $gaID }}';
+    // Capture early interactions in order, even while the library downloads.
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+    window.gtag('js', new Date());
+    window.gtag('config', gaId, { anonymize_ip: true, send_page_view: true });
     var loaded = false;
     function loadGA() {
         if (loaded) return;
@@ -464,13 +493,6 @@
         s.async = true;
         s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
         document.head.appendChild(s);
-        s.onload = function() {
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            window.gtag = gtag;
-            gtag('js', new Date());
-            gtag('config', gaId, { anonymize_ip: true, send_page_view: true });
-        };
     }
     // Load after first user interaction, with a page-specific idle fallback.
     var events = ['scroll', 'click', 'keydown', 'touchstart'];
@@ -482,9 +504,18 @@
     // Archive visitors trigger analytics as soon as they browse or filter.
     // Keep a long fallback for a completely idle tab so analytics never
     // competes with the cover-led first paint.
-    setTimeout(loadGA, {{ if or $isArticlesLibrary $isProjectsLanding }}60000{{ else }}4000{{ end }});
+    setTimeout(function() {
+        if (window.requestIdleCallback) window.requestIdleCallback(loadGA, {timeout: 2000});
+        else loadGA();
+    }, {{ if or $isArticlesLibrary $isProjectsLanding }}60000{{ else }}4000{{ end }});
 })();
 </script>
 {{- end }}
 {{- /* OG/Twitter/Schema covered by seo.html and seo/structured-data.html */ -}}
+{{- end -}}
+{{- if $isProjectsLanding -}}
+{{- /* The workspace hides the regular header. Load its styles in the head
+       so the 45px navigation never paints above the loading screen. */ -}}
+{{- $css := slice (resources.Get "css/space.css") (resources.Get "css/space-profile.css") (resources.Get "css/space-media.css") (resources.Get "css/space-agent.css") (resources.Get "css/space-classic.css") (resources.Get "css/space-companion.css") (resources.Get "css/space-cafe.css") (resources.Get "css/space-rain-room.css") (resources.Get "css/space-jiangnan.css") (resources.Get "css/space-mac.css") (resources.Get "css/space-browser.css") (resources.Get "css/space-works.css") (resources.Get "css/space-reading.css") (resources.Get "css/space-transfer.css") (resources.Get "css/space-video.css") | resources.Concat "css/bear-os.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{- end -}}

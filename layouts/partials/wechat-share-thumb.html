@@ -3,7 +3,7 @@
      Reuse the exact identity/title card chosen for Open Graph, downscaled so
      a hidden lazy image cannot compete with the visible article hero. */ -}}
 {{- $card := partialCached "seo/social-image.html" . .RelPermalink .Language.Lang -}}
-{{- $thumb := $card.resource.Resize "640x png" -}}
+{{- $thumb := $card.resource.Resize "360x jpg q76" -}}
 <div class="wechat-share-thumb" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
   <img src="{{ $thumb.Permalink }}" alt="" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" loading="lazy" fetchpriority="low" decoding="async" />
 </div>

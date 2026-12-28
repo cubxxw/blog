@@ -339,21 +339,5 @@
   document.addEventListener("pointerover", warmFromEvent, { passive: true });
   document.addEventListener("focusin", warmFromEvent);
   document.addEventListener("touchstart", warmFromEvent, { passive: true });
-
-  function warmVisibleContactQRs() {
-    Array.prototype.forEach.call(
-      document.querySelectorAll("[data-contact-qr], [data-wechat-qr]"),
-      function (trigger) { preloadQR(qrURLFromTrigger(trigger)); }
-    );
-  }
-  function scheduleQRWarmup() {
-    if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(warmVisibleContactQRs, { timeout: 1800 });
-    } else {
-      window.setTimeout(warmVisibleContactQRs, 1200);
-    }
-  }
-  if (document.readyState === "complete") scheduleQRWarmup();
-  else window.addEventListener("load", scheduleQRWarmup, { once: true });
 })();
 </script>

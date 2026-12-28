@@ -70,6 +70,14 @@
 {{- $zhSource = replace $zhSource "font-display: swap;" "font-display: optional;" -}}
 {{- $zhSource = replace $zhSource "url(./files/" "url(/fonts/noto-serif-sc/v5.2.8/files/" -}}
 {{- $zhFonts := resources.FromString "assets/fonts/noto-serif-sc-reading.css" $zhSource | resources.Minify | fingerprint -}}
+{{- /* Only opt in when this exact revision has a complete local subset.
+       A subsequent edit automatically restores the general manifest. */ -}}
+{{- if and $isChinesePost .File -}}
+  {{- $body := readFile (printf "content/%s/%s" .Lang .File.Path) -}}
+  {{- with resources.Get (printf "fonts/reading/%s-%s.css" .File.ContentBaseName (substr (sha256 $body) 0 12)) -}}
+    {{- $zhFonts = . | minify | fingerprint -}}
+  {{- end -}}
+{{- end -}}
 {{- $readingFonts := resources.Get "js/reading-fonts.js" | minify -}}
 <script data-reading-fonts>{{ $readingFonts.Content | safeJS }}</script>
 {{- /* Match reading-fonts.js at preload discovery. Small touch devices

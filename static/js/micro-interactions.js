@@ -372,17 +372,31 @@
       'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
       'stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M6 9l6 6 6-6"/></svg>';
-    document.body.appendChild(cue);
-
-    // Ease it in on the next frame.
-    requestAnimationFrame(function () {
-      cue.classList.add('is-in');
-    });
+    // Anchor inside the hero. Never pin a control over the next story.
+    hero.appendChild(cue);
+    function placeCue() {
+      var box = cue.getBoundingClientRect();
+      var clear = box.bottom <= window.innerHeight &&
+        Array.from(hero.querySelectorAll('h1,p,a,button,.study-window')).every(function (el) {
+          if (el === cue || !el.getClientRects().length) return true;
+          var r = el.getBoundingClientRect();
+          return Math.max(r.left - box.right, box.left - r.right,
+            r.top - box.bottom, box.top - r.bottom) >= 24;
+        });
+      cue.classList.toggle('is-in', clear);
+      cue.inert = !clear;
+    }
+    var observer = new ResizeObserver(placeCue);
+    observer.observe(hero);
+    window.addEventListener('resize', placeCue);
+    placeCue();
 
     var dismissed = false;
     function dismiss() {
       if (dismissed) return;
       dismissed = true;
+      observer.disconnect();
+      window.removeEventListener('resize', placeCue);
       cue.classList.add('is-hidden');
       window.removeEventListener('scroll', onScroll);
       // Remove from the DOM after the fade completes.

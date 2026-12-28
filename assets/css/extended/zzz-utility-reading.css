@@ -1,0 +1,15 @@
+/* ─── Detail: keep sized images responsive ─────────────────────
+   render-image.html now emits intrinsic width/height for CLS; pair
+   with height:auto so the attributes never distort a downscaled
+   image inside the prose column. */
+.post-content img[width] {
+  height: auto;
+}
+
+/* ─── Detail: marginalia PR badge wrap ─────────────────────────
+   In the narrow article sidebar the "PR" badge could get squeezed
+   and wrap its two letters vertically. Pin it to one line. */
+.marginalia-pr-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

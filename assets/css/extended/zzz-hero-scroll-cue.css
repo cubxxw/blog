@@ -1,34 +1,11 @@
-/* ============================================================
-   zzz-hero-scroll-cue.css — homepage "scroll for more" affordance
-   ------------------------------------------------------------
-   The homepage opens on a tall hero (status pill, name, bio, AI
-   orb) that fills most of the first screen, so on both phone and
-   desktop there was no signal that the day-page (posts / books /
-   projects) continues below. First-time visitors had to guess
-   that scrolling reveals more.
-
-   This adds one quiet, verified-absent cue: a small accent-tinted
-   chevron pinned to the bottom-centre of the viewport that gently
-   bobs to invite a downward scroll, then fades away for good the
-   moment the reader starts moving down — so it guides without ever
-   nagging. Tapping / clicking it smooth-scrolls to the first
-   content section (handled in micro-interactions.js).
-
-   The element is injected by micro-interactions.js ONLY on the
-   homepage and ONLY when motion is allowed (it is never created
-   for reduced-motion / no-JS visitors), mirroring the existing
-   swipe-hint pattern. This file just styles it. Language/theme
-   colours come from the shared --color-accent / --color-ink-muted
-   tokens, so it matches the EN/ZH + light/dark identities for free.
-   Loads last in the extended bundle (zzz- prefix). Purely additive
-   — nothing here is required to read or navigate the page, and the
-   whole file is neutralised under prefers-reduced-motion below.
-   ============================================================ */
+/* Only the unused bottom gutter of the hero can host the optional cue. */
+.hp-hero { position: relative; }
+.hero-scroll-cue:not(.is-in) { visibility: hidden; pointer-events: none; }
 
 .hero-scroll-cue {
-  position: fixed;
+  position: absolute;
   left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  bottom: max(28px, env(safe-area-inset-bottom, 0px));
   z-index: 60; /* above content, below the header (100) & modals */
   display: inline-flex;
   flex-direction: column;
@@ -44,8 +21,8 @@
   -webkit-tap-highlight-color: transparent;
   /* Start hidden; JS adds .is-in on the next frame so it eases up. */
   opacity: 0;
-  transform: translate(-50%, 8px);
-  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transform: translate(-50%, 0);
+  transition: opacity 220ms cubic-bezier(.22,1,.36,1), transform 220ms cubic-bezier(.22,1,.36,1);
 }
 
 .hero-scroll-cue.is-in {
@@ -76,13 +53,6 @@
   height: 20px;
   display: block;
   color: var(--color-accent, currentColor);
-  animation: hero-scroll-cue-bob 1.9s ease-in-out infinite;
-}
-
-/* Gentle downward nudge so the eye reads "keep going". */
-@keyframes hero-scroll-cue-bob {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(4px); }
 }
 
 /* Pointer affordance: warm slightly on hover (desktop) and give a

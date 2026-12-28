@@ -12,7 +12,7 @@
   <div class="hp-page">
 
     {{/* ── Hero ─────────────────────────────────────────── */}}
-    <section class="hp-hero{{ if $capabilities.ai }} hp-hero--with-bear{{ end }}" id="hp-about" data-home-conversation>
+    <section class="hp-hero hp-hero--with-bear" id="hp-about" data-home-conversation>
       <div class="hp-hero-intro">
         <h1>
           <span class="hp-hero-name-row">
@@ -20,7 +20,7 @@
               {{ $d.hero.nameEn }} <span class="hp-accent">{{ $d.hero.nameLast }}</span>.
             </span>
             <span class="hp-hero-chibi" aria-hidden="true">
-              {{ partial "bear-portrait.html" . }}
+              {{ partial "bear-mark.html" . }}
             </span>
           </span>
           <span class="hp-hero-name-zh">{{ if $isZh }}{{ $d.hero.nameZh }} · {{ $d.hero.nickZh }}{{ else }}熊 · {{ $d.hero.nickZh }}{{ end }}</span>
@@ -45,6 +45,17 @@
 
       </div>
 
+      <div class="hp-bear-orbit-wrap" {{ if $capabilities.ai }}id="hp-bear-ai" data-lang="{{ $lang }}"
+        data-avatar-src="{{ "images/xinwei-hiking-avatar.webp" | relURL }}"
+        data-bubbles-en='{{ $d.ai.bubblesEn | jsonify }}'
+        data-bubbles-zh='{{ $d.ai.bubblesZh | jsonify }}'
+        data-sys-en="{{ $d.ai.sysPromptEn }}"
+        data-sys-zh="{{ $d.ai.sysPromptZh }}"{{ end }}>
+        <div id="hp-bear-layer" class="hp-bear-layer">{{ partial "home/window.html" . }}</div>
+        {{- if $capabilities.ai }}
+        <span id="hp-chat-status" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"></span>
+        {{- end }}
+      </div>
         {{- if site.Params.socialIcons }}
         <div class="hp-hero-socials">
           {{- range site.Params.socialIcons }}
@@ -83,60 +94,11 @@
         </div>
         {{- end }}
 
-      {{- if $capabilities.ai }}
-      <div id="hp-bear-ai" class="hp-bear-orbit-wrap" data-lang="{{ $lang }}"
-        data-avatar-src="{{ "images/xinwei-hiking-avatar.webp" | relURL }}"
-        data-bubbles-en='{{ $d.ai.bubblesEn | jsonify }}'
-        data-bubbles-zh='{{ $d.ai.bubblesZh | jsonify }}'
-        data-sys-en="{{ $d.ai.sysPromptEn }}"
-        data-sys-zh="{{ $d.ai.sysPromptZh }}">
-        <div class="hp-hero-field" id="hp-hero-field" aria-hidden="true"></div>
-        {{/* Persistent 3D stage: the Three.js canvas lives here and is NEVER
-             torn down on orbit↔chat swaps. orbit and chat are DOM layers
-             rendered into #hp-bear-layer on top of it, so the same AI orb
-             flows continuously between states (recedes behind the chat
-             glass rather than disappearing). aria-hidden: purely ambient. */}}
-        <div id="hp-bear-stage" class="hp-bear-stage" aria-hidden="true"></div>
-        {{/* Plan A: a line-art "hiker looking up at the stars" figure, floating
-             in front of the orb as a quiet digital-twin silhouette. Pure DOM/SVG,
-             sits between the canvas (orb) and the DOM layer (bubbles/chat) so it
-             reads as holographically projected onto the sphere. */}}
-        <div class="hp-orb-avatar" aria-hidden="true">
-          <svg viewBox="0 0 200 340" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M152 22 l3.4 9 9 3.4 -9 3.4 -3.4 9 -3.4 -9 -9 -3.4 9 -3.4 z"
-                  stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="100" cy="82" r="22" stroke="currentColor" stroke-width="2.5"/>
-            <!-- short masculine hair: cap with a slight fringe -->
-            <path d="M78 80 Q76 56 100 54 Q124 56 122 80 Q118 70 108 68 Q100 66 92 68 Q82 70 78 80 Z"
-                  stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M92 68 L93 77 M100 67 L100 78 M108 68 L107 77"
-                  stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            <!-- faint face hint: brows, eyes, nose -->
-            <path d="M91 85 q4 -2 8 0 M101 85 q4 -2 8 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-            <path d="M100 87 l-1.5 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-            <path d="M100 104 L100 116" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- torso: broad shoulders, V-taper (masculine build) -->
-            <path d="M78 118 Q100 112 122 118 L127 196 Q100 204 73 196 Z"
-                  stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M122 126 Q147 130 145 168 Q143 192 124 194"
-                  stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M80 126 L62 182 L58 214" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M120 126 L144 104 L156 56" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M90 198 L82 270 L78 336" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M110 198 L118 268 L122 336" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div id="hp-bear-layer" class="hp-bear-layer"></div>
-        <span id="hp-chat-status" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"></span>
-      </div>
-      {{- end }}
     </section>
 
-    {{ partial "home/reading.html" . }}
+    {{- $seen := newScratch -}}
+    {{- $archive := partialCached "articles/collection.html" . $lang -}}
+    {{ partial "home/start.html" (dict "page" . "seen" $seen) }}
     {{ partial "page-wayfinder.html" . }}
 
     {{/* ── Posts ───────────────────────────────────────── */}}
@@ -155,11 +117,11 @@
              Click / ‹ › arrows / ←→ keys tune the channel;
              clicking the active tab enters that section page. ── */}}
       {{- $langPages := where site.RegularPages "Lang" $lang }}
-      {{- $allPosts  := (where $langPages "Section" "in" site.Params.mainSections).ByDate.Reverse }}
+      {{- $allPosts := $archive }}
       {{- $travelPages := slice }}
       {{- with site.Taxonomies.tags.travel }}{{ $travelPages = .Pages.ByDate.Reverse }}{{ end }}
       {{- $channels := slice (dict
-            "key" "latest" "icon" "✦" "url" "/articles/"
+            "key" "latest" "url" "/articles/"
             "nameEn" "Latest" "nameZh" "最新"
             "browseEn" "All Posts" "browseZh" "所有文章"
             "count" (len $allPosts) "pages" $allPosts) }}
@@ -175,7 +137,7 @@
         {{- $nameZh := cond (eq .key "ai-agent") "AI Agent" .nameZh }}
         {{- $browseZh := cond (eq .key "ai-agent") "进入 AI Agent" (printf "进入%s" $nameZh) }}
         {{- $channels = $channels | append (dict
-              "key" .key "icon" .icon "url" .url
+              "key" .key "url" .url
               "nameEn" .nameEn "nameZh" $nameZh
               "browseEn" (printf "Browse %s" .nameEn) "browseZh" $browseZh
               "count" $count "pages" $pages) }}
@@ -193,7 +155,6 @@
              {{- if eq $ch.key "projects" }} target="_blank" rel="noopener"{{ end }}
              {{- if eq $i 0 }} aria-current="true"{{ end }}
              title="{{ if $isZh }}{{ $ch.browseZh }}{{ else }}{{ $ch.browseEn }}{{ end }}">
-            <span class="hp-rail-tab-icon" aria-hidden="true">{{ $ch.icon }}</span>
             <span class="hp-rail-tab-name">{{ if $isZh }}{{ $ch.nameZh }}{{ else }}{{ $ch.nameEn }}{{ end }}</span>
             <span class="hp-rail-tab-count">{{ $ch.count }}</span>
             <span class="hp-rail-tab-go" aria-hidden="true">↗</span>
@@ -214,7 +175,7 @@
       <div class="hp-channel-panels" id="hp-channel-panels">
         {{- range $i, $ch := $channels }}
         <div class="hp-channel-panel{{ if eq $i 0 }} is-active{{ end }}" data-channel="{{ $ch.key }}"{{ if ne $i 0 }} hidden{{ end }}>
-          {{ partial "homepage-posts-panel.html" (dict "pages" $ch.pages "isZh" $isZh "showCat" (or (eq $ch.key "latest") (eq $ch.key "travel"))) }}
+          {{ partial "homepage-posts-panel.html" (dict "pages" $ch.pages "seen" $seen "isZh" $isZh "showCat" (or (eq $ch.key "latest") (eq $ch.key "travel"))) }}
         </div>
         {{- end }}
       </div>
@@ -238,7 +199,12 @@
             </div>
             <div class="hp-book-cover-foot"><span>VOL.{{ .volume }}</span><span>BEAR · {{ .year }}</span></div>
             {{- with index site.Data.shelf_covers .id }}
-              <img class="hp-book-photo" src="{{ . | relURL }}" loading="lazy" decoding="async" alt="">
+              {{- with resources.Get (strings.TrimPrefix "/" .) }}
+                {{- $cover := .Resize "200x webp q80" }}
+                <img class="hp-book-photo" src="{{ $cover.RelPermalink }}" srcset="{{ $cover.RelPermalink }} 200w, {{ .RelPermalink }} {{ .Width }}w" sizes="auto, 160px" width="{{ $cover.Width }}" height="{{ $cover.Height }}" loading="lazy" decoding="async" alt="">
+              {{- else }}
+                <img class="hp-book-photo" src="{{ . | relURL }}" loading="lazy" decoding="async" alt="">
+              {{- end }}
             {{- end }}
           </div>
           <div class="hp-book-info">
@@ -287,8 +253,10 @@
               {{- if $shot.exists }}<span class="hp-product__status">{{ if $isZh }}{{ .stage_zh }}{{ else }}{{ .stage_en }}{{ end }}</span>{{- end }}
               <h3>{{ .name }}</h3>
               <p class="hp-product__headline">{{ if $isZh }}{{ .headline_zh }}{{ else }}{{ .headline_en }}{{ end }}</p>
+              {{- if .featured }}
               <p class="hp-product__desc">{{ if $isZh }}{{ .desc_zh }}{{ else }}{{ .desc_en }}{{ end }}</p>
               <span class="hp-product__more">{{ if $isZh }}查看产品{{ else }}View product{{ end }}</span>
+              {{- end }}
             </div>
           </a>
           <div class="hp-product__foot"><span>{{ .stack }}</span><span class="hp-product__links">{{ if ne $productUrl .github }}<a href="{{ $productUrl }}" target="_blank" rel="noopener" aria-label="{{ if $isZh }}打开 {{ .name }}{{ else }}Open {{ .name }}{{ end }}">{{ if $isZh }}打开{{ else }}Open{{ end }}</a>{{ end }}{{ if .github }}<a href="{{ .github }}" target="_blank" rel="noopener" aria-label="{{ .name }} GitHub">GitHub</a>{{ end }}</span></div>
@@ -300,7 +268,7 @@
     <div class="hp-divider-fade"></div>
 
     {{/* ── Writing Activity ─────────────────────────────── */}}
-    {{- $allPages := (where (where site.RegularPages "Lang" $lang) "Date" "gt" (time "1970-01-01")).ByDate.Reverse -}}
+    {{- $allPages := $archive -}}
     {{- $thisYear := now.Year -}}
     {{- $thisYearPages := where $allPages "Date.Year" $thisYear -}}
     {{- $firstYear := $thisYear -}}
@@ -339,7 +307,12 @@
       {{- end -}}
       {{- $allPosts = $allPosts | append $entry -}}
     {{- end -}}
-    {{- $recentPosts := (where $allPages "Section" "in" site.Params.mainSections) | first 5 -}}
+    {{- $recentPosts := slice -}}
+    {{- range $archive -}}
+      {{- if and (lt (len $recentPosts) 5) (not ($seen.Get .RelPermalink)) -}}
+        {{- $recentPosts = $recentPosts | append . -}}
+      {{- end -}}
+    {{- end -}}
     <section class="hp-section" id="hp-travel" data-post-dates='{{ $allPosts | jsonify }}'>
       <div class="hp-section-head">
         <h2 class="hp-section-title">{{ if $isZh }}发布记录{{ else }}Post Activity{{ end }}<span class="hp-zh">{{ if $isZh }}{{ else }}写作{{ end }}</span></h2>
@@ -357,8 +330,8 @@
       <div class="hp-travel-block">
         <div class="hp-recent">
           <div class="hp-recent-head" role="status" aria-atomic="true">
-            <span class="hp-recent-head-label">{{ if $isZh }}最近更新{{ else }}Recently Published{{ end }}</span>
-            <span class="hp-recent-head-meta">LATEST {{ len $recentPosts }}</span>
+            <span class="hp-recent-head-label">{{ if $isZh }}继续阅读{{ else }}Further reading{{ end }}</span>
+            <span class="hp-recent-head-meta">{{ len $recentPosts }}</span>
           </div>
           <ul class="hp-recent-posts" id="hp-recent-posts">
             {{- range $recentPosts }}
@@ -372,7 +345,7 @@
             {{- end }}
           </ul>
           <div class="hp-recent-pager" hidden>
-            <button type="button" data-latest>{{ if $isZh }}回到最近更新{{ else }}Back to latest{{ end }}</button>
+            <button type="button" data-latest>{{ if $isZh }}回到推荐{{ else }}Back to picks{{ end }}</button>
             <button type="button" data-prev aria-label="{{ if $isZh }}上一页{{ else }}Previous page{{ end }}">←</button>
             <button type="button" data-next aria-label="{{ if $isZh }}下一页{{ else }}Next page{{ end }}">→</button>
           </div>
@@ -422,6 +395,39 @@
   </div><!-- .hp-page -->
 </div><!-- .homepage-root -->
 
+<script>
+(function() {
+  var study = document.querySelector('.study-window');
+  var shelf = study.querySelector('details');
+  var view = study.querySelector('.study-view');
+  var scene = study.querySelector('.study-scene');
+  var motion = matchMedia('(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference)');
+  function rest() { scene.style.removeProperty('transform'); }
+  view.addEventListener('pointermove', function(e) {
+    if (!motion.matches || e.pointerType !== 'mouse' || shelf.open) return;
+    var box = view.getBoundingClientRect();
+    var x = (e.clientX - box.left) / box.width - .5;
+    var y = (e.clientY - box.top) / box.height - .5;
+    scene.style.transform = 'rotateX('+(-y*5)+'deg) rotateY('+(x*5)+'deg)';
+  });
+  view.addEventListener('pointerleave', rest);
+  view.addEventListener('pointercancel', rest);
+  motion.addEventListener('change', rest);
+  shelf.addEventListener('toggle', rest);
+  shelf.addEventListener('focusout', function(e) {
+    if (e.relatedTarget && !shelf.contains(e.relatedTarget)) shelf.open = false;
+  });
+  shelf.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && shelf.open) {
+      shelf.open = false;
+      shelf.querySelector('summary').focus();
+    }
+  });
+  document.addEventListener('click', function(e) {
+    if (!shelf.contains(e.target) || e.target.closest('a')) shelf.open = false;
+  });
+})();
+</script>
 {{- if $capabilities.ai }}
 {{- $homeChatUtils := resources.Get "js/home-chat-utils.mjs" | js.Build (dict "format" "esm" "minify" hugo.IsProduction) | fingerprint -}}
 <script type="module">
@@ -429,8 +435,6 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
 (function() {
   var root = document.getElementById('hp-bear-ai');
   if (!root) return;
-  // orbit/chat DOM render into #hp-bear-layer; the Three.js canvas in
-  // #hp-bear-stage underneath is left untouched across swaps.
   var layer = document.getElementById('hp-bear-layer') || root;
   var isZh = root.dataset.lang === 'zh';
   // Choose once per document load; reopening chat keeps the same six prompts.
@@ -443,26 +447,15 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
   // answer actually cited — they take over the quick row when present.
   var asked = {}, followups = [];
 
-  // Imperative handle to the 3D orb, registered by the module loader below
-  // once (and if) it mounts. Guarded everywhere so the widget degrades to
-  // the static/no-WebGL case without errors.
-  var bearOrb = null;
-  window.__hpBearOrbReady = function(handle) {
-    bearOrb = handle;
-    orbSet('setRecessed', chatOpen);
-    orbSet('setThinking', loading);
-  };
-  function orb(method) {
-    if (bearOrb && typeof bearOrb[method] === 'function') bearOrb[method]();
-  }
-  function orbSet(method, val) {
-    if (bearOrb && typeof bearOrb[method] === 'function') bearOrb[method](val);
-  }
+  var study = layer.querySelector('.study-window');
+  var trigger = study.querySelector('#hp-avatar-btn');
+  trigger.hidden = false;
+  trigger.addEventListener('click', function() { openChat(null); });
 
   var PORTRAIT = '<img class="hp-bear-portrait" src="'+esc(root.dataset.avatarSrc)+'" alt="Xinwei Xiong" width="400" height="400" decoding="async" draggable="false">';
 
   function renderMsg(value) { return renderMessage(value, window.location.origin); }
-  var requestSerial = 0, activeRequest = null, retryText = '', openerMessage = null;
+  var requestSerial = 0, activeRequest = null, retryText = '';
   var shortChat = window.matchMedia('(max-height: 420px)');
   function chatViewport() {
     return document.getElementById(shortChat.matches ? 'hp-chat-scroll' : 'hp-chat-body');
@@ -536,97 +529,16 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
     }
     activeRequest = null;
     loading = false; streaming = false;
-    orbSet('setThinking', false);
   }
   function closeChat() {
     cancelRequest();
     chatOpen = false;
     document.getElementById('hp-chat-status').textContent = isZh ? '对话已关闭' : 'Conversation closed';
-    renderOrbit();
-    var opener = openerMessage && Array.from(layer.querySelectorAll('.hp-bear-bubble')).find(function(btn) { return btn.dataset.msg === openerMessage; });
-    var trigger = opener || document.getElementById('hp-avatar-btn');
+    root.classList.remove('is-chat-open');
+    layer.replaceChildren(study);
+    study.querySelector('.study-scene').style.removeProperty('transform');
     revealShortChat(trigger);
     trigger.focus({ preventScroll: true });
-  }
-
-  function renderOrbit() {
-    root.classList.remove('is-chat-open');
-    var bubbles = suggestions.map(function(s,i) {
-      return '<button class="hp-bear-bubble" data-slot="'+i+'" data-no-ripple data-msg="'+esc(s.text)+'">'+esc(s.text)+'</button>';
-    }).join('');
-
-    // Orbit state: bring the orb forward (un-recess) — it's the hero again.
-    orbSet('setRecessed', false);
-    orbSet('setThinking', false);
-    layer.innerHTML =
-      '<div class="hp-bear-orbit" id="hp-orbit">'+
-        '<svg class="hp-bear-orbit-rings" viewBox="-200 -200 400 400" aria-hidden="true">'+
-          '<defs><radialGradient id="bGlow" cx="50%" cy="50%" r="50%">'+
-            '<stop offset="0%" stop-color="rgba(93,48,0,0.18)"/>'+
-            '<stop offset="60%" stop-color="rgba(93,48,0,0.04)"/>'+
-            '<stop offset="100%" stop-color="rgba(93,48,0,0)"/>'+
-          '</radialGradient></defs>'+
-          '<circle cx="0" cy="0" r="190" fill="url(#bGlow)"/>'+
-          '<circle cx="0" cy="0" r="180" fill="none" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="2 6"/>'+
-          '<circle cx="0" cy="0" r="140" fill="none" stroke="var(--border-subtle)" stroke-width="1"/>'+
-          '<circle cx="0" cy="0" r="100" fill="none" stroke="var(--accent-border)" stroke-width="1" stroke-dasharray="1 3"/>'+
-          '<line x1="0" y1="-180" x2="0" y2="-170" stroke="var(--fg-subtle)" stroke-width="1"/>'+
-          '<line x1="0" y1="170" x2="0" y2="180" stroke="var(--fg-subtle)" stroke-width="1"/>'+
-          '<line x1="-180" y1="0" x2="-170" y2="0" stroke="var(--fg-subtle)" stroke-width="1"/>'+
-          '<line x1="170" y1="0" x2="180" y2="0" stroke="var(--fg-subtle)" stroke-width="1"/>'+
-          '<circle class="orb-dot" cx="140" cy="-30" r="2" fill="var(--accent)"/>'+
-          '<circle class="orb-dot orb-dot-2" cx="-130" cy="60" r="2" fill="var(--accent)"/>'+
-          '<circle class="orb-dot orb-dot-3" cx="40" cy="160" r="1.5" fill="var(--fg-muted)"/>'+
-        '</svg>'+
-        bubbles+
-        '<button class="hp-bear-avatar-btn" id="hp-avatar-btn" data-no-ripple aria-label="'+(isZh?'与 Bear 对话':'Talk to Bear')+'">'+
-          '<span class="hp-bear-avatar-pulse"></span>'+
-          '<span class="hp-bear-avatar-pulse hp-bear-avatar-pulse-2"></span>'+
-          '<span class="hp-bear-avatar-core">'+PORTRAIT+'</span>'+
-          '<span class="hp-bear-avatar-status">'+(isZh?'AI 分身':'AI twin')+'</span>'+
-        '</button>'+
-      '</div>'+
-      '<div class="hp-bear-cta-line">'+(isZh?'点击头像 · 与 Bear 的数字分身对话':"Tap the orb · Talk to Bear's digital twin")+'</div>';
-
-    var avatarButton = document.getElementById('hp-avatar-btn');
-    avatarButton.addEventListener('click', function() { orb('pulse'); openChat(null); });
-    var mirror = avatarButton.querySelector('.hp-bear-avatar-core');
-    var mirrorMotion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    function resetMirror() {
-      ['--portrait-x', '--portrait-y', '--mirror-tilt-x', '--mirror-tilt-y', '--mirror-light-x', '--mirror-light-y'].forEach(function(property) {
-        mirror.style.removeProperty(property);
-      });
-    }
-    avatarButton.addEventListener('pointermove', function(event) {
-      if (event.pointerType !== 'mouse' || !mirrorMotion.matches) { resetMirror(); return; }
-      // Measure the stationary button, so tilting the mirror cannot feed back
-      // into the pointer coordinates. The crop stays safely inside the frame.
-      var bounds = avatarButton.getBoundingClientRect();
-      var x = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
-      var y = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
-      mirror.style.setProperty('--portrait-x', (x * 4).toFixed(2) + 'px');
-      mirror.style.setProperty('--portrait-y', (y * 4).toFixed(2) + 'px');
-      mirror.style.setProperty('--mirror-tilt-x', (-y * 3).toFixed(2) + 'deg');
-      mirror.style.setProperty('--mirror-tilt-y', (x * 3).toFixed(2) + 'deg');
-      mirror.style.setProperty('--mirror-light-x', (50 + x * 35).toFixed(1) + '%');
-      mirror.style.setProperty('--mirror-light-y', (50 + y * 35).toFixed(1) + '%');
-    });
-    ['pointerleave', 'pointercancel', 'blur'].forEach(function(type) {
-      avatarButton.addEventListener(type, resetMirror);
-    });
-    var orbit = document.getElementById('hp-orbit');
-    orbit.addEventListener('mouseenter', function() { this.classList.add('is-hover'); });
-    orbit.addEventListener('mouseleave', function() { this.classList.remove('is-hover'); });
-    layer.querySelectorAll('.hp-bear-bubble').forEach(function(btn) {
-      // Plain `click`, same as the avatar orb and the chat quick-buttons.
-      // (An earlier pointerdown/pointerup+armed scheme swallowed taps: any
-      // pointercancel — easily fired while the bubbles float / on a slight
-      // drag — reset the flag so pointerup bailed, and `click` was never
-      // listened for at all.) The bubbles are <button>s, so click already
-      // covers mouse, touch and keyboard (Enter/Space) for free. The
-      // :hover/:focus rule freezes the float so the target is steady.
-      btn.addEventListener('click', function() { orb('pulse'); openChat(this.dataset.msg); });
-    });
   }
 
   function renderChat(focusInput) {
@@ -660,7 +572,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
     if (loading && !streaming) bodyHtml += '<div class="hp-bear-chat-msg hp-bear-chat-msg-bear"><div class="hp-bear-chat-bubble hp-bear-chat-bubble-typing"><span><i></i><i></i><i></i></span></div></div>';
 
     // Quick row: empty chat shows the full starter set (wrapped grid, same
-    // six selected questions as the orbit); once talking, backend followups win, else the
+    // six selected questions for this visit); once talking, backend followups win, else the
     // starter questions not yet asked keep rotating in.
     var isStart = messages.length === 0;
     var chips;
@@ -678,11 +590,6 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
       return '<button class="hp-bear-chat-quick-btn"'+(loading?' disabled':'')+' data-msg="'+esc(c.msg)+'" title="'+esc(c.msg)+'">'+esc(c.label)+'</button>';
     }).join('');
 
-    // Chat state: sink the orb behind the glass panel (it keeps flowing
-    // through the backdrop blur), and mirror the loading flag onto the orb's
-    // "thinking" ramp so it visibly computes while a reply streams in.
-    orbSet('setRecessed', true);
-    orbSet('setThinking', loading);
     layer.innerHTML =
       '<section class="hp-bear-chat" tabindex="-1" role="region" aria-label="'+(isZh?'与 Bear 对话':'Talk to Bear')+'">'+
         '<div class="hp-bear-chat-head">'+
@@ -744,7 +651,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
       if (event.key === 'Escape') { event.preventDefault(); closeChat(); }
     });
     layer.querySelectorAll('.hp-bear-chat-quick-btn[data-msg]').forEach(function(btn) {
-      btn.addEventListener('click', function() { if(!loading) { orb('pulse'); sendMsg(this.dataset.msg); } });
+      btn.addEventListener('click', function() { if(!loading) { sendMsg(this.dataset.msg); } });
     });
   }
 
@@ -770,7 +677,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
   }
 
   function openChat(initMsg) {
-    openerMessage = initMsg;
+
     chatOpen = true; renderChat(true);
     if (initMsg) sendMsg(initMsg);
   }
@@ -861,7 +768,6 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
       cancelReader(request);
       if (ownsRequest(request)) {
         activeRequest = null; loading = false; streaming = false;
-        orbSet('setThinking', false);
         renderChat();
       }
     }
@@ -876,7 +782,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
     if (chatOpen) layoutChat(!!document.activeElement.closest('.hp-bear-chat'));
   }, { passive: true });
 
-  renderOrbit();
+
 })();
 </script>
 {{- end }}
@@ -1167,45 +1073,6 @@ const isZh = home.dataset.lang === 'zh';
       wrap.hidden = false;
       renderYear(thisYear);
     })();
-</script>
-
-{{/* ── Hero ambient 3D field ─────────────────────────────────────
-     three.js + the hero-field shader, both fingerprinted and locally
-     hosted. The lightweight loader gates before importing either Three module:
-     phones, reduced motion and constrained connections retain the static art. */}}
-{{- $three := resources.Get "js/vendor/three.module.min.js" | resources.Fingerprint "sha384" -}}
-{{- /* Bundle hero-field + its ./webgl-guard import into one file via esbuild,
-       keeping the bare `three` import external so it resolves via the importmap
-       below. This avoids a second network request 404'ing on the relative
-       guard import. */ -}}
-{{- $heroField := resources.Get "js/three/hero-field.js"
-      | js.Build (dict "format" "esm" "minify" hugo.IsProduction "externals" (slice "three")) -}}
-{{- /* The Bear AI orb: shader sphere + neural particle field, same bundling
-       rules (three external → importmap, webgl-guard inlined). */ -}}
-{{- $bearOrb := resources.Get "js/three/bear-orb.js"
-      | js.Build (dict "format" "esm" "minify" hugo.IsProduction "externals" (slice "three")) -}}
-{{- if not site.Params.assets.disableFingerprinting -}}
-  {{- $heroField = $heroField | fingerprint -}}
-  {{- $bearOrb = $bearOrb | fingerprint -}}
-{{- end -}}
-<script type="importmap">
-{
-  "imports": {
-    "three": "{{ $three.RelPermalink }}"
-  }
-}
-</script>
-{{- $homeAmbient := resources.Get "js/home-ambient.mjs" | js.Build (dict "format" "esm" "minify" hugo.IsProduction) | fingerprint -}}
-<script type="module">
-  import { mountHomeAmbient } from "{{ $homeAmbient.RelPermalink }}";
-  mountHomeAmbient(function() {
-    return Promise.all([
-      import("{{ $heroField.RelPermalink }}"),
-      import("{{ $bearOrb.RelPermalink }}")
-    ]);
-  }, function(handle) {
-    if (typeof window.__hpBearOrbReady === 'function') window.__hpBearOrbReady(handle);
-  });
 </script>
 
 <script>

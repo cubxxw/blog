@@ -60,8 +60,6 @@
  {{- $places = $places | append (dict "id" .slug "name" (cond $zh .name_zh .name_en) "description" (cond $zh .tagline_zh .tagline_en) "lat" .lat "lon" .lon "match" .match) -}}
 {{- end -}}
 {{- $videos := site.Data.bear_videos.videos | default slice -}}
-{{- $css := slice (resources.Get "css/space.css") (resources.Get "css/space-profile.css") (resources.Get "css/space-media.css") (resources.Get "css/space-agent.css") (resources.Get "css/space-classic.css") (resources.Get "css/space-companion.css") (resources.Get "css/space-cafe.css") (resources.Get "css/space-rain-room.css") (resources.Get "css/space-jiangnan.css") (resources.Get "css/space-mac.css") (resources.Get "css/space-browser.css") (resources.Get "css/space-works.css") (resources.Get "css/space-reading.css") (resources.Get "css/space-transfer.css") (resources.Get "css/space-video.css") | resources.Concat "css/bear-os.css" | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 <section class="space" data-product-panel="bear" data-bear-workspace data-boot-state="loading" data-theme="light" data-wallpaper="dawn" data-cafe-mode="cafe" data-computer-default="expanded" aria-label="{{ if $zh }}CUBXXW OS 个人工作区{{ else }}CUBXXW OS personal workspace{{ end }}">
   <div class="space-landscape" aria-hidden="true"></div>
   {{ partial "space/cafe.html" . }}

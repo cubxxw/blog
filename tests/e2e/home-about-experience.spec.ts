@@ -163,41 +163,26 @@ test.describe('Homepage runtime and progressive decoration', () => {
     await expect(page.locator('#hp-chat-input')).toBeEnabled();
   });
 
-  test('desktop decoration waits for hero visibility and intent, then responds to motion preference changes', async ({ page }) => {
+  test('the study remains lightweight after intent, keyboard use and motion changes', async ({ page }) => {
+    const downloads: string[] = [];
+    page.on('request', r => { if (/three\.module|hero-field|bear-orb/.test(r.url())) downloads.push(r.url()); });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.addInitScript(() => {
-      Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: false, effectiveType: '4g' } });
-      const originalMedia = window.matchMedia.bind(window);
-      window.matchMedia = query => {
-        const result = originalMedia(query);
-        if (query === '(pointer: coarse)') Object.defineProperty(result, 'matches', { value: false });
-        return result;
-      };
-      Object.defineProperty(window, 'WebGLRenderingContext', { configurable: true, value: function() {} });
-      const originalContext = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function(type: any, ...args: any[]): any {
-        if (type === 'webgl' || type === 'experimental-webgl') return { getExtension() { return null; } };
-        return (originalContext as any).apply(this, [type, ...args]);
-      };
-    });
-    // Exercise the real lifecycle loader independently of runner GPU support.
-    await page.route(/\/js\/three\/(hero-field|bear-orb)[^/]*\.js$/, route => route.fulfill({
-      contentType: 'text/javascript',
-      body: `function mount(host) { window.homeTestMounts = (window.homeTestMounts || 0) + 1; const canvas = document.createElement('canvas'); host.append(canvas); return {dispose() {canvas.remove();}}; } export {mount as mountHeroField, mount as mountBearOrb};`,
-    }));
-    await page.goto('/zh/', { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(3000);
-    await expect(page.locator('#hp-about canvas')).toHaveCount(0);
-    expect(await page.evaluate(() => (window as any).homeTestMounts || 0)).toBe(0);
-    await page.keyboard.press('Tab');
-    await expect(page.locator('#hp-about canvas')).toHaveCount(2);
+    await page.goto('/zh/');
+    const shelf = page.locator('.study-shelf summary');
+    await shelf.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.study-shelf a').first()).toHaveAttribute('href', '#hp-books');
+    await expect(page.locator('.study-shelf a').last()).toHaveAttribute('href', '/zh/columns/');
+    await page.keyboard.press('Escape');
+    await expect(shelf).toBeFocused();
+    await expect(page.locator('.study-shelf')).not.toHaveAttribute('open', '');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(page.locator('#hp-about canvas')).toHaveCount(0);
-    await expect(page.locator('#hp-bear-ai')).not.toHaveClass(/has-orb/);
+    await page.locator('.study-computer').hover();
+    await expect(page.locator('.study-scene')).toHaveCSS('transform', 'none');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await expect(page.locator('#hp-about canvas')).toHaveCount(2);
-    await expect.poll(() => page.evaluate(() => (window as any).homeTestMounts)).toBe(4);
+    await expect(page.locator('.study-computer')).toHaveAttribute('href', '/zh/projects/');
+    await expect(page.locator('#hp-about canvas')).toHaveCount(0);
+    expect(downloads).toEqual([]);
   });
 
   for (const gate of ['phone', 'motion', 'saveData', 'slowConnection', 'coarsePointer', 'noWebGL']) {

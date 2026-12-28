@@ -1,3 +1,4 @@
+import { roomRenderer } from './room-renderer.js';
 import * as THREE from 'three';
 import {movePreservingState} from '../dom-transfer.mjs';
 import {createWorkspaceScrollState} from './workspace-scroll-state.mjs';
@@ -677,7 +678,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     for(const key of ['worldRenderer','worldScreenVisible','worldScreenPreview','worldTargets','worldEnvironmentTime','roomBoat','roomBoatPose','roomBoatHeading','computerDepthBlur','worldVista','roomObjects','roomCat','roomCatBreath','catLoaded','roomTime','roomDoorState','roomDoorStill'])delete root.dataset[key];
   }
   try {
-    renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+    renderer=roomRenderer({antialias:true,powerPreference:'high-performance'});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
     const budget=worldRenderBudget(renderer.getContext()),software=Number.isFinite(budget.maxPixels);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
     reflectionDone=software;
     scene=new THREE.Scene();scene.background=new THREE.Color('#192a3c');scene.fog=new THREE.FogExp2('#273d50',.019);camera=new THREE.PerspectiveCamera(63,1,.04,160);camera.rotation.order='YXZ';

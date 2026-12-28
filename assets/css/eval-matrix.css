@@ -1,0 +1,25 @@
+.post-single .post-content > figure.eval-matrix {
+  max-width: min(100%,648px);
+  margin: 2em auto;
+  padding-block: 20px;
+  border-block: 1px solid var(--color-rule);
+  color: var(--color-ink);
+  font: 15px/1.6 var(--font-body);
+  text-align: center;
+}
+.post-content .eval-matrix figcaption { margin: 0 0 12px; font: 600 16px/1.6 var(--font-body); color: inherit; }
+.eval-controls:not([hidden]), .eval-verdict, .eval-events { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.eval-controls:not([hidden]) { flex-wrap: wrap; }
+.eval-controls button { padding: 6px 10px; min-height: 44px; border-bottom: 2px solid transparent; font: 500 14px/1.4 var(--font-body); color: inherit; }
+.eval-controls button[aria-pressed=true] { border-color: #b1732c; font-weight: 700; }
+.eval-controls button:focus-visible { outline: 2px solid currentColor; }
+.eval-case { padding: 12px 0; }
+.eval-events svg { width: 20%; color: var(--color-ink); }
+.eval-events span, .eval-verdict span { flex: 1; min-width: 0; }
+.eval-verdict { padding-top: 10px; }
+.eval-verdict strong { display: block; color: var(--color-ink); }
+.eval-matrix [hidden] { display: none; }
+@media print {
+  .eval-matrix .eval-controls { display: none; }
+  .eval-matrix .eval-case[hidden] { display: block; }
+}

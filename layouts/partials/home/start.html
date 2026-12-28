@@ -1,0 +1,26 @@
+{{- $zh := eq .page.Lang "zh" -}}
+{{- $seen := .seen -}}
+{{- $index := partialCached "home/reading-index.html" site .page.Lang -}}
+{{- $reading := index $index.entries (index site.Data.homepage.reading .page.Lang) -}}
+{{- $choices := slice -}}
+{{- with $reading -}}
+  {{- $seen.Set .to.page.RelPermalink true -}}
+  {{- with .from -}}
+    {{- $choices = $choices | append (dict "page" .page "label" (cond $zh "重读出发时的日记" "Read the earlier journal entry")) -}}
+  {{- end -}}
+{{- end -}}
+{{- with site.GetPage "ai-agent/posts/agent-eval-from-failures" -}}
+  {{- $choices = $choices | append (dict "page" . "label" (cond $zh "看我怎样判断一次误退款" "See how I evaluate an unintended refund")) -}}
+{{- end -}}
+<section class="hp-start" aria-labelledby="hp-start-title">
+  <h2 class="hp-section-title" id="hp-start-title">{{ if and $reading (eq (len $choices) 2) }}{{ if $zh }}从这 3 篇认识我{{ else }}Start Here{{ end }}{{ else }}{{ if $zh }}从这里读起{{ else }}Start Here{{ end }}{{ end }}</h2>
+  {{ partial "home/reading.html" .page }}
+  <div class="hp-start-links">
+    {{- range $choices -}}
+      {{- if not ($seen.Get .page.RelPermalink) -}}
+        {{- $seen.Set .page.RelPermalink true }}
+        <a href="{{ .page.RelPermalink }}"><span>{{ .label }}</span>{{ .page.Title }}</a>
+      {{- end }}
+    {{- end }}
+  </div>
+</section>

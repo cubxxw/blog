@@ -166,14 +166,8 @@ html:lang(zh) body.dark .editorial-tools-panel .rc-tab.active {
 /* ────────────────────────────────────────────────────────────────
    TOC — quiet peripheral wayfinding.
 
-   The TOC lives in the reader's peripheral vision while the fovea
-   is on the article. At rest it should register as faint texture:
-   small, low-contrast, uniform. Position (not color) carries the
-   "you are here" signal — a 2px tick that slides along a hairline
-   rail. No background fills, no red text: color blocks and
-   saturated red are attention captures, exactly what a sidebar
-   must not do. On approach (hover anywhere over the list) the
-   whole outline lifts slightly — contrast arrives when sought.
+   Keep even the resting outline readable. The amber tick marks position
+   without putting a filled box behind the active heading.
    ──────────────────────────────────────────────────────────────── */
 .editorial-tools-panel .toc-side__nav {
   padding: 2px 0 12px;
@@ -206,7 +200,7 @@ body.dark .editorial-tools-panel .toc-side__nav ul {
   width: 2px;
   height: 15px;
   border-radius: 2px;
-  background: var(--color-accent, #862122);
+  background: #b1732c;
   opacity: 0;
   transform: translateY(-50%) scaleY(0.4);
   transition: opacity 220ms ease,
@@ -231,7 +225,7 @@ body.dark .editorial-tools-panel .toc-side__nav ul {
   border-radius: 0;
   font-weight: 400;
   letter-spacing: 0;
-  opacity: 0.55;
+  opacity: 0.72;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -248,13 +242,13 @@ html:lang(zh) .editorial-tools-panel .toc-item a {
 
 body.dark .editorial-tools-panel .toc-item a {
   color: var(--color-ink, #e2e3e1);
-  opacity: 0.58;
+  opacity: 0.72;
 }
 
 /* ZH dark — TOC links must use ink (light), not paper (dark bg) */
 html:lang(zh) body.dark .editorial-tools-panel .toc-item a {
   color: var(--color-ink, #f5f3ee);
-  opacity: 0.6;
+  opacity: 0.72;
 }
 
 /* Progressive disclosure: approaching the outline lifts it slightly */

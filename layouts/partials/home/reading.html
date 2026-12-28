@@ -18,7 +18,12 @@
       <aside class="hp-reading" id="hp-reading" aria-label="{{ if $zh }}重读旧文{{ else }}Looking back{{ end }}">
         {{- with $photo }}
         <div class="hp-reading-photo">
-          <img src="{{ . | relURL }}" alt="{{ $copy.alt }}" loading="lazy" decoding="async">
+          {{- with resources.Get (strings.TrimPrefix "/" .) }}
+            {{- $preview := .Resize "480x webp q80" }}
+            <img src="{{ $preview.RelPermalink }}" srcset="{{ $preview.RelPermalink }} 480w, {{ .RelPermalink }} {{ .Width }}w" sizes="auto, (max-width: 768px) calc(100vw - 40px), 430px" width="{{ $preview.Width }}" height="{{ $preview.Height }}" alt="{{ $copy.alt }}" loading="lazy" decoding="async">
+          {{- else }}
+            <img src="{{ . | relURL }}" alt="{{ $copy.alt }}" loading="lazy" decoding="async">
+          {{- end }}
         </div>
         {{- end }}
         <div class="hp-reading-copy">

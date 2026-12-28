@@ -146,3 +146,59 @@ test('a stalled engine has a bounded failure and can be retried without duplicat
     await expect(input).toHaveValue(marker);
   } finally { release(); }
 });
+
+test('an idle Chinese index stays silent and is reused by the first shortcut', async ({ page }) => {
+  const requests = await indexFixture(page, '/zh');
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', {value: {effectiveType: '4g', saveData: false}});
+  });
+  await page.goto('/zh/');
+  expect(requests()).toBe(0);
+  await expect.poll(requests, { timeout: 14000 }).toBe(1);
+  await expect(page.locator('#search-command-palette')).toBeHidden();
+  await page.keyboard.press('Control+k');
+  const input = page.locator('.search-palette__input');
+  await expect(input).toBeFocused();
+  await input.fill(marker);
+  await expect(page.locator('#search-results-list [role="option"]')).toHaveCount(1);
+  expect(requests()).toBe(1);
+});
+
+test('a failed background index does not leave the reader in an error state', async ({ page }) => {
+  const requests = await indexFixture(page, '');
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', {value: {effectiveType: '4g', saveData: false}});
+  });
+  await page.route('**/index.json', route => route.fulfill({status: 503}), {times:1});
+  const failed = page.waitForResponse(r => r.url().endsWith('/index.json') && r.status() === 503);
+  await page.goto('/');
+  await failed;
+  await expect(page.locator('#search-command-palette')).toBeHidden();
+  await page.keyboard.press('Control+k');
+  await page.locator('.search-palette__input').fill(marker);
+  await expect(page.locator('#search-results-list [role="option"]')).toHaveCount(1);
+  expect(requests()).toBe(1);
+});
+
+for (const policy of ['saveData', '3g']) {
+  test(`recheck ${policy} when the idle controller finishes loading`, async ({ page }) => {
+    const requests = await indexFixture(page, '');
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'connection', {value: {effectiveType: '4g', saveData: false}});
+      document.addEventListener('search:warm', () => document.body.dataset.warmed = 'yes');
+    });
+    await page.route(engine, async route => {
+      await page.evaluate(policy => Object.assign((navigator as any).connection,
+        policy === '3g' ? {effectiveType:'3g'} : {saveData:true}), policy);
+      await route.fallback();
+    });
+    await page.goto('/');
+    await page.waitForFunction(() => (window as any).__searchPaletteReady, undefined, {timeout:14000});
+    await expect(page.locator('body')).not.toHaveAttribute('data-warmed', 'yes');
+    expect(requests()).toBe(0);
+    await page.keyboard.press('Control+k');
+    await page.locator('.search-palette__input').fill(marker);
+    await expect(page.locator('#search-results-list [role="option"]')).toHaveCount(1);
+    expect(requests()).toBe(1);
+  });
+}

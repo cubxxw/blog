@@ -53,10 +53,20 @@ test('ordinary articles omit unrelated channel/decorative CSS and column article
   assert.match(ordinary, /\.article-layout\{/);
   assert.doesNotMatch(ordinary, /\.aia-page\{max-width:860px|\.eng-page\{max-width:920px|\.column-outro\{/);
   assert.doesNotMatch(ordinary, /\.hp-hero-field\{position:absolute/);
+  assert.doesNotMatch(ordinary, /\.archives-hero__title\{|\.sh-lead\{|\.eip-grid\{perspective:1100px/);
+  assert.match(ordinary, /\.post-content img\[width\]\{height:auto/);
+  assert.match(ordinary, /\.marginalia-pr-badge\{white-space:nowrap/);
+  assert.match(css('/archives/'), /\.archives-hero__title\{/);
   const member = css('/ai-agent/posts/agent-identity-from-locke-to-openclaw/');
   assert.match(member, /\.column-outro\{/);
   assert.match(css('/zh/columns/agent-engineering/'), /\.column-page\{/);
-  assert.match(css('/'), /\.hp-hero-field\{position:absolute/);
+  for (const route of ['/', '/zh/']) {
+    assert.doesNotMatch(css(route), /\.hp-hero-field\{|hp-orbit-spin|hp-chibi-bob/);
+    const nodes = page(route);
+    assert.ok(nodes.some(n => n.tagName === 'img' && attribute(n, 'src') === '/images/study-window.avif'));
+    assert.ok(!nodes.some(n => /three\.module|hero-field|bear-orb/.test(attribute(n,'src') || attribute(n,'href') || '')));
+    assert.ok(fs.statSync(path.join(root,'images/study-window.avif')).size < 40000);
+  }
 });
 
 test('first-screen font and cover contracts avoid late swaps and oversized mobile requests', () => {
@@ -181,4 +191,19 @@ test('mobile top-link breakpoint guard avoids layout width reads and desktop beh
     if(desktop){assert.equal(button.style.visibility,'visible');assert.equal(button.visible,true);}
     else assert.deepEqual(button.style,{});
   }
+});
+
+test('English reading titles preload the desktop face declared by the font manifest', () => {
+  const preload = route => page(route).filter(node =>
+    node.tagName === 'link' && attribute(node, 'as') === 'font' &&
+    /fraunces-/.test(attribute(node, 'href') || ''));
+  const article = 'ai-agent/posts/agent-eval-from-failures/';
+  const faces = preload(article);
+  assert.equal(faces.length, 1);
+  assert.equal(attribute(faces[0], 'media'), '(min-width: 769px)');
+  const face = path.basename(attribute(faces[0], 'href'));
+  assert.ok(fs.existsSync(path.join(root, 'fonts/web/v1', face)));
+  const rules = fs.readFileSync(path.join(root,'fonts/web/v1/serif.css'), 'utf8');
+  assert.ok(rules.split('}').some(rule => rule.includes('font-style: normal;') && rule.includes(face)));
+  assert.equal(preload('zh/' + article).length, 0);
 });

@@ -1,13 +1,13 @@
 {{- /* Small homepage cards use resized local screenshots. Keep the full
      screenshot available to product windows through products/shot.html. */ -}}
 {{- $shot := .shot -}}
-{{- $sizes := "(max-width: 760px) calc(100vw - 48px), (max-width: 1200px) calc((100vw - 80px) / 2), 562px" -}}
+{{- $sizes := "(max-width: 350px) 100vw, (max-width: 760px) 30vw, 175px" -}}
 {{- if .featured -}}
   {{- $sizes = "(max-width: 760px) calc(100vw - 48px), (max-width: 1200px) calc((100vw - 64px) * 0.64), 728px" -}}
 {{- end -}}
 {{- $image := resources.Get (strings.TrimPrefix "/" $shot.path) -}}
 {{- if and $image (eq $image.ResourceType "image") (ne $image.MediaType.SubType "svg") -}}
-  {{- $widths := slice 480 960 -}}
+  {{- $widths := slice 240 480 960 -}}
   {{- $webpSet := slice -}}
   {{- $fallback := $image -}}
   {{- if gt $image.Width 960 -}}{{- $fallback = $image.Resize "960x" -}}{{- end -}}

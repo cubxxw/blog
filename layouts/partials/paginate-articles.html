@@ -1,8 +1,7 @@
 {{- /* Keep the aggregate archive light on first paint. The same partial is
      called from head.html before any code reads .Paginator, because Hugo locks
      the collection and page size on first access. */ -}}
-{{- $pages := where site.RegularPages "Lang" .Lang -}}
-{{- $pages = where $pages "Section" "in" (slice "ai-agent" "engineering" "growth" "projects") -}}
+{{- $pages := partialCached "articles/collection.html" . .Lang -}}
 {{- $aiPages := where $pages "Section" "in" (slice "ai-agent" "engineering" "projects") -}}
 {{- $aiPages = $aiPages.ByDate.Reverse -}}
 {{- $lifePages := where $pages "Section" "growth" -}}

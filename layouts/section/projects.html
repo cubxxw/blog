@@ -115,7 +115,6 @@
 {{- end -}}
 {{- $knowledgeJS := resources.Get "js/bear-knowledge-space.js" | fingerprint -}}
 
-<script>document.body.classList.add('products-view-bear');</script>
 {{- /* Legacy product-entry links target the real Space root; the hash router opens Products. */ -}}
 <div id="studio-products" class="product-space" data-product-space data-product-view="bear">
   <h1 class="product-space__title" id="products-title">{{ if $isZh }}空间 · CUBXXW OS{{ else }}Space · CUBXXW OS{{ end }}</h1>

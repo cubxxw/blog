@@ -42,7 +42,7 @@
   /* paws grip the wave: lift the bear so ~70% rises above the band */
   transform: translateY(-72%);
   transform-origin: 50% 90%;
-  transition: transform 300ms var(--ease-out);
+  transition: transform 220ms cubic-bezier(.22,1,.36,1);
   pointer-events: none;
 }
 .fsub-bear svg { width: 100%; height: 100%; overflow: visible; display: block; }
@@ -74,27 +74,6 @@
 .is-success .fsub-happy { display: block; }
 .is-success .fsub-pupils { display: none; }
 
-/* idle float + blink (decorative; killed under reduced motion) */
-@media (prefers-reduced-motion: no-preference) {
-  .fsub-bear-body {
-    animation: fsub-float 5.2s ease-in-out infinite;
-  }
-  .fsub-eyes {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: fsub-blink 6.4s infinite;
-  }
-  .is-success .fsub-eyes { animation: none; }
-}
-@keyframes fsub-float {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(3px); }
-}
-@keyframes fsub-blink {
-  0%, 93.5%, 97.5%, 100% { transform: scaleY(1); }
-  95.5%                  { transform: scaleY(0.08); }
-}
-
 /* lean in when the visitor is typing */
 .fsub.is-focus .fsub-bear {
   transform: translateY(-78%) rotate(-5deg);
@@ -102,7 +81,7 @@
 
 /* success bounce */
 .fsub.is-success .fsub-bear {
-  animation: fsub-bounce 650ms var(--ease-spring);
+  animation: fsub-bounce 260ms cubic-bezier(.22,1,.36,1);
 }
 @keyframes fsub-bounce {
   0%   { transform: translateY(-72%); }
@@ -138,7 +117,7 @@
   display: flex;
   gap: 10px;
   max-width: 430px;
-  transition: opacity 300ms var(--ease-standard);
+  transition: opacity 220ms cubic-bezier(.22,1,.36,1);
 }
 .fsub.is-success .fsub-form {
   opacity: 0.35;
@@ -200,7 +179,7 @@
 
 /* invalid-email shake */
 @media (prefers-reduced-motion: no-preference) {
-  .fsub.is-shake .fsub-form { animation: fsub-shake 400ms ease-in-out; }
+  .fsub.is-shake .fsub-form { animation: fsub-shake 240ms cubic-bezier(.22,1,.36,1); }
 }
 @keyframes fsub-shake {
   0%, 100% { transform: translateX(0); }
@@ -242,23 +221,16 @@
 }
 .fsub-chip {
   display: inline-block;
-  padding: 3px 10px;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
+  padding: 5px 4px;
+  font: 500 12px/1.5 var(--font-body, system-ui, sans-serif);
   color: var(--color-ink-muted);
-  background: var(--color-paper);
-  border: 1px solid var(--color-rule);
-  border-radius: 999px;
   text-decoration: none;
-  transition: color var(--dur-hover) var(--ease-standard),
-              border-color var(--dur-hover) var(--ease-standard),
-              transform var(--dur-press) var(--ease-out);
+  text-underline-offset: 4px;
+  transition: color var(--dur-hover) var(--ease-standard);
 }
 .fsub-chip:hover {
   color: var(--color-accent);
-  border-color: var(--color-accent);
-  transform: translateY(-1px);
+  text-decoration: underline;
 }
 
 .fsub-honeypot {
@@ -293,4 +265,9 @@
   }
   .fsub-inner { padding: 1.2rem 20px 2rem; }
   .fsub-headline { padding-right: 70px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fsub-bear, .fsub-form, .fsub-go, .fsub-copy, .fsub input, .fsub a { transition: none; }
+  .fsub-go:active, .fsub-go:hover { transform: none; }
 }

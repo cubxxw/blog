@@ -4,6 +4,7 @@
          decorative. Empty (no canvas) on phones / reduced-motion / no-WebGL. */}}
     <div class="not-found-field" id="not-found-field" aria-hidden="true"></div>
     <div class="not-found-content">
+        {{ partial "bear-mark.html" . }}
         <div class="not-found-code">404</div>
         {{- $isZh := eq site.Language.Lang "zh" }}
         <h1 class="not-found-title">{{ if $isZh }}页面未找到{{ else }}Page Not Found{{ end }}</h1>

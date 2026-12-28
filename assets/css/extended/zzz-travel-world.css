@@ -44,7 +44,7 @@ body.dark .tw-page {
 .tw-page.tw-js .tw-reveal {
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity 480ms var(--ease-out, ease-out), transform 480ms var(--ease-out, ease-out);
+  transition: opacity 240ms cubic-bezier(.22,1,.36,1), transform 240ms cubic-bezier(.22,1,.36,1);
 }
 .tw-page.tw-js .tw-reveal.is-in { opacity: 1; transform: none; }
 
@@ -211,11 +211,13 @@ body.dark .tw-page {
           background-clip: text;
   color: transparent;
 }
-/* stagger the hero entrance */
-.tw-hero__l1 { transition-delay: 60ms; }
-.tw-hero__l2 { transition-delay: 140ms; }
-.tw-hero__sub { transition-delay: 220ms; }
-.tw-hero__actions { transition-delay: 300ms; }
+.tw-hero__server-txt { white-space: nowrap; }
+@media (max-width: 520px) {
+  .tw-hero__server { display: inline-grid; grid-template-columns: auto auto; gap: 4px 7px; border-radius: 16px; }
+  .tw-hero__server .bear-mark { grid-row: span 2; }
+  .tw-hero__server-sep { display: none; }
+  .tw-hero__server-txt { letter-spacing: .07em; }
+}
 .tw-hero__sub {
   font-family: var(--font-prose, serif);
   font-size: clamp(0.98rem, 1.6vw, 1.08rem);
@@ -266,6 +268,7 @@ body.dark .tw-page {
   margin: 0;
 }
 .tw-wm__stage {
+  container-type: inline-size;
   position: relative;
   max-width: 940px;
   margin: 0 auto;
@@ -278,15 +281,26 @@ body.dark .tw-page {
 .tw-wm__blips { position: absolute; inset: 0; }
 .tw-wm__blip {
   position: absolute;
-  width: 38px;
-  height: 38px;
-  margin: -19px 0 0 -19px;
+  width: 44px;
+  height: 44px;
+  margin: calc(-22px + var(--tap-y, 0px)) 0 0 calc(-22px + var(--tap-x, 0px));
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 3px;
+}
+/* Stagger adjacent touch targets while preserving the actual coordinates
+   of each visible dot. Latitude spans 150 degrees across this projection. */
+.tw-wm__blip[data-region="tibet"] { --tap-y: -10px; }
+.tw-wm__blip[data-region="southeast-asia"] { --tap-y: 10px; }
+@container (max-width: 880px) {
+  .tw-wm__blip[data-region="tibet"] { --tap-x: -17px; --tap-y: -19px; }
+  .tw-wm__blip[data-region="japan"] { --tap-x: 1px; --tap-y: -15px; }
+  .tw-wm__blip[data-region="southeast-asia"] { --tap-y: 20px; }
 }
 .tw-wm__blip-core {
   position: relative;
+  left: calc(0px - var(--tap-x, 0px));
+  top: calc(0px - var(--tap-y, 0px));
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -297,19 +311,24 @@ body.dark .tw-page {
   transition: transform 200ms var(--ease-out, ease-out), box-shadow 200ms var(--ease-standard, ease);
 }
 .tw-wm__blip-core::after {
+  pointer-events: none;
   content: "";
   position: absolute;
   inset: -7px;
   border-radius: 50%;
   border: 1px solid hsla(var(--tw-hue), 85%, 70%, 0.55);
-  animation: tw-wm-ring 2.6s ease-out infinite;
+  opacity: .45;
+}
+.tw-wm__blip:is(:hover,:focus-visible) .tw-wm__blip-core::after {
+  animation: tw-wm-ring 240ms cubic-bezier(.22,1,.36,1);
 }
 @keyframes tw-wm-ring {
   0%   { transform: scale(0.5); opacity: 0.9; }
   70%, 100% { transform: scale(1.6); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tw-wm__blip-core::after { animation: none; opacity: 0.45; }
+  .tw-wm__blip:is(:hover,:focus-visible) .tw-wm__blip-core::after { animation: none; }
+  .tw-wm__blip-core, .tw-wm__tip { transition: none; }
 }
 .tw-wm__blip:hover .tw-wm__blip-core,
 .tw-wm__blip:focus-visible .tw-wm__blip-core,
@@ -368,6 +387,19 @@ body.dark .tw-page {
 .tw-wm__blip--edge:hover .tw-wm__tip,
 .tw-wm__blip--edge:focus-visible .tw-wm__tip {
   transform: translateY(0);
+}
+
+/* Close coordinates also have separate, named touch targets. */
+.tw-wm__regions { display: none; }
+@media (max-width: 720px), (pointer: coarse) {
+  .tw-wm__regions { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px 12px; margin: 12px auto 0; }
+  .tw-wm__regions a {
+    display: inline-flex; align-items: center; min-height: 44px;
+    font: 500 13px/1.45 system-ui, sans-serif; gap: 6px;
+    color: #f6efe2; text-underline-offset: 4px;
+  }
+  .tw-wm__regions a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: hsl(var(--tw-hue), 85%, 70%); }
+  .tw-wm__regions a:is(:hover,:focus-visible) { text-decoration: underline; }
 }
 
 /* legend */
@@ -560,27 +592,18 @@ body.dark .tw-area__status { color: #6fe0a8; }
 }
 /* no-image placeholder: a hue-tinted "unrendered map" */
 .tw-card__media--void {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    repeating-linear-gradient(-45deg,
-      transparent 0 10px,
-      hsla(var(--tw-hue), 45%, 45%, 0.06) 10px 20px),
-    linear-gradient(135deg,
-      hsla(var(--tw-hue), 50%, 46%, 0.16),
-      hsla(var(--tw-hue), 40%, 30%, 0.08));
+  display: grid;
+  place-items: center;
+  color: var(--color-ink);
+  background: linear-gradient(90deg, transparent 8%, #b1732c60 8% calc(8% + 1px), transparent 0),
+    repeating-linear-gradient(transparent 0 23px, #b1732c22 23px 24px), var(--color-paper);
 }
 .tw-card__void-mark {
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  letter-spacing: 0.28em;
-  color: var(--tw-area);
-  opacity: 0.75;
-  border: 1px dashed color-mix(in srgb, var(--tw-area) 45%, transparent);
-  padding: 6px 12px;
-  border-radius: 4px;
+  font: 500 11px/24px var(--font-body);
+  letter-spacing: .14em;
+  text-align: center;
 }
+.tw-card__void-mark strong { font: 600 21px/24px Georgia, "Songti SC", serif; }
 
 .tw-card__body {
   display: flex;

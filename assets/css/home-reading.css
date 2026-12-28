@@ -70,3 +70,19 @@
   .hp-reading .hp-reading-lead { margin-bottom: 16px; font-size: 15px; line-height: 1.75; }
   .hp-reading blockquote { font-size: 21px; margin-bottom: 8px; }
 }
+
+.hp-start { border-top: 1px solid var(--border-default); padding-top: 24px; }
+.hp-start .hp-reading { padding-block: 18px; border: 0; }
+.hp-start-links { display: grid; grid-template-columns: 1fr 1fr; gap: 4%; }
+.hp-start-links a {
+  padding: 14px 0;
+  border-top: 1px solid var(--border-default);
+  color: var(--fg-primary);
+  font: 500 16px/1.55 var(--font-body);
+  text-decoration: none;
+}
+.hp-start-links span { display: block; color: var(--accent); font-size: 13px; margin-bottom: 4px; }
+.hp-start-links a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 700px) {
+  .hp-start-links { grid-template-columns: 1fr; gap: 0; }
+}

@@ -32,10 +32,11 @@
       <p class="sf-heading">{{ if $isZh }}订阅与联系{{ else }}Subscribe &amp; Connect{{ end }}</p>
       <ul class="sf-list">
         <li><a href="{{ "/about/" | relLangURL }}">{{ if $isZh }}关于 · 阅读地图{{ else }}About · Start Here{{ end }}</a></li>
-        <li><a href="{{ "/index.xml" | relLangURL }}">RSS</a></li>
+        <li>{{ if $isZh }}订阅{{ else }}Subscribe{{ end }} · <a href="{{ "/index.xml" | relLangURL }}">RSS</a>
         {{- with (site.GetPage "/").OutputFormats.Get "JSONFeed" }}
-        <li><a href="{{ .RelPermalink }}">JSON Feed</a></li>
+         · <a href="{{ .RelPermalink }}">JSON</a>
         {{- end }}
+        {{- with (site.GetPage "/").OutputFormats.Get "OPML" }} · <a href="{{ .RelPermalink }}" download>OPML</a>{{ end }}</li>
         <li><a href="https://github.com/cubxxw" target="_blank" rel="noopener noreferrer">GitHub</a></li>
         <li><a href="mailto:3293172751nss@gmail.com">{{ if $isZh }}邮件{{ else }}Email{{ end }}</a></li>
       </ul>

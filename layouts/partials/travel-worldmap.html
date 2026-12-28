@@ -70,6 +70,11 @@
     </div>
   </div>
 
+  <nav class="tw-wm__regions" aria-label="{{ if $isZh }}按地区浏览{{ else }}Browse by region{{ end }}">
+    {{- range $groups }}
+    <a href="#tw-area-{{ .region.slug }}" style="--tw-hue:{{ .region.hue }}">{{ if $isZh }}{{ .region.name_zh }}{{ else }}{{ .region.name_en }}{{ end }}</a>
+    {{- end }}
+  </nav>
   <footer class="tw-wm__legend">
     <span class="tw-wm__legend-item"><i class="tw-wm__dot tw-wm__dot--lit" aria-hidden="true"></i>{{ if $isZh }}已解锁 {{ len $groups }} 片区域{{ else }}{{ len $groups }} areas unlocked{{ end }}</span>
     <span class="tw-wm__legend-item"><i class="tw-wm__dot tw-wm__dot--fog" aria-hidden="true"></i>{{ if $isZh }}其余仍在迷雾之下{{ else }}the rest still under fog{{ end }}</span>

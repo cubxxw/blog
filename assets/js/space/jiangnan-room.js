@@ -1148,12 +1148,25 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
       coverMap.needsUpdate = true; wake();
     });
   }
-  // A short stack of well-thumbed paperbacks breaks the shelf's regularity.
+  // The three decorative paperbacks carry the author's own column titles.
+  const columns = zh ? ['Agent 工程', '点火与沉底', '与现实对账']
+    : ['Agent Engineering', 'Ignite and Settle', 'Reckoning with Reality'];
   for (let i = 0; i < 3; i++) {
     const paperback = makeGroup('well-thumbed-paperback-' + i, -2.94, 1.94 + i * .034, -1.12, shelf, 'books');
     paperback.rotation.y = -.04 + i * .035;
     box(0, 0, 0, .32, .031, .43, material(palette[3 + i], .96), paperback, .002).castShadow = false;
-    box(.012, .001, 0, .307, .023, .408, paper, paperback, .001).castShadow = false;
+    const spine = canvasTexture(512, 40, (ctx, w, h) => {
+      ctx.fillStyle = palette[3 + i];
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#fff4d4';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 25px Georgia, serif';
+      ctx.fillText(columns[i], w / 2, 29, w - 44);
+    });
+    const label = mesh(geometry('column-spine', () => new THREE.PlaneGeometry(.42, .03)),
+      material('#fff', .95, { map:spine }), .161, 0, 0, paperback);
+    label.rotation.y = Math.PI / 2;
+    label.castShadow = false;
   }
   // Collected ceramics keep the upper shelves sparse, away from the book spines.
   lathe([[.04, 0], [.07, .015], [.12, .10], [.11, .19], [.055, .25], [.044, .29], [.05, .30], [.04, .30], [.036, .28]], material('#9b947b', .87), -2.94, 1.925, -.40, shelf).userData.action = 'vase';

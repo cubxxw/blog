@@ -13,6 +13,9 @@
 {{- print " dark" }}
 {{- end -}}
 " id="top">
+    {{- if and (eq .Kind "section") (eq .Section "projects") }}
+    <script>document.body.classList.add('products-view-bear');</script>
+    {{- end }}
     {{- partialCached "header.html" . .Page -}}
     <main class="main" id="main-content" role="main">
         {{- block "main" . }}{{ end }}

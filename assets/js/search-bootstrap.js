@@ -42,6 +42,27 @@ import * as params from '@params';
     return loading;
   }
 
+  // Warm only the local-language search engine. Never start AI or steal
+  // ownership from a pending shortcut, a closed dialog or a retry.
+  const connectionAllowsWarmup = () =>
+    !navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType || '');
+  const canWarm = () => !attempts && !owned && !document.hidden && connectionAllowsWarmup();
+  function warm() {
+    if (!canWarm()) return;
+    loadSearch().then(() => {
+      if (!document.hidden && !owned && palette.hidden && !intent && connectionAllowsWarmup())
+        document.dispatchEvent(new Event('search:warm'));
+    }).catch(() => {}); // The next explicit open can retry independently.
+  }
+  function scheduleWarmup() {
+    if (!window.requestIdleCallback) return;
+    setTimeout(() => {
+      if (canWarm()) window.requestIdleCallback(warm, {timeout: 4000});
+    }, 5000);
+  }
+  if (document.readyState === 'complete') scheduleWarmup();
+  else window.addEventListener('load', scheduleWarmup, {once: true});
+
   function activate() {
     if (!owned) return;
     owned = false; intent++; status.style.minHeight = '';
