@@ -40,7 +40,7 @@ export function openNotebook(book, link) {
   const short = format({month:'short',day:'numeric'});
   const clock = format({hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const drafts = new Map(), questions = new Map();
-  let archive = [], notes = [], position = -1, revision, agent, request;
+  let archive = [], notes = [], position = -1, revision, agent, request, latestId;
 
   function showIndex(open) {
     book.toggleAttribute('data-index',open);
@@ -57,7 +57,7 @@ export function openNotebook(book, link) {
     page.scrollTop = 0;
     state.hidden = false;
     retry.hidden = !failed;
-    get('[role=status]').textContent = message;
+    state.querySelector('[role=status]').textContent = message;
     article.hidden = get('.nb-pager').hidden = true;
     get('.nb-body').textContent = get('h3').textContent = '';
     discuss.replaceChildren();
@@ -85,9 +85,9 @@ export function openNotebook(book, link) {
         question.ontoggle = () => {
           if (question.open && question.isConnected) question.scrollIntoView({block:'nearest'});
         };
-        questions.set(note.id,question);
+        questions.set(note.id,{text:note.text,question});
       }
-      discuss.append(questions.get(note.id));
+      discuss.append(questions.get(note.id).question);
     }
   }
 
@@ -97,6 +97,7 @@ export function openNotebook(book, link) {
     const animate = !keepPage && position>=0 && index!==position;
     const direction = index>position ? 1 : -1;
     position = index;
+    if (!month.value) latestId = note.id;
     const previous = cards.querySelector('[aria-current]');
     if (previous) {
       previous.removeAttribute('aria-current');
@@ -131,7 +132,7 @@ export function openNotebook(book, link) {
   }
 
   function render(entries, keepPage=false) {
-    const oldId = notes[position]?.id;
+    const oldId = month.value ? notes[position]?.id : latestId;
     const focus = cards.contains(document.activeElement) ? document.activeElement.dataset.id : null;
     notes = entries;
     const list = document.createDocumentFragment();
@@ -178,11 +179,15 @@ export function openNotebook(book, link) {
   const select = watchJournal(book,signal,feed=>{
     if (!feed) return clear(failure,true);
     if (revision===feed.revision && agent===feed.tormie) return;
-    for (const id of questions.keys()) {
+    // A reply can arrive while the reader is browsing the archive. Reattach it
+    // only if this exact note is still publicly available and unchanged.
+    for (const [id,saved] of questions) {
       const entry = feed.notes.find(n=>n.id===id);
-      if (!entry || !feed.tormie || notes.find(n=>n.id===id)?.text!==entry.text) questions.delete(id);
+      if (!feed.tormie || entry?.text!==saved.text) {
+        questions.delete(id);
+        drafts.delete(id);
+      }
     }
-    for (const id of drafts.keys()) if (!feed.notes.some(n=>n.id===id)) drafts.delete(id);
     if (!feed.notes.length) return clear(t('还没有新手记，选一个月份读读往期吧。','No recent notes yet. Choose a month to read the archive.'));
     const old = notes[position], current = old && feed.notes.find(n=>n.id===old.id);
     const keep = current && current.text===old.text && current.published===old.published && agent===feed.tormie;
@@ -199,7 +204,6 @@ export function openNotebook(book, link) {
     clear(t('正在翻开手记…','Opening the journal…'));
     select(!month.value);
     if (!month.value) return;
-    questions.clear();
     const controller = request = new AbortController();
     const timeout = setTimeout(()=>controller.abort(),15000);
     try {

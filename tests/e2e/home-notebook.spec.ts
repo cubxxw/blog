@@ -43,10 +43,15 @@ for (const lang of ['zh','en']) {
     await expect(book).toBeHidden();
     const draft=page.locator('#hp-chat-input');
     await expect(draft).toHaveValue(/#b2345def/);
+    await page.locator('#hp-chat-close').click();
+    await link.click();
+    await book.locator('.nb-discuss > button').click();
+    await expect(draft).toHaveValue(/#a1234abc/);
     await draft.fill('My unsent question');
     await page.locator('#hp-chat-close').click();
     await expect(link).toBeFocused();
     await link.click();
+    await book.locator('.nb-next').click();
     await book.locator('.nb-discuss > button').click();
     await expect(draft).toHaveValue('My unsent question');
   });
@@ -60,6 +65,7 @@ for (const lang of ['zh','en']) {
     const link=page.locator('.study-notebook'), book=page.locator('#notebook');
     await link.click();
     await expect(book.locator('.nb-retry')).toBeVisible();
+    await expect(book.locator('.nb-state [role=status]')).toContainText(lang==='zh'?'暂时读不到':'Couldn’t load');
     const month=book.locator('select');
     const labels=await month.locator('option').allTextContents();
     expect(labels.length).toBeGreaterThan(20);
@@ -75,7 +81,8 @@ for (const lang of ['zh','en']) {
     const search=book.getByRole('searchbox');
     await search.fill('not-a-real-memo-762374');
     await expect(entries).toHaveCount(0);
-    await expect(book.locator('.nb-empty:visible,.nb-state:visible')).toHaveCount(1);
+    await expect(book.locator('.nb-retry')).toBeHidden();
+    await expect(book.locator('.nb-empty:visible,.nb-state [role=status]:visible')).toHaveText(lang==='zh'?'本月没有匹配的手记。':'No matches this month.');
     await search.fill('2026-10-30');
     await expect(entries.first()).toBeVisible();
     expect(await entries.count()).toBeLessThan(count);
@@ -116,10 +123,49 @@ test('refresh preserves the selected card and removes a withdrawal, then stops o
   revision++;
   await page.clock.fastForward(31000);
   await expect(book.locator('ol button')).toHaveCount(0);
+  await expect(book.locator('.nb-state [role=status]')).toContainText('还没有新手记');
   await expect(book.locator('.nb-body')).toBeEmpty();
   await expect(book.locator('textarea')).toHaveCount(0);
   await book.locator('.nb-close').click();
   const before=reads;
   await page.clock.fastForward(65000);
   expect(reads).toBe(before);
+});
+
+test('loading is visible and the selected question survives a trip to the archive',async({page})=>{
+  let showNotes!:()=>void, answer!:()=>void;
+  const delayedFeed=new Promise<void>(r=>{ showNotes=r; });
+  const delayedAnswer=new Promise<void>(r=>{ answer=r; });
+  let requests=0;
+  await page.route('**/.netlify/functions/public-journal',async route=>{
+    await delayedFeed;
+    await route.fulfill({json:{revision:1,tormie:true,notes:[first,second]}});
+  });
+  await page.route('**/.netlify/functions/ask-journal',async route=>{
+    requests++;
+    await delayedAnswer;
+    await route.fulfill({json:{answer:'Saved reply'}});
+  });
+  try {
+    await page.goto('/zh/');
+    await page.locator('.study-notebook').click();
+    const book=page.locator('#notebook');
+    await expect(book.locator('.nb-state [role=status]')).toHaveText('正在翻开手记…');
+    showNotes();
+    await book.locator('.nb-next').click();
+    await book.locator('summary').click();
+    await book.locator('textarea').fill('Question about note two');
+    const send=book.locator('button[type=submit]');
+    await send.click();
+    await expect.poll(()=>requests).toBe(1);
+    await book.locator('select').selectOption('/zh/growth/posts/2026-07-thought-notes/');
+    await expect(book.locator('ol button')).toHaveCount(17);
+    await expect(book.locator('form')).toHaveCount(0);
+    await book.locator('select').selectOption({value:''});
+    await expect(book.locator('.nb-body')).toHaveText(second.text);
+    await expect(send).toBeDisabled();
+    answer();
+    await expect(book.locator('form')).toContainText('Saved reply');
+    expect(requests).toBe(1);
+  } finally { showNotes(); answer(); }
 });

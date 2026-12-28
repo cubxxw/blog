@@ -11,7 +11,7 @@ html:has(#notebook[open]) { overflow: hidden; }
   --cloth: #334b40;
   --serif: Georgia, "Noto Serif SC", "Songti SC", serif;
   --margin: clamp(32px, 4vw, 64px);
-  --art: url('/images/space/study-dawn.webp');
+  --art: url('../images/space/study-dawn.webp');
   color-scheme: light;
   color: var(--ink);
   font: 400 15px/1.5 var(--font-body);
@@ -39,7 +39,7 @@ html:has(#notebook[open]) { overflow: hidden; }
   --stroke: #efdcad33;
   --seal: #f2a07c;
   --cloth: #17231e;
-  --art: url('/images/space/study-night.webp');
+  --art: url('../images/space/study-night.webp');
   color-scheme: dark;
 }
 #notebook::backdrop { background: #17221e8c; backdrop-filter: blur(5px); }
