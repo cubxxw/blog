@@ -275,3 +275,48 @@ body.dark .study-scene img { filter: brightness(.82) saturate(.92); }
   .study-scene, .study-spot::before, .study-spot span, .study-caption a span { transition: none; }
   .study-scene, .study-spot:is(:hover,:focus-visible)::before, .study-caption a:is(:hover,:focus-visible) span { transform: none; }
 }
+
+/* Keep the study and reading position mounted during a conversation. */
+.homepage-root #hp-bear-ai .hp-bear-layer {display:block;width:100%;height:auto}
+.homepage-root #hp-bear-ai:not(:has(#hp-avatar-btn:not([hidden]))) .bear-bookmark {display:none}
+.homepage-root #hp-bear-ai .bear-bookmark {position:absolute;top:-3px;right:20px;z-index:3;filter:drop-shadow(0 3px 2px #3e1a143f)}
+.homepage-root #hp-bear-popover {
+  z-index:320; position:fixed; inset:auto max(22px,3vw) max(26px,5dvh) auto;
+  margin:0; padding:0; border:0; width:min(406px,calc(100vw - 32px)); overflow:visible;
+  max-height:none; max-width:none; background:transparent; color:inherit;
+}
+.homepage-root #hp-bear-popover:not([open]) {display:none}
+.homepage-root #hp-bear-popover.at-left {inset-inline:auto;left:max(22px,3vw)}
+.homepage-root #hp-bear-popover .hp-bear-chat {
+  background:var(--surface-white);box-shadow:0 18px 56px -14px #25180659,0 0 0 1px #7f715435;
+  height:min(560px,100dvh - 114px);max-height:560px;min-height:0;animation:none;border-radius:20px;
+}
+.homepage-root #hp-bear-popover .hp-bear-chat-head {padding-inline:14px;gap:5px}
+.homepage-root #hp-bear-popover .hp-bear-chat-icon-btn {width:44px;height:44px;font-size:18px}
+.homepage-root #hp-bear-popover .hp-bear-chat-body {min-height:50px}
+.homepage-root #hp-bear-popover .hp-bear-chat-quick.is-start {max-height:54%;overflow:auto;flex-shrink:1}
+.homepage-root #hp-bear-popover .hp-bear-chat-input {font-size:16px}
+@media(prefers-reduced-motion:no-preference) {
+  #hp-bear-popover[open] {animation:hpFade .22s cubic-bezier(.22,1,.36,1)}
+}
+@media(max-width:700px) {
+  .homepage-root #hp-bear-ai .bear-bookmark {width:40px;min-width:40px;height:65px;right:13px;padding-top:5px}
+  .homepage-root #hp-bear-popover[open],.homepage-root #hp-bear-popover.at-left {inset:auto 0 0;width:100%}
+  .homepage-root #hp-bear-popover::backdrop {background:#0d211e44}
+  .homepage-root #hp-bear-popover .hp-bear-chat {border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  #hp-chat-side {display:none}
+}
+@media(max-height:420px) {
+  .homepage-root #hp-bear-popover[open] {bottom:12px}
+  .homepage-root #hp-bear-popover .hp-bear-chat {height:calc(100dvh - var(--hp-chat-header-height,60px) - 24px);border-radius:12px}
+  .homepage-root #hp-bear-popover .hp-bear-chat-quick.is-start {max-height:none;overflow:visible;flex:none}
+}
+
+@media (min-height:720px) {
+  #hp-bear-popover[open] .hp-bear-chat-body.is-welcome::before {
+    content:""; display:block; flex:none; height:clamp(58px,10vh,96px); border-radius:12px;
+    background:url('/images/space/study-dawn.webp') center 56%/100% 165%;
+  }
+  [data-theme="dark"] #hp-bear-popover[open] .hp-bear-chat-body.is-welcome::before,
+  .dark #hp-bear-popover[open] .hp-bear-chat-body.is-welcome::before {background-image:url('/images/space/study-night.webp')}
+}

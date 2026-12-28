@@ -4,6 +4,7 @@
   "type": "commonjs",
   "dependencies": {
     "@deepseek-ai/dsh-llm-deepseek": "0.2.0-rc.2",
+    "@netlify/blobs": "11.1.1",
     "@netlify/functions": "^2.8.2"
   }
 }

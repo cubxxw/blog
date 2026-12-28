@@ -735,6 +735,10 @@ export function mountAgent({ host, catalog, execute, getState, notify, getContex
   if (latest?.title) chips.push({ label: t('最近写了什么', 'What’s new'), question: t('最近写了什么？推荐一篇并说明为什么值得读。', 'What did you write recently? Recommend one piece and say why it is worth reading.') });
   const place = (catalog?.places || [])[0];
   if (place?.name) chips.push({ label: t(`聊聊 ${place.name}`, `About ${place.name}`), question: t(`讲讲 ${place.name} 的旅途，配一张照片。`, `Tell me about the trip to ${place.name}, with a photo.`) });
+  if (latest?.title) chips.unshift({
+    label:t('帮我排个 Agent 阅读顺序','Plan an agent reading list'),
+    question:t('请从站内找三篇 Agent 文章，按从入门到实践的顺序列出标题、链接和每一步的理由。','Find three posts here about agents. Give me a reading order from concepts to practice with links and a reason for each step.'),
+  });
   if (chips.length) {
     const chipRow = el('div', 'bear-agent__chips');
     chipRow.append(el('p', 'bear-agent__prompt-hint', t('点击问题，立即开始提问', 'Choose a question to ask it now')));
@@ -749,6 +753,8 @@ export function mountAgent({ host, catalog, execute, getState, notify, getContex
     }
     host.querySelector('.bear-agent__header').append(chipRow);
   }
+  const mark = workspace?.querySelector('[data-space-profile-template]')?.content.querySelector('.bear-mark');
+  if (mark) root.querySelector('.bear-agent__orb').replaceChildren(mark.cloneNode(true));
   root.dataset.ready = 'true';
   syncMode();
 

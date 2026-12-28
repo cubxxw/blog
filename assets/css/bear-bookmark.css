@@ -1,0 +1,14 @@
+.space button.bear-bookmark, button.bear-bookmark {
+  display:flex; align-items:center; flex-direction:column; justify-content:flex-start; gap:1px;
+  width:46px; min-width:46px; height:74px; padding:9px 0 0; border:0; border-radius:3px 3px 0 0;
+  background:linear-gradient(90deg,#93301d,#b44929 9%,#ae4123 80%,#96351d);
+  box-shadow:inset 0 3px 3px #5b170f66; color:#fff7da; font:italic 600 14px/1.2 Baskerville,Georgia,serif;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%); cursor:pointer;
+}
+.bear-bookmark::after { content:""; position:absolute; inset:1px 4px 0; border-inline:1px dashed #ffdf9a87; pointer-events:none; }
+.bear-bookmark .bear-mark { width:25px; height:25px; }
+.bear-bookmark:focus-visible { outline:3px solid #ffde7a; outline-offset:-4px; }
+@media (prefers-reduced-motion:no-preference) {
+  .bear-bookmark { transition:transform .2s ease; transform-origin:top; }
+  .bear-bookmark:hover { transform:scaleY(1.06); }
+}

@@ -1,0 +1,150 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,randomUUID,sign} from 'node:crypto';
+import {journalHandler} from '../netlify/functions/public-journal.mjs';
+import {askHandler} from '../netlify/functions/ask-journal.mjs';
+import {askTormie} from '../netlify/lib/tormie-public.mjs';
+import context from '../netlify/lib/journal-context.js';
+import {checkIdentity,matches,original,snapshot} from './tormie-journal.mjs';
+
+const site='https://cubxxw.com';
+const user=randomUUID(), id=randomUUID();
+const grant={account:{id:user,email:'writer@example.invalid'},authenticated:true,origin:'https://api.tormie.com',effective_scopes:['records:read']};
+const ref={coordinate:'original_text',version:3,record_id:randomUUID(),source_hash:'private-source-hash'};
+const note={id,published:new Date().toISOString(),text:'桑树 🌿'};
+const card={ref,coordinate:ref.coordinate,text:note.text,metadata:{tags:['cubxxw-public']},total_codepoints:4,range_codepoints:[0,4],text_truncated:false,next_offset:null};
+const env={TORMIE_PUBLIC_USER_ID:user,TORMIE_PUBLIC_CHAT_TOKEN:'synthetic'};
+function fixture() {
+  const entries=new Map();
+  const store={
+    get:async key=>entries.get(key)?.data,
+    getWithMetadata:async key=>entries.get(key)||null,
+    setJSON:async(key,data,options)=>{
+      const old=entries.get(key);
+      if (old ? old.etag!==options.onlyIfMatch : !options.onlyIfNew) return {modified:false};
+      entries.set(key,{data,etag:randomUUID()});
+      return {modified:true};
+    },
+  };
+  const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+  const handler=journalHandler(()=>store,publicKey);
+  const request=(change,origin=site)=>{
+    const body=JSON.stringify({site:'cubxxw.com',time:Date.now(),id,...change});
+    return handler(new Request(origin,{method:'POST',body,headers:{'X-Journal-Signature':sign(null,Buffer.from(body),privateKey).toString('base64url')}}));
+  };
+  const read=async()=> (await handler(new Request(site))).json();
+  return {store,request,handler,read};
+}
+
+test('only the pinned cloud writer and complete original qualify',()=>{
+  assert.equal(checkIdentity(grant,grant.account.email),user);
+  for (const data of [{account:{id:user,email:'test@cubxxw.com'}},{origin:'http://localhost'},{authenticated:false},{effective_scopes:['messages:read']}])
+    assert.throws(()=>checkIdentity({...grant,...data},data.account?.email||grant.account.email));
+  assert.throws(()=>checkIdentity(grant,'wrong@example.invalid'));
+  assert.equal(original(card,ref),note.text);
+  for (const data of [{text_truncated:true},{ref:{...ref,version:4}},{coordinate:'derived_transcript'},{total_codepoints:3}])
+    assert.throws(()=>original({...card,...data},ref));
+});
+test('exact tags, updates, deletions and opaque stable public IDs',()=>{
+  let source=card,reads=0;
+  const cache=new Map();
+  const read=(args,request)=>{
+    assert.ok(args.includes(user));
+    if (args[0]==='search') return {items:source?[{ref:source.ref}]:[],next_cursor:null};
+    reads++;
+    assert.equal(request.source_hash,source.ref.source_hash);
+    return source;
+  };
+  const run=(all=false)=>snapshot({user,read,limit:50,all,cache});
+  assert.equal(run().length,1);
+  const [published]=run();
+  assert.equal(reads,1);
+  assert.notEqual(published.id,ref.record_id);
+  assert.deepEqual(Object.keys(published),['id','text']);
+  source={...card,ref:{...ref,version:4},text:'New!'};
+  assert.deepEqual(run(),[{id:published.id,text:'New!'}]);
+  source={...card,ref:{...ref,version:5},metadata:{tags:['cubxxw-public/draft']}};
+  assert.deepEqual(run(),[]);
+  assert.equal(run(true).length,1);
+  source=null;
+  assert.deepEqual(run(true),[]);
+});
+test('only signed fresh writes against the current revision can change the journal',async()=>{
+  const {read,handler,request}=fixture();
+  assert.deepEqual((await read()).notes,[]);
+  assert.equal((await handler(new Request(site,{method:'POST',body:'{}'}))).status,403);
+  const publish={action:'publish',text:'first',revision:0};
+  assert.equal((await request(publish,'https://preview.invalid')).status,403);
+  assert.equal((await request({...publish,time:1})).status,400);
+  assert.equal((await request({...publish,text:'x'.repeat(2001)})).status,400);
+  const race=await Promise.all([request(publish),request(publish)]);
+  assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
+  assert.equal((await request(publish)).status,409);
+  assert.equal((await request({...publish,revision:1,action:'replace',text:'edited'})).status,200);
+  assert.equal((await read()).notes[0].text,'edited');
+  assert.equal((await request({revision:2,action:'withdraw'})).status,200);
+  assert.deepEqual((await read()).notes,[]);
+});
+test('atomic snapshots discard metadata, preserve manual entries and remove unpublished text',async()=>{
+  const {read,request}=fixture();
+  await request({action:'publish',text:'manual',revision:0,id:randomUUID()});
+  const synced={action:'sync',revision:1,notes:[{...note,...ref,other:'unpublished'}]};
+  assert.equal((await request(synced)).status,200);
+  const feed=await read();
+  assert.ok(matches(feed,[note]));
+  assert.doesNotMatch(JSON.stringify(feed),/unpublished|source_hash|record_id|coordinate/);
+  assert.equal((await request({...synced,revision:2,notes:[note,note]})).status,400);
+  assert.equal((await request({action:'sync',revision:2,notes:[]})).status,200);
+  assert.deepEqual((await read()).notes.map(n=>n.text),['manual']);
+});
+test('Bear selects a requested note ahead of recent posts and only reads the public projection',async()=>{
+  const feed={notes:[...Array.from({length:6},()=>({...note,id:randomUUID(),text:'reading'})),note]};
+  const data=JSON.parse(context.selectNotes(feed,'#'+id.slice(0,8),'zh'));
+  assert.equal(data.notes[0].text,note.text);
+  assert.equal(data.notes.length,5);
+  assert.equal(data.journal,site+'/zh/projects/#thoughts');
+  assert.equal(await context.journalContext({rawUrl:site},'text','en',async()=>{throw Error();}),'');
+  const block=await context.journalContext({rawUrl:'https://untrusted.invalid'},'桑树','en',async(url,init)=>{
+    assert.equal(url,site+'/.netlify/functions/public-journal');
+    assert.equal(init.credentials,'omit');
+    return Response.json(feed);
+  });
+  assert.equal(JSON.parse(block).notes[0].text,note.text);
+});
+test('a chat-only identity uses a fresh Tormie topic and returns just the matched answer',async()=>{
+  const topic=randomUUID(),message=randomUUID(),run=randomUUID();
+  const replies=[
+    {user:{id:user},token:{kind:'api',scopes:['messages:read','messages:write','agent:run']}},
+    {conversation:{id:topic,kind:'topic'}},
+    {conversation:{id:topic},run:{id:run}},
+    {run:{id:run,conversation_id:topic,message_id:message,status:'complete'}},
+    {conversation_id:topic,messages:[{id:randomUUID(),text:'other'},{id:message,role:'assistant',status:'complete',conversation_id:topic,text:'reply'}]},
+  ];
+  const input={env,note,question:'question',language:'zh'};
+  for (const token of [{kind:'api',scopes:['records:read']},{kind:'session'}]) {
+    await assert.rejects(askTormie({...input,send:async()=>Response.json({user:{id:user},token})}));
+  }
+  const answer=await askTormie({...input,send:async(url,init)=>{
+    assert.equal(new URL(url).origin,'https://api.tormie.com');
+    if(url.endsWith('/agent/run')){
+      const body=JSON.parse(init.body);
+      assert.equal(body.conversation_id,topic);
+      assert.ok(body.text.includes(note.text));
+    }
+    return Response.json(replies.shift());
+  }});
+  assert.equal(answer,'reply');
+});
+test('no stale answer survives a withdrawal during a question',async()=>{
+  const {request,store}=fixture();
+  await request({action:'publish',text:note.text,revision:0});
+  const ask=askHandler(env,()=>store,async data=>{
+    assert.equal(data.note.text,note.text);
+    await request({action:'withdraw',revision:1});
+    return 'stale';
+  });
+  const post=origin=>ask(new Request(site,{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({id,question:'why?',revision:1})}));
+  assert.equal((await post('https://other.invalid')).status,403);
+  assert.equal((await post(site)).status,409);
+  assert.equal((await post(site)).status,409);
+});

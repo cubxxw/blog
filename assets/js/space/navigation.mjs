@@ -7,7 +7,7 @@ export function resolveSpaceRoute(hash, products = [], entry = '') {
   if (fragment === 'product-lab') return { view: 'lab' };
   if (fragment === 'books') return { view: 'bear', app: 'books', payload: '' };
   if (fragment === 'knowledge') return { view: 'knowledge' };
-  const profiles = { about: 'about', identity: 'identity', story: 'story', 'start-here': 'start-here', 'blog-definition': 'start-here', workbench: 'start-here', 'studio-products': 'products', 'studio-road': 'photos', 'tell-me': 'contact' };
+  const profiles = { about: 'about', thoughts: 'thoughts', identity: 'identity', story: 'story', 'start-here': 'start-here', 'blog-definition': 'start-here', workbench: 'start-here', 'studio-products': 'products', 'studio-road': 'photos', 'tell-me': 'contact' };
   if (Object.hasOwn(profiles, fragment)) {
     const payload = profiles[fragment];
     return ['products', 'photos', 'contact'].includes(payload)

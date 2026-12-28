@@ -1,5 +1,7 @@
 import { backChevron, bindCollectionKeys, nextChevron } from './finder-navigation.js';
 
+import { mountJournal } from './public-journal.mjs';
+
 const profileOrigins = new WeakMap();
 
 export function recentWriting(articles = [], limit = 3) {
@@ -45,6 +47,7 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
       <footer class="space-finder-status">
         <span>${t(`${folders.length} 个项目`, `${folders.length} items`)}</span>
         <button type="button" data-open="welcome" data-payload="identity">${t('关于我', 'About me')}</button>
+        <button type="button" data-open="welcome" data-payload="thoughts">${t('公开手记','Public notes')} · Tormie</button>
       </footer>
     </div>
   </article>`;
@@ -89,11 +92,19 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
     const profileView = document.createElement('div');
     profileView.className = 'space-finder-profile';
     profileView.hidden = true;
-    profileView.innerHTML = `<header class="space-finder-toolbar"><button type="button" data-finder-return>${backChevron}${t('我的空间', 'My Space')}</button><strong>${t('关于我', 'About me')}</strong></header>`;
+    if (!fragment.querySelector('[data-finder-return]')) profileView.innerHTML = `<header class="space-finder-toolbar"><button type="button" data-finder-return>${backChevron}${t('我的空间', 'My Space')}</button><strong>${t('关于我', 'About me')}</strong></header>`;
     profileView.append(fragment);
     article.append(profileView);
     const profile = profileView.querySelector('[data-space-profile]');
+    const flip = profile?.querySelector('.field-photo');
+    flip?.addEventListener('click', () => {
+      flip.setAttribute('aria-pressed', String(flip.getAttribute('aria-pressed') !== 'true'));
+    }, { signal });
+    const journal = profile?.querySelector('.space-journal');
+    const showJournal = journal && mountJournal(journal, t, signal);
+    const tabs = [...profileView.querySelectorAll('nav [data-profile-target]')];
     const reveal = value => {
+      if (value === 'about') value = 'identity';
       const target = [...profileView.querySelectorAll('[data-profile-section]')]
         .find(section => section.dataset.profileSection === value);
       if (!profile || !target || disposed) return;
@@ -103,6 +114,14 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
       profileView.hidden = false;
       article.dataset.finderView = 'profile';
       profile.open = true;
+      for (const section of profile.querySelectorAll('section[data-profile-section]')) section.hidden = section !== target;
+      for (const tab of tabs) {
+        if (tab.dataset.profileTarget === value) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
+      }
+      host.scrollTop = 0;
+      target.scrollTop = 0;
+      showJournal?.(value === 'thoughts');
       if (value === 'start-here') target.querySelector('details')?.setAttribute('open', '');
       target.tabIndex = -1;
       focusFrame = requestAnimationFrame(() => {
@@ -112,10 +131,19 @@ export function mountFinderHome({ root, host, catalog, execute, openAllWriting, 
         if (disposed || !host.isConnected || state.active !== windowID || win?.minimized) return;
         // A dialog or a newer deliberate focus choice keeps keyboard ownership.
         if (![focused, windowElement, document.body, target].includes(document.activeElement)) return;
-        target.scrollIntoView({ block: 'start', behavior: 'instant' });
-        target.focus({ preventScroll: true });
+        if (!tabs.includes(focused)) target.focus({ preventScroll: true });
       });
     };
+    for (const [index, tab] of tabs.entries()) {
+      tab.addEventListener('keydown', event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[next].focus();
+        reveal(tabs[next].dataset.profileTarget);
+      }, { signal });
+    }
     profileView.querySelectorAll('[data-profile-target]').forEach(control => {
       control.addEventListener('click', () => reveal(control.dataset.profileTarget), { signal: controller.signal });
     });

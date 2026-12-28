@@ -1,0 +1,15 @@
+{{- $zh := eq .Lang "zh" -}}
+{{- $dusk := (resources.Get "images/posts/2026/laos/vang-vieng-balloon-dusk.jpg").Fill "510x540 webp q79" -}}
+<button class="field-photo" type="button" aria-pressed="false" aria-label="{{ if $zh }}翻转照片，看看万荣的黄昏{{ else }}Flip photo to see Vang Vieng at dusk{{ end }}">
+  <span class="field-print">
+    <span><img src="/images/xinwei-hiking-avatar.webp" alt="{{ if $zh }}徒步中的熊鑫伟{{ else }}Xinwei hiking{{ end }}" width="400" height="400" decoding="async">Xinwei Xiong</span>
+    <span><img src="{{ $dusk.RelPermalink }}" alt="{{ if $zh }}老挝万荣{{ else }}Vang Vieng in Laos{{ end }}" width="510" height="540" decoding="async" loading="lazy">Vang Vieng, Laos</span>
+  </span>
+  <svg class="field-turn" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 9a7.6 7.6 0 0 1 13-2l2 3m-5 0h5V5M19 15a7.6 7.6 0 0 1-13 2l-2-3m5 0H4v5"/></svg>
+  <svg class="field-stamp" viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true">
+    <defs><path id="field-ring" d="M50 50m-39 0a39 39 0 1 1 78 0a39 39 0 1 1-78 0"/></defs>
+    <circle cx="50" cy="50" r="48" stroke-width="1.6"/><circle cx="50" cy="50" r="35"/>
+    <text font-size="9.5" fill="currentColor" stroke-width=".24" font-weight="550" letter-spacing="2.3" font-family="monospace"><textPath href="#field-ring" textLength="243">CUBXXW  •  BEAR  •  EST. 2001  •  </textPath></text>
+    <path d="M19 60l13-17 5 6 12-21 11 17 6-7 15 22M41 43l6-3 5 4 4-6M27 61h46m-38 5h32m-26 5h18" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="31" cy="34" r="4" fill="currentColor" stroke="none"/>
+  </svg>
+</button>

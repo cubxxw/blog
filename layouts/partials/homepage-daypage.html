@@ -53,6 +53,8 @@
         data-sys-zh="{{ $d.ai.sysPromptZh }}"{{ end }}>
         <div id="hp-bear-layer" class="hp-bear-layer">{{ partial "home/window.html" . }}</div>
         {{- if $capabilities.ai }}
+        {{ partial "bear-bookmark.html" . }}
+        <dialog id="hp-bear-popover" aria-label="{{ if $isZh }}问 Bear{{ else }}Ask Bear{{ end }}"></dialog>
         <span id="hp-chat-status" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"></span>
         {{- end }}
       </div>
@@ -435,7 +437,10 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
 (function() {
   var root = document.getElementById('hp-bear-ai');
   if (!root) return;
-  var layer = document.getElementById('hp-bear-layer') || root;
+  var layer = document.getElementById('hp-bear-popover');
+  var bookmark = root.querySelector('[data-bear-bookmark]');
+  var mobile = matchMedia('(max-width:700px)');
+  var opener;
   var isZh = root.dataset.lang === 'zh';
   // Choose once per document load; reopening chat keeps the same six prompts.
   var suggestions = sampleQuestions(JSON.parse(isZh ? root.dataset.bubblesZh : root.dataset.bubblesEn), 6)
@@ -447,10 +452,27 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
   // answer actually cited — they take over the quick row when present.
   var asked = {}, followups = [];
 
-  var study = layer.querySelector('.study-window');
+  var study = root.querySelector('.study-window');
   var trigger = study.querySelector('#hp-avatar-btn');
   trigger.hidden = false;
-  trigger.addEventListener('click', function() { openChat(null); });
+  [trigger, bookmark].forEach(function(button) {
+    button.setAttribute('aria-controls',layer.id);
+    button.setAttribute('aria-expanded','false');
+    button.addEventListener('click', function() {
+      if (chatOpen) return closeChat();
+      opener = button;
+      openChat(null);
+    });
+  });
+  layer.addEventListener('cancel',function(e){e.preventDefault();closeChat();});
+  layer.addEventListener('click',function(e){if(e.target === layer) closeChat();});
+  // Desktop stays open while reading. Leave keyboard focus with the reader.
+  var sentFromY = 0;
+  function present() {
+    if (layer.open) layer.close();
+    if (mobile.matches) layer.showModal(); else layer.show();
+  }
+  mobile.addEventListener('change',function(){ if (chatOpen) present(); });
 
   var PORTRAIT = '<img class="hp-bear-portrait" src="'+esc(root.dataset.avatarSrc)+'" alt="Xinwei Xiong" width="400" height="400" decoding="async" draggable="false">';
 
@@ -481,7 +503,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
     if (!viewport) return;
     if (shortChat.matches) {
       viewport.tabIndex = 0;
-      if (align) revealShortChat(layer.querySelector('.hp-bear-chat'));
+      root.style.setProperty('--hp-chat-header-height', (document.querySelector('.header-wrapper')?.offsetHeight || 0)+'px');
     } else {
       viewport.removeAttribute('tabindex');
       root.style.removeProperty('--hp-chat-header-height');
@@ -530,15 +552,20 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
     activeRequest = null;
     loading = false; streaming = false;
   }
-  function closeChat() {
+  function closeChat(restore) {
+    if (!chatOpen) return;
     cancelRequest();
     chatOpen = false;
     document.getElementById('hp-chat-status').textContent = isZh ? '对话已关闭' : 'Conversation closed';
     root.classList.remove('is-chat-open');
-    layer.replaceChildren(study);
-    study.querySelector('.study-scene').style.removeProperty('transform');
-    revealShortChat(trigger);
-    trigger.focus({ preventScroll: true });
+    layer.close();
+    layer.replaceChildren();
+    bookmark.setAttribute('aria-expanded','false');
+    trigger.setAttribute('aria-expanded','false');
+    if (restore !== false) {
+      if (opener === trigger) revealShortChat(trigger);
+      (opener || trigger).focus({ preventScroll: true });
+    }
   }
 
   function renderChat(focusInput) {
@@ -551,7 +578,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
       var headerHeight = header ? header.getBoundingClientRect().height : 0;
       // Wheel scrolling does not move DOM focus. Only return to the composer
       // when the visitor has actually stayed with the visible short panel.
-      hadChatFocus = previousBounds.top >= headerHeight + 8 && previousBounds.bottom <= innerHeight - 8;
+      hadChatFocus = Math.abs(window.scrollY - sentFromY) < 8 && previousBounds.top >= headerHeight + 8 && previousBounds.bottom <= innerHeight - 8;
     }
     var lastMessage = messages[messages.length - 1];
     document.getElementById('hp-chat-status').textContent = loading ? (isZh ? 'Bear 正在回复' : 'Bear is replying') : (retryText ? recoveryText(lastMessage && lastMessage.outcome)+(isZh?'可以重试这条消息。':' You can retry this message.') : (messages.length ? (isZh ? '回复完成' : 'Reply ready') : (isZh ? '可以开始对话' : 'Ready to chat')));
@@ -601,12 +628,13 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
             '</div>'+
           '</div>'+
           '<div class="hp-bear-chat-actions">'+
+            '<button class="hp-bear-chat-icon-btn" id="hp-chat-side" aria-label="'+(isZh?'切换浮窗位置':'Switch sides')+'" title="'+(isZh?'切换浮窗位置':'Switch sides')+'">⇄</button>'+
             (messages.length?'<button class="hp-bear-chat-icon-btn" id="hp-chat-clear" aria-label="'+(isZh?'清空对话':'Clear conversation')+'" title="'+(isZh?'清空对话':'Clear conversation')+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>':'')+
             '<button class="hp-bear-chat-icon-btn" id="hp-chat-close" aria-label="'+(isZh?'关闭对话':'Close conversation')+'" title="'+(isZh?'关闭对话':'Close conversation')+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>'+
           '</div>'+
         '</div>'+
         '<div class="hp-bear-chat-scroll" id="hp-chat-scroll" role="region" aria-label="'+(isZh?'对话内容与建议':'Conversation and suggestions')+'">'+
-          '<div class="hp-bear-chat-body" id="hp-chat-body" aria-busy="'+loading+'">'+bodyHtml+'</div>'+
+          '<div class="hp-bear-chat-body'+(isStart?' is-welcome':'')+'" id="hp-chat-body" aria-busy="'+loading+'">'+bodyHtml+'</div>'+
           (retryText ? '<button class="hp-bear-chat-quick-btn" id="hp-chat-retry">'+(isZh?'重试这条消息':'Retry this message')+'</button>' : '')+
           (quickHtml ? '<div class="hp-bear-chat-quick'+(isStart?' is-start':'')+'">'+(followups.length && !isStart ? '<span class="hp-bear-chat-quick-tag">'+(isZh?'继续聊':'go deeper')+'</span>' : '')+quickHtml+'</div>' : '')+
         '</div>'+
@@ -640,6 +668,7 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
       if (loading && activeRequest) { activeRequest.stopped = true; activeRequest.lifetime.abort(); return; }
       var v=inp&&inp.value; if(v) sendMsg(v);
     });
+    document.getElementById('hp-chat-side').onclick = function(){layer.classList.toggle('at-left');};
     var clr = document.getElementById('hp-chat-clear');
     if (clr) clr.addEventListener('click', function() { cancelRequest(); messages=[]; asked={}; followups=[]; retryText=''; draft=''; renderChat(); });
     var cls = document.getElementById('hp-chat-close');
@@ -678,13 +707,18 @@ import { escapeHTML as esc, renderMessage, createSSEParser, sampleQuestions, cre
 
   function openChat(initMsg) {
 
-    chatOpen = true; renderChat(true);
+    chatOpen = true;
+    bookmark.setAttribute('aria-expanded','true');
+    trigger.setAttribute('aria-expanded','true');
+    present();
+    renderChat(true);
     if (initMsg) sendMsg(initMsg);
   }
 
   async function sendMsg(text) {
     text = String(text || '').trim();
     if (!text || loading || !chatOpen) return;
+    sentFromY = window.scrollY;
     asked[text] = true;
     followups = []; retryText = '';
     // Snapshot context before this turn; each request owns its reply object.

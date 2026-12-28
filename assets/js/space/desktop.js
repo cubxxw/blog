@@ -29,6 +29,7 @@ function mountDesktop(root) {
   const labels = catalog.labels, zh = catalog.language === 'zh';
   const t = (cn,en) => zh ? cn : en;
   const layer = root.querySelector('[data-space-windows]');
+  let bookmarkOrigin;
   const viewport = () => windowViewport(root);
   mountClassicDesktop({root,execute,notify,closeSystemMenu:closeMenu});
   const stateViewport = () => windowViewport(root,{durable:true});
@@ -187,6 +188,16 @@ function mountDesktop(root) {
         apps.render(win,el.querySelector('[data-window-body]')); entry.payload = win.payload; entry.rendered = true;
       }
     });
+    const agentVisible = state.windows.some(w => w.app === 'agent' && !w.minimized);
+    root.toggleAttribute('data-agent-visible',agentVisible);
+    root.toggleAttribute('data-study-pair',agentVisible && state.windows.some(w => w.app === 'welcome' && !w.minimized && w.payload && !w.maximized) && ['welcome','agent'].includes(state.active));
+    const profile = nodes.get('welcome')?.el;
+    if (profile) profile.inert = root.hasAttribute('data-study-pair') && root.dataset.workspaceLayout==='single' && state.active==='agent';
+    root.querySelectorAll('[data-bear-bookmark]').forEach(trigger => {
+      trigger.setAttribute('aria-expanded',String(agentVisible));
+      trigger.setAttribute('aria-label',agentVisible?t('收起 Bear','Hide Bear'):t('问 Bear','Ask Bear'));
+      trigger.title=trigger.getAttribute('aria-label');
+    });
     root.querySelector('[data-active-label]').textContent = state.windows.find(w => w.id === state.active)?.app ? labels[state.windows.find(w => w.id === state.active).app] : t('工作区','Workspace');
     root.querySelector('[data-mac-active-app]').textContent=state.active&&state.active!=='welcome'?labels[state.windows.find(w=>w.id===state.active)?.app]||'Finder':'Finder';
     root.querySelectorAll('[data-space-dock] [data-open]').forEach(button => {
@@ -242,6 +253,11 @@ function mountDesktop(root) {
     // Leave saved windows where the visitor put them. A new shelf fits
     // the first row of jackets, the toolbar and the book descriptions.
     let rect;
+    if (!previous && app === 'welcome' && payload) {
+      home(payload);
+      focusWindow('welcome');
+      return;
+    }
     if (!previous && app === 'books') {
       const {width,height}=stateViewport();
       const w=Math.min(744,width-48), h=Math.min(622,Math.max(340,height-140));
@@ -328,13 +344,18 @@ function mountDesktop(root) {
   function home(payload='') {
     // Center only a new Finder. Restoring a window keeps its saved geometry.
     const {width,height} = usesSingleWindow(root.clientWidth) ? {width:1280,height:768} : viewport();
-    const w = Math.min(864,width-48), h = Math.min(584, Math.max(340,height-140));
+    const w = Math.min(934,width-48), h = Math.min(590, Math.max(340,height-140));
     update({type:'open',app:'welcome',payload,rect:{x:(width-w)/2,y:Math.max(12,Math.round((height-h-100)*.44)),width:w,height:h}});
     update({type:'focus',id:'welcome'});
     update({type:'initialized'});
   }
   function focusWindow(app) {const el=nodes.get(app)?.el,input=app==='agent'?el?.querySelector('[data-agent-input]'):null;(input&&!input.disabled?input:el)?.focus({preventScroll:true});}
   function focusAppControl(app) {
+    if (app==='agent' && bookmarkOrigin?.isConnected && bookmarkOrigin.getClientRects().length) {
+      bookmarkOrigin.focus({preventScroll:true});
+      bookmarkOrigin = null;
+      return;
+    }
     const button = root.querySelector(`[data-space-dock] [data-open="${app}"]`);
     const fallback = menu;
     (button?.getClientRects().length ? button : fallback)?.focus({preventScroll:true});
@@ -503,6 +524,19 @@ function mountDesktop(root) {
     const target=event.target;
     if(target.closest('[data-reader-focus]')){setReadingFocus(!readingFocus);return;}
     if(target.closest('[data-space-menu-trigger]')){toggleMenu();return;}
+    const bookmark=target.closest('[data-bear-bookmark]');
+    if(bookmark){
+      bookmarkOrigin=bookmark;
+      if(root.hasAttribute('data-agent-visible')){
+        update({type:'minimize',id:'agent'});
+        focusAppControl('agent');
+      }else open('agent');
+      return;
+    }
+    if(target.closest('[data-study-lookout]')){
+      execute('theme',{value:state.theme==='dark'?'light':'dark'});
+      return;
+    }
     const opener=target.closest('[data-open]');
     if(opener){closeMenu();open(opener.dataset.open,opener.hasAttribute('data-payload') ? opener.dataset.payload : undefined);return;}
     const action=target.closest('[data-window-action]');
@@ -536,6 +570,12 @@ function mountDesktop(root) {
     if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='j'){event.preventDefault();closeMenu();for(const dialog of [search,launchpad,overview])if(dialog.open)closeDialog(dialog,false);open('agent');return;}
     if(cafe?.active){if(event.key==='Escape')cafe.escape();return;}
     if(event.key==='Escape'){
+      if(state.active==='agent'&&!search.open&&!launchpad.open&&!overview.open&&menuPanel.hidden&&!event.defaultPrevented){
+        event.preventDefault();
+        update({type:'minimize',id:'agent'});
+        focusAppControl('agent');
+        return;
+      }
       const readerTools=root.querySelector('[data-space-window="reader"][data-active="true"] .space-reader-tools[open]');
       if(readerTools&&!search.open&&!launchpad.open&&!overview.open&&menuPanel.hidden){event.preventDefault();readerTools.open=false;readerTools.querySelector('summary')?.focus({preventScroll:true});return;}
       if(readingFocus&&state.active==='reader'&&!search.open&&!launchpad.open&&!overview.open&&menuPanel.hidden){event.preventDefault();setReadingFocus(false);return;}
