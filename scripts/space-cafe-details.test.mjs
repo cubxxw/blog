@@ -67,7 +67,7 @@ for(const [place,view] of Object.entries(TABLE_VIEWS))test(`${place} frames the 
     camera.updateMatrixWorld();
     const landmarks={
       garden:[[-1.4,1.6,-4.5],[-1.38,1.38,-18],[1.38,1.38,-18],[3.6,-.14,-13.5]],
-      zen:[[.98,.82,-13.28],[3.6,-.14,-13.5]],
+      zen:[[.98,.82,-13.61],[3.6,-.14,-13.5]],
       coast:[[4.4,.1,-53],[4.4,4.45,-53]],
       lake:[[-2,-.18,-50]],mountain:[[0,5,-95]],rain:[[-9,1.16,-21]]
     };

@@ -1,3 +1,4 @@
+import {waterFall,submergedPose,passageStep,terraceStep,TERRACE} from '../assets/js/space/water-passage.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createJiangnanDoorExcursion, jiangnanDoorPoses, JIANGNAN_DOOR} from '../assets/js/space/jiangnan-door-state.mjs';
@@ -112,14 +113,83 @@ test('scene abort and disposal settle hidden beats and retain no timers or late 
   }
 });
 
-test('the special water pose crosses only the opening, while ordinary walking stays indoors', () => {
-  const {threshold,water} = jiangnanDoorPoses(1.6), {opening,wall} = JIANGNAN_DOOR;
-  const progress = (wall.z-threshold.z)/(water.z-threshold.z), x = threshold.x+(water.x-threshold.x)*progress;
-  assert.ok(x > opening.minX+.1 && x < opening.maxX-.1);
+test('the visitor stays inside the open jambs, and the ordinary collision box remains closed', () => {
+  const {threshold} = jiangnanDoorPoses(1.6), {opening,landing} = JIANGNAN_DOOR;
+  for(const right of [-1,0,1]){
+    let step=threshold;
+    for(let i=0;i<80;i++){
+      step=passageStep(step,{forward:1,right},.04,JIANGNAN_DOOR);
+      assert.ok(step.x>opening.minX+.2&&step.x<opening.maxX-.2);
+    }
+    assert.equal(step.z,landing.z+landing.depth);
+  }
+  for(const x of [opening.minX+.081,opening.maxX-.081]){
+    let view={...threshold,x,z:JIANGNAN_BOUNDS.maxZ,yaw:Math.PI};
+    while(view.z<JIANGNAN_DOOR.wall.z-JIANGNAN_DOOR.wall.depth/2){
+      const next=passageStep(view,{forward:1,right:0},1/60,JIANGNAN_DOOR);
+      assert.ok(Math.abs(next.x-view.x)<=1.56/60);
+      view=next;
+    }
+    assert.ok(view.x>opening.minX+.2&&view.x<opening.maxX-.2);
+  }
   let pose={...threshold,yaw:Math.PI,pitch:0};
   for(let i=0;i<180;i++) pose=jiangnanWalk(pose,{forward:1},.04);
   assert.ok(pose.z <= JIANGNAN_BOUNDS.maxZ);
   for (const aspect of [.32,.55,1,1.6,3,NaN,-1]) {
     for (const view of Object.values(jiangnanDoorPoses(aspect))) for (const number of Object.values(view)) assert.ok(Number.isFinite(number));
+  }
+});
+
+test('only an outward step between the terrace lanterns commits a crossing',()=>{
+  for(const x of [-2,-1,0,1,2]){
+    const start={x,z:TERRACE.edge+.04};
+    const step=terraceStep(start,{x,z:start.z-.08});
+    assert.equal(step.crossed,Math.abs(x)<=TERRACE.halfWidth);
+    assert.equal(step.pose.z,TERRACE.edge);
+    assert.equal(terraceStep(step.pose,{x:0,z:TERRACE.edge}).crossed,false);
+    assert.equal(terraceStep(step.pose,start).crossed,false);
+  }
+  const f=fixture(),run=f.machine.beginDive();
+  assert.ok(run);assert.equal(f.machine.beginDive(),0);
+  assert.equal(f.machine.advance(run,'submerged'),true);
+  f.machine.abort();assert.equal(f.machine.check(run),false);
+});
+
+test('walking up to the pool and back does not accumulate camera pitch',()=>{
+  const start={x:0,z:-8.25,yaw:0,pitch:-.2};
+  let view=start;
+  for(let i=0;i<4;i++){
+    view=terraceStep(view,{x:0,z:-10.5}).pose;
+    assert.ok(view.pitch<-.5&&view.pitch>=-.75);
+    view=terraceStep(view,{x:0,z:start.z}).pose;
+    assert.ok(Math.abs(view.pitch-start.pitch)<1e-9);
+  }
+  const indoor={...start,z:3};
+  assert.equal(terraceStep(indoor,{x:.1,z:2.96}).pose.pitch,start.pitch);
+  const side={...start,x:3.5};
+  assert.equal(terraceStep(side,{x:3.5,z:-10.5}).pose.pitch,start.pitch);
+  const turned={...start,yaw:Math.PI};
+  assert.equal(terraceStep(turned,{x:0,z:-10.5}).pose.pitch,turned.pitch);
+});
+
+test('both falls are continuous, frame-rate independent, forward facing and actually sink below the water',()=>{
+  for(const direction of [-1,1]){
+    const level=direction===1?JIANGNAN_DOOR.waterY:TERRACE.waterY;
+    const start={x:.2,y:1.4,z:direction*3,yaw:direction===1?-Math.PI:0,pitch:-.06,fov:55};
+    const motion=waterFall(start,level,direction);
+    assert.deepEqual(motion.at(0),start);
+    for(const hz of [24,30,60,120]){
+      let previous=start;
+      for(let i=1;i<=Math.ceil(motion.duration*hz/1000);i++){
+        const pose=motion.at(i*1000/hz);
+        assert.ok(pose.y<=previous.y&&(pose.z-previous.z)*direction>=0);
+        assert.ok(Math.abs(pose.yaw-start.yaw)<.01);
+        assert.ok(Object.values(pose).every(Number.isFinite));
+        previous=pose;
+      }
+      assert.deepEqual(previous,motion.at(motion.duration));
+      assert.deepEqual(submergedPose(previous,0,direction),previous);
+      assert.ok(submergedPose(previous,1,direction).y<level-.45);
+    }
   }
 });

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {rippleSurface} from './water-passage.mjs';
 import { JIANGNAN_DOOR } from './jiangnan-door-state.mjs';
 
 // The rear-door architecture: a real opening split out of the opaque south
@@ -98,6 +99,10 @@ export function buildJiangnanDoor({ group, resources = new Set(), wake = () => {
   }), waterMat, 1.8, JIANGNAN_DOOR.waterY, landing.z + 7.4, group);
   water.rotation.x = -Math.PI / 2; water.name = 'quiet-blue-water'; water.castShadow = water.receiveShadow = false;
 
+
+  const ripples=rippleSurface(THREE,resources,{width:9,depth:8,x:1.8,y:JIANGNAN_DOOR.waterY+.002,z:6.12,night:true,overlay:true});
+  ripples.renderOrder=1;
+  group.add(ripples);
 
   // C — a paper fish, a moon, and their small meeting on the water. This is a
   // static sculpture, not another ambient animation: the room can sleep with
@@ -241,7 +246,7 @@ export function buildJiangnanDoor({ group, resources = new Set(), wake = () => {
   pool.rotation.x = -Math.PI / 2; pool.castShadow = pool.receiveShadow = false;
 
   // A small, honest splash where the step fell short of the landing.
-  const splash = makeGroup('door-step-ripples', 1.82, JIANGNAN_DOOR.waterY + .004, 2.92, group);
+  const splash = makeGroup('door-step-ripples', 1.82, JIANGNAN_DOOR.waterY + .004, 3.78, group);
   const rings = [0, 1, 2].map(() => {
     const ring = mesh(geometry('door-splash-ring', () => new THREE.RingGeometry(.84, 1, 56)),
       basic('#9cc4d6', { transparent: true, opacity: 0, depthWrite: false }), 0, 0, 0, splash);
@@ -306,6 +311,8 @@ export function buildJiangnanDoor({ group, resources = new Set(), wake = () => {
       if (isDisposed?.()) return;
       const dt = lastTime === undefined ? 0 : Math.min(.1, Math.max(0, time - lastTime));
       lastTime = time;
+      ripples.visible=doorAmount>0;
+      if(!still())ripples.material.uniforms.seconds.value=time;
       if (still()) {
         doorAmount = doorTarget;
         if (splashElapsed < SPLASH_SECONDS) splashElapsed = SPLASH_SECONDS;

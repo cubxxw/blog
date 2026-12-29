@@ -1,3 +1,4 @@
+import {createWorkspaceScrollState} from './workspace-scroll-state.mjs';
 import {createRendererController} from './rain-room-state.mjs';
 import {roomStartupError,importRoomModule} from './room-startup.mjs';
 
@@ -5,6 +6,13 @@ import {roomStartupError,importRoomModule} from './room-startup.mjs';
 export function createCafeWorld(options) {
   const source=document.querySelector('[data-space-world-module]');
   const config=JSON.parse(source.textContent);
+  // Both CSS3D monitors host these same nodes. Only their outer frames
+  // belong to the renderer and disappear on a cross-room passage.
+  const scroll=createWorkspaceScrollState();
+  const workspaceScroll={
+    capture:screen=>scroll.capture(screen.querySelector('[data-space-windows]')),
+    restore:screen=>scroll.restore(screen.querySelector('[data-space-windows]'))
+  };
   const controller=createRendererController({
     load:async id=>{
       if(source.dataset)source.dataset.requestedRenderer=id;
@@ -12,7 +20,7 @@ export function createCafeWorld(options) {
       options.onBootStage?.('module');return module.createCafeWorld;
     },
     create:(factory,theme)=>{
-      let world;try{world=factory({...options,theme});}catch(error){throw roomStartupError('scene-build',error);}
+      let world;try{world=factory({...options,theme,workspaceScroll});}catch(error){throw roomStartupError('scene-build',error);}
       options.onBootStage?.('room');return world;
     },onBusy:value=>options.onTravel?.(value)
   });
@@ -26,6 +34,6 @@ export function createCafeWorld(options) {
     toggleObject:call('toggleObject'),selectRecord:call('selectRecord'),toggleMusic:call('toggleMusic'),
     wake(){controller.current?.wake();},setQuiet(value){controller.setQuiet(value);},
     async setTheme(id){const result=await controller.select(id);if(result.status==='failed')options.onFailure?.(result.error);return result.status==='ready';},
-    get mode(){return controller.current?.mode||'intro';},dispose(){controller.dispose();}
+    get mode(){return controller.current?.mode||'intro';},dispose(){controller.dispose();scroll.dispose();}
   };
 }

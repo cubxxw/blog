@@ -87,7 +87,7 @@ function worldFixture() {
   const world=runInNewContext(`
     // Door travel is a post-entry scene with its first real frame already painted.
     let arriving=false,quiet=false,disposed=false,firstPending=false,frame=0,last=0,environmentTime=0,frames=1,moving=null,clockReturn=null,standbyClock=null;
-    let mode='workspace',doorWater=water,doorReturn=null,doorPanel=null,drag=null;
+    let mode='workspace',doorWater=water,doorReturn=null,drag=null;
     const keys=new Set(),touchKeys=new Set(),reduced={matches:false};
     const workspace={dataset:{surface:'desktop'}},renderer={};
     const room={update(){},shadowRefresh(){return false;},door:{close(){}},setAudioState(){}};
@@ -100,7 +100,7 @@ function worldFixture() {
     const clearGestureState=()=>{},applyPose=()=>{},finishTravel=()=>{moving=null;};
     ${declaration('doorFade')}
     ${declaration('excursion')}
-    ${['wake','stop','tick','visibility','recenterHover','syncDoorStill','hideDoorPanel','abandonDoorExcursion'].map(fn).join('\n')}
+    ${['wake','stop','tick','visibility','recenterHover','syncDoorStill','abandonDoorExcursion'].map(fn).join('\n')}
     const blockedChange=${source.slice(blockedHandler.start,blockedHandler.end)};
     // The camera boundary keeps its return flight running under a dialog, as
     // production does; only its GPU pose application is replaced here.
