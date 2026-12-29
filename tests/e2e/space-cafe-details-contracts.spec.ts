@@ -63,6 +63,28 @@ test('the actual cup and book raycasts enter the same detail views; a drag retai
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-(yaw-p.yaw)/.0035,y-(pitch-p.pitch)/.003,{steps:6});await page.mouse.up();await settled(page,'roam');const monitor=await point(page,[3.65,1.86,-2.63]);await page.mouse.click(monitor.x,monitor.y);await settled(page,'workspace');await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');
 });
 
+test('portrait workspace returns to the same seat and reframes the next room',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await ready(page);
+  const before=await pose(page);
+  expect(before.fov).toBeGreaterThan(60);
+  await enterWorkspace(page);
+  await page.locator('.space-world-hud [data-cafe-visit]').click();
+  await samePose(page,before);
+
+  await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
+  await page.locator('button[data-cafe-theme="mountain"]').click();
+  await expect(root(page)).toHaveAttribute('data-world-theme','mountain');
+  await frames(page);
+  const after=await pose(page);
+  expect(after.fov).toBeGreaterThan(60);
+  expect(after.yaw).toBeLessThan(0);
+  expect(after.x).not.toBe(before.x);
+  await enterWorkspace(page);
+  await page.locator('.space-world-hud [data-cafe-visit]').click();
+  await samePose(page,after);
+});
+
 test('Nagawa turns from the hearth to a working computer on the side wall',async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('space:cafe:theme:v2','mountain'));
   await page.setViewportSize({width:1440,height:900});

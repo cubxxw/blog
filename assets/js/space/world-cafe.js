@@ -137,14 +137,14 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   box(3.65,1.02,-2.5,3.1,.12,1.2,oak);
   for(const x of [2.27,5.03])for(const z of [-3,-2])box(x,.51,z,.07,1,.07,walnut);
   chair(3.65,-1.17,Math.PI);cup(4.72,1.08,-2.12);
-  box(2.58,1.13,-2.24,.4,.065,.55,mat('#45564b')).rotation.y=-.08;
-  box(2.61,1.18,-2.29,.35,.028,.5,paper).rotation.y=.12;
+  box(2.36,1.1125,-2.24,.4,.065,.55,mat('#45564b')).rotation.y=-.08;
+  box(2.39,1.159,-2.29,.35,.028,.5,paper).rotation.y=.12;
   // A real travel photograph, mounted with a matte rather than stretched.
-  box(2.52,1.5,-2.78,.7,.49,.045,walnut);
-  box(2.52,1.5,-2.75,.64,.43,.01,paper);
+  box(2.52,1.325,-2.78,.7,.49,.045,walnut);
+  box(2.52,1.325,-2.75,.64,.43,.01,paper);
   if(photoAsset){
     const photoMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.85});resources.add(photoMaterial);
-    const picture=mesh(geometry(new THREE.PlaneGeometry(1,1)),photoMaterial,2.52,1.5,-2.739);picture.visible=false;
+    const picture=mesh(geometry(new THREE.PlaneGeometry(1,1)),photoMaterial,2.52,1.325,-2.739);picture.visible=false;
     new THREE.TextureLoader().load(photoAsset,texture=>{
       if(disposed){texture.dispose();return;}textures.add(texture);texture.colorSpace=THREE.SRGBColorSpace;
       const ratio=texture.image.width/texture.image.height;picture.scale.set(Math.min(.57,.36*ratio),Math.min(.36,.57/ratio),1);
@@ -450,7 +450,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     return travel(walkingPose(),'roam',1100);
   }
   function focus(animate=true) {cancelDive();if(inspection){returnPose={...inspection.pose};clearInspection();}if(mode==='workspace'&&!moving)return Promise.resolve();if(mode==='roam')returnPose={...pose};screen.style.visibility='hidden';if(!animate){moving?.resolve();moving=null;onTravel?.(false);applyPose(workspacePose());setMode('workspace');css.render(scene,camera);return Promise.resolve();}return travel(workspacePose(),'workspace',1850);}
-  function leave() {cancelDive();clearInspection();screen.inert=true;screen.style.visibility='hidden';setMode('roam');renderer.domElement.focus({preventScroll:true});return travel({...returnPose,fov:54},'roam',1200);}
+  function leave() {cancelDive();clearInspection();screen.inert=true;screen.style.visibility='hidden';setMode('roam');renderer.domElement.focus({preventScroll:true});return travel({...returnPose},'roam',1200);}
   function outside() {cancelDive();preparePassage();clearInspection();setMode('roam');screen.style.visibility='hidden';renderer.domElement.focus({preventScroll:true});return travel(lookPose([0,1.60,-8.25],[0,.64,-13],58),'roam',2000);}
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
   function catEvent(code){root.dataset.catInteraction=code;onCat?.(code);}
