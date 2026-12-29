@@ -179,3 +179,28 @@ test('a delayed next room leaves the original door usable and a later walk succe
   await expect(room).toHaveAttribute('data-world-mode','roam');
   await expect(room.locator('.space-world__canvas')).toHaveCount(1);
 });
+
+for(const dropped of [false,true])test(dropped
+  ? 'after engine recovery a dropped outdoor renderer can retry with the recovered engine'
+  : 'after engine recovery the door and water crossing fetch one outdoor renderer',async({page})=>{
+  const urls:string[]=[];
+  page.on('request',request=>{
+    const url=new URL(request.url());
+    if(/\/world-cafe\.[a-f0-9]+\.js$/.test(url.pathname))urls.push(url.search);
+  });
+  await page.route(/\/three\.module\.min\.[a-f0-9]+\.js$/,route=>route.abort('connectionclosed'));
+  if(dropped)await page.route(/\/world-cafe\.[a-f0-9]+\.js\?retry=engine$/,route=>route.abort('connectionclosed'));
+  await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
+  const room=root(page);
+  await expect(room).toHaveAttribute('data-boot-state','complete',{timeout:20000});
+  await expect(page.locator('[data-space-world-module]')).toHaveAttribute('data-engine-state','failed');
+  expect(urls).toHaveLength(0);
+  await room.locator('[data-room-object="door"]').press('Enter');
+  await expect(room).toHaveAttribute('data-room-door-state','threshold');
+  await expect.poll(()=>urls.slice()).toEqual(['?retry=engine']);
+  await page.keyboard.down('w');
+  try{await expect(room).toHaveAttribute('data-cafe-theme','zen',{timeout:20000});}
+  finally{await page.keyboard.up('w');}
+  expect(urls).toEqual(dropped?['?retry=engine','?retry=engine-2']:['?retry=engine']);
+  await expect(room.locator('.space-world__canvas')).toHaveCount(1);
+});

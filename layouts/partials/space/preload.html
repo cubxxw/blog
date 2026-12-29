@@ -8,7 +8,10 @@
 {{- /* A failed static dependency is also cached by its original module URL.
        Only a recovery renderer resolves "three" to a fresh local URL. */ -}}
 {{- $retry := dict "three" (printf "%s?retry=1" $three.RelPermalink) -}}
-{{- $scopes := dict (printf "%s?retry=engine" $jiangnan.RelPermalink) $retry (printf "%s?retry=engine" $world.RelPermalink) $retry -}}
+{{- $scopes := dict -}}
+{{- range slice $jiangnan.RelPermalink $world.RelPermalink -}}
+  {{- $scopes = merge $scopes (dict (printf "%s?retry=engine" .) $retry (printf "%s?retry=engine-2" .) $retry) -}}
+{{- end -}}
 <script type="importmap">{{ dict "imports" (dict "three" $three.RelPermalink) "scopes" $scopes | jsonify | safeHTML }}</script>
 <script type="application/json" data-space-world-module data-workspace-integrity="{{ $workspaceJS.Data.Integrity }}">{{ dict "module" $scene.RelPermalink "spatial" $world.RelPermalink "jiangnan" $jiangnan.RelPermalink "vendor" $three.RelPermalink "workspace" $workspaceJS.RelPermalink "vista" $vista.RelPermalink | jsonify | safeJS }}</script>
 {{- $preload := resources.Get "js/space/preload.js" | minify -}}
