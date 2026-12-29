@@ -540,7 +540,12 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
   function resize(){
     if(disposed||!renderer)return;const width=root.clientWidth||innerWidth,height=root.clientHeight||innerHeight;
     const original=entry();
-    const atEntry=p=>p&&Object.keys(original).every(key=>Math.abs(p[key]-original[key])<1e-6);
+    const matchesPose=(p,view)=>p&&Object.keys(view).every(key=>Math.abs(p[key]-view[key])<1e-6);
+    const atEntry=p=>matchesPose(p,original);
+    // A reduced-motion change can finish the approach before ResizeObserver
+    // runs. Reframe only the untouched shot, never a visitor's own footsteps.
+    const atThreshold=mode==='excursion'&&!moving&&excursion.phase==='threshold'&&
+      matchesPose(pose,jiangnanDoorPoses(camera.aspect).threshold);
     camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setPixelRatio(worldPixelRatio(width,height,devicePixelRatio,worldRenderBudget(renderer.getContext())));renderer.setSize(width,height);css.setSize(width,height);
     // Recompose an untouched opening shot on rotation, including its stored
     // return point. A visitor who already moved keeps their own viewpoint.
@@ -555,6 +560,7 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
     else if(mode==='excursion'&&moving&&['approaching','threshold'].includes(excursion.phase)){
       retargetTravel(jiangnanDoorPoses(camera.aspect)[excursion.phase==='threshold'?'threshold':'rear']);
     }
+    else if(atThreshold)applyPose(jiangnanDoorPoses(camera.aspect).threshold);
     else if(moving&&mode==='workspace'&&computerView()==='framed')retargetTravel(framedPose());
     else if(roomView()){
       if(moving)retargetTravel(clampJiangnanWindowLook(moving.to,camera.aspect));

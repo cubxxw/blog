@@ -128,6 +128,21 @@ for(const width of [1440,390]) for(const motion of ['no-preference','reduce'] as
       }
       await threshold(page);
       await expect.poll(()=>pose(page)).toEqual(initial);
+      // Sample the actual rendered cover inside the page. A slow test
+      // runner can otherwise miss the entire submerged interval between polls.
+      if(motion==='no-preference')await page.evaluate(()=>{
+        const room=document.querySelector<HTMLElement>('[data-bear-workspace]')!;
+        const water=room.querySelector<HTMLElement>('.space-cafe-door-water')!;
+        const phases:string[]=[];
+        (window as any).__waterFrames=phases;
+        const sample=()=>{
+          const phase=room.dataset.roomDoorState;
+          if(phase==='falling'&&!phases.length)phases.push(phase);
+          if(phase==='submerged'&&getComputedStyle(water).opacity==='1'){phases.push(phase);return;}
+          if(room.dataset.cafeTheme==='jiangnan')requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      });
       if(touch){
         await isReachable(root(page).locator('[data-world-walk="forward"]'));
         await isReachable(safeExit(page));
@@ -144,9 +159,8 @@ for(const width of [1440,390]) for(const motion of ['no-preference','reduce'] as
         await page.keyboard.down('w');
       }
       if(motion==='no-preference'){
-        await phase(page,'falling');
-        await phase(page,'submerged');
-        await expect(root(page).locator('.space-cafe-door-water')).toHaveCSS('opacity','1');
+        await page.waitForFunction(()=>(window as any).__waterFrames.includes('submerged'));
+        expect(await page.evaluate(()=>(window as any).__waterFrames)).toEqual(['falling','submerged']);
         await savedScreenshot(page,'underwater');
       }
       await arrived(page,'zen');
@@ -259,7 +273,12 @@ test.describe('escape during a moving excursion',()=>{
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({reducedMotion:'reduce'});
     await threshold(page);await expect(root(page)).toHaveAttribute('data-room-door-still','true');
-    expect((await pose(page)).z).toBeLessThan(.75);
+    await expect.poll(async()=>(await pose(page)).z).toBeLessThan(.75);
+    // Rotation after the approach has settled must use the same lens.
+    await page.setViewportSize({width:1440,height:900});
+    await expect.poll(async()=>(await pose(page)).z).toBeCloseTo(1.05);
+    await page.setViewportSize({width:390,height:844});
+    await expect.poll(async()=>(await pose(page)).z).toBeLessThan(.75);
     await page.keyboard.down('s');
     try{await phase(page,'indoor');}finally{await page.keyboard.up('s');}
     await returned(page,before);
