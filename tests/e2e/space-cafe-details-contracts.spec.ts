@@ -377,19 +377,21 @@ test('simultaneous edits and a failed draft leave both days readable',async({pag
     const date=await sheet.locator('input').inputValue();
     // Hold the same lock across both input events so neither can
     // observe the other via a storage event before typing.
-    await page.evaluate(day=>new Promise<void>(resolve=>{
+    const hold=()=>page.evaluate(day=>new Promise<void>(resolve=>{
       void navigator.locks.request('space:diary:day:v1:'+day,()=>new Promise<void>(release=>{
         window.addEventListener('release-test-lock',()=>release(),{once:true});
         resolve();
       }));
     }),date);
+    const release=()=>page.evaluate(()=>window.dispatchEvent(new Event('release-test-lock')));
     const waiting=()=>page.evaluate(async day=>(await navigator.locks.query()).pending
       ?.filter(lock=>lock.name==='space:diary:day:v1:'+day).length,date);
+    await hold();
     await ink.fill('Porto');
     await expect.poll(waiting).toBe(1);
     await peer.fill('Nagawa');
     await expect.poll(waiting).toBe(2);
-    await page.evaluate(()=>window.dispatchEvent(new Event('release-test-lock')));
+    await release();
     await expect(other.getByRole('status')).toContainText('本机副本');
     const days=other.locator('select');
     await days.selectOption(date);
@@ -416,5 +418,31 @@ test('simultaneous edits and a failed draft leave both days readable',async({pag
     await expect(peer).toHaveValue('Porto in the morning');
     await days.selectOption(copy);
     await expect(peer).toHaveValue('Recovered draft');
+
+    await sheet.locator('[data-diary-pin]').click();
+    await hold();
+    await ink.fill('');
+    await expect.poll(waiting).toBe(1);
+    await sheet.locator('input').fill('2024-02-29');
+    await release();
+    await expect(sheet.locator(`select option[value="${date}"]`)).toHaveCount(0);
+    await expect(ink).toHaveValue('');
+    await expect(peer).toHaveValue('Recovered draft');
+    await expect(sheet.locator('select option').filter({hasText:'副本'})).toHaveCount(2);
+
+    // A delayed deletion must not erase a newer version from another tab.
+    await sheet.locator('input').fill(date);
+    await ink.fill('Old page');
+    await expect(sheet.locator('select option:checked')).toHaveText(date);
+    await hold();
+    await ink.fill('');
+    await expect.poll(waiting).toBe(1);
+    await sheet.locator('[data-diary-close]').click();
+    await expect(sheet).toBeHidden();
+    await second.evaluate(day=>localStorage.setItem('space:diary:day:v1:'+day,'New page'),date);
+    await release();
+    await page.evaluate(day=>navigator.locks.request('space:diary:day:v1:'+day,()=>{}),date);
+    await days.selectOption(date);
+    await expect(peer).toHaveValue('New page');
   }finally{await second.close();}
 });

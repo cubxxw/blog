@@ -140,14 +140,32 @@ export function mountDiary(root,book,signal){
   }
   // Never wait on another window during navigation. If an edit is
   // still queued, preserve it under its own key before leaving the day.
-  function flush(){commit(pending,true);}
+  function flush(){
+    if(!pending)return;
+    if(ink.value)return commit(pending,true);
+    // An empty copy cannot represent a deletion. Keep the original
+    // key and compare it under the queued lock after the sheet moves.
+    const target=key,base=baseline;
+    pending.erase=()=>{
+      if(stored(target)===base){
+        save(target,'',base);
+        save(flagKey(target),'');
+      }else fallback.delete(target);
+      if(!sheet.open)return;
+      if(key===target)changed=stored(key)!==baseline;
+      indexDays();
+      report();
+    };
+    pending=null;
+  }
   listen(window,'pagehide',flush);
   signal.addEventListener('abort',flush,{once:true});
   listen(ink,'input',()=>{
     if(pending)return; // the queued commit reads the latest textarea value
     const ticket=pending={};
     if(!navigator.locks)return commit(ticket);
-    navigator.locks.request(key,()=>commit(ticket)).catch(()=>commit(ticket));
+    const finish=()=>ticket.erase?ticket.erase():commit(ticket);
+    navigator.locks.request(key,finish).catch(finish);
   });
   listen(pin,'click',()=>{
     const flag=flagKey(key);
