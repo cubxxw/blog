@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {imageRetryURL} from './image-recovery.mjs';
 
 // The painted view is distant, the window, plants, sill and terrace are in
 // world space. Eye translation produces parallax without dragging the horizon.
@@ -69,20 +70,25 @@ export function terraceVista({scene, resources, textures, root, themes, wake}) {
     const requests= [['preview',scene.preview],['full',scene.vista]]
       .filter(([type])=>!record[type]&&!record[type+'Pending']);
     for(const [type] of requests)record[type+'Pending']=true;
-    function load(type,url,retry=true){
+    if(requests.some(([type])=>type==='full'))record.retried=false;
+    function load(type,url){
       new THREE.TextureLoader().load(url,texture=>{
         record[type+'Pending']=false;
         if(dead){texture.dispose();return;}
         texture.colorSpace=THREE.SRGBColorSpace;
         textures.add(texture);record[type]=texture;show(id,record);
-      },undefined,()=>{
+      },undefined,error=>{
         record[type+'Pending']=false;
-        if(dead||selected!==id||record.full||record.preview||record.fullPending||record.previewPending)return;
-        // The card print includes the room itself. Only retry the exterior.
-        if(retry){
+        if(dead||selected!==id||record.full||record.fullPending)return;
+        // A working preview should stay visible while the original panorama
+        // recovers. Preview failure must not spend another retry on the full.
+        const retry=type==='full'&&!record.retried&&imageRetryURL(url,error);
+        const noView=!record.preview&&!record.previewPending;
+        if(retry||(noView&&!record.retried&&globalThis.navigator?.onLine!==false&&!error?.type)){
+          record.retried=true;
           record.fullPending=true;
-          load('full',scene.vista,false);
-        }else{
+          load('full',retry||scene.vista);
+        }else if(noView){
           record.unavailable=true;
           show(id,record);
         }

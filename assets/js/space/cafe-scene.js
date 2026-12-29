@@ -31,6 +31,9 @@ export function createCafeWorld(options) {
     load:async id=>{
       if(source.dataset)source.dataset.requestedRenderer=id;
       let module;try{module=await loadRoom(id);}catch(error){throw roomStartupError('module-load',error);}
+      // Recovery imports and browsers without modulepreload events
+      // also reach this point, with the actual renderer in hand.
+      source.startRoomImages?.();
       options.onBootStage?.('module');return module.createCafeWorld;
     },
     create:(factory,theme)=>{

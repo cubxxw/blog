@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {imageRetryURL} from './image-recovery.mjs';
 import { buildHearth } from './terrace-hearth.js';
 
 // One renderer owns these images. Keep the warm undercoat visible during a
@@ -16,9 +17,16 @@ export function createFinishes({base,textures,wake,isDisposed}){
     map.colorSpace=THREE.SRGBColorSpace;
     map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=4;
     textures.add(map);cache.set(name,map);
-    new THREE.ImageLoader().load(base+name+'.webp',image=>{
+    const loader=new THREE.ImageLoader();
+    const url=base+name+'.webp';
+    function paint(image){
       if(isDisposed())return;
       ctx.drawImage(image,0,0,size,size);map.needsUpdate=true;wake();
+    }
+    loader.load(url,paint,undefined,error=>{
+      if(isDisposed())return;
+      const next=imageRetryURL(url,error);
+      if(next)loader.load(next,paint);
     });
     return map;
   };

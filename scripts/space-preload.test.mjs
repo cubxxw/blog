@@ -5,9 +5,13 @@ import {runInNewContext} from 'node:vm';
 
 const source=readFileSync(new URL('../assets/js/space/preload.js',import.meta.url),'utf8');
 const config={workspace:'/desktop.js',module:'/controller.js',vendor:'/three.js',jiangnan:'/jiangnan.js',spatial:'/world.js'};
-function preload({saved=null,denied=false,nested=false,vista,terraces,materialRoot,connection}={}){
+function mockLink(){
+  return {addEventListener(type,fn){if(type==='load')this.loaded=fn;}};
+}
+function preload({hold=false,saved=null,denied=false,nested=false,vista,terraces,materialRoot,connection}={}){
   const links=[],window={navigator:{connection},addEventListener(){}};window.parent=nested?{}:window;
-  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{addEventListener(){},querySelector:()=>({dataset:{workspaceIntegrity:'sha256-abcd'},textContent:JSON.stringify({...config,vista,terraces,materialRoot})}),createElement:()=>({}),head:{append:link=>links.push(link)}}});
+  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{addEventListener(){},querySelector:()=>({dataset:{workspaceIntegrity:'sha256-abcd'},textContent:JSON.stringify({...config,vista,terraces,materialRoot})}),createElement:mockLink,head:{append:link=>links.push(link)}}});
+  if(!hold)links.slice().forEach(link=>link.loaded());
   return links;
 }
 test('a first visit preloads the default room, workspace and shared engine together',()=>{
@@ -96,8 +100,9 @@ function bootWorker({saved='jiangnan',connection,blocked=false}={}){
   runInNewContext(source,{
     window,Worker,Blob,URL:{createObjectURL:()=>'/worker',revokeObjectURL:()=>calls.push('revoke')},
     localStorage:{getItem:()=>saved},setTimeout:fn=>{expire=fn;},clearTimeout(){expire=null;},
-    document:{querySelector:()=>node,createElement:()=>({}),head:{append:link=>links.push(link)}}
+    document:{querySelector:()=>node,createElement:mockLink,head:{append:link=>links.push(link)}}
   });
+  links.slice().forEach(link=>link.loaded());
   return {node,calls,links,listeners,get worker(){return worker;},get expire(){return expire;}};
 }
 
@@ -137,4 +142,16 @@ test('a worker is optional, bounded, and never warms an unselected study on entr
   assert.deepEqual(failed.calls,['/worker','stop','revoke']);
   assert.equal(failed.node.takeBoards,undefined);
   assert.deepEqual(bootWorker({connection:{saveData:true}}).calls,[]);
+});
+
+test('the panorama and material batch leave request slots for every entry module',()=>{
+  for(let held=0;held<4;held++){
+    const links=preload({hold:true,materialRoot:'/cafe/',vista:'/study'});
+    const modules=links.slice();
+    modules.forEach((link,i)=>{if(i!==held)link.loaded();});
+    assert.equal(links.length,4);
+    modules[held].loaded();
+    assert.equal(links[4].href,'/study');
+    assert.equal(links.length,13);
+  }
 });

@@ -114,3 +114,29 @@ test('rock triplanar composes the actual r160 colour/roughness/normal channels i
   for(const axis of ['X','Y','Z'])assert.ok(shader.fragmentShader.includes('normalMapTransform*vec3(cafeRock'+axis+',1.0)'));assert.ok(shader.fragmentShader.includes('cafeRockGradient-=cafeRockN*dot(cafeRockN,cafeRockGradient)'));assert.ok(shader.fragmentShader.includes('normalize(cafeRockN+cafeRockGradient)'));for(const uniform of ['mapTransform','normalMapTransform','roughnessMapTransform'])assert.ok(shader.uniforms[uniform].value.isMatrix3,'all channel matrices exist in the real r160 uniform set');assert.equal(shader.uniforms.cafeTile.value,1.4);assert.equal(shader.uniforms.cafeRoughnessFloor.value,.72);
   pbr.dispose();for(const texture of textures)texture.dispose();rock.dispose();legacy.dispose();
 });
+
+test('a dropped surface channel shares one retry across subscribers and stops on disposal',async t=>{
+  const pending=[],textures=new Set(),root={dataset:{}};
+  t.mock.method(THREE.TextureLoader.prototype,'load',(url,load,progress,fail)=>pending.push({url,load,fail}));
+  const {createWorldMaterials}=await materialsModule();
+  const pbr=createWorldMaterials({base:'/local/',renderer:{capabilities:{getMaxAnisotropy:()=>8}},
+    resources:new Set(),textures,isDisposed:()=>false,wake(){},root});
+  const a=new THREE.MeshStandardMaterial(),b=new THREE.MeshStandardMaterial();
+  pbr.bind(a,'wood_floor');
+  pending[0].fail({type:'error'});
+  pbr.bind(b,'wood_floor');
+  assert.equal(pending.length,4);
+  assert.equal(pending[3].url,'/local/wood_floor-color.jpg?retry=1');
+  const color=new THREE.Texture();
+  pending[3].load(color);
+  assert.equal(a.map,color);
+  assert.equal(b.map,color);
+  assert.equal(root.dataset.worldPbrMaps,'1');
+  pending[1].fail({type:'error'});
+  pending[4].fail({type:'error'});
+  assert.equal(pending.length,5);
+  pbr.dispose();
+  pending[2].fail({type:'error'});
+  assert.equal(pending.length,5);
+  color.dispose();a.dispose();b.dispose();
+});
