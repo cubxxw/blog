@@ -137,9 +137,13 @@ test('a dropped workspace module retries once with the same integrity and starts
   await page.goto('/zh/space/');
   await expect(root(page)).toHaveAttribute('data-world-ready','true',{timeout:30000});
   await expect(root(page)).toHaveAttribute('data-boot-state','complete');
-  expect(requests).toEqual(['','?retry=1']);
+  // Chromium may fetch the original a second time when the parser reaches
+  // the script after a failed preload. Only one fresh URL may be requested.
+  expect(requests[0]).toBe('');
+  expect(requests.filter(Boolean)).toEqual(['?retry=1']);
   const scripts=page.locator('script[src*="/bear-workspace."]');
   await expect(scripts).toHaveCount(2);
+  await expect(page.locator('script[src*="/bear-workspace."][src$="?retry=1"]')).toHaveCount(1);
   const integrity=await scripts.evaluateAll(nodes=>nodes.map(n=>(n as HTMLScriptElement).integrity));
   expect(integrity[0]).toMatch(/^sha256-/);
   expect(integrity[1]).toBe(integrity[0]);
