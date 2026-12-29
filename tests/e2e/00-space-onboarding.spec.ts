@@ -166,7 +166,7 @@ test('a completed onboarding recovers immediately after graphics context loss',a
 });
 
 test('module failure automatically reveals the ordinary workspace',async({page})=>{
-  await page.route('**/world-cafe.*.js',route=>route.abort());
+  await page.route(url=>/\/world-cafe\.[a-f0-9]+\.js$/.test(url.pathname),route=>route.abort());
   await page.goto('/zh/space/');await expect(page.locator(root)).toHaveAttribute('data-world-failed','true');
   await expect(page.locator('[data-space-boot]')).toBeHidden();
   await expect(page.locator(root)).toHaveAttribute('data-room-diagnostics',/module-load/);
@@ -175,7 +175,7 @@ test('module failure automatically reveals the ordinary workspace',async({page})
 });
 
 test('a failed deep link automatically restores focus to its document',async({page})=>{
-  await page.route('**/world-cafe.*.js',route=>route.abort());
+  await page.route(url=>/\/world-cafe\.[a-f0-9]+\.js$/.test(url.pathname),route=>route.abort());
   await page.goto('/zh/space/#identity');
   await expect(page.locator(root)).toHaveAttribute('data-world-failed','true');
   await expect(page.locator('[data-space-boot]')).toBeHidden();

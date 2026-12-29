@@ -19,6 +19,10 @@
     if (href === config.workspace && source.dataset?.workspaceIntegrity) {
       link.integrity = source.dataset.workspaceIntegrity;
     }
+    if (href === config.vendor) {
+      link.onload = () => { source.dataset.engineState = 'ready'; };
+      link.onerror = () => { source.dataset.engineState = 'failed'; };
+    }
     link.href = href;
     document.head.append(link);
   }

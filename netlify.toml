@@ -110,6 +110,18 @@
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+# A reader walking from the home to the study can reuse the same public
+# document there, even if the connection is busy with 3D textures.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "public, max-age=120, s-maxage=3600, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/zh/"
+  [headers.values]
+    Cache-Control = "public, max-age=120, s-maxage=3600, stale-while-revalidate=86400"
+
 # Fingerprinted CSS and JS (Hugo asset pipeline output).
 [[headers]]
   for = "/assets/*"

@@ -1,12 +1,14 @@
 import {createRendererController} from './rain-room-state.mjs';
-import {roomStartupError} from './room-startup.mjs';
+import {roomStartupError,importRoomModule} from './room-startup.mjs';
 
 // The private night room and the six outdoor variants share one live workspace.
 export function createCafeWorld(options) {
-  const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
+  const source=document.querySelector('[data-space-world-module]');
+  const config=JSON.parse(source.textContent);
   const controller=createRendererController({
     load:async id=>{
-      let module;try{module=await import(id==='jiangnan'?config.jiangnan:config.spatial);}catch(error){throw roomStartupError('module-load',error);}
+      if(source.dataset)source.dataset.requestedRenderer=id;
+      let module;try{module=await importRoomModule(id==='jiangnan'?config.jiangnan:config.spatial,source);}catch(error){throw roomStartupError('module-load',error);}
       options.onBootStage?.('module');return module.createCafeWorld;
     },
     create:(factory,theme)=>{

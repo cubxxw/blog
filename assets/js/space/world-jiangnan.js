@@ -746,7 +746,11 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     // Do not reveal an older environment while the selected window image loads.
     // Its explicit failure fallback may enter; optional images never own boot.
     if(readyMaps&&exterior.vistaMode!=='loading'){root.dataset.worldReady='true';settleFirst(true);}
-    if(!disposed&&(moving||hover.pending||clockReturn||environmentActive||doorFade.pending&&!isBlocked()||navigate()&&(keys.size||touchKeys.size)))frame=requestAnimationFrame(tick);else last=0;
+    // Camera and asset callbacks may already have called wake() in this
+    // frame. Never leave an untracked second loop running across a visit.
+    if(!disposed&&(moving||hover.pending||clockReturn||environmentActive||doorFade.pending&&!isBlocked()||navigate()&&(keys.size||touchKeys.size))){
+      if(!frame&&visible())frame=requestAnimationFrame(tick);
+    }else last=0;
   }
   function visibility(){doorFade.setActive(visible()&&!isBlocked(),{at:performance.now()/1000});excursion.setPaused(!visible());stop();keys.clear();touchKeys.clear();drag=null;recenterHover();if(!visible()){magicClock?.settle();if(clockReturn){clockReturn=null;roomTime.returnNow();syncRoomTime();}}else wake();}
   function dispose(){

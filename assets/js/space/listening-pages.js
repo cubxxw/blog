@@ -1,3 +1,4 @@
+import {createStudyFold} from './study-fold.js';
 import {desktopLinkSelector} from './browser-state.mjs';
 import {listeningPageURL,listeningLinkURL,isListeningRoomURL,isPlainListeningClick,hasNativeListeningTarget} from './listening-pages.mjs';
 
@@ -10,18 +11,24 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
   if(window.parent!==window)return {open:()=>false,close:()=>false,snapshot:()=>Object.freeze({active:false,loading:false,url:null}),dispose(){}};
   const abort=new window.AbortController(),session=`cafe-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const homeURL=window.location.href,homeTitle=document.title;
-  const layer=document.createElement('section');layer.className='space-listening-page';layer.hidden=true;
+  const prepared=document.querySelector('body > .space-listening-page[data-study-home]');
+  const layer=prepared||document.createElement('section');layer.className='space-listening-page';layer.hidden=true;
+  let preparing=prepared?.dataset.studyHome;
+  delete layer.dataset.studyHome;
   layer.setAttribute('aria-label',zh?'博客阅读':'Blog reading');
   const style=document.createElement('style');style.dataset.spaceListeningStyle='';
   style.textContent='.space-listening-page{position:fixed;inset:0;z-index:2147483000;background:var(--theme,#faf8f3)}.space-listening-page[hidden]{display:none}.space-listening-page>iframe{display:block;border:0;width:100%;height:100%;background:var(--theme,#faf8f3)}.space-listening-page__status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}';
-  const frame=document.createElement('iframe');frame.title=zh?'博客阅读，按 Esc 回到咖啡馆':'Blog reading. Press Escape to return to the café';frame.referrerPolicy='same-origin';
+  const frame=layer.querySelector('iframe')||document.createElement('iframe');frame.title=zh?'博客阅读，按 Esc 回到咖啡馆':'Blog reading. Press Escape to return to the café';frame.referrerPolicy='same-origin';
   const status=document.createElement('p');status.className='space-listening-page__status';status.setAttribute('role','status');
   // Retain this navigable even while the room is visible. Removing it deletes
   // native child history, including programmatic search/form destinations.
   const cancel=document.createElement('button');cancel.type='button';cancel.className='space-listening-page__cancel';
   cancel.textContent=zh?'正在返回博客 · 取消':'Opening blog · Cancel';
   cancel.addEventListener('click',()=>close(),{signal:abort.signal});
-  layer.append(frame,status,cancel);document.body.append(style,layer);
+  const direct=document.createElement('a');direct.className='space-listening-page__direct';direct.target='_top';direct.hidden=true;
+  direct.textContent=zh?'直接打开首页':'Open home directly';
+  if(!prepared){layer.append(frame);document.body.append(layer);}
+  layer.append(status,cancel,direct);document.body.append(style);
   let active=false,loading=false,disposed=false,initialized=false,generation=0,timer,url=null,trigger,pending,boundDocument,documentAbort;
   const background=new Map(),scrolls=new Map(),childEntries=new Map();let entryCounter=0,displayedEntry=null;
   const owned=state=>state?.spaceListening?.session===session;
@@ -35,43 +42,22 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     for(const element of document.body.children){if(element===layer||element===style||['SCRIPT','STYLE','LINK'].includes(element.tagName))continue;if(!background.has(element))background.set(element,Boolean(element.inert));element.inert=true;}
   }
   function releaseBackground(){for(const [element,inert]of background)element.inert=inert;background.clear();}
-  // A child browsing context cannot share a named view-transition element
-  // with its parent. Move the parent's real room snapshot to the child's
-  // measured illustration instead, without replacing the room or its audio.
-  let studyTransition;
-  const motionAllowed=()=>document.startViewTransition && window.matchMedia('(prefers-reduced-motion:no-preference)').matches;
-  function studyShot(child,enter,change){
-    const box=child?.querySelector('.study-picture')?.getBoundingClientRect();
-    if(!motionAllowed()||!box?.width||box.top<0||box.bottom>window.innerHeight)return change();
-    studyTransition?.skipTransition();
-    const html=document.documentElement,current=generation;
-    const scale=Math.max(box.width/window.innerWidth,box.height/window.innerHeight);
-    html.style.setProperty('--study-x',(box.left+box.width/2-window.innerWidth/2)+'px');
-    html.style.setProperty('--study-y',(box.top+box.height/2-window.innerHeight/2)+'px');
-    html.style.setProperty('--study-zoom',String(scale));
-    html.style.setProperty('--study-crop-x',Math.max(0,(window.innerWidth-box.width/scale)/2)+'px');
-    html.style.setProperty('--study-crop-y',Math.max(0,(window.innerHeight-box.height/scale)/2)+'px');
-    html.dataset.studyShot=enter?'enter':'return';
-    const transition=document.startViewTransition(()=>{
-      if(current!==generation||disposed||studyTransition!==transition)return;
-      // close() invalidates pending work, but this snapshot now owns the change.
-      if(enter)studyTransition=null;
-      change();
-      if(enter)studyTransition=transition;
-    });
-    studyTransition=transition;
-    transition.finished.finally(()=>{
-      if(studyTransition!==transition)return;
-      studyTransition=null;
-      delete html.dataset.studyShot;
-      for(const key of ['x','y','zoom','crop-x','crop-y'])html.style.removeProperty('--study-'+key);
-    });
+  const fold=createStudyFold(root,abort.signal);
+  function readyHome(href){
+    try{
+      const child=frame.contentDocument;
+      return child?.location.href===href&&child.querySelector('.study-window[data-ready]');
+    }catch{return false;}
+  }
+  function enterRoom(child){
+    if(!active||loading)return close();
+    fold.play(child,true,()=>close());
   }
   frame.addEventListener('study-ready',event=>{
     if(loading && layer.hasAttribute('data-study-pending') && event.detail===frame.contentDocument)reconcileFrame();
   },{signal:abort.signal});
   function cancelPending(){
-    studyTransition?.skipTransition();
+    fold.cancel();direct.hidden=true;
     layer.removeAttribute('data-study-pending');
     ++generation;clearTimeout(timer);timer=null;pending=null;
   }
@@ -99,7 +85,10 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
   }
   function fallback(expected,current){
     if(disposed||!active||current!==generation)return;
-    clearTimeout(timer);window.location.assign(expected);
+    clearTimeout(timer);
+    // A failed child request must not silently unload the working room.
+    if(layer.hasAttribute('data-study-pending')){direct.hidden=false;return;}
+    window.location.assign(expected);
   }
   function handleLink(event,childDocument){
     const anchor=event.target?.closest?.('a[href]');if(!anchor||anchor.closest('[data-space-browser]'))return;
@@ -108,8 +97,9 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     const next=listeningLinkURL(anchor,event,base);
     if(next){
       event.preventDefault();event.stopPropagation();
-      if(childDocument && anchor.closest('.study-caption,.study-computer') && isListeningRoomURL(next.href,homeURL)){
-        studyShot(childDocument,true,()=>open(next.href));
+      if(fold.entering)return;
+      if(childDocument && childDocument===boundDocument && next.href===homeURL && childDocument.querySelector('.study-view')){
+        enterRoom(childDocument);
       }else open(next.href);
       return;
     }
@@ -143,7 +133,8 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     // Leave Escape untouched while their visible dialog owns the interaction;
     // the next Escape, after that widget closes, can return to the café.
     if(childHasVisibleDialog(childDocument))return;
-    event.preventDefault();event.stopPropagation();close();
+    event.preventDefault();event.stopPropagation();
+    if(childDocument?.querySelector('.study-view'))enterRoom(childDocument);else close();
   }
   function bindDocument(childDocument){
     if(childDocument===boundDocument&&!documentAbort?.signal.aborted)return;
@@ -184,7 +175,9 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     // stable cursor owner using the browser's child slot key where available.
     // https://developer.mozilla.org/en-US/docs/Web/API/NavigationHistoryEntry/key
     const slot=childDocument.defaultView.navigation?.currentEntry?.key,key=slot?`${slot} ${actual.href}`:null;
-    const explicit=request?.kind==='replace'||kind==='push'||kind==='replace';
+    // One parked document (same child key) can serve many parent visits.
+    // Only autonomous child traversal should look up an earlier child slot.
+    const explicit=Boolean(request)||kind==='push'||kind==='replace';
     const entry=!explicit&&key&&childEntries.has(key)?childEntries.get(key):nativeStep?++entryCounter:owned(history.state)?history.state.spaceListening.entry:++entryCounter;
     if(key)childEntries.set(key,entry);
     clearTimeout(timer);timer=null;pending=null;loading=false;url=actual.href;displayedEntry=entry;
@@ -193,11 +186,19 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     // Change only that step's parent address and ownership marker.
     history.replaceState(mark('page',request?.scroll,entry),'',actual.href);
     bindDocument(childDocument);
-    if(request?.scroll)frame.contentWindow.scrollTo(request.scroll.x||0,request.scroll.y||0);
+    if(request?.scroll&&childDocument.querySelector('.study-window[data-ready]')){
+      // A just-unhidden iframe may still have a zero-sized viewport. Flush
+      // its bounds before restoring scroll or measuring the fold target.
+      const view=frame.contentWindow;
+      if(view.scrollY!==request.scroll.y||view.scrollX!==request.scroll.x){
+        view.scrollTo({left:request.scroll.x,top:request.scroll.y,behavior:'instant'});
+      }
+    }else if(request?.scroll)frame.contentWindow.scrollTo(request.scroll.x||0,request.scroll.y||0);
     if(wasLoading&&layer.hasAttribute('data-study-pending')){
-      studyShot(childDocument,false,()=>{
-        layer.removeAttribute('data-study-pending');
+      fold.play(childDocument,false,()=>{
+        direct.hidden=true;layer.removeAttribute('data-study-pending');
         if(request?.focus)frame.contentWindow.focus();
+        childDocument.dispatchEvent(new window.CustomEvent('study-visible'));
       });
     }else if(wasLoading&&request?.focus)frame.contentWindow.focus();
     notify();
@@ -214,23 +215,43 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     pending={kind,url:next.href,scroll:scrolls.get(displayedEntry)||scroll,focus,previous};
     status.textContent=fromRoom?(zh?'正在返回博客。按 Esc 取消。':'Opening the blog. Press Escape to cancel.')
       :(zh?'正在打开文章。按 Esc 回到咖啡馆。':'Opening the page. Press Escape to return to the café.');
-    const current=generation;timer=setTimeout(()=>fallback(next.href,current),loadTimeout);notify();
+    // A slow prepared home is already navigating. A second top-level GET
+    // competes with it, drops the room and used to strand the whole tab.
+    const current=generation;
+    if(fromRoom)direct.href=next.href;
+    timer=setTimeout(()=>fallback(next.href,current),fromRoom?6000:loadTimeout);
+    notify();
   }
   function open(value,{push=true,scroll}={}){
     if(disposed)return false;
     const next=listeningPageURL(value,homeURL);if(!next)return false;
     if(isListeningRoomURL(next.href,homeURL)){close({push});return true;}
+    if(loading&&next.href===url)return true;
     ensureHome();rememberScroll();if(!active)trigger=document.activeElement;
     if(push)history.pushState(mark('page',null,++entryCounter),'',next.href);
     if(document.fullscreenElement&&!document.fullscreenElement.contains(layer))Promise.resolve(document.exitFullscreen?.()).catch(()=>{});
-    beginPage(next,{kind:'replace',scroll});
+    const home=!active&&next.href===root.querySelector('.space-cafe__brand')?.href;
+    const reuse=home&&readyHome(next.href);
+    // The iframe load (or a failed/redirected load) may have finished
+    // before this module was mounted. Only join a live navigation.
+    const child=frame.contentDocument;
+    const warming=home&&preparing===next.href&&child&&
+      (child.URL==='about:blank'||(child.URL===next.href&&child.readyState!=='complete'));
+    beginPage(next,{kind:reuse||warming?'resume':'replace',scroll:reuse?(scroll||{x:0,y:0}):scroll});
+    if(reuse){reconcileFrame();return true;}
+    if(warming)return true;
+    preparing=null;
     // The context persists, while an explicit shell navigation replaces only
     // its child document and adds exactly one owned parent history step.
     try{frame.contentWindow.location.replace(next.href);}catch{fallback(next.href,generation);}
     return true;
   }
-  frame.addEventListener('load',()=>reconcileFrame(),{signal:abort.signal});
-  frame.addEventListener('error',()=>fallback(pending?.url||url,generation),{signal:abort.signal});
+  frame.addEventListener('load',()=>{
+    // Ignore the initial about:blank load, which can race the eager request.
+    if(frame.contentDocument?.URL!=='about:blank')preparing=null;
+    reconcileFrame();
+  },{signal:abort.signal});
+  frame.addEventListener('error',()=>{preparing=null;fallback(pending?.url||url,generation);},{signal:abort.signal});
   document.addEventListener('click',event=>{if(!disposed)handleLink(event);},{capture:true,signal:abort.signal});
   document.addEventListener('keydown',event=>escape(event),{signal:abort.signal});
   window.addEventListener('popstate',event=>{

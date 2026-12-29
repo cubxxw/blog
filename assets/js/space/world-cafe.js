@@ -556,7 +556,8 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     const release=()=>touchKeys.delete(button.dataset.worldWalk);listen(button,'pointerup',release);listen(button,'pointercancel',release);listen(button,'lostpointercapture',release);
   }
   const observer=new ResizeObserver(resize);observer.observe(root);resize();setMode('intro');applyPose(pose);
-  let active=!document.hidden&&!root.hidden;
+  const visible=()=>!document.hidden&&!root.hidden&&root.dataset.roomPageOpen!=='true';
+  let active=visible();
   resident=createCafeResident({scene,asset:catAsset,wake,onChange:catEvent});catEvent('loading');
   resident.ready.then(loaded=>{if(!disposed){root.dataset.catLoaded=String(loaded);catEvent(loaded?'ready':'unavailable');wake();}});
   let blocked=isBlocked();
@@ -601,7 +602,8 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     if(!disposed&&(moving||(mode==='roam'&&!isBlocked()&&(keys.size||touchKeys.size))||(lifeActive&&(water||rain||resident.loaded))||(catInteractive&&resident.pending)))frame=requestAnimationFrame(tick);
     else last=0;
   }
-  function visibility() {resident.resetClock();active=!document.hidden&&!root.hidden;keys.clear();touchKeys.clear();last=0;if(active&&!frame){resize();wake();}else if(!active&&frame){cancelAnimationFrame(frame);frame=0;}}
+  function visibility() {resident.resetClock();active=visible();keys.clear();touchKeys.clear();last=0;if(active&&!frame){resize();wake();}else if(!active&&frame){cancelAnimationFrame(frame);frame=0;}}
+  listen(root,'space:readingpage',visibility);
   listen(document,'visibilitychange',visibility);const hiddenObserver=new MutationObserver(visibility);hiddenObserver.observe(root,{attributes:true,attributeFilter:['hidden']});
   listen(reduced,'change',()=>{resident.resetClock();if(reduced.matches){finishMoving();resident?.settle();}wake();});
   listen(renderer.domElement,'webglcontextlost',event=>{event.preventDefault();active=false;cancelAnimationFrame(frame);frame=0;moving?.resolve();moving=null;onTravel?.(false);onFailure?.({code:'context-lost'});});

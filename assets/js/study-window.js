@@ -51,8 +51,29 @@
   // or third-party scripts finish. The parent still has its load fallback.
   const host = window.frameElement;
   if (host?.parentElement?.classList.contains('space-listening-page')) {
-    const ready = () => host.dispatchEvent(new CustomEvent('study-ready', {detail: document}));
+    const ready = () => {
+      // The room may still be booting when its child finishes decoding.
+      study.dataset.ready = '';
+      host.dispatchEvent(new CustomEvent('study-ready', {detail: document}));
+    };
     Promise.race([image.decode(), new Promise(resolve => setTimeout(resolve, 600))]).then(ready, ready);
+  }
+  // Acknowledge the first click even while the browser waits for Space.
+  // The link remains native and its hit target never moves.
+  if (!host && motion.matches && picture.animate) {
+    let approach;
+    study.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey ||
+          event.shiftKey || !motion.matches || !event.target.closest('.study-computer, .study-caption a')) return;
+      approach?.cancel();
+      rest();
+      approach = picture.animate([
+        {scale:1}, {scale:1.04,offset:.36}, {scale:1.045,offset:.85}, {scale:1}
+      ],{duration:1700,easing:'cubic-bezier(.2,.72,.32,1)'});
+    });
+    const stopApproach = () => approach?.cancel();
+    motion.addEventListener('change', stopApproach);
+    window.addEventListener('pagehide', stopApproach);
   }
   const navigation = performance.getEntriesByType('navigation')[0];
   if (!motion.matches || limited || document.hidden || location.hash || window !== window.top ||

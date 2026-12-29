@@ -4,7 +4,7 @@ import { mountOnboarding } from './onboarding.js';
 import {coffeePreferences,mountRoomInspection} from './room-inspection.js';
 import {createRecordCatalog} from './record-catalog.js';
 import {mountListeningPages} from './listening-pages.js';
-import {createRoomDiagnostics,roomStartupError,waitForRoomWork} from './room-startup.mjs';
+import {createRoomDiagnostics,roomStartupError,waitForRoomWork,importRoomModule} from './room-startup.mjs';
 
 export function mountCafe({root,route,navigation,localeResume,execute,notify,onEnter,beforeVisit,focusDesktop,entryFocusManaged=false}) {
   const surface=root.querySelector('[data-space-cafe]'),dialog=root.querySelector('[data-cafe-dialog]');
@@ -138,7 +138,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     const current=()=>!disposed&&!control.signal.aborted&&generation===attempt;
     const task=(async()=>{
       const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
-      let module;try{module=await import(config.module);}catch(error){throw roomStartupError('module-load',error);}
+      let module;try{module=await importRoomModule(config.module);}catch(error){throw roomStartupError('module-load',error);}
       if(!current())return null;
       world=module.createCafeWorld({root,theme,drawers,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,mapleAsset:catalog.mapleAsset,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:journal.open,onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
         onFailure:error=>{if(current()){diagnostics.record(error);failWorld(t('场景已暂停，工作区仍可使用。','The room has paused. Your workspace is available.'));}},

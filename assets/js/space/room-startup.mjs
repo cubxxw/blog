@@ -3,6 +3,21 @@ export function roomStartupError(code,cause){
   const error=new Error('Room startup interrupted',{cause});error.code=codes.has(code)?code:'unknown';return error;
 }
 
+// A failed static dependency can poison the renderer's module graph.
+// Skip that graph if the engine preload already failed. Otherwise a
+// single fresh key is reserved for an interrupted local module fetch.
+export async function importRoomModule(url,source){
+  if(source?.dataset?.engineState==='failed')return import(url+'?retry=engine');
+  try{return await import(url);}
+  catch(error){
+    if(!(error instanceof TypeError)||!url?.startsWith('/')||globalThis.navigator?.onLine===false)throw error;
+    // An in-flight renderer can reject before the preload's error event.
+    // Reuse the engine only after its successful load was confirmed.
+    const retryEngine=source&&source.dataset?.engineState!=='ready';
+    return import(url+(retryEngine?'?retry=engine':'?retry=1'));
+  }
+}
+
 // A bounded local record, intentionally excluding exception text, URLs and any
 // workspace content. These are observations, not remote telemetry.
 export function createRoomDiagnostics(root){

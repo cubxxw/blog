@@ -36,9 +36,16 @@
 </style>
 <script>
 (() => {
+  // A slow stylesheet can outlive the browser's snapshot deadline. In
+  // that case ready rejects before pagereveal, which has no transition.
+  // Leave the existing animated room preview in charge of first paint.
+  document.activeViewTransition?.ready.catch(() => {});
   const home = {{ .IsHome }};
   const other = {{ cond .IsHome ("/space/" | relLangURL) ("/" | relLangURL) }};
   function pair(transition, url) {
+    // A slow incoming document can miss the browser's reveal deadline.
+    // Let native navigation complete even when there is no snapshot.
+    transition?.ready.catch(() => {});
     if (!transition || !url || !matchMedia('(prefers-reduced-motion:no-preference)').matches) return;
     const peer = new URL(url);
     if (peer.origin !== location.origin || peer.pathname !== other || peer.hash || location.hash ||
@@ -49,7 +56,8 @@
     if (!box.width || box.bottom < 0 || box.top > innerHeight) return transition.skipTransition();
     if (!home) transition.types?.add('study-expand');
     scene.style.viewTransitionName = 'study';
-    transition.finished.finally(() => scene.style.removeProperty('view-transition-name'));
+    const restore = () => scene.style.removeProperty('view-transition-name');
+    transition.finished.then(restore, restore);
   }
   addEventListener('pageswap', e => pair(e.viewTransition, e.activation?.entry?.url));
   addEventListener('pagereveal', e => pair(e.viewTransition, window.navigation?.activation?.from?.url));
