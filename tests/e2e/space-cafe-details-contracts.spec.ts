@@ -330,3 +330,30 @@ test('two open pens preserve both versions of a day after reload',async({page,co
     await expect(fresh.locator('textarea')).toHaveValue('A day by the sea');
   }finally{if(!other.isClosed())await other.close();}
 });
+
+test('a pen remains under the pointer while the moving camera settles',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>{
+    localStorage.setItem('space:cafe:theme:v2','mountain');
+    localStorage.setItem('space:cafe:onboarding:v1','seen');
+  });
+  await ready(page);
+  const targets=JSON.parse((await root(page).getAttribute('data-world-targets'))!);
+  const pen=await point(page,targets.pen);
+  await page.mouse.move(640,400);
+  await page.mouse.move(pen.x,pen.y,{steps:10});
+  await frames(page,32);
+  await page.mouse.down();
+  await frames(page,15);
+  await page.mouse.up();
+  await expect(page.locator('#diary-sheet textarea')).toBeFocused();
+  await expect(page.locator('#notebook')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#diary-sheet')).toBeHidden();
+  await page.mouse.move(pen.x,pen.y);
+  await page.mouse.down();
+  await page.mouse.move(pen.x+90,pen.y-45,{steps:7});
+  await page.mouse.up();
+  await expect(root(page).locator('dialog[open]')).toHaveCount(0);
+});

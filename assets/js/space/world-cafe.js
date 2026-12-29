@@ -547,15 +547,23 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     camera.translateX(look.x*.061);camera.translateY(look.y*.038);
     camera.rotateY(-look.x*.012);camera.rotateX(look.y*.009);camera.rotateZ(look.roll*.017);
   }
+  const writingTool=hit=>hit==='pen'||hit==='notebook';
   const canLook=()=>!moving&&!isBlocked()&&(mode==='roam'||mode==='inspect'&&inspection?.kind==='window');
   listen(canvas,'pointerdown',event=>{
     if(event.button!==0||drag||moving||isBlocked()||!(mode==='roam'||mode==='inspect'))return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,distance:0};
+    if(mode==='roam'){
+      const hit=hitDetail(event);
+      if(writingTool(hit))drag.tool=hit;
+    }
     if(inspection?.kind==='speaker'&&hitDetail(event)==='volume'){
       drag.volume=Number(root.dataset.roomVolume);canvas.style.cursor='ns-resize';
     }
     canvas.setPointerCapture(event.pointerId);
-    if(canLook()){canvas.style.cursor='grabbing';look.aimX=look.aimY=0;}
+    if(canLook()){
+      canvas.style.cursor='grabbing';
+      if(!drag.tool)look.aimX=look.aimY=0;
+    }
   });
   listen(canvas,'pointermove',event=>{
     if(!canLook()&&!(mode==='inspect'&&['speaker','cat'].includes(inspection?.kind)&&!moving&&!isBlocked()))return;
@@ -564,7 +572,12 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
       const hit=hitDetail(event);
       if(hit!==hover){hover=hit;wake();}
       canvas.style.cursor=hit==='window'?'zoom-in':hit==='volume'?'ns-resize':hit?'pointer':mode==='roam'?'grab':'zoom-out';
-      if(mode==='roam'&&!still()){look.aimX=limit(pointer.x);look.aimY=limit(pointer.y);}
+      if(mode==='roam'&&!still()){
+        // Stop the settling camera under a precise target. Otherwise a pen
+        // can slide out from under a stationary cursor and turn into a book.
+        look.aimX=writingTool(hit)?look.x:limit(pointer.x);
+        look.aimY=writingTool(hit)?look.y:limit(pointer.y);
+      }
       return;
     }
     if(drag.id!==event.pointerId)return;
@@ -576,6 +589,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     }
     if(!canLook()||drag.distance<4)return;
     walkToPool=false;
+    if(drag.tool)look.aimX=look.aimY=0;
     if(!still())look.roll=limit(look.roll-dx*.019);
     const yaw=pose.yaw-dx*.0035;
     pose.yaw=mode==='inspect'?Math.max(-.68,Math.min(.68,yaw)):yaw;
@@ -584,9 +598,10 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   listen(canvas,'pointerup',event=>{
     if(drag?.id!==event.pointerId)return;
     const click=drag.distance<6&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<6;
+    const tool=drag.tool;
     drag=null;canvas.style.cursor='';
     if(!click||moving||isBlocked())return;
-    const hit=hitDetail(event);
+    const hit=tool||hitDetail(event);
     if(mode==='roam'){
       if(hit==='pool'){walkToPool=!walkToPool;wake();}
       else if(hit==='computer')onComputer();

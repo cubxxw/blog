@@ -68,7 +68,7 @@ export function terraceDiary(id,kit){
     block(hinge,.016,.006,0,.003,.002,.25,thread);
   }
   // The capped fountain pen rests alongside the fore edge, clear of the cup.
-  const pen=new THREE.Group();book.add(pen);pen.position.set(.143,.008,.024);pen.rotation.y=.085;
+  const pen=new THREE.Group();book.add(pen);pen.position.set(.163,.008,.024);pen.rotation.y=sea?.085:-.105;
   pen.userData.inspect='pen';
   for(const [z,end,r,m] of [[-.084,.075,.0065,ink],[-.081,-.018,.008,ink],[-.024,-.018,.0083,gold],[.069,.076,.0066,gold]])
     segment([0,0,z],[0,0,end],r,m,pen);
@@ -77,12 +77,12 @@ export function terraceDiary(id,kit){
     const p=new THREE.Vector3(x,0,z).applyEuler(book.rotation).add(book.position);
     shadow(p.x,p.y,p.z,w,d,strength,book.rotation.y);
   };
-  shade(.143,.024,.049,.269,.85);
+  shade(.163,.024,.049,.269,.85);
   shade(0,.01,.415,.536,.68);
   for(const x of [-.068,.068])for(const z of [-.097,.097])shade(x,z,.196,.238,.65);
   // Give the narrow barrel a forgiving pickup area without covering the tabs.
   const pick=mat('#ffffff',{visible:false});
-  const hit=block(pen,0,0,0,.038,.019,.173,pick);
+  const hit=block(pen,0,.004,0,.056,.026,.191,pick);
   hit.castShadow=hit.receiveShadow=false;
   return {hinge,pen:pen.localToWorld(new THREE.Vector3()).toArray(),target:[book.position.x,book.position.y+.03,book.position.z],
     update(hover,dt){
