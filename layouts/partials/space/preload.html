@@ -23,7 +23,7 @@
 <script type="importmap">{{ dict "imports" (dict "three" $three.RelPermalink) "scopes" $scopes | jsonify | safeHTML }}</script>
 <script type="application/json" data-space-world-module data-workspace-integrity="{{ $workspaceJS.Data.Integrity }}">{{ dict "module" $scene.RelPermalink "spatial" $world.RelPermalink "jiangnan" $jiangnan.RelPermalink "vendor" $three.RelPermalink "workspace" $workspaceJS.RelPermalink "vista" $vista.RelPermalink "terraces" $terraces "materialRoot" ("/images/space/cafe/" | relURL) "boards" $boards.Content | jsonify | safeJS }}</script>
 {{- range .Store.Get "space-styles" -}}
-<link rel="preload" as="style" crossorigin="anonymous" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+<link rel="preload" as="style" data-space-style crossorigin="anonymous" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
 {{- end -}}
 {{- $preload := resources.Get "js/space/preload.js" | minify -}}
 <script>{{ $preload.Content | safeJS }}</script>

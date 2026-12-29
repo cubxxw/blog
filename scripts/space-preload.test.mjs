@@ -8,9 +8,9 @@ const config={workspace:'/desktop.js',module:'/controller.js',vendor:'/three.js'
 function mockLink(){
   return {addEventListener(type,fn){if(type==='load')this.loaded=fn;}};
 }
-function preload({hold=false,saved=null,denied=false,nested=false,vista,terraces,materialRoot,connection}={}){
+function preload({hold=false,styles=[],saved=null,denied=false,nested=false,vista,terraces,materialRoot,connection}={}){
   const links=[],window={navigator:{connection},addEventListener(){}};window.parent=nested?{}:window;
-  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{addEventListener(){},querySelector:()=>({dataset:{workspaceIntegrity:'sha256-abcd'},textContent:JSON.stringify({...config,vista,terraces,materialRoot})}),createElement:mockLink,head:{append:link=>links.push(link)}}});
+  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{querySelectorAll:()=>styles,addEventListener(){},querySelector:()=>({dataset:{workspaceIntegrity:'sha256-abcd'},textContent:JSON.stringify({...config,vista,terraces,materialRoot})}),createElement:mockLink,head:{append:link=>links.push(link)}}});
   if(!hold)links.slice().forEach(link=>link.loaded());
   return links;
 }
@@ -100,7 +100,7 @@ function bootWorker({saved='jiangnan',connection,blocked=false}={}){
   runInNewContext(source,{
     window,Worker,Blob,URL:{createObjectURL:()=>'/worker',revokeObjectURL:()=>calls.push('revoke')},
     localStorage:{getItem:()=>saved},setTimeout:fn=>{expire=fn;},clearTimeout(){expire=null;},
-    document:{querySelector:()=>node,createElement:mockLink,head:{append:link=>links.push(link)}}
+    document:{querySelectorAll:()=>[],querySelector:()=>node,createElement:mockLink,head:{append:link=>links.push(link)}}
   });
   links.slice().forEach(link=>link.loaded());
   return {node,calls,links,listeners,get worker(){return worker;},get expire(){return expire;}};
@@ -154,4 +154,14 @@ test('the panorama and material batch leave request slots for every entry module
     assert.equal(links[4].href,'/study');
     assert.equal(links.length,13);
   }
+});
+
+test('a slow blocking style keeps its place ahead of scenery even after the entire engine arrives',()=>{
+  const styles=[mockLink(),mockLink()];
+  const links=preload({styles,materialRoot:'/cafe/',vista:'/study'});
+  styles[1].loaded();
+  assert.equal(links.length,4);
+  styles[0].loaded();
+  assert.equal(links[4].href,'/study');
+  assert.equal(links.length,13);
 });

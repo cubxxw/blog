@@ -3,7 +3,12 @@
        Moving a connected iframe into another container would reload it. */ -}}
 <script>
 (() => {
-  if (window !== top || location.hash || location.search || navigator.connection?.saveData) return;
+  if (window !== top || location.hash || location.search) return;
+  // Some proxies report 4g even when this page takes seconds to arrive.
+  // A second document can stall the workspace stylesheet on that same
+  // connection. Let the reading controller navigate on demand in that case.
+  const connection = navigator.connection;
+  if (connection?.saveData || /2g|3g/.test(connection?.effectiveType) || performance.now() >= 1000) return;
   const layer = document.createElement('section');
   layer.className = 'space-listening-page';
   layer.hidden = true;

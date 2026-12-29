@@ -208,6 +208,10 @@ for(const dropped of [false,true])test(dropped
 test('the saved room paints before either desktop stylesheet can finish',async({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.addInitScript(()=>localStorage.setItem('space:cafe:theme:v2','mountain'));
+  const images:string[]=[];
+  page.on('request',request=>{
+    if(/-vista\.|\/(?:interiors|materials)-v1\//.test(request.url()))images.push(request.url());
+  });
   const release=await hold(page,/\/(?:projects-stylesheet|bear-os)\.min\.[a-f0-9]+\.css/);
   try{
     await page.goto('/zh/space/',{waitUntil:'commit'});
@@ -217,6 +221,7 @@ test('the saved room paints before either desktop stylesheet can finish',async({
     await expect(root(page)).toHaveAttribute('data-boot-state','loading');
     await expect(page.locator('.space-world__canvas')).toHaveCount(0);
     await page.screenshot({path:test.info().outputPath('first-paint.png')});
+    expect(images).toEqual([]);
   }finally{await release();}
   await expect(root(page)).toHaveAttribute('data-boot-state','complete');
   await expect(root(page)).toHaveAttribute('data-world-theme','mountain');

@@ -334,3 +334,28 @@ test('a simultaneous module disconnect recovers the chosen room before a second 
   await expect(room).toHaveAttribute('data-room-page-open','false');
   await expect(room.locator('.space-world__canvas')).toHaveCount(1);
 });
+
+for(const slow of ['connection','response'])test(`slow room entry opens home only on demand (${slow})`,async({page})=>{
+  const homes:string[]=[];
+  page.on('request',request=>{
+    if(request.isNavigationRequest()&&new URL(request.url()).pathname==='/zh/')homes.push(request.url());
+  });
+  await page.addInitScript(type=>{
+    Object.defineProperty(navigator,'connection',{value:{effectiveType:type,saveData:false}});
+    localStorage.setItem('space:cafe:theme:v2','coast');
+  },slow==='connection'?'3g':'4g');
+  if(slow==='response')await page.route('**/zh/space/',async route=>{
+    // Exercise an actual slow document, even with a nominally fast link.
+    await new Promise(resolve=>setTimeout(resolve,1100));
+    await route.continue();
+  });
+  await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-boot-state','complete',{timeout:30000});
+  expect(homes).toHaveLength(0);
+  await page.locator('.space-cafe__brand').click();
+  await expect(page.frameLocator('.space-listening-page iframe').locator('.study-window[data-ready]')).toBeVisible();
+  expect(homes).toHaveLength(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.space-listening-page')).toBeHidden();
+  await expect(page.locator('canvas.space-world__canvas')).toHaveCount(1);
+});
