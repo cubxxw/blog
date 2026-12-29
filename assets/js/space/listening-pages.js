@@ -90,6 +90,9 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
   }
   function close({push=true,replace=false,focus=true}={}){
     if(disposed||!active)return false;
+    // A cancelled home load is not a page the visitor has read. Replace
+    // its pending entry so Back cannot reopen the abandoned wait screen.
+    if(layer.hasAttribute('data-study-pending'))replace=true;
     rememberScroll();cancelPending();active=false;loading=false;url=null;layer.hidden=true;releaseBackground();document.title=homeTitle;
     displayedEntry=null;if(push)history[replace?'replaceState':'pushState'](mark('room',null,++entryCounter),'',homeURL);
     notify();if(focus)restoreFocus();return true;
@@ -173,7 +176,7 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     if(loadedHref==='about:blank')return;
     if(!childDocument||!actual){fallback(pending?.url||url,generation);return;}
     // A late document from a superseded replace/traversal owns no newer route.
-    if(pending&&actual.href!==pending.url)return;
+    if(pending&&(actual.href!==pending.url||pending.previous===childDocument))return;
     if(isListeningRoomURL(actual.href,homeURL)){close({replace:true});return;}
     const request=pending,wasLoading=loading;
     const nativeStep=!request&&(kind==='push'||(kind==='load'&&actual.href!==window.location.href));
@@ -205,7 +208,10 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     if(fromRoom)layer.setAttribute('data-study-pending','');
     active=true;loading=true;url=next.href;holdBackground();layer.hidden=false;
     displayedEntry=history.state?.spaceListening?.entry;
-    pending={kind,url:next.href,scroll:scrolls.get(displayedEntry)||scroll,focus};
+    // A previous load can still report ready between a same-URL retry
+    // and its commit. Native history traversal may reuse that document.
+    const previous=fromRoom&&kind==='replace'?frame.contentDocument:null;
+    pending={kind,url:next.href,scroll:scrolls.get(displayedEntry)||scroll,focus,previous};
     status.textContent=fromRoom?(zh?'正在返回博客。按 Esc 取消。':'Opening the blog. Press Escape to cancel.')
       :(zh?'正在打开文章。按 Esc 回到咖啡馆。':'Opening the page. Press Escape to return to the café.');
     const current=generation;timer=setTimeout(()=>fallback(next.href,current),loadTimeout);notify();
