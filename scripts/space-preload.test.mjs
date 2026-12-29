@@ -5,9 +5,9 @@ import {runInNewContext} from 'node:vm';
 
 const source=readFileSync(new URL('../assets/js/space/preload.js',import.meta.url),'utf8');
 const config={workspace:'/desktop.js',module:'/controller.js',vendor:'/three.js',jiangnan:'/jiangnan.js',spatial:'/world.js'};
-function preload({saved=null,denied=false,nested=false,vista}={}){
+function preload({saved=null,denied=false,nested=false,vista,terraces}={}){
   const links=[],window={addEventListener(){}};window.parent=nested?{}:window;
-  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{addEventListener(){},querySelector:()=>({dataset:{workspaceIntegrity:'sha256-abcd'},textContent:JSON.stringify({...config,vista})}),createElement:()=>({}),head:{append:link=>links.push(link)}}});
+  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{addEventListener(){},querySelector:()=>({dataset:{workspaceIntegrity:'sha256-abcd'},textContent:JSON.stringify({...config,vista,terraces})}),createElement:()=>({}),head:{append:link=>links.push(link)}}});
   return links;
 }
 test('a first visit preloads the default room, workspace and shared engine together',()=>{
@@ -17,12 +17,12 @@ test('a first visit preloads the default room, workspace and shared engine toget
   assert.ok(links.slice(1).every(link=>!link.integrity));
 });
 test('a saved outdoor room preloads only its renderer',()=>{
-  for(const saved of ['zen','garden','coast','mountain','lake','rain']){
+  for(const saved of ['coast','mountain']){
     assert.deepEqual(preload({saved}).map(link=>link.href),['/desktop.js','/controller.js','/three.js','/world.js']);
   }
 });
 test('unavailable or invalid storage cannot prevent the default preload',()=>{
-  for(const options of [{denied:true},{saved:'https://untrusted.test/module.js'},{saved:'__proto__'}]){
+  for(const options of [...['zen','garden','lake','rain'].map(saved=>({saved})),{denied:true},{saved:'https://untrusted.test/module.js'},{saved:'__proto__'}]){
     assert.equal(preload(options).at(-1).href,'/jiangnan.js');
   }
 });
@@ -32,7 +32,18 @@ test('an embedded project page does not preload another GPU engine',()=>{
 test('the selected photographic room preloads its full vista at high priority without loading optional images',()=>{
   const links=preload({vista:'/vista.webp'}),image=links.find(link=>link.rel==='preload');
   assert.ok(image);assert.equal(image.href,'/vista.webp');assert.equal(image.as,'image');assert.equal(image.fetchPriority,'high');assert.equal(image.crossOrigin,'anonymous');
-  for(const options of [{saved:'zen'},{nested:true}])assert.equal(preload({...options,vista:'/vista.webp'}).some(link=>link.as==='image'),false);
+  for(const options of [{saved:'coast'},{nested:true}])assert.equal(preload({...options,vista:'/vista.webp'}).some(link=>link.as==='image'),false);
+});
+
+test('only the saved panorama preloads before the room materials',()=>{
+  const terraces={coast:'/coast.webp',mountain:'/snow.webp'},vista='/river.webp';
+  for(const saved of ['coast','mountain','jiangnan','zen']){
+    const images=preload({saved,vista,terraces}).filter(link=>link.as==='image');
+    assert.deepEqual(images.map(link=>link.href),[terraces[saved]||vista]);
+    assert.equal(images[0].crossOrigin,'anonymous');
+    assert.equal(images[0].fetchPriority,'high');
+  }
+  assert.deepEqual(preload({saved:'coast',vista,terraces,nested:true}),[]);
 });
 
 test('a lost connection preloads the selected recovery graph without starting a second workspace',()=>{

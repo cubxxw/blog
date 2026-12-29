@@ -144,7 +144,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
       const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
       let module;try{module=await importRoomModule(config.module);}catch(error){throw roomStartupError('module-load',error);}
       if(!current())return null;
-      world=module.createCafeWorld({root,theme,drawers,doorWater,preparePassage,crossWater,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,mapleAsset:catalog.mapleAsset,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:journal.open,onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
+      world=module.createCafeWorld({root,theme,drawers,doorWater,preparePassage,crossWater,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,themes,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:journal.open,onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
         onFailure:error=>{if(current()){diagnostics.record(error);failWorld(t('场景已暂停，工作区仍可使用。','The room has paused. Your workspace is available.'));}},
         onDiagnostic:code=>{if(current())diagnostics.record(code);},
         onBootStage:stage=>{if(current())boot.event(stage);},
@@ -172,7 +172,10 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     bubble.style.cssText=`left:${(i*43+5)%100}%;--size:${4+(i*7)%17}px;--delay:-${(i*13)%31/10}s;--rise:${1.5+(i*11)%18/10}s`;
     doorWater.append(bubble);
   }
-  root.append(doorWater);
+  // The tilted waterline needs overscan, but it must not widen the room.
+  const waterBounds=document.createElement('div');
+  waterBounds.className='space-cafe-water-bounds';
+  waterBounds.append(doorWater);root.append(waterBounds);
   let reveal=null;
   function clearPassage(){
     reveal?.cancel();reveal=null;
@@ -255,6 +258,12 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   let ready=initialize();
   function closePicker(){dialog.close();}
   dialog.addEventListener('close',()=>{
+    // The native close event is queued. A keyboard shortcut may already
+    // have moved focus to an editor or opened a new dialog in the meantime.
+    const active=document.activeElement;
+    if(dialog.open||(active&&active!==document.body&&!dialog.contains(active)&&!active.closest('[inert]'))){
+      world?.wake();return;
+    }
     const target=trigger?.isConnected&&!trigger.closest('[inert]')?trigger:mode==='cafe'?root.querySelector('[data-cafe-read]'):root.querySelector('.space-world-hud [data-cafe-visit]');
     target?.focus({preventScroll:true});world?.wake();
   },{signal:abort.signal});
@@ -273,11 +282,15 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     if(!choices.children.length)preloadOtherRoom();
     if(!choices.children.length)for(const scene of themes){
       const button=document.createElement('button');button.type='button';button.dataset.cafeTheme=scene.id;
-      // Fetch the seven small prints only after a visitor opens the picker.
-      const art=document.createElement('img');art.alt='';art.decoding='async';art.src=scene.print;
-      art.addEventListener('error',()=>art.remove(),{once:true});
+      // Fetch the small prints only after a visitor opens the picker.
+      const art=document.createElement('img');art.alt='';art.fetchPriority='high';
+      // Keep each room recognizable even if other assets fill the network queue.
+      art.style.background=`center / cover url("${scene.printPreview}")`;
+      art.addEventListener('error',()=>{art.src=scene.printPreview;},{once:true});
+      art.src=scene.print;
+      const place=document.createElement('small');place.textContent=scene.place;
       const name=document.createElement('strong');name.textContent=scene.name;
-      const note=document.createElement('span');note.textContent=scene.note;button.append(art,name,note);choices.append(button);
+      const note=document.createElement('span');note.textContent=scene.note;button.append(art,place,name,note);choices.append(button);
     }
     choices.querySelectorAll('[data-cafe-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cafeTheme===theme)));
     pickerStatus.textContent='';dialog.showModal();choices.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});

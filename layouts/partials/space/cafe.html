@@ -2,7 +2,15 @@
 {{- $themes := slice -}}
 {{- range site.Data.space_cafe.themes -}}
   {{- $print := resources.Get (printf "images/space-cafe/views/%s.webp" .id) | fingerprint "sha256" -}}
-  {{- $themes = $themes | append (dict "id" .id "name" (cond $zh .name_zh .name_en) "note" (cond $zh .note_zh .note_en) "print" $print.RelPermalink) -}}
+  {{- $printPreview := $print.Resize "96x webp q50" -}}
+  {{- $vistaURL := "" -}}
+  {{- $placeholder := "" -}}
+  {{- if ne .id "jiangnan" -}}
+    {{- $view := resources.Get (printf "images/space-cafe/%s-vista.webp" .id) -}}
+    {{- $vistaURL = ($view | fingerprint "sha256").RelPermalink -}}
+    {{- $placeholder = printf "data:image/webp;base64,%s" (($view.Resize "160x webp q52").Content | base64Encode) -}}
+  {{- end -}}
+  {{- $themes = $themes | append (dict "id" .id "name" (cond $zh .name_zh .name_en) "note" (cond $zh .note_zh .note_en) "place" (cond $zh .place_zh .place_en) "print" $print.RelPermalink "printPreview" (printf "data:image/webp;base64,%s" ($printPreview.Content | base64Encode)) "vista" $vistaURL "preview" $placeholder) -}}
 {{- end -}}
 {{- $nightImage := resources.Get "images/space-cafe/jiangnan-night-plate-v2.png" -}}
 {{- $nightLarge := $nightImage.Resize "1933x webp q88" -}}
@@ -25,8 +33,7 @@
   {{- range $themes -}}
     {{- $preview := $night.vistaPreview -}}
     {{- if ne .id "jiangnan" -}}
-      {{- $art := (resources.Get (printf "images/space-cafe/%s.png" .id)).Resize "80x webp q35" -}}
-      {{- $preview = printf "data:image/webp;base64,%s" ($art.Content | base64Encode) -}}
+      {{- $preview = .preview -}}
     {{- end -}}
     <img class="space-boot__vista" data-boot-art="{{ .id }}" data-title="{{ .name }}" alt="" src="{{ $preview | safeURL }}" {{ if ne .id "jiangnan" }}hidden{{ end }}>
   {{- end -}}
@@ -100,4 +107,4 @@
   <div class="space-cafe-picker__actions"><button type="button" data-cafe-start><span>{{ if $zh }}回到座位{{ else }}My seat{{ end }}</span></button><button type="button" data-cafe-outside>{{ if $zh }}去露台看看{{ else }}Terrace{{ end }} ↗</button><button type="button" data-cafe-replay>{{ if $zh }}重播入场{{ else }}Replay intro{{ end }}</button></div>
   <footer><p>{{ if $zh }}这是我想象中的咖啡馆，也是一间未来想开的小店。{{ else }}Imagined cafés, and the little place I hope to open one day.{{ end }}</p><p>Cat by <a href="https://poly.pizza/m/DJ9rpAhrh3" target="_blank" rel="noopener">J-Toastie</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · {{ if $zh }}新增步态与场景适配{{ else }}Adapted with original gait and scene integration{{ end }}</p></footer>
 </dialog>
-<script type="application/json" data-cafe-catalog>{{ dict "themes" $themes "catAsset" ("/models/space/cat.glb" | relURL) "photoAsset" ("/images/about/journey/06-kumano-480.webp" | relURL) "latteAsset" ("/images/space/cafe/latte-rosetta-v1.jpg" | relURL) "mapleAsset" ("/images/space/cafe/maple-leaf-v1.png" | relURL) "materialBase" ("/images/space/cafe/materials-v1/" | relURL) "books" $books "night" $night | jsonify | safeJS }}</script>
+<script type="application/json" data-cafe-catalog>{{ dict "themes" $themes "catAsset" ("/models/space/cat.glb" | relURL) "photoAsset" ("/images/about/journey/06-kumano-480.webp" | relURL) "latteAsset" ("/images/space/cafe/latte-rosetta-v1.jpg" | relURL) "materialBase" ("/images/space/cafe/materials-v1/" | relURL) "books" $books "night" $night | jsonify | safeJS }}</script>

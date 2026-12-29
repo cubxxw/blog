@@ -8,7 +8,7 @@
   let theme = 'jiangnan';
   try {
     const saved = localStorage.getItem('space:cafe:theme:v2');
-    if (['jiangnan', 'zen', 'garden', 'coast', 'mountain', 'lake', 'rain'].includes(saved)) theme = saved;
+    if (['jiangnan', 'coast', 'mountain'].includes(saved)) theme = saved;
   } catch {}
   if (source.dataset) source.dataset.loadingRoom = theme;
   const renderer = theme === 'jiangnan' ? config.jiangnan : config.spatial;
@@ -61,8 +61,10 @@
     link.href = href;
     document.head.append(link);
   }
-  if(theme==='jiangnan'&&config.vista){
+  // Get the saved view into the queue before the room's material maps.
+  const vista=theme==='jiangnan'?config.vista:config.terraces?.[theme];
+  if(vista){
     const link=document.createElement('link');link.rel='preload';link.as='image';
-    link.href=config.vista;link.crossOrigin='anonymous';link.fetchPriority='high';document.head.append(link);
+    link.href=vista;link.crossOrigin='anonymous';link.fetchPriority='high';document.head.append(link);
   }
 })();

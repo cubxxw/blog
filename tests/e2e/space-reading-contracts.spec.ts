@@ -156,7 +156,7 @@ test('Notes exports its actual browser draft and an unavailable secondary sandbo
 test('the unscaled graphics fallback retains its reading type sizes',async({page})=>{
   await page.setViewportSize({width:1440,height:900});
   await page.addInitScript(()=>{
-    localStorage.setItem('space:cafe:theme:v2','zen');
+    localStorage.setItem('space:cafe:theme:v2','coast');
     const original=HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,type:string,...args:unknown[]) {
       if(type==='webgl'||type==='webgl2'||type==='experimental-webgl')return null;

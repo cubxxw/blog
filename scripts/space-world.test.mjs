@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import { stepWalk, travelPose, screenFit, WORLD_COLLIDERS } from '../assets/js/space/world-state.mjs';
+import { cafeWalk, stepWalk, travelPose, screenFit, WORLD_COLLIDERS } from '../assets/js/space/world-state.mjs';
 import {createJiangnanHover} from '../assets/js/space/jiangnan-hover.mjs';
 
 const entryPose={x:1.2,y:1.34,z:1.65,yaw:0,pitch:0,fov:48};
@@ -149,4 +149,27 @@ test('asset-ready render failure cannot publish a ready frame and completed boot
  assert.equal(failure.context.root.dataset.worldReady,undefined);assert.equal(failure.context.root.dataset.worldRenderedMode,undefined);
  const running=firstPaintScenario({pending:false,vista:'loading'});running.tick(100);
  assert.equal(running.renders,1);assert.equal(running.context.root.dataset.worldRenderedMode,'workspace');assert.deepEqual(running.settled,[]);
+});
+
+test('the cedar bookcase blocks only Nagawa, leaves an exit and cannot trap a visitor switching rooms',()=>{
+  const walk=(theme,x)=>{
+    let position={x,z:-3};
+    for(let i=0;i<30;i++)position=cafeWalk(theme,position,0,{forward:1},.04);
+    return position;
+  };
+  const coast=walk('coast',-2.24);
+  assert.ok(coast.z<-4);
+  assert.ok(walk('mountain',-2.24).z>=-3.57);
+  assert.ok(walk('mountain',0).z<-5);
+  const safe=cafeWalk('mountain',coast,0,{},.04);
+  assert.ok(safe.z>=-3.57);
+  assert.ok(cafeWalk('mountain',safe,0,{right:1},.04).x>safe.x);
+  for(const x of [-3.53,-3.46,-3.43,-2.24,-1.18]){
+    let corner=cafeWalk('mountain',{x,z:-4},0,{},1/60);
+    for(let i=0;i<60;i++)corner=cafeWalk('mountain',corner,0,{forward:-1},1/60);
+    assert.ok(corner.z>-3,'the corridor must open back into the room');
+  }
+  let aisle={x:-2.24,z:-4};
+  for(let i=0;i<90;i++)aisle=cafeWalk('coast',aisle,0,{right:-1},1/60);
+  assert.ok(aisle.x>=-3.455,'the gap behind the counter is too narrow');
 });

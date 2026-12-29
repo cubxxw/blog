@@ -300,10 +300,10 @@ test('keyboard motion pauses for a dialog and a native workspace',async({page})=
 });
 
 test('scene switches keep one renderer and keep the same notebook',async({page})=>{
-  await ready(page);await hit(page,'computer');await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');await page.evaluate(()=>(window as any).BearSpace.execute('open',{app:'notes'}));const note=page.locator('[data-note-editor]');await note.fill('The same desk in seven places.');const original=await note.elementHandle();await back(page);
-  await menu(page);await page.locator('.space-menu [data-cafe-picker]').click();await page.locator('[data-cafe-theme="zen"]').click();await expect(root(page)).toHaveAttribute('data-cafe-theme','zen',{timeout:30_000});
+  await ready(page);await hit(page,'computer');await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');await page.evaluate(()=>(window as any).BearSpace.execute('open',{app:'notes'}));const note=page.locator('[data-note-editor]');await note.fill('The same desk in three places.');const original=await note.elementHandle();await back(page);
+  await menu(page);await page.locator('.space-menu [data-cafe-picker]').click();await page.locator('[data-cafe-theme="coast"]').click();await expect(root(page)).toHaveAttribute('data-cafe-theme','coast',{timeout:30_000});
   await menu(page);await page.locator('.space-menu [data-cafe-picker]').click();await page.locator('[data-cafe-theme="jiangnan"]').click();await expect(root(page)).toHaveAttribute('data-cafe-theme','jiangnan',{timeout:30_000});await expect(page.locator('.space-world')).toHaveCount(1);
-  await back(page);await hit(page,'computer');await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');expect(await note.evaluate((el,old)=>el===old,original)).toBe(true);await expect(note).toHaveValue('The same desk in seven places.');
+  await back(page);await hit(page,'computer');await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');expect(await note.evaluate((el,old)=>el===old,original)).toBe(true);await expect(note).toHaveValue('The same desk in three places.');
 });
 
 test('a failed WebGL context restores the ordinary usable workspace',async({page})=>{
