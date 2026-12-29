@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {imageRetryURL} from './image-recovery.mjs';
 import {jiangnanBoat} from './jiangnan-state.mjs';
 import {JIANGNAN_VISTA_WATER_GLSL} from './jiangnan-vista-coverage.mjs';
 
@@ -372,15 +373,20 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.035,.055,.07),vec3(.55,.65,.67),
     function releaseTexture(texture){textures.delete(texture);texture.dispose();}
     // Own pending textures as well as completed ones. Late decoder callbacks
     // cannot add released textures back to a disposed renderer.
-    function requestPhotograph(url,loaded,failed){
+    function requestPhotograph(url,loaded,failed,retry=true){
       const owner={texture:null,released:false,disposed:false};
       const release=()=>{if(owner.texture&&!owner.released){owner.released=true;owner.texture.dispose();}};
       const lease={dispose(){owner.disposed=true;release();}};resources.add(lease);
       const pending=new THREE.TextureLoader().load(url,texture=>{
         owner.texture=texture;if(isDisposed()||owner.disposed){release();return;}
         resources.delete(lease);textures.add(texture);loaded(texture);
-      },undefined,()=>{
-        owner.disposed=true;release();resources.delete(lease);if(!isDisposed())failed();
+      },undefined,error=>{
+        if(owner.disposed)return;
+        owner.disposed=true;release();resources.delete(lease);
+        if(isDisposed())return;
+        const next=retry&&imageRetryURL(url,error);
+        if(next)requestPhotograph(next,loaded,failed,false);
+        else failed();
       });
       owner.texture ||= pending;if(owner.disposed)release();
     }
@@ -393,30 +399,16 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.035,.055,.07),vec3(.55,.65,.67),
       previewTexture=texture;showPhotograph(texture,'image-preview');
     },()=>{previewFailed=true;onDiagnostic('preview-load');fallback();});
     loadOptional=()=>{
-    if(optionalStarted||isDisposed())return;optionalStarted=true;
-    if(dayVistaAsset){
-      const owner={texture:null,transferred:false,released:false,disposed:false};
-      const release=()=>{if(owner.texture&&!owner.released){owner.texture.dispose();owner.released=true;}};
-      const lease=own({dispose(){owner.disposed=true;if(!owner.transferred)release();}});
-      const pending=new THREE.TextureLoader().load(dayVistaAsset,texture=>{
-        owner.texture=texture;if(isDisposed()||owner.disposed){release();return;}
-        owner.transferred=true;resources.delete(lease);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;textures.add(texture);
+      if(optionalStarted||isDisposed())return;optionalStarted=true;
+      if(dayVistaAsset)requestPhotograph(dayVistaAsset,texture=>{
+        texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
         vistaMaterial.uniforms.dayVista.value=texture;vistaMaterial.uniforms.dayReady.value=1;wake();
-      },undefined,()=>{owner.disposed=true;release();if(!isDisposed()){resources.delete(lease);wake();}});
-      owner.texture ||= pending;if(owner.disposed&&!owner.transferred)release();
-    }
-    // Optional water extension never owns first-paint or primary fallback.
-    if(waterExtension){
-      const owner={texture:null,transferred:false,disposed:false,released:false};
-      const release=()=>{if(owner.texture&&!owner.released){owner.texture.dispose();owner.released=true;}};
-      const lease=own({dispose(){owner.disposed=true;if(!owner.transferred)release();}});
-      const pending=new THREE.TextureLoader().load(continuationAsset.trim(),texture=>{
-        owner.texture=texture;if(isDisposed()||owner.disposed){release();return;}
-        owner.transferred=true;resources.delete(lease);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;textures.add(texture);
+      },()=>wake());
+      // Optional water extension never owns first-paint or primary fallback.
+      if(waterExtension)requestPhotograph(continuationAsset.trim(),texture=>{
+        texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
         vistaMaterial.uniforms.continuation.value=texture;vistaMaterial.uniforms.continuationReady.value=1;wake();
-      },undefined,()=>{owner.disposed=true;release();if(!isDisposed()){resources.delete(lease);vistaMaterial.uniforms.continuationReady.value=0;wake();}});
-      owner.texture ||= pending;if(owner.disposed&&!owner.transferred)release();
-    }
+      },()=>{vistaMaterial.uniforms.continuationReady.value=0;wake();});
     };
   }
 

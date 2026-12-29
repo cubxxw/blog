@@ -49,20 +49,26 @@ for(const language of ['zh','en'])test(`the default personal room boots visibly 
 
 test('a saved room is identified before the workspace module arrives',async({page})=>{
   let release!:()=>void;const gate=new Promise<void>(resolve=>release=resolve);
+  const requests:string[]=[];
+  page.on('request',request=>{
+    if(/-vista\.|\/(?:interiors|materials)-v1\//.test(request.url()))requests.push(request.url());
+  });
   await page.route('**/bear-workspace.*.js',async route=>{await gate;await route.continue();});
   try{
     await page.goto('/space/',{waitUntil:'commit'});
     await expect(page.locator('[data-boot-title]')).toHaveText('Porto at High Tide');
     await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','coast');
-    const image=page.locator('link[rel="preload"][as="image"][href*="-vista."]');
-    await expect(image).toHaveCount(1);
-    const selected=await page.locator('[data-cafe-catalog]').evaluate(el=>JSON.parse(el.textContent!).themes.find((room:{id:string})=>room.id==='coast').vista);
-    await expect(image).toHaveAttribute('href',selected);
     await page.locator('.space-boot__log summary').click();
     await expect(page.locator('[data-boot-scene]')).toHaveText('coast');
     await expect(page.locator('[data-boot-skip]')).toBeHidden();
+    expect(requests).toEqual([]);
   }finally{release();}
   await room(page);
+  const image=page.locator('link[rel="preload"][as="image"][href*="-vista."]');
+  await expect(image).toHaveCount(1);
+  const selected=await page.locator('[data-cafe-catalog]').evaluate(el=>JSON.parse(el.textContent!).themes.find((room:{id:string})=>room.id==='coast').vista);
+  await expect(image).toHaveAttribute('href',selected);
+  expect(requests.filter(url=>new URL(url).pathname===selected)).toHaveLength(1);
 });
 
 test('the centered loader stays visible until a real scene frame',async({page})=>{

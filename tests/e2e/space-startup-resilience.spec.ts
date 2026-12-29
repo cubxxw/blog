@@ -8,7 +8,7 @@ async function openNotes(page:Page){
 }
 test.beforeEach(async({page})=>{
   test.setTimeout(60_000);
-  await page.addInitScript(()=>localStorage.setItem('space:cafe:theme:v2','jiangnan'));
+  await page.addInitScript(()=>{if(!localStorage.getItem('space:cafe:theme:v2'))localStorage.setItem('space:cafe:theme:v2','jiangnan');});
 });
 async function hold(page:Page,pattern:RegExp){
   let release!:()=>void;const pending=new Promise<void>(resolve=>{release=resolve;}),done:Promise<unknown>[]=[];
@@ -220,4 +220,33 @@ test('the saved room paints before either desktop stylesheet can finish',async({
   }finally{await release();}
   await expect(root(page)).toHaveAttribute('data-boot-state','complete');
   await expect(root(page)).toHaveAttribute('data-world-theme','mountain');
+});
+
+for(const id of ['jiangnan','coast','mountain'])test(`a dropped window and desk finish recover in place (${id})`,async({page})=>{
+  const view=id==='jiangnan'?/jiangnan-vista-study-v\d+.*\.webp/:new RegExp(id+'-vista\\..*\\.webp');
+  const desk=/\/(materials|interiors)-v1\/wood_table_001-color\.jpg/;
+  const attempts={view:[] as string[],desk:[] as string[]};
+  let release!:()=>void;
+  const held=new Promise<void>(resolve=>release=resolve);
+  for(const key of ['view','desk'] as const){
+    await page.route(key==='view'?view:desk,async route=>{
+      attempts[key].push(new URL(route.request().url()).search);
+      if(attempts[key].length===1)return route.abort('connectionclosed');
+      await held;
+      return route.continue();
+    });
+  }
+  const attribute=id==='jiangnan'?'data-world-vista':'data-terrace-vista';
+  try{
+    await page.addInitScript(room=>localStorage.setItem('space:cafe:theme:v2',room),id);
+    await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
+    await expect(root(page)).toHaveAttribute('data-boot-state','complete');
+    await expect(root(page)).toHaveAttribute('data-world-theme',id);
+    await expect(root(page)).toHaveAttribute(attribute,id==='jiangnan'?'image-preview':'preview');
+    await expect.poll(()=>attempts).toEqual({view:['','?retry=1'],desk:['','?retry=1']});
+  }finally{release();}
+  await expect(root(page)).toHaveAttribute(attribute,id==='jiangnan'?'image':'ready');
+  await expect(root(page)).toHaveAttribute('data-world-pbr-maps','12');
+  await expect(page.locator('canvas.space-world__canvas')).toHaveCount(1);
+  expect(attempts).toEqual({view:['','?retry=1'],desk:['','?retry=1']});
 });

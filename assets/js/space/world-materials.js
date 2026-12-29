@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {imageRetryURL} from './image-recovery.mjs';
 import { RGBELoader } from '../vendor/RGBELoader.js';
 
 // The same photographic maps serve the whole room. World-metre UVs include
@@ -77,6 +78,13 @@ normal=normalize(mat3(viewMatrix)*normalize(cafeRockN+cafeRockGradient));
 export function createWorldMaterials({base,renderer,resources,textures,isDisposed,wake,root}){
   const targets=new Map(),maps=new Map(),loading=new Set();let loaded=0,dead=false,skyTheme='zen',skyMesh;
   const gone=()=>dead||isDisposed();
+  function loadSurface(url,loaded,retry=true){
+    new THREE.TextureLoader().load(url,loaded,undefined,error=>{
+      if(gone()||!retry)return;
+      const next=imageRetryURL(url,error);
+      if(next)loadSurface(next,loaded,false);
+    });
+  }
   function apply(record,channel,map){
     if(record.material.userData.cafeDisposed)return;
     const material=record.material;material[channel==='color'?'map':channel==='normal'?'normalMap':'roughnessMap']=map;
@@ -86,10 +94,10 @@ export function createWorldMaterials({base,renderer,resources,textures,isDispose
     if(!base)return material;(options.projection==='triplanar'?rockProjection:metricProjection)(material,options);const record={material,key,tint:options.tint||'#ffffff',onMap:options.onMap};if(!targets.has(key))targets.set(key,new Set());targets.get(key).add(record);
     for(const channel of ['color','normal','roughness']){
       const id=key+':'+channel;if(maps.has(id)){apply(record,channel,maps.get(id));continue;}if(loading.has(id))continue;loading.add(id);
-      new THREE.TextureLoader().load(base+key+'-'+channel+'.jpg',map=>{
+      loadSurface(base+key+'-'+channel+'.jpg',map=>{
         if(gone()){map.dispose();return;}map.colorSpace=channel==='color'?THREE.SRGBColorSpace:THREE.NoColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());textures.add(map);maps.set(id,map);
         for(const target of targets.get(key)||[])apply(target,channel,map);root.dataset.worldPbrMaps=String(++loaded);wake();
-      },undefined,()=>{});
+      });
     }return material;
   }
   function detach(material){const second=material.userData.cafeGroundSecond;if(second){detach(second);second.dispose();resources.delete(second);delete material.userData.cafeGroundSecond;}material.userData.cafeDisposed=true;for(const records of targets.values())for(const record of records)if(record.material===material)records.delete(record);}
@@ -119,10 +127,10 @@ export function createWorldMaterials({base,renderer,resources,textures,isDispose
     if(!base)return material;
     const record={material,shadowMaterials};if(!foliageTargets.has(key)){
       foliageTargets.set(key,new Set());const pair={};foliageMaps.set(key,pair);
-      for(const channel of ['color','alpha'])new THREE.TextureLoader().load(base+key+'-'+channel+'.jpg',map=>{
+      for(const channel of ['color','alpha'])loadSurface(base+key+'-'+channel+'.jpg',map=>{
         if(gone()){map.dispose();return;}map.colorSpace=channel==='color'?THREE.SRGBColorSpace:THREE.NoColorSpace;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());textures.add(map);pair[channel]=map;
         if(pair.color&&pair.alpha){for(const target of foliageTargets.get(key)||[])applyFoliage(target,pair);renderer.shadowMap.needsUpdate=true;wake();}
-      },undefined,()=>{});
+      });
     }foliageTargets.get(key).add(record);const pair=foliageMaps.get(key);if(pair?.color&&pair.alpha)applyFoliage(record,pair);return material;
   }
   function applyFoliage(record,pair){if(record.material.userData.cafeDisposed)return;record.material.map=pair.color;record.material.alphaMap=pair.alpha;record.material.userData.photoTint?record.material.color.copy(record.material.userData.photoTint):record.material.color.set('#ffffff');record.material.needsUpdate=true;for(const shadow of record.shadowMaterials){shadow.alphaMap=pair.alpha;shadow.needsUpdate=true;}}

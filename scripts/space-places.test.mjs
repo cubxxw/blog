@@ -241,3 +241,29 @@ test('a terrace builds only when visited, keeps inactive meshes out of picks and
   assert.equal(new Set(released).size,4);
   box.dispose();material.dispose();
 });
+
+test('a dropped terrace panorama retries once over the preview and never races a seat change',async t=>{
+  const {terraceVista}=await places('terrace-vista.js');
+  const requests=[],root={dataset:{}},scene=new THREE.Scene();
+  t.mock.method(THREE.TextureLoader.prototype,'load',(url,load,progress,fail)=>requests.push({url,load,fail}));
+  const themes=['coast','mountain'].map(id=>({id,vista:id,preview:id+'-small'}));
+  const view=terraceVista({scene,root,themes,resources:new Set(),textures:new Set(),wake(){}});
+  view.select('coast');
+  requests[0].load(new THREE.Texture());
+  requests[1].fail({type:'error'});
+  view.select('coast');
+  assert.equal(root.dataset.terraceVista,'preview');
+  assert.deepEqual(requests.map(r=>r.url),['coast-small','coast','coast?retry=1']);
+  view.select('mountain');
+  const ocean=new THREE.Texture();
+  requests[2].load(ocean);
+  assert.equal(root.dataset.terraceVista,'loading');
+  requests[4].fail({type:'error'});
+  requests[5].fail({type:'error'});
+  requests[3].fail({type:'error'});
+  assert.equal(requests.length,6);
+  assert.equal(root.dataset.terraceVista,'unavailable');
+  view.select('coast');
+  assert.equal(scene.children[0].material.uniforms.viewMap.value,ocean);
+  view.dispose();
+});
