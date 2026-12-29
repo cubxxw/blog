@@ -13,6 +13,11 @@
   (function () {
     try {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      {{ if .IsHome }}
+      // The room can show the home before external scripts or load. Its
+      // articles must already be readable during that handoff.
+      if (window.frameElement?.parentElement?.classList.contains('space-listening-page')) return;
+      {{ end }}
       var de = document.documentElement;
       de.classList.add('motion-reveal');
       // Failsafe: if the enhancement script never initialises (e.g. it

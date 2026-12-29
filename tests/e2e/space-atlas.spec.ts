@@ -282,6 +282,7 @@ test('the cold study prepares home before room CSS and keeps the desk when the i
 
 test('the return shot works while home styles and nonessential scripts are stalled',async({page,isMobile})=>{
   const prefix=isMobile?'/zh/':'/';
+  await page.emulateMedia({reducedMotion:'no-preference'});
   let release!:()=>void;
   const held=new Promise<void>(resolve=>{release=resolve;});
   await page.route('**/*',async route=>{
@@ -301,6 +302,7 @@ test('the return shot works while home styles and nonessential scripts are stall
     await expect(desk).toBeVisible({timeout:3500});
     const box=await desk.boundingBox();
     expect(box!.width/box!.height).toBeCloseTo(1.5,1);
+    await expect(home.locator('.hp-post-card').first()).toHaveCSS('opacity','1');
     await home.locator('.study-caption a').click({noWaitAfter:true});
     await expect(room).toHaveAttribute('data-room-page-open','false');
   }finally{
