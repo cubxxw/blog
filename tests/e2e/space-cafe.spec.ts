@@ -99,3 +99,16 @@ test('a slow Atlantic view cannot replace the snow after the visitor moves',asyn
     await expect(page.locator('[data-cafe-name]')).toHaveText('奈川雪晨');
   }finally{release();}
 });
+
+test('each room keeps its own inline print if the gallery images are unavailable',async({page})=>{
+  await page.route('**/space-cafe/views/*.webp',route=>route.abort());
+  await page.goto('/zh/space/');
+  await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
+  const prints=page.locator('[data-cafe-choices] img');
+  await expect(prints).toHaveCount(3);
+  await expect.poll(()=>prints.evaluateAll(images=>new Set(images.filter(img=>
+    (img as HTMLImageElement).naturalWidth===96 && (img as HTMLImageElement).src.startsWith('data:image/webp')
+  ).map(img=>(img as HTMLImageElement).src)).size)).toBe(3);
+  await page.locator('button[data-cafe-theme="mountain"]').click();
+  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-theme','mountain');
+});

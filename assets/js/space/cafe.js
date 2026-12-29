@@ -277,8 +277,11 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     if(!choices.children.length)for(const scene of themes){
       const button=document.createElement('button');button.type='button';button.dataset.cafeTheme=scene.id;
       // Fetch the small prints only after a visitor opens the picker.
-      const art=document.createElement('img');art.alt='';art.decoding='async';art.src=scene.print;
-      art.addEventListener('error',()=>art.remove(),{once:true});
+      const art=document.createElement('img');art.alt='';art.fetchPriority='high';
+      // Keep each room recognizable even if other assets fill the network queue.
+      art.style.background=`center / cover url("${scene.printPreview}")`;
+      art.addEventListener('error',()=>{art.src=scene.printPreview;},{once:true});
+      art.src=scene.print;
       const place=document.createElement('small');place.textContent=scene.place;
       const name=document.createElement('strong');name.textContent=scene.name;
       const note=document.createElement('span');note.textContent=scene.note;button.append(art,place,name,note);choices.append(button);

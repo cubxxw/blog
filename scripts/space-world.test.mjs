@@ -164,4 +164,6 @@ test('the cedar bookcase blocks only Nagawa, leaves an exit and cannot trap a vi
   const safe=cafeWalk('mountain',coast,0,{},.04);
   assert.ok(safe.z>=-3.57);
   assert.ok(cafeWalk('mountain',safe,0,{right:1},.04).x>safe.x);
+  const corner=cafeWalk('mountain',{x:-3.53,z:-4},0,{},1/60);
+  assert.ok(cafeWalk('mountain',corner,0,{right:-1},1/60).x<corner.x);
 });

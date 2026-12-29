@@ -18,7 +18,14 @@ const overlaps=(x,z,b)=>x>b.minX-visitorRadius&&x<b.maxX+visitorRadius&&z>b.minZ
 export function cafeWalk(theme,position,yaw,input,seconds) {
   if(theme!=='mountain')return stepWalk(position,yaw,input,seconds);
   // Changing rooms beside Porto's window can put the visitor inside the shelf.
-  if(overlaps(position.x,position.z,bookcase))position={...position,z:bookcase.maxZ+visitorRadius};
+  if(overlaps(position.x,position.z,bookcase)){
+    const z=bookcase.maxZ+visitorRadius;
+    // At the left end the counter blocks a forward exit. Slide clear of
+    // the bookcase along the window instead of pushing into that counter.
+    position=WORLD_COLLIDERS.some(b=>overlaps(position.x,z,b))
+      ?{...position,x:bookcase.minX-visitorRadius}
+      :{...position,z};
+  }
   return stepWalk(position,yaw,input,seconds,snowRoom);
 }
 

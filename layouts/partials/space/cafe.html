@@ -2,6 +2,7 @@
 {{- $themes := slice -}}
 {{- range site.Data.space_cafe.themes -}}
   {{- $print := resources.Get (printf "images/space-cafe/views/%s.webp" .id) | fingerprint "sha256" -}}
+  {{- $printPreview := $print.Resize "96x webp q50" -}}
   {{- $vistaURL := "" -}}
   {{- $placeholder := "" -}}
   {{- if ne .id "jiangnan" -}}
@@ -9,7 +10,7 @@
     {{- $vistaURL = ($view | fingerprint "sha256").RelPermalink -}}
     {{- $placeholder = printf "data:image/webp;base64,%s" (($view.Resize "160x webp q52").Content | base64Encode) -}}
   {{- end -}}
-  {{- $themes = $themes | append (dict "id" .id "name" (cond $zh .name_zh .name_en) "note" (cond $zh .note_zh .note_en) "place" (cond $zh .place_zh .place_en) "print" $print.RelPermalink "vista" $vistaURL "preview" $placeholder) -}}
+  {{- $themes = $themes | append (dict "id" .id "name" (cond $zh .name_zh .name_en) "note" (cond $zh .note_zh .note_en) "place" (cond $zh .place_zh .place_en) "print" $print.RelPermalink "printPreview" (printf "data:image/webp;base64,%s" ($printPreview.Content | base64Encode)) "vista" $vistaURL "preview" $placeholder) -}}
 {{- end -}}
 {{- $nightImage := resources.Get "images/space-cafe/jiangnan-night-plate-v2.png" -}}
 {{- $nightLarge := $nightImage.Resize "1933x webp q88" -}}
