@@ -70,9 +70,16 @@ test('the actual rig keeps attached eyes at centimetre scale and fits the full a
   });
   await t.test('the actual world tick passes uncapped active time to the real resident without changing camera steps',async()=>{
     const {default:vm}=await import('node:vm'),{cafeWalk}=await import('../assets/js/space/world-state.mjs'),other=createCafeResident({scene:new THREE.Scene(),asset:'data:model/gltf-binary;base64,'+bytes.toString('base64')});t.after(()=>other.dispose());assert.equal(await other.ready,true);
-    const code=fs.readFileSync(path.join(cwd,'assets/js/space/world-cafe.js'),'utf8'),tick=code.slice(code.indexOf('  function tick(time)'),code.indexOf('  function visibility()')),dataset={},poses=[],context={disposed:false,frame:0,active:true,mode:'roam',quiet:false,reduced:{matches:false},isBlocked:()=>false,resident:other,moving:null,keys:new Set(),touchKeys:new Set(),drag:null,lastPaint:0,last:0,elapsed:0,drawing:false,water:null,rain:null,walkToPool:false,terraceStep,TERRACE,fade:{update(){}},pool:{material:{uniforms:{seconds:{value:0}}}},inspection:null,scene:{},camera:{},css:{render(){}},renderer:{render(){this.info.render.frame++;},info:{render:{frame:0,triangles:0,calls:0}}},root:{dataset},catStamp:0,firstPending:false,pose:{x:.85,y:1.52,z:2.45,yaw:0,pitch:0,fov:54},themeId:'mountain',cafeWalk:(...args)=>{poses.push(args[4]);return cafeWalk(...args);},applyPose(){},requestAnimationFrame:()=>1};
+    const code=fs.readFileSync(path.join(cwd,'assets/js/space/world-cafe.js'),'utf8'),tick=code.slice(code.indexOf('  function tick(time)'),code.indexOf('  function visibility()')),dataset={},poses=[],context={disposed:false,frame:0,active:true,mode:'roam',quiet:false,reduced:{matches:false},isBlocked:()=>false,resident:other,moving:null,keys:new Set(),touchKeys:new Set(),drag:null,lastPaint:0,last:0,elapsed:0,drawing:false,water:null,rain:null,walkToPool:false,terraceStep,TERRACE,fade:{update(){}},pool:{},vista:{clock:{value:0}},hearthLight:{intensity:2.34},inspection:null,scene:{},camera:{},css:{render(){}},renderer:{render(){this.info.render.frame++;},info:{render:{frame:0,triangles:0,calls:0}}},root:{dataset},catStamp:0,firstPending:false,pose:{x:.85,y:1.52,z:2.45,yaw:0,pitch:0,fov:54},themeId:'mountain',cafeWalk:(...args)=>{poses.push(args[4]);return cafeWalk(...args);},applyPose(){},requestAnimationFrame:()=>1};
     const run=vm.runInNewContext(tick+'\ntick;',context),initial=other.snapshot();for(let frame=0;frame<=8;frame++)run(1000+1400*frame);
     assert.ok(Math.hypot(other.snapshot().x-initial.x,other.snapshot().z-initial.z)>.1,'world must not discard the active elapsed time before the resident sees it');assert.ok(poses.every(dt=>dt<=.04),'visitor physics keeps its existing short step');
+    const {vista,hearthLight}=context;
+    assert.ok(vista.clock.value>0);
+    assert.ok(Number.isFinite(hearthLight.intensity)&&hearthLight.intensity!==2.34);
+    const before=[vista.clock.value,hearthLight.intensity];
+    context.quiet=true;run(14000);
+    context.quiet=false;context.reduced.matches=true;run(15000);
+    assert.deepEqual([vista.clock.value,hearthLight.intensity],before,'quiet and reduced motion hold the clock and hearth still');
   });
   cat.interact('pet',{x:1.25,z:3},{instant:true,nearby:true,now:10});for(let i=0;i<100;i++)cat.update(0);scene.updateMatrixWorld(true);for(const eye of eyes){const scale=eye.getWorldScale(new THREE.Vector3());assert.ok(Math.abs(scale.y-.4475)<1e-5);assert.ok(Math.abs(scale.x-1)<1e-5);assert.ok(new THREE.Box3().setFromObject(eye).getSize(new THREE.Vector3()).y<.065);}
   cat.interact('pet',{x:1.25,z:3},{nearby:true,now:14});assert.equal(events.at(-1),'petting');cat.settle();assert.equal(events.at(-1),'petted-still');
@@ -113,4 +120,19 @@ test('the Jiangnan tick advances visible time and the resident through slow fram
     assert.ok(Math.abs(context.environmentTime-wall)<1e-8,'analytical scenery uses visible elapsed time');
     assert.ok(walkSteps.length>0&&walkSteps.every(dt=>dt<=.04),'visitor collision physics retains its bounded steps');
   }
+});
+
+test('calling beside the writing desk avoids both layouts even if the room changes mid-route',()=>{
+  for(const [x,z] of [[5.69,2.075],[4.84,.95],[4.74,-2.1],[-2.24,-3.94],[-1.95,1.32],[.72,1.44]]){
+    assert.equal(catPositionClear(x,z),false,`furniture at ${x},${z}`);
+  }
+  const cat=createCatState(),visitor={x:6.32,z:2.48,yaw:1};
+  const reply=requestCat(cat,'call',visitor);
+  assert.equal(reply.result,'approaching');
+  let from=cat;
+  for(const target of reply.state.interaction.path){
+    assert.ok(catSegmentClear(from,target));
+    from=target;
+  }
+  assert.ok(Math.hypot(from.x-visitor.x,from.z-visitor.z)<=1.4);
 });

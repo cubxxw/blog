@@ -1,138 +1,234 @@
 import * as THREE from 'three';
 
-// The window wall belongs to the replaceable group. Its opaque panels
-// obstruct picks from the deck, while the opening still lets a ray through.
+// Opaque fittings in either group can stand between a visitor and a detail.
+// A hidden coffee counter must not intercept rays in the winter room.
 export function firstTerraceHit(raycaster,room,outdoors){
-  return raycaster.intersectObjects([room,outdoors],true)
-    .find(hit=>hit.object.visible&&!hit.object.material?.transparent);
+  return raycaster.intersectObjects([room,outdoors],true).find(({object})=>{
+    if(object.material?.transparent)return false;
+    for(let node=object;node;node=node.parent)if(!node.visible)return false;
+    return true;
+  });
 }
 
-// Built into the replaceable group so the two rooms can share the actual
-// workspace, cat and camera while changing the building around them.
-export function buildTerraceRoom(id, kit){
-  const {parent,box,cyl,sphere,mesh,segment,geo,mat,owner,brass,plaster,walnut,grainMap}=kit;
+const halves=[-1,1];
+function paperSurface(kit,warm){
+  const c=document.createElement('canvas');c.width=256;c.height=512;
+  const ctx=c.getContext('2d'),g=ctx.createRadialGradient(128,240,12,128,235,310);
+  g.addColorStop(0,warm?'#fff5cf':'#e5d8b3');
+  g.addColorStop(.54,warm?'#f4c483':'#bea480');
+  g.addColorStop(1,warm?'#85512c':'#71604d');
+  ctx.fillStyle=g;ctx.fillRect(0,0,256,512);
+  const grain=ctx.getImageData(0,0,256,512);
+  for(let i=0;i<grain.data.length;i+=4){
+    const f=1+.057*Math.sin(i*34.54)*Math.cos(i*.712+i*i*.7);
+    for(let k=0;k<3;k++)grain.data[i+k]*=f;
+  }
+  ctx.putImageData(grain,0,0);
+  const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;
+  kit.owner.add(map);
+  return kit.mat('#dac7a7',{map,emissiveMap:map,emissive:warm?'#ffdda6':'#d1b898',emissiveIntensity:warm?1.32:.58});
+}
+
+function porto(kit){
+  const {parent,mesh,geo,mat,brass,plaster,grainMap,finishes,block,rod,iron,drum,wood}=kit;
+  const frame=mat('#3d655b',{roughness:.53,bumpMap:grainMap,bumpScale:.004});
+  const enamel=mat('#264740',{roughness:.28,metalness:.29});
+  const edge=mat('#d6c19c',{roughness:.81,bumpMap:grainMap,bumpScale:.004});
+  const tile=mat('#fdf3dc',{map:finishes('azulejo','#9eacb2'),roughness:.29,bumpMap:grainMap,bumpScale:.0008});
+  const eggshell=mat('#f3dec3',{roughness:.63});
+  const z=-4.49;
+  const arch=(cx,r,spring,depth)=>{
+    // A solid spandrel with a real curved opening, deep reveal and a
+    // stepped moulding. Clockwise inner edge so the clear span stays open.
+    const shape=new THREE.Shape();shape.moveTo(-r,3.98);shape.lineTo(-r,spring);
+    shape.absellipse(0,spring,r,r,Math.PI,0,true,0);
+    shape.lineTo(r,3.98);shape.closePath();
+    const g=geo(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:26}));
+    mesh(g,plaster,cx,0,z-depth/2,parent);
+    for(const [radius,width,dz,surface] of [[r-.02,.067,.095,frame],[r+.057,.061,.203,eggshell],[r+.124,.025,.229,edge]]){
+      const section=new THREE.Shape();
+      section.absarc(0,spring,radius+width,0,Math.PI,false);
+      section.absarc(0,spring,radius,Math.PI,0,true);section.closePath();
+      mesh(geo(new THREE.ExtrudeGeometry(section,{depth:.066,bevelEnabled:true,bevelThickness:.006,bevelSize:.004,bevelSegments:2,curveSegments:30})),surface,cx,0,z+dz,parent);
+    }
+    for(const side of halves){
+      block(cx+side*(r+.022),spring/2,z+.11,.086,spring,.145,frame);
+      block(cx+side*(r+.072),spring/2,z+.24,.08,spring,.094,eggshell);
+      block(cx+side*(r+.078),spring-.025,z+.235,.196,.14,.18,edge);
+      block(cx+side*(r+.078),spring+.038,z+.235,.23,.024,.226,eggshell);
+    }
+  };
+  // The central French doors have their own arched fanlight. Flanking
+  // windows are narrower and land on the blue tiled dado.
+  arch(0,1.52,2.06,.39);
+  block(0,2.09,z+.068,3.08,.064,.114,frame);
+  for(let i=1;i<6;i++){
+    const a=i*Math.PI/6;
+    rod([0,2.09,z+.07],[1.5*Math.cos(a),2.064+1.5*Math.sin(a),z+.07],.019,frame);
+  }
+  const fan=geo(new THREE.TorusGeometry(.285,.028,7,36,Math.PI));
+  mesh(fan,frame,0,2.088,z+.07,parent);
+  for(const s of halves){
+    const cx=s*3.02;
+    arch(cx,1.14,2.14,.39);
+    block(s*1.70,1.99,z,.36,3.98,.39,plaster);
+    block(s*5.48,1.99,z,2.64,3.98,.39,plaster);
+    block(s*3.87,.357,z,5.6,.714,.33,plaster);
+    block(s*3.87,.726,z+.075,5.65,.073,.542,edge);
+    block(s*3.87,.765,z+.105,5.65,.025,.55,eggshell);
+    block(s*1.088,.365,z+.13,.073,.73,.39,frame);
+    block(s*3.87,.083,z+.187,5.57,.156,.098,frame);
+    block(s*3.87,.644,z+.202,5.57,.038,.07,frame);
+    for(let i=0;i<12;i++)block(s*(1.344+i*.46),.393,z+.178,.459,.46,.036,tile);
+    // Folded shutters with louvers inside stiles. One leaf sits ajar.
+    for(let n=0;n<2;n++){
+      const x=s*(4.063+n*.58);
+      block(x,1.65,z+.34,.55,1.76,.042,enamel);
+      for(const side of halves)block(x+side*.267,1.65,z+.39,.054,1.76,.098,frame);
+      for(let k=0;k<21;k++)block(x,.843+k*.08,z+.397,.483,.084,.04,frame).rotation.x=-.57;
+      for(const y of [.81,1.61,2.48])block(x,y,z+.405,.559,.067,.078,frame);
+      for(const y of [1.03,2.23])block(x+s*.22,y,z+.456,.125,.044,.015,brass);
+    }
+    block(cx,1.465,z+.107,.052,1.415,.098,frame);
+    block(cx,2.16,z+.096,2.29,.067,.113,frame);
+    // Slim brass rail with turned painted balusters beyond the windows.
+    block(s*3.91,.92,-4.97,5.46,.055,.08,wood);
+    for(let k=0;k<18;k++){
+      const x=s*(1.23+k*.316);
+      drum(x,.45,-4.97,.012,.9,iron);
+      drum(x,.64,-4.97,.024,.129,iron);
+    }
+  }
+  // A fluted milk-glass globe with bronze galleries at the near end of the bar.
+  const globe=mat('#f6e5be',{emissive:'#ffd583',emissiveIntensity:1.73});
+  for(const [x,y,d,r] of [[-2.32,2.16,-.63,.214],[-4.94,2.14,-2.47,.139]]){
+    rod([x,y,d],[x,4.06,d],.007,iron);
+    const profile=[[0,-1],[.4,-.94],[.77,-.73],[.965,-.385],[1,-.04],[.954,.287],[.84,.52],[.495,.86],[.475,.91],[0,.91]];
+    const globeGeo=geo(new THREE.LatheGeometry(profile.map(([u,v])=>new THREE.Vector2(u*r,v*r)),84));
+    const p=globeGeo.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const f=1+.022*Math.sin(28*Math.atan2(p.getX(i),p.getZ(i)));
+      p.setXYZ(i,p.getX(i)*f,p.getY(i),p.getZ(i)*f);
+    }
+    globeGeo.computeVertexNormals();
+    const lamp=mesh(globeGeo,globe,x,y,d,parent);lamp.castShadow=false;
+    drum(x,y+r*.9,d,r*.55,.049,brass);
+    drum(x,y+r*1.1,d,r*.29,.081,enamel);
+    drum(x,y+r*1.41,d,.024,.074,brass);
+  }
+  // Shelves of coffee tins on the solid wall behind the counter.
+  const labels=[mat('#984d36'),mat('#365956'),mat('#41403b')];
+  for(const y of [1.39,1.99,2.59]){
+    block(-5.26,y,-4.074,1.648,.045,.31,wood);
+    block(-5.26,y+.037,-3.918,1.64,.021,.013,brass);
+    for(let i=0;i<6;i++){
+      const x=-5.86+i*.212,h=.22+.03*(i%3);
+      drum(x,y+.024+h/2,-4.04,.081,h,labels[i%3]);
+      drum(x,y+.03+h,-4.04,.084,.023,brass);
+      block(x,y+.16,-3.959,.091,.064,.003,edge);
+    }
+  }
+}
+
+function nagawa(kit){
+  const {block,rod,mat,mesh,geo,drum,parent,wood,grainMap,brass,iron,sphere,finishes}=kit;
+  const soot=mat('#493626',{map:finishes('zelkova','#aa7545'),roughness:.63});
+  const shoji=paperSurface(kit,false);
+  const plaster=mat('#806950',{bumpMap:grainMap,bumpScale:.004});
+  const ledge=mat('#918174',{map:finishes('zelkova','#aa7545'),roughness:.42});
+  // Low lintel, exposed beams and the two channels of the sliding screens.
+  block(0,3.47,-4.49,13.61,1.39,.31,plaster);
+  block(0,2.87,-4.21,13.6,.276,.38,wood);
+  block(0,2.733,-4.16,13.58,.033,.41,ledge);
+  for(const z of [-3.79,-1.79,.46,3.02]){
+    block(0,3.32,z,13.57,.28,.24,soot);
+    for(const x of [-4.58,-2.78,0,2.78,4.58])block(x,3.568,z,.14,.26,2.63,wood);
+  }
+  for(const s of halves){
+    const x=s*3.87;
+    block(x,.21,-4.52,5.6,.42,.32,wood);
+    block(x,.439,-4.4,5.65,.073,.59,ledge);
+    block(x,.481,-4.4,5.65,.014,.53,iron);
+    block(s*4.923,1.62,-4.51,3.76,2.73,.38,plaster);
+    block(s*2.898,1.88,-4.23,.224,3.76,.24,wood);
+    for(let k=0;k<14;k++)block(s*(3.108+.26*k),1.65,-4.25,.252,3.3,.124,k%3?soot:wood);
+    for(const y of [.29,2.72])block(s*4.92,y,-4.143,3.99,.14,.16,wood);
+    const center=s*(s<0?2.47:2.27),width=s<0?1.02:1.405;
+    block(center,1.594,-4.25,width,2.24,.06,shoji);
+    for(let i=0;i<=5;i++)block(center+(i/5-.5)*width,1.59,-4.184,i===0||i===5?.054:.016,2.265,.063,wood);
+    for(let i=0;i<=11;i++)block(center,.488+.2*i,-4.174,width+.05,i===0||i===11?.05:.014,.065,wood);
+    // Narrow slatted transom, no divisions over the mountain itself.
+    for(let i=0;i<25;i++)block(s*(i+.5)*.111,3.08,-4.23,.023,.284,.117,wood);
+    block(s*1.401,3.22,-4.223,2.847,.052,.137,wood);
+    block(s*1.39,3.075,-4.31,2.81,.3,.029,shoji);
+    for(const y of [.44,2.71])block(s*1.89,y,-4.101,1.624,.021,.025,brass);
+  }
+  // The low shelf hugs the left jamb. A mix of sizes, bands, sideways folios.
+  block(-2.24,.218,-4.095,2.15,.422,.41,wood);
+  block(-2.24,.222,-3.883,2.035,.342,.015,iron);
+  const spines=['#674431','#424747','#694434','#958163','#5b3734','#384341','#51412f'].map(color=>mat(color));
+  const endpaper=mat('#baa781');
+  for(let i=0;i<19;i++){
+    const h=.197+.105*Math.abs(Math.cos(i*1.25)),x=-3.172+.062*i;
+    block(x,.055+h/2,-3.854,.059,h,.093,spines[i%7]);
+    for(const v of [.081,.024+h])block(x,v,-3.803,.044,.008,.008,endpaper);
+  }
+  for(let i=0;i<4;i++){
+    const y=.09+i*.049;
+    block(-1.585,y,-3.855,.521,.049,.115,spines[i]);
+    block(-1.585,y,-3.796,.48,.034,.007,endpaper);
+  }
+  // Offset paper pendant, spiral cane ribs, wood end caps.
+  const x=-1.85,z=-2.58,y=1.991;
+  rod([x,y,z],[x,3.39,z],.007,iron);
+  const shade=paperSurface(kit,true);
+  const globe=sphere(x,y,z,1,shade,parent);globe.scale.set(.306,.386,.306);globe.castShadow=false;
+  const ring=geo(new THREE.TorusGeometry(1,.009,4,48));
+  for(let i=-10;i<=10;i++){
+    const band=mesh(ring,i%10===0?wood:mat('#b67e4c',{emissive:'#c97024',emissiveIntensity:.27}),x,y+i*.035,z,parent);
+    band.rotation.x=Math.PI/2;band.scale.setScalar(.308*Math.sqrt(1-(i*.035/.386)**2));band.castShadow=false;
+  }
+  for(const t of halves)drum(x,y+t*.365,z,.124,.052,soot);
+  // A hand-hung fabric strip with a simple moon and mountain ink wash.
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=634;
+  const c=canvas.getContext('2d');
+  c.fillStyle='#b8a278';c.fillRect(0,0,256,634);
+  c.fillStyle='#dacba8';c.fillRect(16,68,224,489);
+  c.fillStyle='#bd6740';c.beginPath();c.arc(159,201,45,0,Math.PI*2);c.fill();
+  for(let i=0;i<5;i++){
+    c.fillStyle=['#c2b293','#aa9d82','#888573','#5e6961','#3f5150'][i];
+    c.beginPath();c.moveTo(16,557);
+    for(let j=16;j<=240;j++)c.lineTo(j,385+i*34-Math.abs(Math.cos(j/71+i*4))*114+3*Math.sin(j/9)+2*Math.cos(j));
+    c.lineTo(240,557);c.fill();
+  }
+  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;kit.owner.add(map);
+  block(4.607,1.89,-4.051,.613,1.515,.021,mat('#e4d6c5',{map,emissive:'#cf9954',emissiveMap:map,emissiveIntensity:.16}));
+  for(const v of [1.126,2.66])rod([4.268,v,-4.041],[4.948,v,-4.041],.02,wood);
+}
+
+export function buildTerraceRoom(id,kit){
+  const {parent,box,cyl,segment,sphere,geo,mesh,mat,finishes,grainMap,walnut,brass}=kit;
   const sea=id==='coast';
   const block=(x,y,z,w,h,d,m)=>box(x,y,z,w,h,d,m,parent);
   const rod=(a,b,r,m)=>segment(a,b,r,m,parent);
-  const frame=mat(sea?'#59867d':'#533529',{roughness:.59,bumpMap:grainMap,bumpScale:.003});
-  const wall=sea?plaster:mat('#9c8062',{bumpMap:grainMap,bumpScale:.003});
-  const ledge=sea?mat('#eee2c7'):walnut;
-  const trim=sea?mat('#d9ddcd'):frame;
-  const paper=mat('#ffebc7',{emissive:'#ffb653',emissiveIntensity:.19});
-  const iron=mat('#35332d',{roughness:.62,metalness:.55});
-  const sill=sea?.72:.58,top=sea?3.18:3.52;
-  const opening=sea?3.75:3.18;
-  block(0,(4.2+top)/2,-4.52,13.65,4.2-top,.38,wall);
-  block(0,top,-4.31,13.55,.155,.26,frame);
-  block(0,top-.1,-4.29,13.55,.035,.23,trim);
-  // A wide uninterrupted view in the middle. Floor and side walls stay on
-  // the exact collision planes. The centre metre either side is walkable.
-  const tile=sea?tilePanel(owner,mat):null;
-  for(const sign of [-1,1]){
-    const x=sign*3.87;
-    block(x,sill/2,-4.52,5.6,sill,.32,wall);
-    block(x,sill,-4.4,5.65,.11,.59,ledge);
-    block(x,sill+.08,-4.49,5.65,.065,.19,frame);
-    block(sign*1.12,sill/2,-4.4,.115,sill,.5,frame);
-    block(sign*(opening+6.8)/2,(top+sill)/2,-4.51,6.8-opening,top-sill,.38,wall);
-    block(sign*opening,(top+sill)/2,-4.34,.165,top-sill,.26,frame);
-    block(sign*opening,1.9,-4.14,.075,3.81,.09,trim);
+  const drum=(x,y,z,r,h,m)=>cyl(x,y,z,r,h,m,parent);
+  const wall=sea?kit.plaster:mat('#8d7455',{bumpMap:grainMap,bumpScale:.003});
+  const frame=sea?mat('#3f655d'):walnut;
+  const paper=mat('#b7a88f',{emissive:'#c5874c',emissiveIntensity:.21});
+  const ledge=sea?mat('#dcc6ac'):walnut;
+  const iron=mat('#332b24',{roughness:.58,metalness:.45});
+  const wood=mat('#937962',{map:finishes('zelkova','#996348'),roughness:.52});
+  const front={...kit,wood,block,rod,drum,iron};
+  if(sea)porto(front);else nagawa(front);
+  for(const sign of halves){
     block(sign*6.7,2.05,.4,.18,4.1,10.2,wall);
     block(sign*6.58,.12,.4,.085,.22,10.2,frame);
-    if(sea){
-      // Folded wooden shutters on each side, a brass espagnolette and a
-      // band of cobalt floral tiles set into limewash.
-      block(x,.34,-4.349,5.56,.686,.024,tile);
-      for(let i=0;i<2;i++){
-        const panel=sign*(opening+.45+i*.78);
-        block(panel,1.97,-4.25,.76,2.43,.1,frame);
-        for(let row=0;row<22;row++)block(panel,.91+row*.1,-4.176,.61,.077,.067,frame).rotation.x=-.38;
-        for(const y of [1.04,2.9])block(panel+sign*.31,y,-4.128,.12,.045,.055,brass);
-      }
-      block(sign*2.85,1.94,-4.37,.055,2.35,.1,frame);
-      block(sign*3.3,2.64,-4.36,.84,.052,.1,frame);
-      rod([sign*2.85,1.18,-4.29],[sign*2.85,1.46,-4.29],.015,brass);
-      rod([sign*2.85,1.35,-4.29],[sign*2.7,1.35,-4.24],.018,brass);
-    }else{
-      // Shoji screens slide over the heavy cedar jambs. A double track
-      // catches the warm edge light along the top and sill.
-      const x=sign*3.09;
-      block(x,2.04,-4.29,1.19,2.85,.055,paper);
-      for(let i=-2;i<=2;i++)block(x+i*.29,2.04,-4.205,Math.abs(i)===2?.071:.024,2.88,.082,frame);
-      for(let i=0;i<=10;i++)block(x,.64+i*.282,-4.197,1.18,i===0||i===10?.072:.023,.07,frame);
-      for(let i=0;i<14;i++)block(sign*(3.51+i*.229),2,-4.282,.211,3.87,.13,walnut);
-      for(let i=0;i<2;i++)block(sign*3.87,sill+.063,-4.25+i*.10,5.6,.015,.025,brass);
-      for(const y of [.32,3.22])block(sign*5.05,y,-4.158,3.5,.14,.19,frame);
-    }
   }
-  // Lived-in recess by the window. Leave a clear way to the terrace.
-  const pottery=mat(sea?'#e3dfcb':'#353638',{roughness:.42});
-  const twigs=mat(sea?'#69845d':'#583f34');
-  const leaf=mat(sea?'#678559':'#cd4b2e');
-  const letters=mat('#efe0bc');
-  const covers=['#a95737','#52686c','#d0af77','#425246'].map(color=>mat(color));
-  const vaseX=sea?-1.78:-1.85;
-  const vaseZ=-4.233;
-  const vaseY=sill+.055;
-  const profile=[[0,0],[.081,0],[.123,.088],[.118,.174],[.054,.241],[.052,.29],[.041,.29],[.04,.223]];
-  const clay=geo(new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),32));
-  mesh(clay,pottery,vaseX,vaseY,vaseZ,parent);
-  for(let i=0;i<6;i++){
-    const x=vaseX+(i-2.5)*.145,y=vaseY+.52+.34*Math.sin(.45+i*.5),z=vaseZ+.08*Math.cos(i*2.4);
-    const twig=[x,y,z];
-    rod([vaseX,vaseY+.21,vaseZ],twig,.006,twigs);
-    for(let j=0;j<5;j++){
-      const dx=(j%2?1:-1)*.069,dy=(j-4)*.06;
-      const px=x+(x-vaseX)*dy/.6;
-      rod([px,y+dy,z],[px+dx,y+dy+.05,z],.003,twigs);
-      const bud=sphere(px+dx,y+dy+.05,z,.02,leaf,parent);
-      if(sea){bud.scale.set(.0234,.0516,.0144);bud.rotation.z=dx*11;}
-    }
-  }
-  for(let i=0;i<4;i++){
-    const x=1.54+i*.014,y=sill+.081+i*.055,z=-4.236;
-    block(x,y,z,.32,.052,.18,covers[i]).rotation.y=.09*i;
-    block(x+.01,y,z+.002,.31,.035,.185,letters).rotation.y=.09*i;
-  }
-  // A short cedar bookcase with a folded blanket tucked at one end.
-  if(!sea){
-    block(-2.24,.27,-4.095,2.15,.5,.41,walnut);
-    block(-2.24,.269,-3.883,2.04,.397,.015,iron);
-    for(let i=0;i<18;i++){
-      const h=.23+.13*Math.abs(Math.cos(i*1.25));
-      block(-3.19+.066*i,.07+h/2,-3.85,.06,h,.083,covers[i%4]);
-      block(-3.19+.066*i,.107,-3.801,.048,.012,.017,letters);
-    }
-    for(let i=0;i<3;i++)block(-1.57,.119+i*.095,-3.853,.61,.09,.104,i===1?wall:covers[0]);
-  }
-  // Extend the threshold to the boards outside, including the side returns
-  // so a visitor looking back from the pool sees a finished building.
+  block(0,3.97,.28,5.58,.09,10.38,wall);
   block(0,-.055,-4.91,13.4,.109,.34,ledge);
   block(0,3.8,-5.02,14,.13,1.08,frame);
   for(let i=-8;i<=8;i++)block(i*.81,3.67,-5.02,.093,.16,1.08,frame);
-  block(0,3.97,.28,5.58,.09,10.38,wall);
-  // The counter and the desk flank the view, each with a pendant that
-  // leaves the centre of the glass clear from a seated position.
-  for(const [x,y,z] of [[-2.34,2.22,-2.12],[2.48,2.62,-3.12]]){
-    const shade=sea?mat('#4a837d',{roughness:.35}):mat('#ffdda0',{emissive:'#ffc270',emissiveIntensity:1.8});
-    const cap=sea?brass:iron;
-    const height=sea?.23:.64;
-    rod([x,y+height/2,z],[x,4.05,z],.009,iron);
-    cyl(x,y+height/2+.04,z,.065,.13,cap,parent);
-    if(sea){
-      mesh(geo(new THREE.CylinderGeometry(.105,.305,height,48,1,true)),shade,x,y,z,parent).material.side=THREE.DoubleSide;
-      cyl(x,y-height/2,z,.31,.024,brass,parent);
-      sphere(x,y-height/2-.024,z,.069,mat('#fff7e3',{emissive:'#ffd193',emissiveIntensity:2.4}),parent);
-    }else{
-      sphere(x,y,z,1,shade,parent).scale.set(.216,.347,.216);
-      const ring=geo(new THREE.TorusGeometry(1,.014,5,40));
-      for(let i=-6;i<=6;i++){
-        const line=mesh(ring,i%6===0?iron:mat('#e3ae73',{emissive:'#e79155',emissiveIntensity:.42}),x,y+i*.05,z,parent);
-        line.rotation.x=Math.PI/2;line.scale.setScalar(.218*Math.sqrt(1-(i*.05/.347)**2));
-      }
-      cyl(x,y-.33,z,.086,.06,cap,parent);
-    }
-  }
+
   // The floor rolls out to a small sheltered porch behind the reader.
   // Timber screens enclose the rear instead of repeating the same skyline.
   block(0,-.105,7.48,13.5,.21,4.18,walnut);
@@ -158,25 +254,6 @@ export function buildTerraceRoom(id, kit){
   }
   if(!sea){
     // Real accumulation on the two ledges, clear of the doorway.
-    for(const x of [-1.68,1.68])mesh(bank,sand,x,sill+.053,-4.741,parent).scale.set(.59,.075,.125);
+    for(const x of [-1.68,1.68])mesh(bank,sand,x,.492,-4.741,parent).scale.set(.59,.075,.125);
   }
-}
-
-function tilePanel(owner,mat){
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=192;
-  const ctx=canvas.getContext('2d');
-  ctx.fillStyle='#f8f4e6';ctx.fillRect(0,0,192,192);
-  ctx.strokeStyle='#bfb6a3';ctx.lineWidth=5;ctx.strokeRect(0,0,192,192);
-  ctx.translate(96,96);
-  for(let i=0;i<8;i++){
-    ctx.rotate(Math.PI/4);
-    ctx.fillStyle=i%2?'#6292ac':'#487498';
-    ctx.beginPath();ctx.moveTo(0,9);ctx.bezierCurveTo(-35,38,-12,66,0,78);ctx.bezierCurveTo(12,66,35,38,0,9);ctx.fill();
-    ctx.beginPath();ctx.arc(0,46,6,0,Math.PI*2);ctx.fillStyle='#fef3d7';ctx.fill();
-    if(i%2){ctx.fillStyle='#508db3';ctx.beginPath();ctx.arc(0,134,40,0,Math.PI*2);ctx.fill();}
-  }
-  ctx.fillStyle='#c5883d';ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.fill();
-  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
-  map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(24,3);map.anisotropy=4;
-  owner.add(map);return mat('#ffffff',{map,roughness:.38});
 }

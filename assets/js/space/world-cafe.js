@@ -12,8 +12,11 @@ import { createCafeResident } from './world-cat.js';
 import { createCafeDetails } from './world-details.js';
 import { inspectView, tabletopProfile, TABLE_VIEWS } from './world-details.mjs';
 import { createWorldMaterials } from './world-materials.js';
-import { addLivedDetails, arrangeTable, placeSettings } from './world-props.js';
+import { addLivedDetails, placeSettings } from './world-props.js';
 import { buildTerraceRoom, firstTerraceHit } from './terrace-room.js';
+import { mountWritingDesk,deskPose } from './terrace-desk.mjs';
+import { cupSteam, createFinishes, dressInterior } from './terrace-interior.js';
+import { setStillLife } from './terrace-still-life.js';
 import { terraceVista } from './terrace-vista.js';
 import { CAFE_LIGHT, DECK_TOP } from './world-landscape.mjs';
 
@@ -53,7 +56,9 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   const keys=new Set(),touchKeys=new Set();const abort=new AbortController();
   const listen=(target,type,fn,opts={})=>target.addEventListener(type,fn,{...opts,signal:abort.signal});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const pbr=createWorldMaterials({base:materialBase,renderer,resources,textures,isDisposed:()=>disposed,wake,root});
+  const finishesBase=materialBase+'../interiors-v1/';
+  const pbr=createWorldMaterials({base:finishesBase,renderer,resources,textures,isDisposed:()=>disposed,wake,root});
+  const finishes=createFinishes({base:finishesBase,textures,wake,isDisposed:()=>disposed});
   let seed=79;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   const mat=(color,roughness=.75,extra={})=>{const m=new THREE.MeshStandardMaterial({color,roughness,envMapIntensity:.24,...extra});resources.add(m);return m;};
   const geometry=g=>{resources.add(g);return g;};
@@ -71,7 +76,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   const walnut=mat('#d5c3ad',.68,{map:walnutMap,bumpMap:walnutMap,bumpScale:.003});
   const grain=document.createElement('canvas');grain.width=grain.height=128;const gc=grain.getContext('2d');gc.fillStyle='#808080';gc.fillRect(0,0,128,128);for(let i=0;i<3600;i++){const shade=120+Math.floor(random()*16);gc.fillStyle=`rgb(${shade},${shade},${shade})`;gc.fillRect(random()*128,random()*128,1,1);}const grainMap=new THREE.CanvasTexture(grain);grainMap.wrapS=grainMap.wrapT=THREE.RepeatWrapping;grainMap.repeat.set(8,8);textures.add(grainMap);
   const plaster=mat('#d9d3c7',.96,{bumpMap:grainMap,bumpScale:.003}),paper=mat('#eee8d8',.95),stone=mat('#aaa99e',.7,{bumpMap:grainMap,bumpScale:.003}),black=mat('#282c29',.48),brass=mat('#b89a57',.28,{metalness:.78,envMapIntensity:.65}),linen=mat('#b7b6a7');
-  pbr.bind(oak,'wood_table_001',{metres:1.2,normal:.20,roughness:.58});pbr.bind(walnut,'wood_table_001',{metres:1.2,normal:.20,roughness:.58});pbr.bind(plaster,'painted_plaster_wall',{metres:2,normal:.12,roughness:.85});pbr.bind(stone,'rock_boulder_dry',{metres:.8,normal:.12,roughness:.65});
+  pbr.bind(oak,'wood_table_001',{metres:1.2,normal:.20,roughness:.58});pbr.bind(walnut,'wood_table_001',{metres:1.55,normal:.24,roughness:.47,tint:'#b59477'});pbr.bind(plaster,'painted_plaster_wall',{metres:2,normal:.12,roughness:.85});pbr.bind(stone,'rock_boulder_dry',{metres:.8,normal:.12,roughness:.65});
   const mesh=(g,m,x,y,z,parent=room)=>{const v=new THREE.Mesh(g,m);v.position.set(x,y,z);v.castShadow=true;v.receiveShadow=true;parent.add(v);return v;};
   const box=(x,y,z,w,h,d,m,parent=room)=>{const v=mesh(boxGeometry,m,x,y,z,parent);v.scale.set(w,h,d);return v;};
   const cyl=(x,y,z,r,h,m,parent=room)=>{const v=mesh(cylinderGeometry,m,x,y,z,parent);v.scale.set(r,h,r);return v;};
@@ -89,46 +94,17 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     for(const dx of [-.23,.23])box(dx,.83,-.21,.04,.64,.04,walnut,group);
     mesh(chairBack,walnut,0,.94,-.25,group);
   }
-  const tabletopGeometry=geometry(new THREE.LatheGeometry(tabletopProfile().map(p=>new THREE.Vector2(...p)),64));
-  const tablePositions=tabletopGeometry.attributes.position,tableUV=tabletopGeometry.attributes.uv;
-  for(let i=0;i<tableUV.count;i++)tableUV.setXY(i,tablePositions.getX(i)*.5+.5,tablePositions.getZ(i)*.5+.5);
   const setting=new THREE.Group(),editions=new Map();
   room.add(setting);
-  const veneer=mat('#ffffff',.63,{map:oakMap,bumpMap:oakMap,bumpScale:.004});
-  pbr.bind(veneer,'wood_table_001',{metres:1.2,normal:.17,roughness:.59,
-    onMap(){veneer.color.set(placeSettings[themeId].wood);}});
-  // Both tabletops support the same raycast targets at 785 mm.
-  const stoneTop=mat('#f8edd4',.82,{map:grainMap,bumpMap:grainMap,bumpScale:.002});
-  const coastTable=mesh(tabletopGeometry,stoneTop,-.2,.75,1.4);
-  coastTable.scale.set(.515,1,.515);
-  const tableBand=torus(-.2,.736,1.4,.514,.004,brass);tableBand.rotation.x=Math.PI/2;
-  const winterTable=box(-.2,.746,1.4,1.28,.078,.91,veneer);
-  const winterApron=box(-.2,.68,1.4,1.22,.06,.86,walnut);
-  function table(x,z,r=.58,bookVariant=0) {
-    if(bookVariant)mesh(tabletopGeometry,veneer,x,.75,z).scale.set(r,1,r);
-    cyl(x,.39,z,.055,.74,black);cyl(x,.035,z,.27,.045,black);
-    cup(x+.15,.785,z-.1);
-    if(bookVariant){
-      const volume=details.tableBook(x-.17,.785,z+.10,room,bookVariant);
-      if(volume)detailGroups.push(volume);
-      chair(x,z+.95,Math.PI);chair(x,z-.9,0);
-    }
-  }
+  cup(-.05,.785,1.30);
   // The fixed floor carries the furniture and live workspace. Window
   // frames, threshold and exterior belong to the selected terrace.
   box(0,-.12,.3,14,.22,10.4,oak);
   const floorMap=oak.map.clone();textures.add(floorMap);floorMap.repeat.set(4,4);
   floorMap.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   const floor=mat('#f7f1e6',.86,{map:floorMap});box(0,.001,.3,13.8,.014,10.2,floor);
-  const floorTint=()=>floor.color.set(themeId==='coast'?'#fff0d3':'#977464');
-  pbr.bind(floor,'wood_floor',{metres:2.4,normal:.22,roughness:.56,onMap:floorTint});
-  // Sparse low-contrast seams avoid the old screen-space moiré of black strips.
-  // A woven runner gives the open aisle a human scale without blocking paths.
-  const weave=document.createElement('canvas');weave.width=weave.height=128;const wc=weave.getContext('2d');
-  wc.fillStyle='#b4b6a0';wc.fillRect(0,0,128,128);wc.strokeStyle='#7c887036';wc.lineWidth=1;
-  for(let i=0;i<128;i+=4){wc.beginPath();wc.moveTo(i,0);wc.lineTo(i,128);wc.moveTo(0,i);wc.lineTo(128,i);wc.stroke();}
-  const weaveMap=new THREE.CanvasTexture(weave);weaveMap.colorSpace=THREE.SRGBColorSpace;weaveMap.wrapS=weaveMap.wrapT=THREE.RepeatWrapping;weaveMap.repeat.set(5,8);weaveMap.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());textures.add(weaveMap);
-  const rug=mat('#f3f0dd',1,{map:weaveMap});box(2,.018,1.5,1.8,.015,3.6,rug).castShadow=false;
+  const floorTint=()=>floor.color.set(themeId==='coast'?'#d5b38f':'#9c8070');
+  pbr.bind(floor,'wood_floor',{metres:2.4,normal:.22,roughness:.71,onMap:floorTint});
   // Roof and joists shared by both terraces.
   box(-4.9,4.22,.3,4.2,.14,10.6,plaster);box(4.9,4.22,.3,4.2,.14,10.6,plaster);
   for(let z=-4.5;z<5.8;z+=1.35)box(0,4.11,z,14,.2,.12,walnut);
@@ -136,35 +112,11 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   box(-5.9,.28,3.2,1.1,.5,2.5,oak);box(-5.88,.58,3.2,1.06,.16,2.45,linen);
   for(const z of [2.5,3.6])box(-6.35,.82,z,.17,.48,.65,linen).rotation.z=-.08;
   detailGroups.push(details.bookshelf(room,oak,brass));
-  table(-3.1,1.25,.55,1);table(-.2,1.4,.5);
-  const lampGlass=mat('#f6d09d',.46,{emissive:'#ff9d44'});
-  cyl(-.245,.791,1.074,.045,.012,brass);
-  cyl(-.245,.835,1.074,.008,.081,brass);
-  const shadeGeometry=geometry(new THREE.CylinderGeometry(.038,.061,.075,64));
-  const pleats=shadeGeometry.attributes.position;
-  for(let i=0;i<pleats.count;i++){
-    const angle=Math.atan2(pleats.getX(i),pleats.getZ(i));
-    const r=.978+.022*Math.cos(angle*32);
-    pleats.setXYZ(i,r*pleats.getX(i),pleats.getY(i),r*pleats.getZ(i));
-  }
-  shadeGeometry.computeVertexNormals();
-  mesh(shadeGeometry,lampGlass,-.245,.908,1.074);
-  cyl(-.245,.948,1.074,.02,.005,brass);
-  const readingLight=new THREE.PointLight('#ffb55b',.07,.93,2);
-  readingLight.position.set(-.245,.872,1.135);
-  room.add(readingLight);
-  // Soft contact shadows help furniture sit on the timber, even away from sun.
-  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;
-  const sc=shadowCanvas.getContext('2d'),sg=sc.createRadialGradient(64,64,5,64,64,64);sg.addColorStop(0,'rgba(23,27,17,.14)');sg.addColorStop(.5,'rgba(23,27,17,.05)');sg.addColorStop(1,'rgba(23,27,17,0)');sc.fillStyle=sg;sc.fillRect(0,0,128,128);
-  const contactTexture=new THREE.CanvasTexture(shadowCanvas);textures.add(contactTexture);const shadowMaterial=new THREE.MeshBasicMaterial({map:contactTexture,transparent:true,depthWrite:false});resources.add(shadowMaterial);
-  for(const [x,z,w,d] of [[-3.1,1.25,.8,.8],[-.2,1.4,.8,.8],[-5,-2.45,2.7,2.7],[3.65,-2.5,3.2,1.3]]){const s=mesh(geometry(new THREE.PlaneGeometry(w,d)),shadowMaterial,x,.025,z);s.rotation.x=-Math.PI/2;s.castShadow=s.receiveShadow=false;}
-  const tableShade=geometry(new THREE.PlaneGeometry(1,1));
-  for(const [x,z,w,d] of [[-.43,1.17,.21,.21],[-.245,1.074,.18,.18],[-.37,1.5,.34,.43]]){
-    const contact=mesh(tableShade,shadowMaterial,x,.7852,z);
-    contact.scale.set(w,d,1);
-    contact.rotation.set(-Math.PI/2,0,.15);
-    contact.castShadow=contact.receiveShadow=false;
-  }
+  // The complete writing desk changes sides with its live display.
+  const deskGroup=new THREE.Group();
+  let cssObject=null;
+  const barGroup=new THREE.Group();
+  const barStart=room.children.length;
   // Espresso bar: a stone counter, coffee machine, cups and supplies.
   box(-5, .53,-2.45,2.5,1.02,2.5,walnut);box(-5,1.07,-2.45,2.65,.13,2.65,stone);
   for(let x=-6.1;x<-3.8;x+=.12)box(x,.52,-1.18,.035,.85,.02,oak);
@@ -179,18 +131,20 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   cyl(-4.15,1.485,-3.02,.13,.7,black);sphere(-4.15,1.95,-3.02,.17,mat('#a17e52',.3,{transparent:true,opacity:.65}));
   const jars=mat('#8c8064',.45);for(let i=0;i<3;i++){cyl(-5.8+i*.55,1.305,-3.36,.12,.34,jars);cyl(-5.8+i*.55,1.49,-3.36,.13,.03,walnut);}
   for(let i=0;i<3;i++)cup(-4.35,1.135,-2.35+i*.32,room,'empty');
+  barGroup.add(...room.children.slice(barStart));
+  const deskStart=room.children.length;
   // Owner's desk. This computer is raycastable, not a flat image hotspot.
   box(3.65,1.02,-2.5,3.1,.12,1.2,oak);
   for(const x of [2.27,5.03])for(const z of [-3,-2])box(x,.51,z,.07,1,.07,walnut);
   chair(3.65,-1.17,Math.PI);cup(4.72,1.08,-2.12);
-  box(2.58,1.13,-2.24,.4,.065,.55,mat('#45564b')).rotation.y=-.08;
-  box(2.61,1.18,-2.29,.35,.028,.5,paper).rotation.y=.12;
+  box(2.36,1.1125,-2.24,.4,.065,.55,mat('#45564b')).rotation.y=-.08;
+  box(2.39,1.159,-2.29,.35,.028,.5,paper).rotation.y=.12;
   // A real travel photograph, mounted with a matte rather than stretched.
-  box(2.52,1.5,-2.78,.7,.49,.045,walnut);
-  box(2.52,1.5,-2.75,.64,.43,.01,paper);
+  box(2.52,1.325,-2.78,.7,.49,.045,walnut);
+  box(2.52,1.325,-2.75,.64,.43,.01,paper);
   if(photoAsset){
     const photoMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.85});resources.add(photoMaterial);
-    const picture=mesh(geometry(new THREE.PlaneGeometry(1,1)),photoMaterial,2.52,1.5,-2.739);picture.visible=false;
+    const picture=mesh(geometry(new THREE.PlaneGeometry(1,1)),photoMaterial,2.52,1.325,-2.739);picture.visible=false;
     new THREE.TextureLoader().load(photoAsset,texture=>{
       if(disposed){texture.dispose();return;}textures.add(texture);texture.colorSpace=THREE.SRGBColorSpace;
       const ratio=texture.image.width/texture.image.height;picture.scale.set(Math.min(.57,.36*ratio),Math.min(.36,.57/ratio),1);
@@ -229,22 +183,24 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   const keysOnDesk=buildKeycaps({THREE,parent:computer,resources,material:paper});
   keysOnDesk.position.set(0,1.1275,.55);keysOnDesk.scale.setScalar(1.5);
   box(.59,1.11,.57,.15,.035,.24,stone,computer);
-  // Pendants are small warm islands, rather than overexposed global lighting.
-  const lampMaterial=mat('#e9dbc0',.6,{emissive:'#ffe0a0',emissiveIntensity:.3});
-  const pendantLights=[];
-  for(const [x,z] of [[-5,-2.4],[-3.1,1.25],[-.2,1.4],[3.65,-2.5]]){
-    cyl(x,3.52,z,.007,1.2,black);const shade=mesh(geometry(new THREE.ConeGeometry(.32,.22,32,1,true)),lampMaterial,x,2.96,z);shade.material.side=THREE.DoubleSide;
-    sphere(x,2.91,z,.045,mat('#fff1ce',.4,{emissive:'#ffce83',emissiveIntensity:2}));
-    const light=new THREE.PointLight('#ffe0b2',7,5,2);light.position.set(x,2.84,z);room.add(light);pendantLights.push(light);
-  }
-  // A plant by the desk and a quietly curved earthen vase on the counter.
-  for(let i=0;i<24;i++)random(); // Preserve the old plant's outer RNG boundary.
-  addLivedDetails({room,resources,pbr,materials:{wood:walnut,cloth:linen,steel}});
+  // Reparent before batching. Desk coordinates remain local, so the
+  // cabinet, chair, keycaps and CSS screen share a single pivot.
+  deskGroup.add(...room.children.slice(deskStart));
+  addLivedDetails({room,deskGroup,barGroup,resources,materials:{wood:walnut,cloth:linen,steel}});
+  batchStatic(deskGroup,[computer]);
+  batchStatic(barGroup);
+  room.add(deskGroup,barGroup);
+
+  const readingLight=new THREE.PointLight('#ffbb71',.1,1.2,2);
+  const barLight=new THREE.SpotLight('#ffcf94',5.2,5,1,.83,2);
+  const pendant=new THREE.PointLight('#ffdb9d',1.5,4,2);
+  const hearthLight=new THREE.PointLight('#ff873a',2.2,2.9,2);
+  scene.add(readingLight,barLight,barLight.target,pendant,hearthLight);
   const windowLight=new THREE.PointLight('#ffd49d',4,4,2);
   windowLight.position.set(-2.23,2.03,-2.08);scene.add(windowLight);
   const ambient=new THREE.HemisphereLight('#d7e3e1','#70695b',CAFE_LIGHT.ambient);scene.add(ambient);
   const sun=new THREE.DirectionalLight('#fff8e9',CAFE_LIGHT.sun);sun.position.set(-8,11,-9);sun.castShadow=true;sun.target.position.set(0,.5,0);scene.add(sun.target);
-  sun.shadow.mapSize.set(renderBudget.shadowSize,renderBudget.shadowSize);Object.assign(sun.shadow.camera,CAFE_LIGHT.shadow);sun.shadow.radius=3;sun.shadow.bias=-.0003;sun.shadow.normalBias=.006;scene.add(sun);
+  sun.shadow.mapSize.set(renderBudget.shadowSize,renderBudget.shadowSize);Object.assign(sun.shadow.camera,CAFE_LIGHT.shadow);Object.assign(sun.shadow.camera,{left:-7.6,right:7.6,top:6.1,bottom:-6.1});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=3;sun.shadow.bias=-.0003;sun.shadow.normalBias=.006;scene.add(sun);
   const vista=terraceVista({scene,resources,textures,root,themes,wake});
   const environmentResources=new Set(),environmentMaterials=new Map();
   const envMat=(color,extra={})=>{const key=color+JSON.stringify(Object.entries(extra).map(([k,v])=>[k,v?.uuid||v]));if(environmentMaterials.has(key))return environmentMaterials.get(key);const m=new THREE.MeshStandardMaterial({color,roughness:.9,...extra});environmentResources.add(m);environmentMaterials.set(key,m);return m;};
@@ -265,7 +221,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
       instances.castShadow=first.castShadow;instances.receiveShadow=first.receiveShadow;if(first.userData.inspect)instances.userData.inspect=first.userData.inspect;group.add(instances);
     }
   }
-  batchStatic(room,[computer,coastTable,tableBand,winterTable,winterApron,...detailGroups]);
+  batchStatic(room,[deskGroup,barGroup,...detailGroups]);
   function disposeEnvironment() {
     outdoors.traverse(object=>{if(object.isInstancedMesh)object.dispose();});
     setting.traverse(object=>{if(object.isInstancedMesh)object.dispose();});
@@ -313,39 +269,36 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     themeId=id;disposeEnvironment();
     vista.select(id);
     const sea=id==='coast';
-    coastTable.visible=tableBand.visible=sea;
-    winterTable.visible=winterApron.visible=!sea;
-    floorTint();
-    paintStandby(sea);
-    ambient.color.set(sea?'#fffaed':'#c8d4ff');
-    ambient.groundColor.set(sea?'#e7bb93':'#aa7867');
-    ambient.intensity=sea?1.4:.65;
-    sun.position.set(sea?-6:6,sea?4.9:5.8,-14);
-    sun.color.set(sea?'#ffe1ad':'#ffdac6');
-    sun.intensity=sea?2.75:1.38;
-    for(const light of pendantLights)light.intensity=sea?4.3:6.8;
-    windowLight.color.set(sea?'#fff0c6':'#ffaf66');
-    windowLight.intensity=sea?1.6:5.6;
-    rug.color.set(sea?'#90c7c7':'#b75347');
-    linen.color.set(sea?'#9fc9c0':'#aa5342');
-    lampMaterial.emissiveIntensity=sea?.12:.82;
-    renderer.toneMappingExposure=sea?1.18:1.09;
-    const {wood,edition,lamp,light}=placeSettings[id];
-    veneer.color.set(wood);
-    readingLight.color.set(lamp);
-    readingLight.intensity=light;
-    lampGlass.emissive.set(lamp);
-    lampGlass.emissiveIntensity=light*7+.28;
-    arrangeTable(id,setting,{geo:envGeo,mat:envMat,mesh,segment,sphere,grainMap,brass});
-    // A folded linen napkin and brass-tipped pencil lie clear of the cup,
-    // the book's click target and the strip where the writing UI appears.
-    const note=new THREE.Group();setting.add(note);
-    note.position.set(.019,.786,1.586);note.rotation.y=-.17;
-    box(0,.001,0,.176,.002,.21,envMat(sea?'#668a90':'#985744',{bumpMap:grainMap,bumpScale:.002}),note);
-    for(const x of [-.079,-.074,.074,.079])box(x,.0024,0,.0016,.0004,.208,paper,note);
-    const a=[-.044,.007,.072],b=[.038,.007,-.068];
-    segment(a,b,.005,black,note);segment(b,[.043,.007,-.077],.0048,brass,note);
+    mountWritingDesk({THREE,group:deskGroup,screen:cssObject,theme:id});
+    floorTint();paintStandby(sea);
+    barGroup.visible=sea;
+    ambient.color.set(sea?'#fffbeb':'#bbcaff');
+    ambient.groundColor.set(sea?'#d1a47e':'#bd815c');
+    ambient.intensity=sea?.61:.46;
+    sun.position.set(sea?-6.6:6.45,sea?6.1:4.45,-14);
+    sun.color.set(sea?'#ffda9b':'#ffe8d0');
+    sun.intensity=sea?3.16:1.19;
+    windowLight.position.set(sea?-.82:-.6,2,-3.9);
+    windowLight.color.set(sea?'#cae6ff':'#bcd9ff');
+    windowLight.intensity=sea?3.6:3.1;
+    windowLight.distance=6;
+    pendant.position.set(sea?-2.32:-1.87,sea?2.14:1.85,sea?-.63:-2.48);
+    pendant.intensity=sea?1.9:2.89;
+    barLight.position.set(sea?-4.58:-4.3,2.84,-1.68);
+    barLight.target.position.set(-4.8,1.05,-3.19);
+    barLight.intensity=sea?9:4;
+    hearthLight.position.set(...(sea?[2.91,1.44,-2.09]:[2.82,.68,-1.157]));
+    hearthLight.intensity=sea?.48:2.34;
+    readingLight.position.set(...(sea?[-.68,1.47,1.04]:[-.56,1.062,1.07]));
+    readingLight.intensity=sea?.12:.48;
+    renderer.toneMappingExposure=sea?1.03:1.08;
+    const kit={box,cyl,sphere,mesh,segment,geo:envGeo,mat:envMat,
+      owner:environmentResources,clock:vista.clock,brass,plaster,walnut,grainMap,finishes,tabletopProfile};
+    const shadow=dressInterior(id,{...kit,parent:setting});
+    setStillLife(id,{...kit,shadow,parent:setting});
+    cupSteam({...kit,parent:setting});
     batchStatic(setting);
+    const {edition}=placeSettings[id];
     // Attach only the visible book so a hidden cover cannot catch a ray.
     if(!editions.has(edition))editions.set(edition,details.tableBook(-.37,.785,1.5,setting,edition));
     const volume=editions.get(edition);
@@ -354,8 +307,8 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     box(0,DECK_TOP-.08,-8,13.4,.16,6,floor,outdoors);
     for(let x=-6.3;x<6.5;x+=.3)box(x,DECK_TOP,-8,.008,.004,6,walnut,outdoors).castShadow=false;
     buildPool();
-    buildTerraceRoom(id,{parent:outdoors,box,cyl,sphere,mesh,segment,geo:envGeo,mat:envMat,
-      owner:environmentResources,brass,plaster,walnut,grainMap});
+    buildTerraceRoom(id,{...kit,parent:outdoors});
+    bindReflection(outdoors);
     const objectCount=outdoors.children.length;
     batchStatic(outdoors,[pool]);renderer.shadowMap.needsUpdate=true;
     root.dataset.worldTheme=id;root.dataset.worldObjects=String(objectCount);
@@ -373,7 +326,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     const reflection=reflectionGenerator.fromCubemap(reflectionCube.texture);
     resources.add(reflection);
     roomReflection=reflection.texture;
-    bindReflection(room);
+    bindReflection(room);bindReflection(outdoors);
     root.dataset.worldReflection='room';
   } catch { root.dataset.worldReflection='direct'; }
   finally {outdoors.visible=true;reflectionCamera?.removeFromParent();reflectionGenerator?.dispose();reflectionCube?.dispose();renderer.shadowMap.needsUpdate=true;}
@@ -382,7 +335,8 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   for(const node of [root.querySelector('[data-space-windows]'),root.querySelector('[data-space-snap]'),root.querySelector('.space-bottom'),root.querySelector('.space-menu')]){
     const anchor=document.createComment('spatial workspace return');node.before(anchor);anchors.push([node,anchor]);movePreservingState(screen,node);
   }
-  const cssObject=new CSS3DObject(screen);screen.style.userSelect='auto';cssObject.position.set(3.65,1.98,-1.5);scene.add(cssObject);
+  cssObject=new CSS3DObject(screen);screen.style.userSelect='auto';scene.add(cssObject);
+  mountWritingDesk({THREE,group:deskGroup,screen:cssObject,theme:themeId});
   let fit=screenFit({width:root.clientWidth||innerWidth,height:root.clientHeight||innerHeight});function resize() {
     const width=root.clientWidth||innerWidth,height=root.clientHeight||innerHeight;if(!width||!height)return;
     camera.aspect=width/height;camera.updateProjectionMatrix();const ratio=worldPixelRatio(width,height,devicePixelRatio,renderBudget);if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);renderer.setSize(width,height);css.setSize(width,height);
@@ -396,10 +350,18 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     return {x:position[0],y:position[1],z:position[2],yaw:Math.atan2(-direction.x,-direction.z),pitch:Math.atan2(direction.y,Math.hypot(direction.x,direction.z)),fov};
   }
   const introPose=()=>lookPose([4.9,3.25,8.4],[.7,1.8,-2.7],48);
+  // Keep a chosen camera pose through inspection, zoom and rotation. Frame
+  // a fresh seat for the available width only when entering a new room.
+  let seatAspect=(root.clientWidth||innerWidth)/(root.clientHeight||innerHeight);
   function walkingPose(){
     if(composition==='miniature')return lookPose([4.9,3.25,8.4],[.7,1.1,-1],48);
     const view=TABLE_VIEWS[themeId];
-    return lookPose(view.position,view.target,view.fov);
+    const narrow=THREE.MathUtils.smoothstep(.86-seatAspect,0,.4);
+    const [x,y,z]=view.target;
+    const aim=x+(themeId==='mountain'?-.06:.045)*narrow;
+    // On a tall phone the bottom action row sits over the right saucer.
+    const tilt=themeId==='mountain'?.038:.108;
+    return lookPose(view.position,[aim,y-tilt*narrow,z],view.fov+13*narrow);
   }
   let departure=null,walkToPool=false;
   const fade=createJiangnanDoorFade({still:()=>quiet||reduced.matches,setTimer:setTimeout,
@@ -447,14 +409,17 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     // gives the visitor ownership of the camera across subsequent changes.
     const previous=walkingPose();
     const atTable=value=>value&&Object.keys(previous).every(key=>Math.abs(value[key]-previous[key])<1e-6);
+    seatAspect=camera.aspect;
     setTheme(id);
+    if(moving?.nextMode==='workspace')moving.to=workspacePose();
+    else if(mode==='workspace'&&!moving)applyPose(workspacePose());
     if(atTable(returnPose))returnPose=walkingPose();
     if(atTable(inspection?.pose))inspection.pose=walkingPose();
     if(atTable(moving?.to))moving.to=walkingPose();
     if(mode==='roam'&&!moving&&atTable(pose))applyPose(walkingPose());
   }
   const detailPose=kind=>{const view=kind==='cat'?resident.view(camera.aspect,inspection?.catYaw):inspectView(kind,camera.aspect);return lookPose(view.position,view.target,view.fov);};
-  const workspacePose=()=>({x:3.65,y:1.98,z:-1.5+fit.distance,yaw:0,pitch:0,fov:38});
+  const workspacePose=()=>deskPose(themeId,fit);
   let pose=introPose(),returnPose=walkingPose(),inspection=null;
   function applyPose(value) {pose=value;camera.position.set(value.x,value.y,value.z);camera.rotation.set(value.pitch,value.yaw,0,'YXZ');if(camera.fov!==value.fov){camera.fov=value.fov;camera.updateProjectionMatrix();}wake();}
   function setMode(value) {if(mode==='workspace'&&value!=='workspace')workspaceScroll.capture(screen);if(mode!==value)resident?.resetClock();mode=value;root.dataset.worldMode=value;screen.inert=value!=='workspace';screen.style.visibility=value==='workspace'?'visible':'hidden';if(value==='workspace')workspaceScroll.restore(screen);root.dataset.worldTravel='false';if(value==='workspace'||value==='inspect'&&inspection?.kind!=='cat')resident?.settle();wake();}
@@ -485,7 +450,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     return travel(walkingPose(),'roam',1100);
   }
   function focus(animate=true) {cancelDive();if(inspection){returnPose={...inspection.pose};clearInspection();}if(mode==='workspace'&&!moving)return Promise.resolve();if(mode==='roam')returnPose={...pose};screen.style.visibility='hidden';if(!animate){moving?.resolve();moving=null;onTravel?.(false);applyPose(workspacePose());setMode('workspace');css.render(scene,camera);return Promise.resolve();}return travel(workspacePose(),'workspace',1850);}
-  function leave() {cancelDive();clearInspection();screen.inert=true;screen.style.visibility='hidden';setMode('roam');renderer.domElement.focus({preventScroll:true});return travel({...returnPose,fov:54},'roam',1200);}
+  function leave() {cancelDive();clearInspection();screen.inert=true;screen.style.visibility='hidden';setMode('roam');renderer.domElement.focus({preventScroll:true});return travel({...returnPose},'roam',1200);}
   function outside() {cancelDive();preparePassage();clearInspection();setMode('roam');screen.style.visibility='hidden';renderer.domElement.focus({preventScroll:true});return travel(lookPose([0,1.60,-8.25],[0,.64,-13],58),'roam',2000);}
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
   function catEvent(code){root.dataset.catInteraction=code;onCat?.(code);}
@@ -565,7 +530,10 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     if(mode==='excursion'&&passage.phase==='submerged'&&departure.contact){
       applyPose(submergedPose(departure.contact,fade.value,-1));
     }
-    if(lifeActive)pool.material.uniforms.seconds.value=elapsed;
+    if(lifeActive){
+      vista.clock.value=elapsed;
+      if(themeId==='mountain')hearthLight.intensity=2.34+.179*Math.sin(4.2*elapsed)+.097*Math.sin(9.03*elapsed);
+    }
     resident.update(catSeconds,{active:lifeActive,interactive:catInteractive});
     if(inspection?.kind==='cat'&&!moving)applyPose(detailPose('cat'));
     try{renderer.render(scene,camera);css.render(scene,camera);}catch{drawing=false;onFailure?.({code:'render'});settleFirst(false);return;}

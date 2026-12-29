@@ -1,0 +1,29 @@
+{
+  "usage": "Interior surfaces of the Porto and Nagawa rooms",
+  "generated": "Original material atlas created with OpenAI image generation. Four material samples encoded separately for selective loading.",
+  "samples": [
+    "azulejo.webp",
+    "marble.webp",
+    "zelkova.webp",
+    "rush.webp"
+  ],
+  "jpegSource": "Downsampled from corresponding JPEG files in ../materials-v1/. Same source materials and original credits.",
+  "sha256": {
+    "azulejo.webp": "e70abfb4495e9069eb4dc32b9cb55f36724ba5d9c83bcdae6210d90fedb1ba16",
+    "marble.webp": "351064d94dffb9519e3f2492361fb8b2c1bfba19e341bcf17bd8d9f34d1c7940",
+    "painted_plaster_wall-color.jpg": "b36ba8aab92ab9d11765de0504ff8c6dab3c3646d3837bda72c683999d6ac9e2",
+    "painted_plaster_wall-normal.jpg": "47bd90a56eb8eed0a594cb65efca1e7cbfaa0be98f4e0ba99773382333c2fdf8",
+    "painted_plaster_wall-roughness.jpg": "c636bfe0ae6e6fe41f212b9ba026985e395a99df37c5a9960bba06690b866c64",
+    "rock_boulder_dry-color.jpg": "f81b14b916e13f25052271ddfdb04d0fd24103406f62e8462879c67f44fe8f85",
+    "rock_boulder_dry-normal.jpg": "2eb4cf795b987e7bfb024287e653ac3f22ac7e6c6f37602f16cff2fffe3692c5",
+    "rock_boulder_dry-roughness.jpg": "756a189294d78e9f988a2b8eb69adf027dcf030fca57854fe2bfefb62a67461a",
+    "rush.webp": "57c02d62d576a77943924c5014cab3441121deacdca6a62f754923cf7468f160",
+    "wood_floor-color.jpg": "18ac12f07adaa8161541fd806625c40127f4a91466d1dbdc82556344d86bade7",
+    "wood_floor-normal.jpg": "5a759af8176573fa8c958e8172adf53718741b26ed7b8480400f01ce38756658",
+    "wood_floor-roughness.jpg": "6e0142948003c532e4a991a44536b86ca237e9f67e31fc45cea9f00e3210a00d",
+    "wood_table_001-color.jpg": "e874cf192d0f8f779717d631ec688e772147112f89bf58e706c4b29d6852dc71",
+    "wood_table_001-normal.jpg": "f00e3747c8c735f873e75f3cf322070c1cd03911030accdf3eeac6433f4ba134",
+    "wood_table_001-roughness.jpg": "2bb807a86a8ae01d27b93fab867f96151fa5acc7af883d120736ffd3a2d341c5",
+    "zelkova.webp": "e24ca7ef95af6623f498b604ce1a1e71faafff52e2fcd0e9c5d147ad8eb86cd2"
+  }
+}
