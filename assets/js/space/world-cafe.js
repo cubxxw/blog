@@ -296,6 +296,8 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   }
   batchStatic(room,[computer,...detailGroups]);
   function rock(x,z,size,parent=outdoors) {
+    // Keep seeded boulders and their moss clear of the pool and coping.
+    if(z>TERRACE.edge-3.1-size&&Math.abs(x)<2.8+size)z=TERRACE.edge-3.1-size;
     const rotation=[random()*.3,random()*6,random()*.3],v=nature.rock(x,z,size,parent,rotation);v.position.y+=groundLevel(x,z,themeId)+.1;rockBases.push({x,z,size});return v;
   }
   function tree(x,z,height,color,kind='maple') {
@@ -441,7 +443,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
       createCafeSteppingStones(groundSurface,outdoors,cylinderGeometry,stone,-3.4);
       if(id==='zen'){
         // Stone lantern on the dry bank, clear of the stepping path.
-        const x=.98,z=-13.28,y=groundLevel(x,z,id);
+        const x=.98,z=-13.28,y=-.075;
         cyl(x,y+.035,z,.27,.19,stone,outdoors);
         cyl(x,y+.37,z,.118,.48,stone,outdoors);
         cyl(x,y+.65,z,.262,.10,stone,outdoors);
@@ -544,7 +546,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     });
     if(!passage.advance(run,'submerged'))return;
     departure.contact={...pose};
-    if(await passage.wait(run,1050)&&passage.check(run))crossWater();
+    if(await passage.wait(run,800)&&passage.check(run))crossWater();
   }
   function changePlace(id){
     cancelDive();
@@ -638,7 +640,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   resident.ready.then(loaded=>{if(!disposed){root.dataset.catLoaded=String(loaded);catEvent(loaded?'ready':'unavailable');wake();}});
   let blocked=isBlocked();
   const blockedObserver=new MutationObserver(()=>{const next=isBlocked();if(next!==blocked){blocked=next;if(blocked&&!root.dataset.waterPassage)cancelDive();resident.resetClock();if(!next)wake();}});
-  blockedObserver.observe(root,{attributes:true,subtree:true,attributeFilter:['open','hidden']});
+  blockedObserver.observe(root,{attributes:true,subtree:true,attributeFilter:['open','hidden','data-water-passage']});
   function tick(time) {
     if(disposed)return;frame=0;if(!active)return;
     let lifeActive=mode==='roam'&&!quiet&&!reduced.matches&&!isBlocked();
@@ -664,9 +666,6 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
       const next=stepWalk(pose,yaw,walkToPool?{forward:1}:input,dt);
       const step=terraceStep(pose,next);
       if(pose.z>=-7&&next.z<-7)preparePassage();
-      if(next.z<-8&&next.z<pose.z&&Math.abs(next.x)<1.7&&Math.cos(pose.yaw)>.7){
-        step.pose.pitch=Math.max(-1.1,pose.pitch-(pose.z-next.z)*.16);
-      }
       applyPose(step.pose);
       if(step.crossed)void dive();
     }
@@ -682,6 +681,9 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     if(inspection?.kind==='cat'&&!moving)applyPose(detailPose('cat'));
     try{renderer.render(scene,camera);css.render(scene,camera);}catch{drawing=false;onFailure?.({code:'render'});settleFirst(false);return;}
     root.dataset.worldRenderedMode=mode;
+    const atPool=mode==='roam'&&pose.z<-7.5&&Math.abs(pose.x)<2.75;
+    if(atPool&&!root.dataset.atPool)root.dataset.atPool='true';
+    else if(!atPool&&root.dataset.atPool)delete root.dataset.atPool;
     if(firstPending){root.dataset.worldReady='true';settleFirst(true);}
     if(time-catStamp>250||root.dataset.catActive!==String((lifeActive||catInteractive)&&resident.loaded)){
       const cat=resident.snapshot();root.dataset.catState=cat.phase;root.dataset.catPose=JSON.stringify({x:cat.x,z:cat.z,yaw:cat.yaw});root.dataset.catActive=String((lifeActive||catInteractive)&&cat.loaded);catStamp=time;
@@ -701,7 +703,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   listen(renderer.domElement,'webglcontextlost',event=>{event.preventDefault();active=false;cancelAnimationFrame(frame);frame=0;moving?.resolve();moving=null;onTravel?.(false);onFailure?.({code:'context-lost'});});
   listen(window,'pagehide',event=>{if(event.persisted){active=false;cancelAnimationFrame(frame);frame=0;}else dispose();});listen(window,'pageshow',visibility);
   function dispose() {
-    if(disposed)return;disposed=true;passage.dispose();fade.dispose();delete root.dataset.roomDoorState;delete root.dataset.roomDoorStill;clearInspection();cancelAnimationFrame(frame);moving?.resolve();moving=null;abort.abort();observer.disconnect();hiddenObserver.disconnect();blockedObserver.disconnect();
+    if(disposed)return;disposed=true;delete root.dataset.atPool;passage.dispose();fade.dispose();delete root.dataset.roomDoorState;delete root.dataset.roomDoorStill;clearInspection();cancelAnimationFrame(frame);moving?.resolve();moving=null;abort.abort();observer.disconnect();hiddenObserver.disconnect();blockedObserver.disconnect();
     settleFirst(false);resident?.dispose();pbr.dispose();
     for(const [node,anchor] of anchors){movePreservingState(anchor.parentNode,node,anchor);anchor.remove();}cssObject.removeFromParent();disposeEnvironment();
     room.traverse(object=>{if(object.isInstancedMesh)object.dispose();});sun.shadow.map?.dispose();sun.shadow.mapPass?.dispose();

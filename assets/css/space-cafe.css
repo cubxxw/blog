@@ -217,6 +217,7 @@
 .space:not([data-world-mode="workspace"]) .space-world-hud__workspace,.space:not([data-world-mode="roam"]) .space-world-hud__roam,.space:not([data-world-mode="roam"]) .space-world-touch { display:none; }
 /* The waterline travels over the eye. Keep the surface outside the renderer
    that is being replaced, and animate only composited properties. */
+.space[data-at-pool] .space-world-hud__roam>p { display:none; }
 .space-cafe-door-water {
   position:absolute; inset:-4% -5% -9%; z-index:108; pointer-events:none; opacity:0;
   border-radius:48% 52% 0 0 / 3% 4% 0 0;

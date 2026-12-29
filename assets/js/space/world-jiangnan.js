@@ -387,7 +387,7 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
       doorReturn.contact={...pose};
       room?.door?.splash?.();
       if(!excursion.advance(run,'submerged'))return;
-      if(await excursion.wait(run,1050)&&excursion.check(run))crossWater();
+      if(await excursion.wait(run,800)&&excursion.check(run))crossWater();
     })();
   }
   function clearGestureState(){hover.glide=null;clearPointerFeedback();touchPoints.clear();pinchStart=0;pinchUsed=false;}
@@ -477,7 +477,7 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
     return kind;
   }
   function objectLabel(kind){
-    if(!kind)return '';
+    if(!kind||kind==='door')return '';
     if(kind==='window'&&roomView()||kind==='clock'&&inspection?.kind==='clock')return t('回到咖啡馆','Back to the café');
     if(kind.startsWith('paper:')){
       const [,app,index]=kind.split(':');
@@ -685,11 +685,12 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
       const has=(...codes)=>codes.some(c=>keys.has(c)||touchKeys.has(c));const input={forward:Number(has('KeyW','ArrowUp','forward'))-Number(has('KeyS','ArrowDown','back')),right:Number(has('KeyD','ArrowRight','right'))-Number(has('KeyA','ArrowLeft','left'))};
       if(mode==='excursion')walkDoor(input,delta);
       else{
-        const previous=pose;
         for(let left=delta;left>0;left-=.04)pose=jiangnanWalk(pose,input,Math.min(.04,left));
         applyPose(pose);
-        if(pose.z>1&&pose.z>previous.z&&Math.abs(pose.x-JIANGNAN_DOOR.opening.centerX)<.25&&
-          input.forward>0&&Math.cos(pose.yaw)<-.72)beginDoorExcursion(renderer.domElement,true);
+        // At the back wall the collision bound already clamps z. A forward
+        // press after sidestepping into the opening must still reach the door.
+        if(pose.z>1&&input.forward>0&&Math.cos(pose.yaw)<-.72&&
+          Math.abs(pose.x-JIANGNAN_DOOR.opening.centerX)<.25)beginDoorExcursion(renderer.domElement,true);
       }
     }
     if(mode==='excursion'&&excursion.phase==='submerged'&&doorReturn.contact){
@@ -888,7 +889,7 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
         doorReturn.tap=false;
         const yaw=Math.atan2(Math.sin(pose.yaw-Math.PI),Math.cos(pose.yaw-Math.PI));
         applyPose({...pose,yaw:Math.PI+Math.max(-1.1,Math.min(1.1,yaw-dx*.0035)),pitch:Math.max(-1.2,Math.min(.6,pose.pitch-dy*.003))});
-        return;
+        wake();return;
       }
       const looking={...pose,yaw:pose.yaw-dx*(roomView()? .0026 : .0035),pitch:Math.max(-.9,Math.min(.85,pose.pitch-dy*(roomView()? .0022 : .003)))};
       const eye=roomView()?jiangnanWindowView(camera.aspect):null,atWindow=eye&&Math.hypot(pose.x-eye.x,pose.z-eye.z)<.12;
@@ -981,7 +982,7 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
     for(const button of root.querySelectorAll('[data-world-walk]')){listen(button,'pointerdown',event=>{if(!navigate()&&!doorInput())return;event.preventDefault();if(!doorInput())cancelTravel();touchKeys.add(button.dataset.worldWalk);button.setPointerCapture(event.pointerId);wake();});for(const name of ['pointerup','pointercancel','lostpointercapture'])listen(button,name,()=>touchKeys.delete(button.dataset.worldWalk));}
     listen(document,'visibilitychange',onVisibilityChange);listen(reduced,'change',()=>{syncDoorStill();if(reduced.matches){finishTravel();resident?.settle();}resident?.resetClock();publishResident();last=0;wake();});listen(renderer.domElement,'webglcontextlost',event=>{event.preventDefault();stop();onFailure?.({code:'context-lost'});settleFirst(false);});
     hiddenObserver=new MutationObserver(onVisibilityChange);hiddenObserver.observe(root,{attributes:true,attributeFilter:['hidden']});
-    blockedObserver=new MutationObserver(()=>{doorFade.setActive(visible()&&!isBlocked(),{at:performance.now()/1000});if(isBlocked()&&!root.dataset.waterPassage){keys.clear();touchKeys.clear();drag=null;clearGestureState();escapeDoorExcursion();}wake();});blockedObserver.observe(root,{attributes:true,subtree:true,attributeFilter:['open','hidden']});
+    blockedObserver=new MutationObserver(()=>{doorFade.setActive(visible()&&!isBlocked(),{at:performance.now()/1000});if(isBlocked()&&!root.dataset.waterPassage){keys.clear();touchKeys.clear();drag=null;clearGestureState();escapeDoorExcursion();}wake();});blockedObserver.observe(root,{attributes:true,subtree:true,attributeFilter:['open','hidden','data-water-passage']});
     observer=new ResizeObserver(resize);observer.observe(root);pose=entry();returnPose={...pose};applyPose(pose);syncMode('roam');resize();renderer.shadowMap.needsUpdate=true;
     firstTimer=setTimeout(wake,2300);wake();
   } catch(error){dispose();throw error;}

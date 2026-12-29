@@ -20,7 +20,14 @@ export function terraceStep(from, next) {
   const {edge,halfWidth}=TERRACE;
   // Sideways movement along the deck must never count as stepping off.
   const crossed=next.z<=edge && next.z<from.z && Math.abs(next.x)<=halfWidth;
-  return {crossed,pose:{...from,...next,z:Math.max(edge,next.z)}};
+  const pose={...from,...next,z:Math.max(edge,next.z)};
+  // Derive the change from the distance to the pool, so walking back or
+  // leaving to either side unwinds the tilt. Stay within the drag range.
+  if((pose.x!==from.x||pose.z!==from.z)&&Math.min(from.z,pose.z)<edge+3&&Number.isFinite(from.pitch)&&Math.cos(from.yaw)>.7){
+    const dip=p=>.48*ease(clamp((edge+3-p.z)/3))*(1-ease(clamp((Math.abs(p.x)-halfWidth)/1.5)));
+    pose.pitch=Math.max(-.75,Math.min(.65,from.pitch+dip(from)-dip(pose)));
+  }
+  return {crossed,pose};
 }
 
 // Keep the horizon in front of the walker. Gravity pulls the eye down until
@@ -67,12 +74,15 @@ export function rippleSurface(THREE, owner, {width,depth,x,y,z,night=false,overl
         float t=seconds;
         float x=point.x, z=point.y;
         float bend=sin(x*4.8+z*3.1+t*.84)+.55*sin(x*9.-z*4.-t*.86);
-        float crest=sin(z*34.+bend*1.6+t*1.45)+.53*sin(z*65.+x*5.-t*2.1);
-        float wave=.48+.24*crest+.12*bend;
-        float shine=smoothstep(.98,1.45,crest)*smoothstep(-.6,1.2,bend);
+        float crossWave=sin(14.*x+6.*z-t*1.1)+.65*sin(19.*z-12.*x+t*1.3);
+        float crest=sin(z*35.+bend*2.1+crossWave+t*1.45)+.53*sin(z*64.+x*8.-t*2.1+crossWave);
+        float wave=clamp(.38+.12*crest+.13*bend+.09*crossWave,0.,1.);
+        float shine=smoothstep(.86,1.46,crest)*smoothstep(-.5,1.,crossWave);
         float light=exp(-3.2*abs(x+.12*bend));
-        vec3 base=mix(vec3(.012,.062,.074),vec3(.135,.385,.36),wave)*(1.-.72*night);
-        base+=vec3(.53,.87,.88)*shine*(.15+.65*light);
+        vec3 base=mix(vec3(.006,.038,.052),vec3(.105,.295,.27),wave)*(1.-.72*night);
+        base+=vec3(.53,.87,.88)*shine*(.24+.65*light);
+        float reflection=abs(abs(x)-1.34+.06*bend+.08*crossWave);
+        base+=vec3(1.,.59,.24)*exp(-16.*reflection)*smoothstep(-.4,1.35,crest);
         float edge=1.-smoothstep(2.,4.,length(point));
         gl_FragColor=vec4(base,mix(1.,(.13+shine*.65)*edge,overlay));
         #include <tonemapping_fragment>

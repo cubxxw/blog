@@ -161,6 +161,36 @@ for(const width of [1440,390]) for(const motion of ['no-preference','reduce'] as
   });
 }
 
+test.describe('walking up to the closed door',()=>{
+  test.use({viewport:{width:1440,height:900},isMobile:false,hasTouch:false,reducedMotion:'reduce'});
+  test('walk along the wall, turn the camera at the open door and cross without clicking',async({page})=>{
+    await ready(page);
+    const start=await pose(page);
+    const turn=Math.atan2(Math.sin(start.yaw+Math.PI),Math.cos(start.yaw+Math.PI))/.0035;
+    const x=turn<0?1260:180;
+    await page.mouse.move(x,360);await page.mouse.down();await page.mouse.move(x+turn,360);await page.mouse.up();
+    await page.mouse.move(720,450);await page.waitForTimeout(500);
+    await page.keyboard.down('w');
+    try{await expect.poll(async()=>(await pose(page)).z).toBeCloseTo(1.82);}
+    finally{await page.keyboard.up('w');}
+    await phase(page,'indoor');
+    await page.keyboard.down('a');
+    try{await page.waitForFunction(()=>JSON.parse(document.querySelector<HTMLElement>('[data-bear-workspace]')!.dataset.worldPose!).x>1.72);}
+    finally{await page.keyboard.up('a');}
+    await phase(page,'indoor');
+    await page.keyboard.down('w');
+    try{await phase(page,'threshold');}finally{await page.keyboard.up('w');}
+    await page.waitForTimeout(250);
+    const frames=Number(await root(page).getAttribute('data-world-frames'));
+    const looking=await pose(page);
+    await page.mouse.down();await page.mouse.move(765,465);await page.mouse.up();
+    await expect.poll(async()=>Number(await root(page).getAttribute('data-world-frames'))).toBeGreaterThan(frames);
+    expect((await pose(page)).yaw).not.toBe(looking.yaw);
+    await page.keyboard.down('w');
+    try{await arrived(page,'zen');}finally{await page.keyboard.up('w');}
+  });
+});
+
 test('all six terraces lead to the next room and the last returns to the study',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await ready(page);
@@ -168,14 +198,22 @@ test('all six terraces lead to the next room and the last returns to the study',
   await root(page).locator('button[data-cafe-theme="zen"]').click();
   await arrived(page,'zen');
   for(const theme of ['garden','coast','mountain','lake','rain','jiangnan']){
+    if(theme==='jiangnan')await page.emulateMedia({reducedMotion:'no-preference'});
     await root(page).locator('[data-cafe-picker]:visible').first().click();
     await root(page).locator('[data-cafe-outside]').click();
+    await expect(root(page)).toHaveAttribute('data-world-travel','false');
     await expect.poll(async()=>(await pose(page)).z).toBeLessThan(-8);
     await page.keyboard.down('w');
     try{await arrived(page,theme);}finally{await page.keyboard.up('w');}
   }
   await clickPhysicalDoor(page);await threshold(page);
-  await page.keyboard.press('Escape');await phase(page,'indoor');
+  // The second lap must cover the old room before swapping renderers.
+  await walk(page);await phase(page,'submerged');
+  await page.waitForFunction(()=>{
+    const room=document.querySelector<HTMLElement>('[data-bear-workspace]')!;
+    return !room.dataset.waterPassage&&room.querySelector<HTMLElement>('.space-cafe-door-water')!.style.opacity==='1';
+  },undefined,{timeout:3000});
+  await arrived(page,'zen');
 });
 
 test.describe('escape during a moving excursion',()=>{
@@ -282,7 +320,7 @@ test.describe('the working Mac survives the excursion',()=>{
     expect(await article.evaluate((el,old)=>el===old,originalArticle)).toBe(true);
     expect(await scroller.evaluate((el,old)=>el===old,originalScroller)).toBe(true);
     expect(Math.abs(await scroller.evaluate(el=>el.scrollTop)-scrollTop)).toBeLessThanOrEqual(1);
-    await openApp(page,'notes');await editor.press('End');await editor.press('Enter');await editor.pressSequentially('继续写。');
+    await openApp(page,'notes');await editor.press(process.platform==='darwin'?'Meta+ArrowDown':'Control+End');await editor.press('Enter');await editor.pressSequentially('继续写。');
     await expect(editor).toHaveValue(`${draft}\n继续写。`);
   });
 });

@@ -146,6 +146,23 @@ test('only an outward step between the terrace lanterns commits a crossing',()=>
   f.machine.abort();assert.equal(f.machine.check(run),false);
 });
 
+test('walking up to the pool and back does not accumulate camera pitch',()=>{
+  const start={x:0,z:-8.25,yaw:0,pitch:-.2};
+  let view=start;
+  for(let i=0;i<4;i++){
+    view=terraceStep(view,{x:0,z:-10.5}).pose;
+    assert.ok(view.pitch<-.5&&view.pitch>=-.75);
+    view=terraceStep(view,{x:0,z:start.z}).pose;
+    assert.ok(Math.abs(view.pitch-start.pitch)<1e-9);
+  }
+  const indoor={...start,z:3};
+  assert.equal(terraceStep(indoor,{x:.1,z:2.96}).pose.pitch,start.pitch);
+  const side={...start,x:3.5};
+  assert.equal(terraceStep(side,{x:3.5,z:-10.5}).pose.pitch,start.pitch);
+  const turned={...start,yaw:Math.PI};
+  assert.equal(terraceStep(turned,{x:0,z:-10.5}).pose.pitch,turned.pitch);
+});
+
 test('both falls are continuous, frame-rate independent, forward facing and actually sink below the water',()=>{
   for(const direction of [-1,1]){
     const level=direction===1?JIANGNAN_DOOR.waterY:TERRACE.waterY;
