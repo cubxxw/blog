@@ -1,0 +1,18 @@
+{{- /* Start a single real same-origin navigation before optional 3D assets
+       occupy the connection. The reading controller adopts this exact frame.
+       Moving a connected iframe into another container would reload it. */ -}}
+<script>
+(() => {
+  if (window !== top || location.hash || location.search || navigator.connection?.saveData) return;
+  const layer = document.createElement('section');
+  layer.className = 'space-listening-page';
+  layer.hidden = true;
+  const frame = document.createElement('iframe');
+  frame.title = {{ cond (eq .Lang "zh") "博客首页" "Blog home" }};
+  frame.referrerPolicy = 'same-origin';
+  frame.src = {{ "/" | relLangURL }};
+  layer.dataset.studyHome = frame.src;
+  layer.append(frame);
+  document.body.append(layer);
+})();
+</script>

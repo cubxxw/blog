@@ -477,27 +477,54 @@
   }
   @keyframes study-wait { from { opacity: 0; visibility: hidden; } }
 }
-@media (prefers-reduced-motion:no-preference) {
-  :root[data-study-shot]::view-transition-old(root),
-  :root[data-study-shot]::view-transition-new(root) {
-    animation: none;
-    mix-blend-mode: normal;
-  }
-  :root[data-study-shot="return"]::view-transition-old(root),
-  :root[data-study-shot="enter"]::view-transition-new(root) {
-    z-index: 1;
-    animation: study-fold 720ms cubic-bezier(.46,.02,.18,1) both;
-  }
-  :root[data-study-shot="enter"]::view-transition-new(root) {
-    animation-direction: reverse;
-  }
-  @keyframes study-fold {
-    from { opacity: 1; transform: none; clip-path: inset(0 round 0); }
-    63% { opacity: 1; }
-    to {
-      opacity: 0;
-      transform: translate(var(--study-x),var(--study-y)) scale(var(--study-zoom));
-      clip-path: inset(var(--study-crop-y) var(--study-crop-x) round 28px);
-    }
-  }
+/* Only lift the real room for the duration of the camera move. The home
+   below it stays sharp, with a short pool of warm light at the handoff. */
+:root[data-study-shot] body.products-view-bear > main.main {
+  position: relative;
+  z-index: 2147483001;
+  pointer-events: none;
 }
+:root[data-study-shot] .space-listening-page { pointer-events: none; }
+:root[data-study-shot] .space-cafe,
+:root[data-study-shot] .space-fullscreen {
+  animation: study-controls 145ms ease-out both;
+}
+:root[data-study-shot="enter"] :is(.space-cafe,.space-fullscreen) {
+  animation-direction: reverse;
+  animation-delay: 280ms;
+}
+:root[data-study-shot] .space-world::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  background: radial-gradient(ellipse at 50% 62%, #ffcc804a, transparent 62%);
+  animation: study-light 490ms ease both;
+}
+@keyframes study-controls { to {opacity: 0;} }
+@keyframes study-light { 0%,100% {opacity:0;} 65% {opacity:1;} }
+.space-listening-page__direct:not([hidden]) {
+  position:absolute;
+  left:50%;
+  bottom:max(3rem, env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  padding:12px 18px;
+  border-radius:22px;
+  color:#fff4db;
+  background:#201914ed;
+  font-size:14px;
+  text-decoration:underline;
+}
+:root[data-study-shot] .space-listening-page::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 70% 33%, #a15b241c, #17182380);
+  pointer-events:none;
+  animation:study-paper 490ms ease-out both;
+}
+:root[data-study-shot="enter"] .space-listening-page::after {
+  animation-direction:reverse;
+}
+@keyframes study-paper { to {opacity:0;} }

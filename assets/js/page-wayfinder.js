@@ -57,7 +57,8 @@ if (nav) {
     // Watch the reading line, not a percentage of each (potentially very tall)
     // section. The side index never contributes to the anchor's top clearance.
     observer?.disconnect();
-    if ('IntersectionObserver' in window) {
+    // A parked study home has a zero-height viewport until its first resize.
+    if ('IntersectionObserver' in window && innerHeight > 0) {
       const readingLine = Math.min(offset + 48, innerHeight - 1);
       observer = new IntersectionObserver(update, {
         rootMargin: `-${readingLine}px 0px -${Math.max(0, innerHeight - readingLine - 1)}px 0px`,

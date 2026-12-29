@@ -432,3 +432,17 @@ body.dark .study-picture { filter: brightness(.87) saturate(.96); }
   0%, 34% { opacity: 1; }
   78%, 100% { opacity: 0; }
 }
+/* Let the lamp arrive before the small targets catch the light. */
+@media (prefers-reduced-motion:no-preference) {
+  :root[data-study-handoff="return"] .study-spot,
+  :root[data-study-handoff="return"] .bear-bookmark {
+    animation: study-ink 610ms ease both;
+  }
+  :root[data-study-handoff="enter"] :is(.study-spot,.bear-bookmark) {
+    animation: study-ink 240ms ease reverse both;
+  }
+  @keyframes study-ink { 0%,78% {opacity:0;} 100% {opacity:1;} }
+  @media (max-width:759px) {
+    :root[data-study-handoff="return"] :is(.study-spot,.bear-bookmark) {animation-duration:450ms;}
+  }
+}

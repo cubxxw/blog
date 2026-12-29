@@ -94,16 +94,19 @@ test('the study folds into the localized home and reopens the same room', async 
 test('a slow return never exposes the empty frame and can be cancelled', async ({page, isMobile}) => {
   await page.emulateMedia({reducedMotion:'no-preference'});
   const prefix = isMobile ? '/' : '/zh/';
-  await page.goto(prefix + 'space/');
-  const room = page.locator('[data-bear-workspace]');
-  await expect(room).toHaveAttribute('data-world-ready','true',{timeout:30000});
   let resume!: () => void;
   const held = new Promise<void>(resolve => { resume = resolve; });
+  let visits = 0;
+  // Hold the initial preparation too. The first click must join that same GET.
   await page.route(url => url.pathname === prefix, async route => {
+    visits++;
     await held;
     await route.continue().catch(() => {});
   });
   try {
+    await page.goto(prefix + 'space/', {waitUntil:'domcontentloaded'});
+    const room = page.locator('[data-bear-workspace]');
+    await expect(room).toHaveAttribute('data-world-ready','true',{timeout:30000});
     await page.locator('.space-cafe__brand').click();
     const layer = page.locator('.space-listening-page');
     // Cover the old 1.25s timeout while the network is deliberately held.
@@ -111,11 +114,74 @@ test('a slow return never exposes the empty frame and can be cancelled', async (
     await expect(layer).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     await expect(layer.locator('iframe')).toBeHidden();
     await expect(room).toBeVisible();
+    expect(visits).toBe(1);
     await layer.getByRole('button', {name: /取消|Cancel/}).click();
     await expect(page).toHaveURL(prefix+'space/');
     await expect(layer).toBeHidden();
     await expect(room).toHaveAttribute('data-room-page-open','false');
   } finally {
     resume();
+  }
+});
+
+test('six offline study round trips keep one home, canvas and navigation per click', async ({page, isMobile}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const prefix = isMobile ? '/' : '/zh/';
+  let visits = 0;
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('request', r => {
+    if (r.isNavigationRequest() && new URL(r.url()).pathname === prefix) visits++;
+  });
+  await page.goto(prefix+'space/');
+  const room = page.locator('[data-bear-workspace]');
+  await expect(room).toHaveAttribute('data-boot-state','complete',{timeout:30000});
+  const canvas = page.locator('.space-world__canvas');
+  const original = await canvas.elementHandle();
+  await canvas.evaluate(node => node.addEventListener('webglcontextlost', () => node.setAttribute('data-lost','')));
+  const layer = page.locator('.space-listening-page');
+  const child = page.frameLocator('.space-listening-page iframe');
+  const study = child.locator('.study-window[data-ready]');
+  const prepared = await study.elementHandle();
+  const door = child.locator('.study-caption a');
+  const idle = () => expect(page.locator('html[data-study-shot]')).toHaveCount(0);
+  await page.context().setOffline(true);
+  try {
+    for (let i=0; i<6; i++) {
+      if (i===4) await page.emulateMedia({reducedMotion:'reduce'});
+      const before = await page.evaluate(() => history.length);
+      await page.locator('.space-cafe__brand').click();
+      await expect(door).toBeVisible();
+      await idle();
+      await expect(page).toHaveURL(prefix);
+      expect(await study.evaluate((node, first) => node===first, prepared)).toBe(true);
+      const frames = await room.getAttribute('data-world-frames');
+      if (i===0) {
+        await page.waitForTimeout(150);
+        expect(await room.getAttribute('data-world-frames')).toBe(frames);
+      }
+      if (i===1) {
+        // Browser traversal must retire the current handoff without a new GET.
+        await page.goBack();
+        await expect(layer).toBeHidden();
+        await page.goForward();
+        await expect(door).toBeVisible();
+        await idle();
+      }
+      if (i===2) {
+        await door.press('Escape');
+        await page.keyboard.press('Escape');
+      } else await door.click();
+      await expect(page).toHaveURL(prefix+'space/');
+      await expect(layer).toBeHidden();
+      await idle();
+      expect(await page.evaluate(() => history.length)).toBe(before+2);
+      expect(await canvas.evaluate((node, first) => node===first, original)).toBe(true);
+      await expect(canvas).not.toHaveAttribute('data-lost','');
+    }
+    expect(visits).toBe(1);
+    expect(errors).toEqual([]);
+  } finally {
+    await page.context().setOffline(false);
   }
 });
