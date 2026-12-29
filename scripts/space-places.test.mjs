@@ -267,3 +267,34 @@ test('a dropped terrace panorama retries once over the preview and never races a
   assert.equal(scene.children[0].material.uniforms.viewMap.value,ocean);
   view.dispose();
 });
+
+test('a local finish repairs its shared canvas once and ignores a disposed terrace',async t=>{
+  const {createFinishes}=await places('terrace-interior.js');
+  const requests=[],paints=[],textures=new Set();
+  let disposed=false,wakes=0;
+  const previous=globalThis.document;
+  t.after(()=>{
+    if(previous===undefined)delete globalThis.document;
+    else globalThis.document=previous;
+    for(const map of textures)map.dispose();
+  });
+  globalThis.document={createElement:()=>({getContext:()=>({fillRect(){},drawImage:image=>paints.push(image)})})};
+  t.mock.method(THREE.ImageLoader.prototype,'load',(url,paint,progress,fail)=>requests.push({url,paint,fail}));
+  const finish=createFinishes({base:'/room/',textures,wake:()=>wakes++,isDisposed:()=>disposed});
+  const tile=finish('azulejo','#fff'),version=tile.version;
+  requests[0].fail({type:'error'});
+  assert.equal(finish('azulejo','#fff'),tile);
+  assert.deepEqual(requests.map(r=>r.url),['/room/azulejo.webp','/room/azulejo.webp?retry=1']);
+  assert.equal(requests[1].fail,undefined);
+  requests[1].paint('tile');
+  assert.equal(tile.version,version+1);
+  finish('rush','#fff');
+  finish('marble','#fff');
+  requests[2].fail({type:'error'});
+  disposed=true;
+  requests[3].fail({type:'error'});
+  requests[4].paint('late');
+  assert.equal(requests.length,5);
+  assert.equal(wakes,1);
+  assert.deepEqual(paints,['tile']);
+});

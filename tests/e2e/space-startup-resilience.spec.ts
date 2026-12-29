@@ -225,11 +225,16 @@ test('the saved room paints before either desktop stylesheet can finish',async({
 for(const id of ['jiangnan','coast','mountain'])test(`a dropped window and desk finish recover in place (${id})`,async({page})=>{
   const view=id==='jiangnan'?/jiangnan-vista-study-v\d+.*\.webp/:new RegExp(id+'-vista\\..*\\.webp');
   const desk=/\/(materials|interiors)-v1\/wood_table_001-color\.jpg/;
-  const attempts={view:[] as string[],desk:[] as string[]};
+  const surfaces:Record<string,RegExp>={view,desk};
+  if(id==='coast')surfaces.tile=/interiors-v1\/azulejo\.webp/;
+  if(id==='mountain')surfaces.mat=/interiors-v1\/rush\.webp/;
+  const attempts:Record<string,string[]>={},expected:Record<string,string[]>={};
   let release!:()=>void;
   const held=new Promise<void>(resolve=>release=resolve);
-  for(const key of ['view','desk'] as const){
-    await page.route(key==='view'?view:desk,async route=>{
+  for(const [key,pattern] of Object.entries(surfaces)){
+    attempts[key]=[];
+    expected[key]=['','?retry=1'];
+    await page.route(pattern,async route=>{
       attempts[key].push(new URL(route.request().url()).search);
       if(attempts[key].length===1)return route.abort('connectionclosed');
       await held;
@@ -243,10 +248,10 @@ for(const id of ['jiangnan','coast','mountain'])test(`a dropped window and desk 
     await expect(root(page)).toHaveAttribute('data-boot-state','complete');
     await expect(root(page)).toHaveAttribute('data-world-theme',id);
     await expect(root(page)).toHaveAttribute(attribute,id==='jiangnan'?'image-preview':'preview');
-    await expect.poll(()=>attempts).toEqual({view:['','?retry=1'],desk:['','?retry=1']});
+    await expect.poll(()=>attempts).toEqual(expected);
   }finally{release();}
   await expect(root(page)).toHaveAttribute(attribute,id==='jiangnan'?'image':'ready');
   await expect(root(page)).toHaveAttribute('data-world-pbr-maps','12');
   await expect(page.locator('canvas.space-world__canvas')).toHaveCount(1);
-  expect(attempts).toEqual({view:['','?retry=1'],desk:['','?retry=1']});
+  expect(attempts).toEqual(expected);
 });
