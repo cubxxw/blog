@@ -244,3 +244,38 @@ for (const when of ['early','during import']) test(`a dropped engine preload rec
   await expect(room.locator('.space-world__canvas')).toHaveCount(1);
   expect(attempts).toEqual(['','?retry=1']);
 });
+
+test('the cold study prepares home before room CSS and keeps the desk when the image drops', async ({page,isMobile}) => {
+  const prefix = isMobile ? '/zh/' : '/';
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release=resolve; });
+  await page.route(url => /\/(bear-os|projects-stylesheet)\.min\..*\.css$/.test(url.pathname),async route => {
+    await held;
+    await route.continue();
+  });
+  await page.route('**/images/study-window.avif',route => route.abort('connectionclosed'));
+  const prepared = page.waitForRequest(r => r.isNavigationRequest() && new URL(r.url()).pathname === prefix,{timeout:12000});
+  try {
+    await page.goto(prefix+'space/',{waitUntil:'commit'});
+    await prepared;
+  } finally {
+    release();
+  }
+  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-boot-state','complete',{timeout:30000});
+  await page.locator('.space-cafe__brand').click();
+  const home = page.frameLocator('.space-listening-page iframe');
+  const picture = home.locator('.study-picture');
+  await expect(picture).toBeVisible();
+  await expect(picture.locator('img')).toHaveCSS('opacity','0');
+  const size = await picture.evaluate(async el => {
+    const url = getComputedStyle(el).backgroundImage.match(/data:image\/avif;base64,[A-Za-z0-9+/=]+/)?.[0];
+    if(!url)return null;
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return [image.naturalWidth,image.naturalHeight];
+  });
+  expect(size).toEqual([300,200]);
+  await home.locator('.study-caption a').click();
+  await expect(page.locator('.space-listening-page')).toBeHidden();
+});

@@ -13,6 +13,13 @@
   frame.src = {{ "/" | relLangURL }};
   layer.dataset.studyHome = frame.src;
   layer.append(frame);
-  document.body.append(layer);
+  // The parser creates the body before its first script can run. Start
+  // here even when the room's stylesheets are still in flight.
+  const observer = new MutationObserver(() => {
+    if (!document.body) return;
+    observer.disconnect();
+    document.body.append(layer);
+  });
+  observer.observe(document.documentElement, {childList: true});
 })();
 </script>
