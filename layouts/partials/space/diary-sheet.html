@@ -1,0 +1,24 @@
+{{- $zh := eq .Lang "zh" -}}
+{{- $label := cond $zh "我的日记" "My diary" -}}
+<dialog id="diary-sheet" aria-label="{{ $label }}" lang="{{ .Lang }}">
+  <div>
+    <label for="diary-ink">{{ $label }}</label>
+    <input type="date" aria-label="{{ if $zh }}日记日期{{ else }}Diary date{{ end }}" required>
+    <button type="button" data-diary-close aria-label="{{ if $zh }}收起日记{{ else }}Close diary{{ end }}">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 14 14M5 19 19 5"/></svg>
+    </button>
+  </div>
+  <textarea id="diary-ink" autofocus autocomplete="off" placeholder="{{ if $zh }}今天，有什么想记住的事？{{ else }}What do you want to remember?{{ end }}"></textarea>
+  <div>
+    <small role="status"></small>
+    {{- $days := cond $zh "已写的日记" "Saved days" -}}
+    <label class="diary-days" title="{{ $days }}" hidden>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg>
+      <select aria-label="{{ $days }}"></select>
+    </label>
+    {{- $pin := cond $zh "标记重要的一天" "Mark this day as important" -}}
+    <button type="button" data-diary-pin aria-pressed="false" title="{{ $pin }}" aria-label="{{ $pin }}" disabled>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5z"/></svg>
+    </button>
+  </div>
+</dialog>

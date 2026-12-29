@@ -1,0 +1,5 @@
+{{- $zh := eq .Lang "zh" -}}
+<button type="button" data-paper-journal aria-haspopup="dialog" aria-controls="notebook">
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M19 21H6.5a2.5 2.5 0 0 1 0-5H19V3H6.5A2.5 2.5 0 0 0 4 5.5v13M18 16v5M8 3v13"/><path fill="#efbf59" stroke="none" d="M12 3v7l2-1.5 2 1.5V3"/></svg>
+  {{ if $zh }}日记本{{ else }}Journal{{ end }}
+</button>

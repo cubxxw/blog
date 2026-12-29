@@ -56,9 +56,16 @@ for(const view of [{width:1440,height:900,lang:'zh'},{width:390,height:844,lang:
   });
 });
 
-test('the actual cup and book raycasts enter the same detail views; a drag retains the computer hit instead of creating a click',async({page})=>{
+test('the real cup and diary return to the same seat and dragging still reaches the computer',async({page})=>{
   await page.setViewportSize({width:1440,height:900});await ready(page);const before=await pose(page),coffee=await point(page,[-.05,.865,1.3]);await page.mouse.click(coffee.x,coffee.y);await settled(page,'inspect');await expect(root(page)).toHaveAttribute('data-world-inspect','coffee');await page.keyboard.press('Escape');await samePose(page,before);await expect(page.locator('.space-world__canvas')).toBeFocused();
-  const book=await point(page,[-.37,.809,1.5]);await page.mouse.click(book.x,book.y);await settled(page,'inspect');await expect(root(page)).toHaveAttribute('data-world-inspect','books');await exit(page).click();await samePose(page,before);
+  const notebook=await point(page,[-.37,.809,1.5]);
+  await page.mouse.click(notebook.x,notebook.y);
+  const book=page.locator('[data-desk-journal]');
+  await expect(book).toBeVisible();
+  await book.locator('.nb-close').click();
+  await expect(book).toBeHidden();
+  await samePose(page,before);
+  await expect(page.locator('.space-world__canvas')).toBeFocused();
   const p=await pose(page),yaw=Math.atan2(-(3.65-p.x),-(-2.63-p.z)),pitch=Math.atan2(1.86-p.y,Math.hypot(3.65-p.x,-2.63-p.z)),b=(await root(page).boundingBox())!,x=b.x+b.width*.55,y=b.y+b.height*.55;
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-(yaw-p.yaw)/.0035,y-(pitch-p.pitch)/.003,{steps:6});await page.mouse.up();await settled(page,'roam');const monitor=await point(page,[3.65,1.86,-2.63]);await page.mouse.click(monitor.x,monitor.y);await settled(page,'workspace');await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');
 });
@@ -138,11 +145,12 @@ test('six scene changes and both detail views preserve the original Notes node, 
     expect(renderErrors,id).toEqual([]);
     const seat=await pose(page);
     seats.add(JSON.stringify(seat));
-    const book=await point(page,[-.37,.809,1.5]);
-    await page.mouse.click(book.x,book.y);
-    await settled(page,'inspect');
-    await expect(root(page)).toHaveAttribute('data-world-inspect','books');
+    const diary=await point(page,[-.37,.809,1.5]);
+    await page.mouse.click(diary.x,diary.y);
+    await expect(page.locator('[data-desk-journal]')).toBeVisible();
+    await expect(root(page)).toHaveAttribute('data-world-mode','roam');
     await page.keyboard.press('Escape');
+    await expect(page.locator('[data-desk-journal]')).toBeHidden();
     await samePose(page,seat);
   }
   expect(seats.size).toBe(2);
@@ -175,4 +183,109 @@ test('a held then failed latte image never blocks the first room; simulated cont
   await page.setViewportSize({width:1440,height:900});let release=()=>{},requests=0;const gate=new Promise<void>(done=>{release=done;});await page.route('**/images/space/cafe/latte-rosetta-v1.jpg',async route=>{requests++;await gate;await route.abort('failed');});
   try{await ready(page);expect(requests).toBe(1);await inspect(page,'coffee');await expect(root(page)).not.toHaveAttribute('data-world-failed');expect(Number(await root(page).getAttribute('data-world-triangles'))).toBeGreaterThan(10000);release();await frames(page);await exit(page).click();await enterWorkspace(page);await page.locator('[data-space-dock] [data-open="notes"]').click();const editor=page.locator('[data-note-editor]'),old=await editor.elementHandle();await editor.fill('This document survives a renderer failure.');await page.locator('.space-world-hud [data-cafe-visit]').click();await settled(page,'roam');await inspect(page,'books');await page.locator('.space-world__canvas').evaluate(el=>el.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));await expect(root(page)).toHaveAttribute('data-world-failed','true');await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');await expect(page.locator('[data-cafe-inspect-panel]')).toBeHidden();expect(await page.locator('[data-space-window="notes"]').evaluate(el=>el.contains(document.activeElement))).toBe(true);expect(await editor.evaluate((el,old)=>el===old,old)).toBe(true);await expect(editor).toHaveValue('This document survives a renderer failure.');}
   finally{release();await page.unrouteAll({behavior:'wait'});}
+});
+
+async function touchObject(page:Page,name:string){
+  const targets=JSON.parse((await root(page).getAttribute('data-world-targets'))!);
+  const p=await point(page,targets[name]);
+  expect(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.matches('canvas'),p),name).toBe(true);
+  await page.touchscreen.tap(p.x,p.y);
+}
+
+test.describe('diary on the table',()=>{
+  test.use({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  test('the pen writes by date, flags follow the public entry between rooms and neither posts a message',async({page})=>{
+    await page.addInitScript(()=>localStorage.setItem('space:cafe:onboarding:v1','seen'));
+    const marker='desk-local-only-4365',outgoing:string[]=[];
+    page.on('request',r=>{
+      if(r.url().includes(marker)||r.postData()?.includes(marker)||r.url().includes('/ask-journal'))outgoing.push(r.method());
+    });
+    await page.route('**/.netlify/functions/public-journal',route=>route.fulfill({json:{
+      revision:1,tormie:true,notes:[
+        {id:'00000000-0000-0000-0000-000000000001',published:'2026-11-04T12:00:00Z',text:'Morning tide'},
+        {id:'00000000-0000-0000-0000-000000000002',published:'2026-11-03T12:00:00Z',text:'First snow'}
+      ],
+    }}));
+    await ready(page);
+    const sheet=page.locator('#diary-sheet'),ink=sheet.locator('textarea'),date=sheet.locator('input');
+    const book=page.locator('[data-desk-journal]'),flag=book.locator('[data-current] .nb-flag');
+    const lamp=page.locator('[data-terrace-lamp]');
+    const before=await pose(page);
+    await touchObject(page,'lamp');
+    await expect(lamp).toHaveAttribute('aria-pressed','false');
+    await lamp.tap();
+    await expect(lamp).toHaveAttribute('aria-pressed','true');
+    await touchObject(page,'pen');
+    await expect(ink).toBeFocused();
+    const today=await date.inputValue();
+    await ink.fill(marker);
+    await sheet.locator('[data-diary-pin]').tap();
+    await date.fill('2024-02-29');
+    await expect(ink).toHaveValue('');
+    await ink.fill('February');
+    await sheet.locator('select').selectOption(today);
+    await expect(ink).toHaveValue(marker);
+    await sheet.locator('[data-diary-close]').tap();
+    await expect(ink).toHaveValue('');
+    await samePose(page,before);
+    await touchObject(page,'notebook');
+    await flag.tap();
+    await expect(flag).toHaveAttribute('aria-pressed','true');
+    await book.locator('.nb-next').tap();
+    await expect(flag).toHaveAttribute('aria-pressed','false');
+    await book.locator('.nb-toggle').tap();
+    await expect(book.locator('.nb-index [data-important]')).toHaveText(/Morning tide/);
+    await book.locator('.nb-close').tap();
+    await samePose(page,before);
+    await page.locator('.space-cafe__utilities [data-cafe-picker]').tap();
+    await page.locator('[data-cafe-dialog] [data-cafe-theme="mountain"]').tap();
+    await expect(root(page)).toHaveAttribute('data-world-theme','mountain');
+    await ready(page);
+    await expect(root(page)).toHaveAttribute('data-world-theme','mountain');
+    await touchObject(page,'lamp');
+    await expect(lamp).toHaveAttribute('aria-pressed','false');
+    await touchObject(page,'notebook');
+    await expect(flag).toHaveAttribute('aria-pressed','true');
+    await flag.tap();
+    await expect(book.locator('.nb-index [data-important]')).toHaveCount(0);
+    await book.locator('.nb-write').tap();
+    await expect(ink).toHaveValue(marker);
+    await expect(sheet.locator('[data-diary-pin]')).toHaveAttribute('aria-pressed','true');
+    await expect(sheet.locator('select option:checked')).toContainText('★');
+    await date.fill('2024-02-29');
+    await expect(ink).toHaveValue('February');
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(book.locator('.nb-write')).toBeFocused();
+    await expect(book).not.toContainText(marker);
+    await page.keyboard.press('Escape');
+    await expect(book).toBeHidden();
+    expect(outgoing).toEqual([]);
+  });
+
+  test('the compact toolbar stays reachable and a failed save is explicit',async({page})=>{
+    await page.setViewportSize({width:320,height:680});
+    await page.addInitScript(()=>{
+      localStorage.setItem('space:cafe:onboarding:v1','seen');
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,value){
+        if(key.startsWith('space:diary:'))throw new DOMException('full','QuotaExceededError');
+        set.call(this,key,value);
+      };
+    });
+    await ready(page,'en');
+    const journal=page.locator('.space-world-hud__roam [data-paper-journal]');
+    for(const target of [journal,page.locator('[data-terrace-lamp]'),page.locator('[data-world-walk="right"]')])await hit(target);
+    await journal.tap();
+    const write=page.locator('#notebook .nb-write'),sheet=page.locator('#diary-sheet');
+    await write.tap();
+    await sheet.locator('textarea').fill('kept in this tab');
+    await expect(sheet.getByRole('status')).toContainText('until reload');
+    await sheet.locator('[data-diary-close]').tap();
+    await write.tap();
+    await expect(sheet.locator('textarea')).toHaveValue('kept in this tab');
+    await sheet.locator('[data-diary-close]').tap();
+    await page.locator('#notebook .nb-close').tap();
+    await expect(journal).toBeFocused();
+  });
 });

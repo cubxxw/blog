@@ -101,7 +101,7 @@ function lampHalos({parent,owner}){
       blending:THREE.AdditiveBlending,opacity:intensity,toneMapped:false});
     owner.add(m);
     const sprite=new THREE.Sprite(m);sprite.position.set(x,y,z);sprite.scale.set(width,height,1);
-    sprite.raycast=()=>{};parent.add(sprite);
+    sprite.raycast=()=>{};parent.add(sprite);return sprite;
   };
 }
 
@@ -113,7 +113,6 @@ export function dressInterior(id,kit){
     halo(2.948,1.34,-2.34,.95,.82,.53);
   }else{
     halo(-1.85,1.991,-2.58,2.5,2.5,.63);
-    halo(-.56,.934,1.07,.67,.77,.56);
     halo(2.96,.777,-1.53,2.46,1.83,.53);
     halo(-4.18,1.113,-2.13,1.67,2.04,.58);
   }
@@ -127,14 +126,9 @@ export function dressInterior(id,kit){
   const lathe=(x,y,z,profile,m,n=48)=>mesh(geo(new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),n)),m,x,y,z,parent);
   const pale=mat('#d7c795',{roughness:.45,metalness:.67});
   const rope=mat('#584632',{roughness:1});
-  // Shadows touching the ceramic foot and the book's cover are much sharper
-  // than their secondary penumbras. All are on the actual supporting plane.
+  // The shadow at the foot of the cup is sharper than its outer penumbra.
   shadow(-.05,.785,1.30,.237,.221,.99);
   shadow(-.055,.785,1.342,.33,.264,.48);
-  for(const x of [-.042,.042])for(const z of [-.079,.079])
-    shadow(-.37+x-.12*z,.785,1.5+z+.12*x,.185,.191,.46);
-  shadow(-.37,.785,1.5,.295,.362,.87,.12);
-  shadow(-.362,.785,1.526,.44,.47,.28,.14);
   for(const side of [-1,1]){
     shadow(side*3.55,.008,-4.29,7.6,1.45,.68);
     shadow(side*6.53,.008,.15,2.86,14.2,.76);
@@ -175,7 +169,14 @@ export function dressInterior(id,kit){
     drum(-2.79,.384,1.29,.043,.751,iron);
     drum(-2.79,.039,1.29,.22,.053,iron);
     const sideTop=mesh(top,surface,-2.79,.771,1.29,parent);sideTop.scale.set(.405,.69,.405);
-    for(let i=0;i<3;i++)block(-2.82,.812+i*.029,1.26,.247,.028,.316,i===1?dark:rope).rotation.y=i*.137;
+    // A folded napkin and a fluted espresso cup on the café side table.
+    block(-2.91,.797,1.27,.187,.005,.26,mat('#e1d4b2')).rotation.y=.19;
+    const porcelain=mat('#e4dcc9',{roughness:.29});
+    lathe(-2.705,.797,1.334,[[0,.003],[.06,.003],[.096,.012],[.097,.017],[.05,.008],[0,.008]],porcelain);
+    lathe(-2.705,.805,1.334,[[0,0],[.03,0],[.034,.013],[.044,.067],[.04,.067],[.03,.012],[0,.01]],porcelain);
+    drum(-2.705,.862,1.334,.038,.001,mat('#502811'));
+    mesh(geo(new THREE.TorusGeometry(.019,.004,6,24)),porcelain,-2.705,.843,1.383,parent).rotation.y=Math.PI/2;
+    shadow(-2.705,.796,1.334,.244,.232,.6);
     // Bentwood arch and spindles on the outer side of the banquette.
     const bent=geo(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(
       [[0,.4,-.202],[.035,.71,-.22],[.063,.935,-.15],[.067,.981,0],[.063,.935,.15],[.035,.71,.22],[0,.4,.202]]
@@ -231,16 +232,7 @@ export function dressInterior(id,kit){
     }
     solid.computeVertexNormals();mesh(solid,slab,-.2,.7465,front,parent);
     block(-.2,.698,front,1.523,.026,.81,iron);
-    // Washi table light. A real shade, timber ribs and a pool of light.
-    const x=-.56,z=1.07;
     const paper=mat('#e2b973',{map:grainMap,emissiveMap:grainMap,emissive:'#ffaf57',emissiveIntensity:1.46});
-    block(x,.795,z,.154,.019,.151,dark);
-    block(x,.93,z,.128,.25,.128,paper);
-    for(const i of [-1,1])for(const j of [-1,1])block(x+.067*i,.93,z+.067*j,.009,.26,.009,dark);
-    for(const y of [.812,1.056])block(x,y,z,.147,.012,.147,dark);
-    for(const y of [.826,1.041])block(x,y,z+.066,.131,.004,.004,rope);
-    for(const s of [-1,1])block(x+s*.044,.93,z+.066,.003,.214,.005,timber);
-    shadow(x,.785,z,.32,.28,.8);
     // A second, lower tea alcove over real mats with indigo edge binding.
     block(-3.02,.119,1.31,1.87,.221,2.32,dark);
     for(const s of [-1,1]){
@@ -272,7 +264,7 @@ export function dressInterior(id,kit){
     for(let i=0;i<9;i++)block(-4.18,.764+.089*i,-2.13,.301,.011,.301,dark);
     block(-4.18,1.525,-2.13,.35,.052,.35,dark);
   }
-  return shadow;
+  return {shadow,lamp:readingLamp(sea,kit,shadow,halo)};
 }
 
 
@@ -313,4 +305,52 @@ function teaRunner({geo,mesh,mat,owner,parent,grainMap}){
   g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   g.setIndex(indices);g.computeVertexNormals();
   mesh(g,linen,0,0,0,parent);
+}
+
+// A real switch controls the shade, the halo and the same point light that
+// grazes the handwriting surface. The other lanterns keep their own glaze.
+function readingLamp(sea,{parent,geo,mat,mesh,box,cyl,walnut,grainMap},shadow,halo){
+  const lamp=new THREE.Group(),x=sea?-.598:-.56,z=sea?1.33:1.07;
+  lamp.userData.inspect='lamp';lamp.position.set(x,.785,z);parent.add(lamp);
+  const trim=mat('#efbd6e',{roughness:.3,metalness:.52});
+  const shade=mat(sea?'#fff5d9':'#ffc288',{roughness:.57,bumpMap:grainMap,bumpScale:.0006,
+    emissive:sea?'#ffd897':'#ffb655',side:THREE.DoubleSide});
+  if(sea){
+    // Opaline dome with rolled brass lip and a turned foot.
+    const turned=(profile,m)=>mesh(geo(new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),40)),m,0,0,0,lamp);
+    turned([[0,0],[.081,0],[.081,.008],[.077,.012],[.058,.014],[.05,.019],[.026,.022],
+      [.014,.031],[.009,.057],[.009,.238],[.027,.244],[.027,.251],[0,.251]],trim);
+    turned([[.122,.247],[.121,.27],[.114,.298],[.098,.319],[.074,.334],[.041,.343],[0,.347]],shade).castShadow=false;
+    turned([[.119,.244],[.123,.245],[.123,.249],[.121,.25]],trim);
+    cyl(0,.348,0,.012,.007,trim,lamp);
+    cyl(0,.046,0,.014,.022,walnut,lamp);
+    cyl(.029,.205,0,.022,.006,trim,lamp).rotation.z=Math.PI/2;
+  }else{
+    // The paper sits just behind the four rails of the andon.
+    box(0,.01,0,.162,.019,.158,walnut,lamp);
+    box(0,.145,0,.128,.25,.128,shade,lamp).castShadow=false;
+    for(const i of [-1,1])for(const j of [-1,1]){
+      box(.067*i,.145,.067*j,.009,.26,.009,walnut,lamp);
+      box(.067*i,.145,.044*j,.004,.222,.003,walnut,lamp);
+      box(.044*i,.145,.067*j,.003,.222,.004,walnut,lamp);
+    }
+    for(const y of [.027,.271])box(0,y,0,.147,.012,.147,walnut,lamp);
+    for(const y of [.042,.255])for(const j of [-1,1])box(0,y,j*.067,.131,.004,.004,walnut,lamp);
+    box(0,.021,0,.151,.002,.152,trim,lamp);
+  }
+  shadow(x,.785,z,.32,.28,.83);
+  const y=sea?1.064:.934;
+  const glow=halo(x,y,z,.74,.69,.5);
+  let brightness=1;
+  return {target:[x,y,z],on:true,
+    update(light,dt){
+      const target=Number(this.on);
+      brightness=dt?THREE.MathUtils.damp(brightness,target,16,dt):target;
+      if(Math.abs(brightness-target)<.005)brightness=target;
+      light.position.set(x,sea?1.03:.993,z+.065);
+      light.intensity=brightness*(sea?.29:.42);
+      shade.emissiveIntensity=brightness*(sea?1.3:1.04);
+      glow.material.opacity=brightness*(sea?.47:.54);
+    }
+  };
 }

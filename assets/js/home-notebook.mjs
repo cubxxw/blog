@@ -96,6 +96,7 @@ export function openNotebook(book, link, paper) {
     const article = template.content.firstElementChild.cloneNode(true);
     const find = selector=>article.querySelector(selector);
     article.dataset.id = note.id;
+    paper?.mark(article,note.id);
     const date = new Date(note.published);
     find('time').dateTime = note.published;
     find('time').textContent = full.format(date);
@@ -129,6 +130,7 @@ export function openNotebook(book, link, paper) {
       card.type = 'button';
       card.tabIndex = -1;
       card.dataset.id = note.id;
+      paper?.mark(card,note.id);
       card.dataset.index = index;
       const date = new Date(note.published);
       const label = document.createElement('small');

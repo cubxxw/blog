@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {joinery} from './terrace-joinery.js';
 
 // Enamel ship's clock and a wood-cased mantel clock. The only painted layer
 // is the printed dial. The hands, bezels and polished spindle have depth.
@@ -22,7 +23,7 @@ function dialMap(sea,textures){
   textures.add(map);return map;
 }
 
-export function terraceInstruments(id,{parent,mesh,box,cyl,mat,geo,torus,textures,walnut,oak,grainMap,shadow}){
+export function terraceInstruments(id,{parent,mesh,box,cyl,mat,geo,torus,textures,walnut,oak,grainMap,shadow,finishes}){
   const sea=id==='coast',moving=[];
   const group=(p,x,y,z,kind)=>{
     const node=new THREE.Group();node.position.set(x,y,z);p.add(node);
@@ -35,19 +36,10 @@ export function terraceInstruments(id,{parent,mesh,box,cyl,mat,geo,torus,texture
   const lacquer=mat(sea?'#126365':'#713b22',{roughness:.34,bumpMap:grainMap,bumpScale:.0009});
   const ebony=mat('#221a19',{roughness:.4}),ivory=mat('#f5dcaa',{roughness:.48});
   const iron=mat('#262c30',{roughness:.52,metalness:.32});
-  const timber=sea?walnut:oak;
-  const block=(p,x,y,z,w,h,d,m,r)=>{
-    if(!r)return box(x,y,z,w,h,d,m,p);
-    const geometry=geo(new THREE.BoxGeometry(w,h,d,10,8,6));
-    const pos=geometry.attributes.position,n=geometry.attributes.normal;
-    const edge=new THREE.Vector3(w/2-r,h/2-r,d/2-r),lo=edge.clone().negate();
-    const a=new THREE.Vector3(),b=new THREE.Vector3();
-    for(let i=0;i<pos.count;i++){
-      a.fromBufferAttribute(pos,i);b.copy(a).clamp(lo,edge);a.sub(b).normalize();
-      n.setXYZ(i,a.x,a.y,a.z);b.addScaledVector(a,r);pos.setXYZ(i,b.x,b.y,b.z);
-    }
-    return mesh(geometry,m,x,y,z,p);
-  };
+  const grain=finishes('zelkova','#a86a39');
+  const timber=mat(sea?'#b79579':'#e3c6a0',{map:grain,bumpMap:grainMap,bumpScale:.0011,
+    emissive:sea?'#25150f':'#311a10',roughness:.49});
+  const block=joinery({box,mesh,geo});
   const disc=(p,x,y,z,r,h,m)=>{
     const a=cyl(x,y,z,r,h,m,p);a.rotation.x=Math.PI/2;return a;
   };
@@ -62,12 +54,47 @@ export function terraceInstruments(id,{parent,mesh,box,cyl,mat,geo,torus,texture
   block(cabinet,0,top-.071,0,1.034,.019,.43,sea?metal:ebony);
   block(cabinet,0,.16,0,1.01,.034,.416,timber);
   if(!sea){
+    // Sliding cedar doors. Recessed handles, a dark bead at the meeting
+    // stile and a warm washi backing stay legible in firelight.
+    const lining=mat('#59432c',{map:grainMap,emissive:'#9b5623',emissiveIntensity:.34});
     block(cabinet,0,.36,0,.985,.37,.39,ebony);
-    for(let j=-14;j<=14;j++)block(cabinet,j*.033,.36,.205,.016,.37,.024,walnut);
+    for(const dir of [-1,1]){
+      const x=dir*.247;
+      block(cabinet,x,.36,.196,.485,.36,.019,timber,.008);
+      block(cabinet,x,.36,.209,.423,.30,.009,lining);
+      for(let i=-7;i<=7;i++)block(cabinet,x+i*.028,.36,.218,.012,.308,.016,timber);
+      block(cabinet,dir*.062,.36,.23,.045,.112,.012,iron);
+      block(cabinet,dir*.062,.36,.237,.022,.082,.005,ebony);
+      for(const y of [.315,.405])disc(cabinet,dir*.062,y,.238,.004,.006,metal);
+    }
+    for(const y of [.178,.546])block(cabinet,0,y,.201,1.01,.021,.062,walnut);
   }else{
-    block(cabinet,0,.74,0,.91,.113,.357,walnut);
-    for(const x of [-.27,.27])disc(cabinet,x,.74,.19,.018,.027,metal);
-    for(let i=0;i<3;i++)block(cabinet,-.19+i*.01,.193+i*.044,.018,.37,.043,.29,[lacquer,ivory,ebony][i]);
+    // The chamfered rails catch the sunset, even with the table lamp off.
+    block(cabinet,0,.726,0,.93,.153,.364,ebony);
+    for(const x of [-.235,.235]){
+      block(cabinet,x,.726,.181,.454,.134,.037,timber,.009);
+      block(cabinet,x,.726,.201,.389,.086,.007,walnut);
+      disc(cabinet,x,.726,.209,.028,.013,metal);
+      disc(cabinet,x,.726,.224,.013,.022,ebony);
+      disc(cabinet,x,.726,.237,.021,.009,metal);
+    }
+    for(const x of [-.455,.455])for(const y of [.196,.627])cyl(x,y,.162,.038,.018,metal,cabinet);
+    block(cabinet,0,.159,.207,1.008,.006,.008,metal);
+    // A print and a half-sleeved record share the speaker's hit target.
+    const rack=group(cabinet,0,.177,.01,'speaker');
+    for(let i=0;i<9;i++){
+      const x=-.382+i*.022,h=.33+.012*Math.cos(i*7);
+      block(rack,x,h*.5,.003,.019,h,.295,[lacquer,ivory,walnut,ebony][i%4]);
+      block(rack,x,.277,.153,.016,.036,.006,i%2?metal:ivory);
+    }
+    const sleeve=group(rack,.032,.187,.106);
+    sleeve.rotation.x=-.21;
+    disc(sleeve,.15,0,0,.181,.011,ebony);
+    disc(sleeve,.15,0,.008,.061,.004,ivory);
+    for(const r of [.071,.112,.152,.172])torus(.15,0,.007,r,.0013,iron,sleeve);
+    block(sleeve,-.035,0,.016,.37,.374,.016,ivory);
+    const jacket=mat('#ffffff',{map:harbourPrint(textures),emissive:'#251812',roughness:.77});
+    mesh(geo(new THREE.PlaneGeometry(.341,.345)),jacket,-.035,0,.025,sleeve);
   }
 
   const clock=group(cabinet,sea?.318:0,top+(sea?.211:.523),-.008,'clock');
@@ -154,4 +181,22 @@ export function terraceInstruments(id,{parent,mesh,box,cyl,mat,geo,torus,texture
       for(const cone of cones)cone.position.z=.187+(bins?.[1]||0)*.000027;
     }
   };
+}
+
+// A small two-ink harbour print on the record sleeve.
+function harbourPrint(textures){
+  const c=document.createElement('canvas');c.width=c.height=192;
+  const g=c.getContext('2d');
+  g.fillStyle='#f8d588';g.fillRect(0,0,192,192);
+  g.fillStyle='#d54921';g.beginPath();g.arc(126,62,43,0,Math.PI*2);g.fill();
+  g.fillStyle='#124048';
+  g.fill(new Path2D('M0 87L36 74L51 84L59 31L73 31L83 90L128 105L145 128H0ZM48 27L66 13L84 27Z'));
+  for(let y=100;y<206;y+=15){
+    g.fillStyle=y%2?'#1b6f78':'#10394e';
+    g.beginPath();g.moveTo(0,y);
+    for(let x=0;x<=192;x+=3)g.lineTo(x,y+9*Math.sin(x*.052+y*.4));
+    g.lineTo(192,192);g.lineTo(0,192);g.fill();
+  }
+  const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;
+  textures.add(map);return map;
 }

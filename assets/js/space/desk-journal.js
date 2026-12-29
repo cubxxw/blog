@@ -1,3 +1,4 @@
+import { mountDiary } from './diary.js';
 import { openNotebook } from '../home-notebook.mjs';
 
 // Keep a single dialog outside the Mac's projected screen. It owns neither a
@@ -6,6 +7,7 @@ export function mountDeskJournal(root, signal) {
   const book=root.querySelector('[data-desk-journal]');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const source=book?.querySelector('.nb-source').href;
+  const diary=book&&mountDiary(root,book,signal);
   let leaf, closing;
   const motion=()=>!reduced.matches && root.dataset.environmentPaused!=='true';
 
@@ -27,6 +29,7 @@ export function mountDeskJournal(root, signal) {
       const rect=block.getBoundingClientRect();
       if (rect.bottom<top || rect.top>top+scroll.clientHeight) continue;
       const copy=block.cloneNode(true);
+      copy.querySelector('.nb-flag')?.remove();
       copy.style.top=(rect.top-top)+'px';
       print.append(copy);
     }
@@ -53,7 +56,7 @@ export function mountDeskJournal(root, signal) {
       if (trigger.isConnected && !trigger.closest('[inert],[hidden]')) trigger.focus({preventScroll:true});
     };
     openNotebook(book,{href:source,focus},{
-      turn,
+      turn,mark:diary.mark,
       close(finish) {
         if (closing) return;
         leaf?.remove();
@@ -72,11 +75,12 @@ export function mountDeskJournal(root, signal) {
     if (trigger) open(trigger);
   },{signal});
   function dismiss(){
+    diary?.close();
     if(book?.open)book.close();
     closing?.cancel();
     leaf?.remove();
   }
   signal.addEventListener('abort',dismiss,{once:true});
   window.addEventListener('hashchange',dismiss,{signal});
-  return {open,get active(){return Boolean(book?.open);}};
+  return {open,write:diary?.write,get active(){return Boolean(book?.open||diary?.active);}};
 }
