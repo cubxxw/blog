@@ -47,6 +47,13 @@
   view.addEventListener('pointercancel', rest);
   window.addEventListener('pagehide', rest);
 
+  // In the room the hero can be readable long before images lower down
+  // or third-party scripts finish. The parent still has its load fallback.
+  const host = window.frameElement;
+  if (host?.parentElement?.classList.contains('space-listening-page')) {
+    const ready = () => host.dispatchEvent(new CustomEvent('study-ready', {detail: document}));
+    Promise.race([image.decode(), new Promise(resolve => setTimeout(resolve, 600))]).then(ready, ready);
+  }
   const navigation = performance.getEntriesByType('navigation')[0];
   if (!motion.matches || limited || document.hidden || location.hash || window !== window.top ||
       navigation?.type === 'back_forward' || !picture.animate ||

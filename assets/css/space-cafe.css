@@ -450,13 +450,33 @@
   @keyframes study-vista { from { transform: scale(1.1); } to { transform: scale(1.01); } }
 }
 
-/* While the home document loads, retain the actual room. A slow network
-   must not keep a usable child hidden indefinitely. */
-.space-listening-page[data-study-pending] > iframe { pointer-events: none; }
-.space-listening-page[data-study-pending] {
-  animation: study-loading 1.25s step-end;
+/* Keep the real room behind a slow home navigation. The child stays
+   laid out for measuring the frame, but cannot intercept taps or focus. */
+.space-listening-page[data-study-pending] { background: transparent; }
+.space-listening-page[data-study-pending] > iframe { visibility: hidden; }
+.space-listening-page__cancel { display: none; }
+.space-listening-page[data-study-pending] > .space-listening-page__cancel {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: max(6rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid #f2dcae66;
+  border-radius: 24px;
+  background: #201914ed;
+  color: #fff4db;
+  font: 500 14px/1.4 var(--font-sans,system-ui,sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
 }
-@keyframes study-loading { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion:no-preference) {
+  .space-listening-page[data-study-pending] > .space-listening-page__cancel:not(:focus) {
+    animation: study-wait .2s .35s backwards;
+  }
+  @keyframes study-wait { from { opacity: 0; visibility: hidden; } }
+}
 @media (prefers-reduced-motion:no-preference) {
   :root[data-study-shot]::view-transition-old(root),
   :root[data-study-shot]::view-transition-new(root) {

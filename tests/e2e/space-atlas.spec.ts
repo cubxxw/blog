@@ -90,3 +90,32 @@ test('the study folds into the localized home and reopens the same room', async 
     expect(await room.evaluate((node, previous) => node === previous, original)).toBe(true);
   }
 });
+
+test('a slow return never exposes the empty frame and can be cancelled', async ({page, isMobile}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const prefix = isMobile ? '/' : '/zh/';
+  await page.goto(prefix + 'space/');
+  const room = page.locator('[data-bear-workspace]');
+  await expect(room).toHaveAttribute('data-world-ready','true',{timeout:30000});
+  let resume!: () => void;
+  const held = new Promise<void>(resolve => { resume = resolve; });
+  await page.route(url => url.pathname === prefix, async route => {
+    await held;
+    await route.continue().catch(() => {});
+  });
+  try {
+    await page.locator('.space-cafe__brand').click();
+    const layer = page.locator('.space-listening-page');
+    // Cover the old 1.25s timeout while the network is deliberately held.
+    await page.waitForTimeout(1600);
+    await expect(layer).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    await expect(layer.locator('iframe')).toBeHidden();
+    await expect(room).toBeVisible();
+    await layer.getByRole('button', {name: /取消|Cancel/}).click();
+    await expect(page).toHaveURL(prefix+'space/');
+    await expect(layer).toBeHidden();
+    await expect(room).toHaveAttribute('data-room-page-open','false');
+  } finally {
+    resume();
+  }
+});
