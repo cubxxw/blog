@@ -408,6 +408,7 @@ export function openNotebook(book, link, paper) {
       reset();
       ({rows,section}=beforeSearch);
       state.hidden=true;
+      if (paper) for (const row of rows) paper.mark(row.el,row.note.id);
       stream.replaceChildren(...rows.map(row=>row.el));
       activate(beforeSearch.current);
       if (page.clientHeight) page.scrollTop=beforeSearch.top;

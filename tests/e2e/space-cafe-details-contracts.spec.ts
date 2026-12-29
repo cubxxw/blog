@@ -359,3 +359,62 @@ test('a pen remains under the pointer while the moving camera settles',async({pa
   await page.mouse.up();
   await expect(root(page).locator('dialog[open]')).toHaveCount(0);
 });
+
+test('simultaneous edits and a failed draft leave both days readable',async({page,context})=>{
+  await context.addInitScript(()=>{
+    localStorage.setItem('space:cafe:onboarding:v1','seen');
+    localStorage.setItem('space:cafe:theme:v2','coast');
+  });
+  const second=await context.newPage();
+  try{
+    for(const tab of [page,second]){
+      await ready(tab);
+      await tab.locator('.space-world-hud__roam [data-paper-journal]').click();
+      await tab.locator('#notebook .nb-write').click();
+    }
+    const sheet=page.locator('#diary-sheet'),other=second.locator('#diary-sheet');
+    const ink=sheet.locator('textarea'),peer=other.locator('textarea');
+    const date=await sheet.locator('input').inputValue();
+    // Hold the same lock across both input events so neither can
+    // observe the other via a storage event before typing.
+    await page.evaluate(day=>new Promise<void>(resolve=>{
+      void navigator.locks.request('space:diary:day:v1:'+day,()=>new Promise<void>(release=>{
+        window.addEventListener('release-test-lock',()=>release(),{once:true});
+        resolve();
+      }));
+    }),date);
+    const waiting=()=>page.evaluate(async day=>(await navigator.locks.query()).pending
+      ?.filter(lock=>lock.name==='space:diary:day:v1:'+day).length,date);
+    await ink.fill('Porto');
+    await expect.poll(waiting).toBe(1);
+    await peer.fill('Nagawa');
+    await expect.poll(waiting).toBe(2);
+    await page.evaluate(()=>window.dispatchEvent(new Event('release-test-lock')));
+    await expect(other.getByRole('status')).toContainText('本机副本');
+    const days=other.locator('select');
+    await days.selectOption(date);
+    await expect(peer).toHaveValue('Porto');
+
+    await second.evaluate(()=>{
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,value){
+        if(key.startsWith('space:diary:day:v1:')){
+          Storage.prototype.setItem=set;
+          throw new DOMException('full','QuotaExceededError');
+        }
+        set.call(this,key,value);
+      };
+    });
+    await peer.fill('Temporary draft');
+    await expect(other.getByRole('status')).toContainText('保存失败');
+    await ink.fill('Porto in the morning');
+    await expect.poll(()=>page.evaluate(day=>localStorage.getItem('space:diary:day:v1:'+day),date)).toBe('Porto in the morning');
+    await peer.fill('Recovered draft');
+    await expect(other.getByRole('status')).toContainText('本机副本');
+    const copy=await days.inputValue();
+    await days.selectOption(date);
+    await expect(peer).toHaveValue('Porto in the morning');
+    await days.selectOption(copy);
+    await expect(peer).toHaveValue('Recovered draft');
+  }finally{await second.close();}
+});

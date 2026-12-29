@@ -43,7 +43,7 @@ export function mountDiary(root,book,signal){
     }
   });
 
-  let key,trigger,baseline,changed=false;
+  let key,trigger,baseline,pending,changed=false;
   const entryId=()=>key.slice(prefix.length);
   const currentDate=()=>entryId().split('~')[0];
   // List only dates. A day's contents are read on demand, never copied
@@ -85,6 +85,7 @@ export function mountDiary(root,book,signal){
     if(status.textContent!==message)status.textContent=message;
   }
   function load(id){
+    flush();
     key=prefix+id;
     date.value=currentDate();
     const draft=fallback.get(key);
@@ -117,13 +118,16 @@ export function mountDiary(root,book,signal){
     indexDays();
     report();
   });
-  listen(ink,'input',()=>{
-    // A background tab can miss or defer storage events. Recheck the
-    // persisted baseline synchronously before replacing a whole day.
+  function commit(ticket,copy=false){
+    if(!ticket||ticket!==pending)return;
+    pending=null;
+    // Storage events can arrive late. Compare and replace under the
+    // same per-entry lock, even if both tabs started typing together.
     const latest=stored(key);
-    const conflict=latest!==baseline&&latest!==ink.value;
+    const conflict=latest!==ink.value&&(copy||latest!==baseline);
     if(conflict){
       const id=globalThis.crypto?.randomUUID?.()??(Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+      fallback.delete(key);
       key=prefix+currentDate()+'~'+id;
       baseline='';
     }
@@ -133,6 +137,17 @@ export function mountDiary(root,book,signal){
     if(!ink.value)save(flagKey(key),'');
     if(conflict||pin.disabled!==!ink.value)indexDays();
     report();
+  }
+  // Never wait on another window during navigation. If an edit is
+  // still queued, preserve it under its own key before leaving the day.
+  function flush(){commit(pending,true);}
+  listen(window,'pagehide',flush);
+  signal.addEventListener('abort',flush,{once:true});
+  listen(ink,'input',()=>{
+    if(pending)return; // the queued commit reads the latest textarea value
+    const ticket=pending={};
+    if(!navigator.locks)return commit(ticket);
+    navigator.locks.request(key,()=>commit(ticket)).catch(()=>commit(ticket));
   });
   listen(pin,'click',()=>{
     const flag=flagKey(key);
@@ -143,6 +158,7 @@ export function mountDiary(root,book,signal){
   listen(sheet.querySelector('[data-diary-close]'),'click',()=>sheet.close());
   listen(sheet,'close',()=>{
     if(sheet.open)return;
+    flush();
     ink.value='';
     baseline=null;
     days.replaceChildren();

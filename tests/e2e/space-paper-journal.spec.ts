@@ -154,3 +154,27 @@ test('one Finder click reads the latest journal and closes back to the same desk
   await expect(page).toHaveURL(/\/space\/$/);
   await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-mode','workspace');
 });
+
+test('a highlight set during monthly search survives clearing the filter',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto('/zh/space/');
+  const room=page.locator('[data-bear-workspace]'),book=room.locator('[data-desk-journal]');
+  await expect(room).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
+  await room.locator('[data-room-object="notebook"]').press('Enter');
+  await book.locator('.nb-monthly').click();
+  const search=book.locator('.nb-search input');
+  await expect(search).toBeVisible();
+  const card=book.locator('.nb-index button[aria-current]');
+  const term=(await card.locator('span').innerText()).trim().slice(0,8);
+  const id=await card.getAttribute('data-id');
+  await search.fill(term);
+  const mark=book.locator('[data-current] .nb-flag');
+  await mark.click();
+  await expect(mark).toHaveAttribute('aria-pressed','true');
+  await search.clear();
+  await expect(card).toHaveAttribute('data-id',id!);
+  await expect(card).toHaveAttribute('data-important','');
+  await expect(mark).toHaveAttribute('aria-pressed','true');
+  await mark.click();
+  await expect(card).not.toHaveAttribute('data-important');
+});
