@@ -125,3 +125,57 @@ test('graphics context loss restores the same editable note without another erro
   await expect(root(page)).toHaveAttribute('data-room-diagnostics',/context-lost/);
   await expect(note).toHaveValue('Keep this note and selection.');expect(await note.evaluate((node,before)=>node===before,original)).toBe(true);
 });
+
+test('a dropped workspace module retries once with the same integrity and starts one room',async({page})=>{
+  const requests:string[]=[];
+  await page.route(/\/bear-workspace\.[a-f0-9]+\.js(?:\?.*)?$/,async route=>{
+    const url=new URL(route.request().url());
+    requests.push(url.search);
+    if(!url.search)await route.abort('connectionclosed');
+    else await route.continue();
+  });
+  await page.goto('/zh/space/');
+  await expect(root(page)).toHaveAttribute('data-world-ready','true',{timeout:30000});
+  await expect(root(page)).toHaveAttribute('data-boot-state','complete');
+  // Chromium may fetch the original a second time when the parser reaches
+  // the script after a failed preload. Only one fresh URL may be requested.
+  expect(requests[0]).toBe('');
+  expect(requests.filter(Boolean)).toEqual(['?retry=1']);
+  const scripts=page.locator('script[src*="/bear-workspace."]');
+  await expect(scripts).toHaveCount(2);
+  await expect(page.locator('script[src*="/bear-workspace."][src$="?retry=1"]')).toHaveCount(1);
+  const integrity=await scripts.evaluateAll(nodes=>nodes.map(n=>(n as HTMLScriptElement).integrity));
+  expect(integrity[0]).toMatch(/^sha256-/);
+  expect(integrity[1]).toBe(integrity[0]);
+  await expect(root(page).locator('.space-world__canvas')).toHaveCount(1);
+});
+
+test('a delayed next room leaves the original door usable and a later walk succeeds',async({page})=>{
+  test.setTimeout(90000);
+  const release=await hold(page,/\/world-cafe\.[a-f0-9]+\.js/);
+  const room=root(page);
+  const walk=async()=>{
+    const door=room.locator('[data-room-object="door"]');
+    await door.focus();await door.press('Enter');
+    await expect(room).toHaveAttribute('data-room-door-state','threshold');
+    await page.keyboard.down('w');
+    try{await page.waitForFunction(()=>{
+      const data=document.querySelector<HTMLElement>('[data-bear-workspace]')!.dataset;
+      return data.roomDoorState==='submerged'||data.cafeTheme==='zen';
+    });}finally{await page.keyboard.up('w');}
+  };
+  try{
+    await page.goto('/zh/space/');
+    await expect(room).toHaveAttribute('data-boot-state','complete',{timeout:30000});
+    await walk();
+    await expect(room).toHaveAttribute('data-room-diagnostics',/first-frame-timeout/,{timeout:16000});
+    await expect(room).toHaveAttribute('data-room-door-state','indoor');
+    await expect(room).toHaveAttribute('data-world-mode','roam');
+    await expect(room).not.toHaveAttribute('data-world-failed');
+  }finally{await release();}
+  await expect(room).toHaveAttribute('data-cafe-theme','jiangnan');
+  await walk();
+  await expect(room).toHaveAttribute('data-cafe-theme','zen',{timeout:20000});
+  await expect(room).toHaveAttribute('data-world-mode','roam');
+  await expect(room.locator('.space-world__canvas')).toHaveCount(1);
+});

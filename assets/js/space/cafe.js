@@ -186,13 +186,26 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     paintUnderwater(doorWater);
     if((nextRoom()==='jiangnan')!==(theme==='jiangnan'))preloadOtherRoom();
   }
-  async function crossWater(stillCrossing){
+  async function crossWater(stillCrossing,returnToRoom){
     if(disposed||!world||mode!=='cafe'||root.dataset.waterPassage)return;
     const current=++revision,id=nextRoom(),switching=new AbortController();
     startupController=switching;
     const valid=()=>!disposed&&current===revision&&!switching.signal.aborted;
     const painted=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     try{
+      // Keep the current renderer and Escape until the other module is
+      // available. A timed-out import must not dispose a usable room later.
+      if((id==='jiangnan')!==(theme==='jiangnan')){
+        try{await firstVisibleFrame(world.prepareTheme(id),switching.signal);}
+        catch(error){
+          if(valid()&&stillCrossing()){
+            diagnostics.record(error.code?error:'module-load');
+            returnToRoom();
+          }
+          return;
+        }
+        if(!valid()||!stillCrossing())return;
+      }
       // A CSS fade can finish even while rAF is stalled. Keep Escape live
       // until the covered frame has actually been presented. The outgoing
       // room owns its token up to this point, then setTheme can dispose it.
@@ -249,7 +262,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     const url=theme==='jiangnan'?config.spatial:config.jiangnan;
     if(document.querySelector(`link[rel="modulepreload"][href="${url}"]`))return;
     const link=document.createElement('link');
-    link.rel='modulepreload';link.href=url;document.head.append(link);
+    link.rel='modulepreload';link.fetchPriority='high';link.href=url;document.head.append(link);
   }
   function openPicker(source){
     if(dialog.open||root.dataset.waterPassage)return;trigger=source;

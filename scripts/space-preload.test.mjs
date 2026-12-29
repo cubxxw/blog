@@ -6,8 +6,8 @@ import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('../assets/js/space/preload.js',import.meta.url),'utf8');
 const config={workspace:'/desktop.js',module:'/controller.js',vendor:'/three.js',jiangnan:'/jiangnan.js',spatial:'/world.js'};
 function preload({saved=null,denied=false,nested=false,vista}={}){
-  const links=[],window={};window.parent=nested?{}:window;
-  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{querySelector:()=>({dataset:{workspaceIntegrity:'sha256-abcd'},textContent:JSON.stringify({...config,vista})}),createElement:()=>({}),head:{append:link=>links.push(link)}}});
+  const links=[],window={addEventListener(){}};window.parent=nested?{}:window;
+  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{addEventListener(){},querySelector:()=>({dataset:{workspaceIntegrity:'sha256-abcd'},textContent:JSON.stringify({...config,vista})}),createElement:()=>({}),head:{append:link=>links.push(link)}}});
   return links;
 }
 test('a first visit preloads the default room, workspace and shared engine together',()=>{
@@ -43,4 +43,14 @@ test('a lost connection preloads the selected recovery graph without starting a 
     assert.deepEqual(links.slice(4).map(link=>link.href),['/controller.js?retry=1','/three.js?retry=1','/'+renderer+'.js?retry=engine']);
     assert.ok(links.slice(4).every(link=>link.rel==='modulepreload'&&!link.onerror));
   }
+});
+
+test('the workspace fallback preloads only one fresh URL and retains its integrity check',()=>{
+  const links=preload();
+  links[0].onerror();
+  assert.equal(links.length,5);
+  assert.equal(links.at(-1).href,'/desktop.js?retry=1');
+  assert.equal(links.at(-1).integrity,links[0].integrity);
+  assert.equal(links.at(-1).rel,'modulepreload');
+  assert.equal(links.at(-1).onerror,undefined);
 });

@@ -551,7 +551,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     });
     if(!passage.advance(run,'submerged'))return;
     departure.contact={...pose};
-    if(await passage.wait(run,800)&&passage.check(run))crossWater(()=>passage.check(run));
+    if(await passage.wait(run,800)&&passage.check(run))crossWater(()=>passage.check(run),cancelDive);
   }
   function changePlace(id){
     cancelDive();
