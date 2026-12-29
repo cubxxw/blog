@@ -21,6 +21,7 @@
   {{- $books = $books | append (dict "id" (printf "book-%d" $index) "title" (cond $zh .title_zh .title_en) "author" (cond $zh .author_zh .author_en) "note" (cond $zh .note_zh .note_en) "own" (default false .own) "url" (default "" .url)) -}}
 {{- end -}}
 <section class="space-boot" data-space-boot tabindex="-1" aria-label="{{ if $zh }}空间加载进度{{ else }}Room loading progress{{ end }}">
+  <div class="space-boot__window" aria-hidden="true">
   {{- range $themes -}}
     {{- $preview := $night.vistaPreview -}}
     {{- if ne .id "jiangnan" -}}
@@ -29,6 +30,7 @@
     {{- end -}}
     <img class="space-boot__vista" data-boot-art="{{ .id }}" data-title="{{ .name }}" alt="" src="{{ $preview | safeURL }}" {{ if ne .id "jiangnan" }}hidden{{ end }}>
   {{- end -}}
+  </div>
   <div class="space-boot__body">
     <div class="study-guide">{{ partial "space/room-mark.html" . }}Space</div>
     <p class="space-boot__title" data-boot-title>{{ (index $themes 0).name }}</p>

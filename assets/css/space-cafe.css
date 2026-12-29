@@ -298,12 +298,13 @@
   transition:opacity .16s; overflow:auto; color-scheme:dark;
 }
 .space-boot[hidden],.space-boot__vista[hidden] { display:none; }
+.space-boot__window { position:absolute; inset:0; overflow:clip; pointer-events:none; }
 .space-boot__vista { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.62; filter:blur(5px); pointer-events:none; }
 .space-boot::before { content:''; position:absolute; inset:0; z-index:1; background:radial-gradient(ellipse at center,#071320ba,transparent 80%),linear-gradient(#0e1b2940,#0b161da8); pointer-events:none; }
 .space-boot__body { position:relative; z-index:2; flex:none; box-sizing:border-box; margin:auto 0; width:min(100%,550px); text-align:center; }
 .space-boot .space-boot__title { font:400 clamp(34px,5vw,62px)/1.24 Georgia,'Songti SC',serif; color:inherit; margin:0; text-wrap:balance; }
 :lang(zh) .space-boot__title { letter-spacing:.16em; text-indent:.16em; }
-.space-boot__log { margin:4px auto 0; color:var(--boot-muted); }
+.space-boot__log { margin:16px auto 0; color:var(--boot-muted); }
 .space-boot__log summary { padding:12px 4px; cursor:pointer; width:fit-content; margin:auto; font:13px/20px system-ui,sans-serif; }
 .space-boot__log summary:hover { color:var(--boot-accent); }
 .space-boot__log[open] { background:#101e25e6; border-radius:6px; padding:0 14px 12px; }
@@ -322,8 +323,8 @@
 .space-boot__mark::after { content:"]"; }
 .space-boot__steps time { color:var(--boot-muted); font-size:11px; text-align:right; white-space:nowrap; }
 .space-boot__steps time:not(:empty)::before { content:"+"; }
-.space-boot__meter { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; width:min(240px,100%); margin:18px auto; color:var(--boot-muted); font-size:12px; }
-.space-boot__meter progress { appearance:none; border:0; display:block; width:100%; height:3px; color:var(--boot-accent); background:var(--boot-rule); }
+.space-boot__meter { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; width:min(212px,100%); margin:18px auto; color:var(--boot-muted); font-size:12px; }
+.space-boot__meter progress { appearance:none; border:0; display:block; width:100%; height:2px; color:var(--boot-accent); background:var(--boot-rule); }
 .space-boot__meter progress::-webkit-progress-bar { background:var(--boot-rule); }
 .space-boot__meter progress::-webkit-progress-value { background:var(--boot-accent); transition:width .18s ease-out; }
 .space-boot__meter progress::-moz-progress-bar { background:var(--boot-accent); }
@@ -433,3 +434,50 @@
 .space-cafe-cat__actions { display:flex; gap:20px; margin-bottom:4px; }
 .space-world-hud .space-cafe-cat__actions button { min-width:44px; min-height:44px; padding:8px 0; background:transparent; border:0; border-radius:0; backdrop-filter:none; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
 .space-cafe-cat [role="status"] { font-size:14px; line-height:1.5; }
+
+/* The same amber light and cool rain as the study window. The live scene
+   replaces the embedded preview as soon as its first frame is ready. */
+.space-boot__vista[data-boot-art="jiangnan"] { opacity: .88; filter: blur(2px); }
+.space-boot:has([data-boot-art="jiangnan"]:not([hidden]))::before {
+  background: radial-gradient(ellipse at 50% 49%, #091823df, #101f2b69 49%, #100f17a6),
+    linear-gradient(172deg, #09202d33 40%, transparent 60%, #17141685);
+}
+.space-boot .study-guide { color: #ffe4af; }
+.space-boot .space-boot__title { margin: 8px auto 0; text-shadow: 0 2px 16px #081018a1; }
+.space-boot__action:has([hidden]) { min-height: 0; }
+@media (prefers-reduced-motion:no-preference) {
+  .space-boot__vista[data-boot-art="jiangnan"] { animation: study-vista 10s cubic-bezier(.12,.55,.32,1) both; }
+  @keyframes study-vista { from { transform: scale(1.1); } to { transform: scale(1.01); } }
+}
+
+/* While the home document loads, retain the actual room. A slow network
+   must not keep a usable child hidden indefinitely. */
+.space-listening-page[data-study-pending] > iframe { pointer-events: none; }
+.space-listening-page[data-study-pending] {
+  animation: study-loading 1.25s step-end;
+}
+@keyframes study-loading { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion:no-preference) {
+  :root[data-study-shot]::view-transition-old(root),
+  :root[data-study-shot]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-study-shot="return"]::view-transition-old(root),
+  :root[data-study-shot="enter"]::view-transition-new(root) {
+    z-index: 1;
+    animation: study-fold 720ms cubic-bezier(.46,.02,.18,1) both;
+  }
+  :root[data-study-shot="enter"]::view-transition-new(root) {
+    animation-direction: reverse;
+  }
+  @keyframes study-fold {
+    from { opacity: 1; transform: none; clip-path: inset(0 round 0); }
+    63% { opacity: 1; }
+    to {
+      opacity: 0;
+      transform: translate(var(--study-x),var(--study-y)) scale(var(--study-zoom));
+      clip-path: inset(var(--study-crop-y) var(--study-crop-x) round 28px);
+    }
+  }
+}

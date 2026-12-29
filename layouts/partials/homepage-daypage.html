@@ -97,6 +97,8 @@
         {{- end }}
 
     </section>
+    {{- $study := resources.Get "js/study-window.js" | js.Build (dict "minify" true) -}}
+    <script id="study-door">{{ $study.Content | safeJS }}</script>
 
     {{- $seen := newScratch -}}
     {{- $archive := partialCached "articles/collection.html" . $lang -}}
@@ -403,21 +405,6 @@
 (function() {
   var study = document.querySelector('.study-window');
   var shelf = study.querySelector('details');
-  var view = study.querySelector('.study-view');
-  var scene = study.querySelector('.study-scene');
-  var motion = matchMedia('(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference)');
-  function rest() { scene.style.removeProperty('transform'); }
-  view.addEventListener('pointermove', function(e) {
-    if (!motion.matches || e.pointerType !== 'mouse' || shelf.open) return;
-    var box = view.getBoundingClientRect();
-    var x = (e.clientX - box.left) / box.width - .5;
-    var y = (e.clientY - box.top) / box.height - .5;
-    scene.style.transform = 'rotateX('+(-y*5)+'deg) rotateY('+(x*5)+'deg)';
-  });
-  view.addEventListener('pointerleave', rest);
-  view.addEventListener('pointercancel', rest);
-  motion.addEventListener('change', rest);
-  shelf.addEventListener('toggle', rest);
   shelf.addEventListener('focusout', function(e) {
     if (e.relatedTarget && !shelf.contains(e.relatedTarget)) shelf.open = false;
   });

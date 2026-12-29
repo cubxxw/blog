@@ -648,6 +648,33 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       bar.style.transform='scaleY('+Math.max(.09,peak/255).toFixed(2)+')';
     });
   }
+  // A small camera pull-back from the lamp on arrival from the blog.
+  // Offset only the rendered eye. The walk pose and saved return point always
+  // stay at the exact entry coordinates, even when an input interrupts it.
+  const homeLink=root.querySelector('.space-cafe__brand');
+  let arriving=Boolean(homeLink && document.referrer && !location.hash && !location.search &&
+    new URL(document.referrer).pathname===new URL(homeLink.href).pathname &&
+    new URL(document.referrer).origin===location.origin && root.dataset.bootState==='loading');
+  let arrivalStart;
+  function settleArrival(){
+    if(!arriving)return;
+    arriving=false;
+    renderPose(hover.view(pose));
+  }
+  function presentArrival(stamp){
+    if(!arriving)return;
+    if(quiet||reduced.matches||moving||mode!=='roam'||drag||keys.size||touchKeys.size)return settleArrival();
+    if(root.dataset.bootState==='complete')arrivalStart??=stamp;
+    const progress=arrivalStart==null?0:Math.max(0,(stamp-arrivalStart)/1050);
+    if(progress>=1)return settleArrival();
+    const weight=(1-progress)**3*(1+3*progress);
+    const eye=hover.view(pose);
+    renderPose({...eye,x:eye.x-Math.sin(eye.yaw)*.15*weight,
+      y:eye.y-.036*weight,z:eye.z-Math.cos(eye.yaw)*.15*weight,fov:eye.fov-1.8*weight});
+  }
+  if(arriving)for(const event of ['keydown','wheel']){
+    listen(root,event,settleArrival,{capture:true,passive:true,once:true});
+  }
   function tick(stamp){
     frame=0;if(disposed||!visible())return;
     const framed=mode==='workspace'&&workspace.dataset.surface==='computer';
@@ -685,6 +712,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     else if(hover.pending){
       hover.advance(delta);renderPose(hover.view(pose));
     }
+    if(arriving)presentArrival(stamp);
     if(clockReturn){const progress=Math.min(1,(stamp-clockReturn.at)/1400),eased=progress*progress*(3-2*progress);roomTime.travelTo(clockReturn.from+clockReturn.span*eased+(stamp-clockReturn.at)/1000*10,{persist:false});if(progress===1){roomTime.returnNow();clockReturn=null;}}
     const day=roomTime.at();
     room.update(environmentTime,day);
@@ -827,6 +855,15 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       if(drag||isBlocked()||!['roam','inspect'].includes(mode)||event.button!==0||event.isPrimary===false||touchPoints.size>1)return;
       picker.clear();renderer.domElement.removeAttribute('title');hover.hold();
       drag=beginRoomPointer(event);
+      // Pick against the displayed eye before settling the opening camera.
+      // A miss is also final, even if the next frame puts an object there.
+      if(arriving){
+        drag.arrivalHit=hit(drag);
+        if(event.pointerType==='touch'&&!targetAction(drag.arrivalHit)){
+          drag.arrivalNotebook=Boolean(nearNotebook(drag));
+        }
+        settleArrival();
+      }
       renderer.domElement.setPointerCapture(event.pointerId);
     });
     listen(renderer.domElement,'pointermove',event=>{
@@ -864,10 +901,10 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       if(tapped){
         // Hit the original contact point so a thumb rolling on release cannot
         // open a neighbouring photograph or turn a lamp tap into a window tap.
-        const target=hit(press),kind=targetAction(target);
+        const target='arrivalHit' in press?press.arrivalHit:hit(press),kind=targetAction(target);
         if(kind)activate(kind);
         else if(mode==='inspect')restoreInspection();
-        else if(event.pointerType==='touch' && nearNotebook(press))activate('notebook');
+        else if(event.pointerType==='touch' && (press.arrivalNotebook??nearNotebook(press)))activate('notebook');
         else if(navigate()&&event.pointerType==='touch'&&Math.abs(target?.point.y)<.06)travel(jiangnanDestination(pose,target.point),650);
       }
       if(event.pointerType!=='touch'&&!moving)picker.move(event,{defer:tapped});

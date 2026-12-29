@@ -110,7 +110,7 @@ function firstPaintScenario({maps=0,vista='image',pending=true,renderFails=false
  assert.ok(start>=0&&end>start);
  let now=0,renders=0,wakes=0;const settled=[],failures=[];
  const context=vm.createContext({
-  frame:1,disposed:false,visible:()=>true,mode:'workspace',workspace:{dataset:{surface:'desktop'}},
+  frame:1,arriving:false,disposed:false,visible:()=>true,mode:'workspace',workspace:{dataset:{surface:'desktop'}},
   hover:createJiangnanHover(),canHover:()=>false,
   quiet:true,reduced:{matches:true},isBlocked:()=>true,moving:null,keys:new Set(),touchKeys:new Set(),last:0,
   clockReturn:null,environmentTime:0,frames:0,reflectionDone:false,firstPending:pending,startTime:0,

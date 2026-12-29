@@ -1,0 +1,57 @@
+{{- /* Only pair the localized home and the room. Each document may also
+       participate in the site's normal navigation and theme transitions. */ -}}
+{{- /* pagereveal may otherwise precede the relevant part of streamed HTML. */ -}}
+{{- if .IsHome }}
+<link rel="preload" as="image" href="{{ "images/study-window.avif" | relURL }}" fetchpriority="high" media="(min-width:1000px) and (min-height:620px) and (prefers-reduced-motion:no-preference)">
+{{- end }}
+<link rel="expect" href="{{ if .IsHome }}#study-door{{ else }}#space-menu{{ end }}" blocking="render" media="(prefers-reduced-motion: no-preference)">
+<style>
+@media (prefers-reduced-motion:no-preference) {
+  /* The normal 220ms page fade would leave a small picture on blank
+     paper while the room expands, especially during a busy WebGL boot. */
+  :root:active-view-transition-type(study-expand)::view-transition-old(root),
+  :root:active-view-transition-type(study-expand)::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root:active-view-transition-type(study-expand)::view-transition-new(root) { opacity: 0; }
+  ::view-transition-group(study) {
+    z-index: 1;
+    animation-duration: 700ms;
+    animation-timing-function: cubic-bezier(.48,.02,.2,1);
+    overflow: clip;
+    border-radius: 10px;
+    box-shadow: 0 16px 48px -16px #22150e66;
+  }
+  ::view-transition-old(study), ::view-transition-new(study) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(study) { animation: none; }
+  ::view-transition-new(study) { animation: study-dissolve 700ms ease both; }
+  @keyframes study-dissolve { 0%, 34% { opacity: 0; } 88%, 100% { opacity: 1; } }
+}
+</style>
+<script>
+(() => {
+  const home = {{ .IsHome }};
+  const other = {{ cond .IsHome ("/space/" | relLangURL) ("/" | relLangURL) }};
+  function pair(transition, url) {
+    if (!transition || !url || !matchMedia('(prefers-reduced-motion:no-preference)').matches) return;
+    const peer = new URL(url);
+    if (peer.origin !== location.origin || peer.pathname !== other || peer.hash || location.hash ||
+        (home ? peer.search : location.search)) return;
+    const scene = document.querySelector(home ? '.study-picture' : '.space[data-cafe-mode="cafe"]');
+    if (!scene) return transition.skipTransition();
+    const box = scene.getBoundingClientRect();
+    if (!box.width || box.bottom < 0 || box.top > innerHeight) return transition.skipTransition();
+    if (!home) transition.types?.add('study-expand');
+    scene.style.viewTransitionName = 'study';
+    transition.finished.finally(() => scene.style.removeProperty('view-transition-name'));
+  }
+  addEventListener('pageswap', e => pair(e.viewTransition, e.activation?.entry?.url));
+  addEventListener('pagereveal', e => pair(e.viewTransition, window.navigation?.activation?.from?.url));
+})();
+</script>

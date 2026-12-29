@@ -24,7 +24,7 @@ const locals=['disposed','mode','quiet','frame','last','environmentTime','frames
 // Execute the current world functions, including the real gates and timer
 // ownership. Only browser/GPU boundaries are faked; no readiness logic is copied.
 const runtime=`
-  let ${locals.map(declaration).join(',')};
+  let arriving=false, ${locals.map(declaration).join(',')};
   const ${['firstFrame','settleFirst','startTime','visible','doorFade','excursion'].map(declaration).join(',')};
   ${['stop','wake','recenterHover'].map(functionSource).join('\n')}
   ${['finishTravel','reflectRoom','tick','visibility'].map(functionSource).join('\n')}
@@ -208,4 +208,33 @@ test('a hidden flight resumes from its previous visible time without catching up
  const f=fixture({software:true});f.world.setMaps(12);f.advance(10);f.world.beginFlight(1000);f.flush();f.advance(410);f.flush();
  f.world.hide(true);f.advance(20000);f.world.hide(false);f.flush();assert.equal(f.world.travelling,true);
  f.advance(20700);f.flush();assert.equal(f.world.travelling,false);
+});
+
+test('the arrival camera waits for reveal and returns to the exact walking pose without mutating it',()=>{
+  const pose=Object.freeze({x:1.48,y:1.52,z:1.54,yaw:.45,pitch:-.12,fov:51});
+  for(const interrupt of ['none','quiet','reduced','travel']){
+    const root={dataset:{bootState:'loading'}};
+    const context={arriving:true,mode:'roam',pose,root,hover:createJiangnanHover(),quiet:false,reduced:{matches:false},
+      moving:null,drag:null,keys:new Set(),touchKeys:new Set(),renderPose:eye=>{context.eye=eye;}};
+    const present=runInNewContext(`
+      let arrivalStart;
+      ${functionSource('presentArrival')}
+      ${functionSource('settleArrival')}
+      presentArrival
+    `,context);
+    present(0);
+    assert.ok(context.eye.z<pose.z && context.eye.fov<pose.fov);
+    const start=context.eye.z;
+    root.dataset.bootState='complete';
+    present(3200);
+    assert.equal(context.eye.z,start);
+    present(3725);
+    assert.ok(context.eye.z>start && context.eye.z<pose.z);
+    if(interrupt==='reduced')context.reduced.matches=true;
+    if(interrupt==='quiet')context.quiet=true;
+    if(interrupt==='travel')context.moving={};
+    present(interrupt==='none'?4250:3730);
+    assert.equal(context.eye,pose);
+    assert.equal(context.arriving,false);
+  }
 });

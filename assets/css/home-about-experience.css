@@ -144,8 +144,6 @@
 }
 @media print { .page-wayfinder-slot, .hp-entry-actions { display: none; } }
 
-/* The study is a still life. The whole frame, including its hit areas,
-   moves as one surface, and only in response to a fine pointer. */
 @font-face {
   font-family: "Noto Serif SC";
   src: url("/fonts/noto-serif-sc/v5.2.8/study-display.woff2") format("woff2");
@@ -164,23 +162,108 @@
 .homepage-root .hp-hero-name-zh, .homepage-root .hp-section-title .hp-zh { font-family: var(--font-body); }
 .homepage-root .hp-hero .hp-bear-orbit-wrap { max-width: 100%; min-height: 0; }
 .homepage-root .hp-bear-orbit-wrap:not(.is-chat-open) .hp-bear-layer { display: block; width: 100%; height: auto; }
+/* The illustration and its light share the camera. Keep the links on a
+   stationary plane so their 44px targets never tilt out from under a finger. */
 .study-window { width: 100%; }
-.study-view { container-type: inline-size; perspective: 1000px; }
+.study-view { container-type: inline-size; }
 .study-scene {
   position: relative;
   isolation: isolate;
-  border-radius: 8px;
-  box-shadow: 0 12px 28px -17px #3a201f69;
-  transition: transform 220ms cubic-bezier(.22,1,.36,1);
+  border-radius: 11px;
+  perspective: 1050px;
 }
-.study-scene img {
+.study-picture {
+  position: relative;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 1px 1px #3d22143b, 0 9px 16px -10px #47230b66, 0 22px 38px -24px #522c19a3;
+  transition: transform 480ms cubic-bezier(.18,.8,.25,1);
+}
+.study-picture img {
   display: block;
   width: 100%;
   height: auto;
   border-radius: inherit;
   aspect-ratio: 3/2;
 }
-body.dark .study-scene img { filter: brightness(.82) saturate(.92); }
+.study-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 #fff2c852, inset 0 0 0 1px #32170847;
+  background: radial-gradient(ellipse at 58% 50%, transparent 52%, #140e1966 116%);
+}
+body.dark .study-picture { filter: brightness(.87) saturate(.96); }
+.study-air, .study-air > *, .study-air svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.study-air {
+  border-radius: inherit;
+  overflow: clip;
+  perspective: 850px;
+  perspective-origin: 32% 97%;
+}
+.study-glass {
+  color: #d6f3ff;
+}
+.study-shower { opacity: .4; }
+.study-shower--near { opacity: .32; }
+.study-bead { opacity: .65; }
+.study-lamp {
+  background:
+    radial-gradient(ellipse 13% 8% at 63.5% 37%, #ffe09e70, transparent),
+    radial-gradient(ellipse 22% 39% at 64% 45%, #ffb04842, transparent),
+    radial-gradient(ellipse 19% 9% at 64% 74%, #ffbc6154, transparent);
+  mix-blend-mode: screen;
+}
+.study-lamp::before {
+  content: "";
+  position: absolute;
+  inset: 37% 18% 23% 45%;
+  background: linear-gradient(#ffedbd62, #ffbf5014 77%, transparent);
+  clip-path: polygon(30% 0, 72% 4%, 100% 100%, 0 100%);
+  mask-image: radial-gradient(ellipse at 50% 5%, black, transparent 68%);
+}
+.study-air .study-vapour { inset: 48% auto auto 25%; width: 9%; height: 17%; opacity: .68; filter: blur(.7px); }
+.study-vapour path { stroke-dasharray: 32 110; stroke-dashoffset: -12; }
+.study-chair {
+  background: var(--study-wood) center / 100% 100% no-repeat;
+  clip-path: polygon(17% 80%,18% 78%,20% 77.5%,22% 79%,24% 78%,35% 81%,36.5% 82%,47% 84%,50% 86%,51.5% 90%,52.3% 100%,48.7% 100%,48% 94%,47% 93%,33% 90.5%,32% 100%,18% 100%,19% 89%);
+  transform-origin: 32% 100%;
+  transition: transform 480ms cubic-bezier(.18,.8,.25,1);
+}
+@keyframes study-rain { to { transform: translateY(96px); } }
+@keyframes study-near-rain { to { transform: translateY(192px); } }
+@keyframes study-drip {
+  0%, 88%, 100% { opacity: 0; }
+  14% { opacity: .7; transform: translateY(1px); }
+  43% { transform: translateY(23px); }
+  64% { opacity: .5; transform: translateY(25px); }
+  90%, 100% { transform: translateY(76px); }
+}
+@keyframes study-wisp {
+  0% { opacity: 0; stroke-dashoffset: 32; }
+  32% { opacity: .85; }
+  100% { opacity: 0; stroke-dashoffset: -84; transform: translateX(-5px); }
+}
+@keyframes study-glow { to { opacity: .63; } }
+@media (prefers-reduced-motion:no-preference) {
+  .study-shower { animation: study-rain 680ms linear infinite; }
+  .study-shower--near { animation: study-near-rain 830ms linear infinite; }
+  .study-bead { animation: study-drip 5.8s -1.5s ease-in-out infinite; }
+  .study-lamp { animation: study-glow 4.5s ease-in-out infinite alternate; }
+  .study-vapour path { animation: study-wisp 3.7s -1s ease-out infinite; }
+  .study-vapour path + path { animation-delay: -2.8s; }
+  .study-window[data-still] .study-air * { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .study-picture, .study-chair { transition: none; }
+  .study-glass, .study-vapour, .study-chair { display: none; }
+}
 .study-spot {
   position: absolute;
   display: grid;
@@ -199,18 +282,19 @@ body.dark .study-scene img { filter: brightness(.82) saturate(.92); }
 .study-spot[hidden], .study-spot::-webkit-details-marker { display: none; }
 .study-spot::before {
   content: "";
-  width: 9px;
-  height: 9px;
-  background: #fff8e2;
+  width: 6px;
+  height: 6px;
+  background: #fff5cc;
   border-radius: 50%;
-  box-shadow: 0 0 0 5px #2d1a0c77, 0 0 0 6px #fff8e2cf, 0 2px 12px #19100a;
+  box-shadow: 0 0 0 5px #23160885, 0 0 0 6px #fff0bfca, 0 0 13px 4px #ffb14578, 0 2px 8px #150d06;
   transition: transform 220ms cubic-bezier(.22,1,.36,1);
 }
 .study-spot span {
   position: absolute;
   bottom: 98%;
   width: max-content;
-  background: #2e2320;
+  background: #221913ed;
+  box-shadow: inset 0 0 0 1px #ffd59054, 0 3px 10px #1c0c0652;
   color: #fff8e2;
   font: 500 13px/1.4 var(--font-body);
   padding: 4px 9px;
@@ -219,13 +303,13 @@ body.dark .study-scene img { filter: brightness(.82) saturate(.92); }
   pointer-events: none;
   transition: opacity 220ms cubic-bezier(.22,1,.36,1);
 }
-.study-spot:is(:hover,:focus-visible)::before { transform: scale(1.3); }
+.study-spot:is(:hover,:focus-visible)::before, .study-shelf[open] summary::before { transform: scale(1.23); background: white; }
 .study-spot:is(:hover,:focus-visible) span { opacity: 1; }
 .study-spot:focus-visible { outline: 2px solid white; box-shadow: 0 0 0 4px #423124; }
 .study-shelf summary { left: 15%; top: 34%; }
 .study-computer { left: 44%; top: 55%; }
 .study-notebook { left: 55%; top: max(77%, calc(55% + 45px)); width: 25%; height: max(44px, 13%); border-radius: 7px; }
-.study-notebook::before { background: #933a20; box-shadow: 0 0 0 4px #fff2d4, 0 0 0 5px #783314aa, 0 3px 10px #40240ea6; }
+.study-notebook::before { background: #fff5cc; box-shadow: 0 0 0 5px #903819ec, 0 0 0 6px #fff4ce, 0 2px 9px 2px #75310d80; }
 .study-notebook[aria-busy=true]::before { background: #fff2d4; outline: 2px dashed #933a20; }
 .study-bear { left: 86%; top: 69%; }
 .study-bear span { right: 0; }
@@ -276,8 +360,8 @@ body.dark .study-scene img { filter: brightness(.82) saturate(.92); }
   .study-caption > span, .study-caption a { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .study-scene, .study-spot::before, .study-spot span, .study-caption a span { transition: none; }
-  .study-scene, .study-spot:is(:hover,:focus-visible)::before, .study-caption a:is(:hover,:focus-visible) span { transform: none; }
+  .study-spot::before, .study-spot span, .study-caption a span { transition: none; }
+  .study-spot:is(:hover,:focus-visible)::before, .study-caption a:is(:hover,:focus-visible) span { transform: none; }
 }
 
 /* Keep the study and reading position mounted during a conversation. */
@@ -323,4 +407,28 @@ body.dark .study-scene img { filter: brightness(.82) saturate(.92); }
   }
   [data-theme="dark"] #hp-bear-popover[open] .hp-bear-chat-body.is-welcome::before,
   .dark #hp-bear-popover[open] .hp-bear-chat-body.is-welcome::before {background-image:url('/images/space/study-night.webp')}
+}
+
+/* This layer only exists for the short opening shot. It has no controls. */
+.study-flight {
+  position: fixed;
+  z-index: 2147483640;
+  inset: 0;
+  overflow: clip;
+  pointer-events: auto;
+}
+.study-flight::before {
+  content: "";
+  position: absolute;
+  background: linear-gradient(#1b233582, #201308b3), var(--study-wood) center / cover #282226;
+  filter: blur(32px);
+  inset: -88px;
+}
+.study-flight.is-ready::before {
+  animation: study-unveil 1180ms cubic-bezier(.45,0,.3,1) both;
+}
+.study-flight .study-picture { position: absolute; border-radius: 11px; transition: none; }
+@keyframes study-unveil {
+  0%, 34% { opacity: 1; }
+  78%, 100% { opacity: 0; }
 }

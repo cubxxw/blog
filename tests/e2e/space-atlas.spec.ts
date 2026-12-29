@@ -64,3 +64,29 @@ test('Space navigation opens the shelf, paper journal and real computer in place
   await expect(bar).toBeHidden();
   await expect(room.locator('[data-space-dock]')).toBeVisible();
 });
+
+test('the study folds into the localized home and reopens the same room', async ({page, isMobile}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const prefix = isMobile ? '/' : '/zh/';
+  await page.goto(prefix + 'space/');
+  const room = page.locator('[data-bear-workspace]');
+  await expect(room).toHaveAttribute('data-world-ready', 'true', {timeout: 30000});
+  const original = await room.elementHandle();
+  const brand = page.locator('.space-cafe__brand');
+  const home = page.frameLocator('.space-listening-page iframe');
+  const doorway = home.locator('.study-caption a');
+  for (const exit of ['link','key']) {
+    await brand.click();
+    await expect(page).toHaveURL(prefix);
+    await expect(doorway).toBeVisible();
+    await expect(page.locator('.space-listening-page')).not.toHaveAttribute('data-study-pending','');
+    await expect(page.locator('html')).not.toHaveAttribute('data-study-shot','return');
+    await expect(home.locator('.study-flight')).toHaveCount(0);
+    if (exit === 'link') await doorway.click();
+    else await doorway.press('Escape');
+    await expect(page).toHaveURL(prefix + 'space/');
+    await expect(room).toHaveAttribute('data-room-page-open','false');
+    await expect(page.locator('.space-listening-page')).toBeHidden();
+    expect(await room.evaluate((node, previous) => node === previous, original)).toBe(true);
+  }
+});
