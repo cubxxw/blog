@@ -18,7 +18,10 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
   const status=document.createElement('p');status.className='space-listening-page__status';status.setAttribute('role','status');
   // Retain this navigable even while the room is visible. Removing it deletes
   // native child history, including programmatic search/form destinations.
-  layer.append(frame,status);document.body.append(style,layer);
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='space-listening-page__cancel';
+  cancel.textContent=zh?'正在返回博客 · 取消':'Opening blog · Cancel';
+  cancel.addEventListener('click',()=>close(),{signal:abort.signal});
+  layer.append(frame,status,cancel);document.body.append(style,layer);
   let active=false,loading=false,disposed=false,initialized=false,generation=0,timer,url=null,trigger,pending,boundDocument,documentAbort;
   const background=new Map(),scrolls=new Map(),childEntries=new Map();let entryCounter=0,displayedEntry=null;
   const owned=state=>state?.spaceListening?.session===session;
@@ -64,8 +67,8 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
       for(const key of ['x','y','zoom','crop-x','crop-y'])html.style.removeProperty('--study-'+key);
     });
   }
-  layer.addEventListener('animationend',event=>{
-    if(event.animationName==='study-loading')layer.removeAttribute('data-study-pending');
+  frame.addEventListener('study-ready',event=>{
+    if(loading && layer.hasAttribute('data-study-pending') && event.detail===frame.contentDocument)reconcileFrame();
   },{signal:abort.signal});
   function cancelPending(){
     studyTransition?.skipTransition();
@@ -87,6 +90,9 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
   }
   function close({push=true,replace=false,focus=true}={}){
     if(disposed||!active)return false;
+    // A cancelled home load is not a page the visitor has read. Replace
+    // its pending entry so Back cannot reopen the abandoned wait screen.
+    if(layer.hasAttribute('data-study-pending'))replace=true;
     rememberScroll();cancelPending();active=false;loading=false;url=null;layer.hidden=true;releaseBackground();document.title=homeTitle;
     displayedEntry=null;if(push)history[replace?'replaceState':'pushState'](mark('room',null,++entryCounter),'',homeURL);
     notify();if(focus)restoreFocus();return true;
@@ -170,7 +176,7 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     if(loadedHref==='about:blank')return;
     if(!childDocument||!actual){fallback(pending?.url||url,generation);return;}
     // A late document from a superseded replace/traversal owns no newer route.
-    if(pending&&actual.href!==pending.url)return;
+    if(pending&&(actual.href!==pending.url||pending.previous===childDocument))return;
     if(isListeningRoomURL(actual.href,homeURL)){close({replace:true});return;}
     const request=pending,wasLoading=loading;
     const nativeStep=!request&&(kind==='push'||(kind==='load'&&actual.href!==window.location.href));
@@ -187,21 +193,27 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     // Change only that step's parent address and ownership marker.
     history.replaceState(mark('page',request?.scroll,entry),'',actual.href);
     bindDocument(childDocument);
-    if(wasLoading&&request?.focus)frame.contentWindow.focus();
     if(request?.scroll)frame.contentWindow.scrollTo(request.scroll.x||0,request.scroll.y||0);
     if(wasLoading&&layer.hasAttribute('data-study-pending')){
-      studyShot(childDocument,false,()=>layer.removeAttribute('data-study-pending'));
-    }
+      studyShot(childDocument,false,()=>{
+        layer.removeAttribute('data-study-pending');
+        if(request?.focus)frame.contentWindow.focus();
+      });
+    }else if(wasLoading&&request?.focus)frame.contentWindow.focus();
     notify();
   }
   function beginPage(next,{kind,scroll,focus=true}){
     const fromRoom=!active && next.href===root.querySelector('.space-cafe__brand')?.href;
     cancelPending();
-    if(fromRoom && motionAllowed())layer.setAttribute('data-study-pending','');
+    if(fromRoom)layer.setAttribute('data-study-pending','');
     active=true;loading=true;url=next.href;holdBackground();layer.hidden=false;
     displayedEntry=history.state?.spaceListening?.entry;
-    pending={kind,url:next.href,scroll:scrolls.get(displayedEntry)||scroll,focus};
-    status.textContent=zh?'正在打开文章。按 Esc 回到咖啡馆。':'Opening the page. Press Escape to return to the café.';
+    // A previous load can still report ready between a same-URL retry
+    // and its commit. Native history traversal may reuse that document.
+    const previous=fromRoom&&kind==='replace'?frame.contentDocument:null;
+    pending={kind,url:next.href,scroll:scrolls.get(displayedEntry)||scroll,focus,previous};
+    status.textContent=fromRoom?(zh?'正在返回博客。按 Esc 取消。':'Opening the blog. Press Escape to cancel.')
+      :(zh?'正在打开文章。按 Esc 回到咖啡馆。':'Opening the page. Press Escape to return to the café.');
     const current=generation;timer=setTimeout(()=>fallback(next.href,current),loadTimeout);notify();
   }
   function open(value,{push=true,scroll}={}){

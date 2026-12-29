@@ -188,3 +188,37 @@ test('disposal restores the current child History API instead of retaining shell
     const outer=f.window.location.href;child.history.replaceState({independent:true},'','/zh/articles/?sort=oldest');assert.equal(f.window.location.href,outer);
   }finally{f.restore();}
 });
+
+test('a slow return keeps the room until its own hero is ready, and cancel restores it',async()=>{
+  const f=fixture();try{
+    const brand=f.document.createElement('a');brand.href='/zh/';brand.className='space-cafe__brand';f.root.append(brand);
+    const frame=f.frames[0].node,layer=frame.parentElement;
+    const ready=detail=>frame.dispatchEvent(new f.window.CustomEvent('study-ready',{detail}));
+    f.controller.open('/zh/');
+    assert.equal(layer.hasAttribute('data-study-pending'),true);
+    ready(f.document);
+    const pendingLength=f.window.history.length;
+    assert.equal(f.controller.snapshot().loading,true);
+    layer.querySelector('button').click();
+    assert.equal(f.root.inert,false);assert.equal(layer.hidden,true);
+    assert.equal(f.window.history.length,pendingLength);
+    await f.back();
+    assert.equal(f.window.location.pathname,'/zh/projects/');
+    ready(frame.contentDocument);
+    assert.equal(f.controller.snapshot().active,false);
+    const stale=new JSDOM('<title>Cancelled</title>',{url:'https://blog.test/zh/'});
+    f.frames[0].transport.document=stale.window.document;
+    f.controller.open('/zh/');
+    ready(frame.contentDocument);f.load(0,'Late previous home');
+    assert.equal(f.controller.snapshot().loading,true);
+    f.frames[0].transport.document=f.frames[0].child.window.document;
+    stale.window.close();
+    ready(frame.contentDocument);
+    assert.equal(f.controller.snapshot().loading,false);
+    assert.equal(layer.hasAttribute('data-study-pending'),false);
+    assert.equal(f.audio.isConnected,true);
+    f.load(0,'Home');
+    assert.equal(f.controller.snapshot().active,true);
+    assert.equal(f.window.location.pathname,'/zh/');
+  }finally{f.restore();}
+});
