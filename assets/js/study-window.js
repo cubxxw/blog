@@ -8,6 +8,10 @@
   const chair = picture.querySelector('.study-chair');
   const shelf = study.querySelector('details');
   const image = picture.querySelector('img');
+  const showPreview = () => { image.style.opacity = '0'; };
+  if (image.complete && !image.naturalWidth) showPreview();
+  image.addEventListener('error', showPreview);
+  image.addEventListener('load', () => image.style.removeProperty('opacity'));
   const fine = matchMedia('(pointer:fine) and (hover:hover)');
   const motion = matchMedia('(prefers-reduced-motion:no-preference)');
   const connection = navigator.connection;

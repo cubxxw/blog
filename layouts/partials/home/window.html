@@ -1,8 +1,11 @@
 {{- $zh := eq .Lang "zh" -}}
+{{- /* A small rendition of the same illustration stays behind the AVIF
+       until the full-resolution desk arrives, including in a cold iframe. */ -}}
+{{- $preview := resources.Get "images/study-window-preview.avif" -}}
 <div class="study-window">
   <div class="study-view">
     <div class="study-scene">
-      <div class="study-picture" style="--study-wood:url('{{ "images/study-window.avif" | relURL }}')">
+      <div class="study-picture" style="background:#39281e url('data:image/avif;base64,{{ $preview.Content | base64Encode }}') center / cover;--study-wood:url('{{ "images/study-window.avif" | relURL }}')">
         <img src="{{ "images/study-window.avif" | relURL }}" width="828" height="552" fetchpriority="high"
           alt="{{ if $zh }}雨落在山间，书架旁的台灯照着电脑、手记和一只小熊。{{ else }}Rain over the hills. A desk lamp lights the computer, field notes and a little bear.{{ end }}">
         {{ partial "home/study-air.html" . }}
