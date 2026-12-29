@@ -188,6 +188,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   function preparePassage(){
     paintUnderwater(doorWater);
     const id=nextRoom();
+    warmVista(id);
     if((id==='jiangnan')===(theme==='jiangnan')||navigator.connection?.saveData)return;
     // Warm the import only. The active room keeps its canvas until entry.
     world?.prepareTheme(id).catch(()=>{});
@@ -268,8 +269,37 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     target?.focus({preventScroll:true});world?.wake();
   },{signal:abort.signal});
   dialog.addEventListener('click',event=>{if(event.target===dialog){const b=dialog.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)closePicker();}},{signal:abort.signal});
+  // Match TextureLoader's anonymous CORS mode. The browser can share an
+  // in-flight request and its decoded image without a second WebGL context.
+  const views=new Map();
+  const canWarm=()=>!document.hidden&&navigator.onLine!==false&&
+    !navigator.connection?.saveData&&!/2g|3g/.test(navigator.connection?.effectiveType);
+  function warmVista(id,priority='high'){
+    if(id===theme||!canWarm())return;
+    if(priority==='high'){
+      const source=document.querySelector('[data-space-world-module]');
+      if(id==='jiangnan')source.warmBoards?.();
+      source.warmMaterials?.(id);
+    }
+    const url=id==='jiangnan'?catalog.night.vista:themes.find(item=>item.id===id)?.vista;
+    if(!url)return;
+    if(!views.has(id)){
+      const image=new Image();
+      views.set(id,image);
+      image.crossOrigin='anonymous';
+      image.fetchPriority='low';
+      image.decoding='async';
+      image.onerror=()=>views.delete(id);
+      image.src=url;
+    }
+    const image=views.get(id);
+    if(priority==='high'&&image.fetchPriority!=='high'){
+      image.fetchPriority='high';
+      image.decode?.().catch(()=>{});
+    }
+  }
   function preloadOtherRoom(){
-    if(navigator.connection?.saveData)return;
+    if(!canWarm())return;
     const source=document.querySelector('[data-space-world-module]');
     const config=JSON.parse(source.textContent);
     const url=roomModuleUrl(theme==='jiangnan'?config.spatial:config.jiangnan,source);
@@ -277,13 +307,23 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     const link=document.createElement('link');
     link.rel='modulepreload';link.fetchPriority='high';link.href=url;document.head.append(link);
   }
+  // Keyboard, touch and mouse can all give a head start before selection.
+  function anticipate(event){
+    const choice=event.target.closest('button[data-cafe-theme]');
+    if(choice)warmVista(choice.dataset.cafeTheme);
+    else if(event.target.closest('[data-cafe-picker]'))preloadOtherRoom();
+  }
+  for(const type of ['pointerover','pointerdown','focusin']){
+    root.addEventListener(type,anticipate,{signal:abort.signal,passive:true});
+  }
   function openPicker(source){
     if(dialog.open||root.dataset.waterPassage)return;trigger=source;
-    if(!choices.children.length)preloadOtherRoom();
+    preloadOtherRoom();
+    for(const scene of themes)warmVista(scene.id,'low');
     if(!choices.children.length)for(const scene of themes){
       const button=document.createElement('button');button.type='button';button.dataset.cafeTheme=scene.id;
       // Fetch the small prints only after a visitor opens the picker.
-      const art=document.createElement('img');art.alt='';art.fetchPriority='high';
+      const art=document.createElement('img');art.alt='';art.decoding='async';
       // Keep each room recognizable even if other assets fill the network queue.
       art.style.background=`center / cover url("${scene.printPreview}")`;
       art.addEventListener('error',()=>{art.src=scene.printPreview;},{once:true});
@@ -358,7 +398,10 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     const choice=target.closest('button[data-cafe-theme]');
     if(choice){
       await ready;if(disposed)return;
-      const id=choice.dataset.cafeTheme,current=++revision;
+      const id=choice.dataset.cafeTheme;
+      if(world&&id===theme&&!root.dataset.worldLoading){closePicker();return;}
+      const current=++revision;
+      warmVista(id);
       // A change of renderer replaces the old canvas. Keep the terminal visible
       // throughout the real download/build/first-frame handoff.
       const replacing=world&&(id==='jiangnan')!==(theme==='jiangnan');

@@ -204,3 +204,20 @@ for(const dropped of [false,true])test(dropped
   expect(urls).toEqual(dropped?['?retry=engine','?retry=engine-2']:['?retry=engine']);
   await expect(room.locator('.space-world__canvas')).toHaveCount(1);
 });
+
+test('the saved room paints before either desktop stylesheet can finish',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>localStorage.setItem('space:cafe:theme:v2','mountain'));
+  const release=await hold(page,/\/(?:projects-stylesheet|bear-os)\.min\.[a-f0-9]+\.css/);
+  try{
+    await page.goto('/zh/space/',{waitUntil:'commit'});
+    await expect(page.locator('[data-boot-title]')).toHaveText('奈川雪晨');
+    await expect(page.locator('[data-boot-art="mountain"]')).toBeVisible();
+    await expect.poll(()=>page.evaluate(()=>performance.getEntriesByName('first-contentful-paint').length)).toBe(1);
+    await expect(root(page)).toHaveAttribute('data-boot-state','loading');
+    await expect(page.locator('.space-world__canvas')).toHaveCount(0);
+    await page.screenshot({path:test.info().outputPath('first-paint.png')});
+  }finally{await release();}
+  await expect(root(page)).toHaveAttribute('data-boot-state','complete');
+  await expect(root(page)).toHaveAttribute('data-world-theme','mountain');
+});

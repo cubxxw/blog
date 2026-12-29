@@ -1,5 +1,60 @@
 import * as THREE from 'three';
 
+// Cubemap capture needs six room draws. Wait for the first real frame,
+// the arrival overlay and the active tab, even in a motionless room.
+export function afterTerraceEntry(firstFrame,signal,visible,capture){
+  let painted=false,queued=0,done=false;
+  function schedule(){
+    if(!painted||done||queued||signal.aborted||!visible())return;
+    queued=requestAnimationFrame(()=>{
+      queued=0;
+      if(signal.aborted||!visible())return;
+      done=true;
+      capture();
+    });
+  }
+  firstFrame.then(value=>{painted=value;schedule();});
+  signal.addEventListener('abort',()=>{if(queued)cancelAnimationFrame(queued);},{once:true});
+  return schedule;
+}
+
+// Only the active furniture and facade belong to the raycast and render trees.
+// Keep the two built layouts with their renderer, including the instanced
+// buffers. Their shared material, geometry and texture owners live in the world.
+export function terraceLayouts(interior,exterior,build){
+  const layouts=new Map();
+  let active;
+  function select(id){
+    if(id!=='coast'&&id!=='mountain')throw new RangeError('Unknown terrace');
+    if(!layouts.has(id)){
+      const setting=new THREE.Group(),outdoors=new THREE.Group();
+      const {pool,objectCount}=build(id,setting,outdoors);
+      layouts.set(id,{setting,outdoors,pool,objectCount});
+    }
+    const next=layouts.get(id);
+    if(active!==next){
+      active?.setting.removeFromParent();
+      active?.outdoors.removeFromParent();
+      interior.add(next.setting);
+      exterior.add(next.outdoors);
+      active=next;
+    }
+    return next;
+  }
+  function dispose(){
+    for(const {setting,outdoors} of layouts.values()){
+      for(const group of [setting,outdoors]){
+        group.removeFromParent();
+        group.traverse(object=>{if(object.isInstancedMesh)object.dispose();});
+        group.clear();
+      }
+    }
+    active=null;
+    layouts.clear();
+  }
+  return {select,dispose};
+}
+
 // Opaque fittings in either group can stand between a visitor and a detail.
 // A hidden coffee counter must not intercept rays in the winter room.
 export function firstTerraceHit(raycaster,room,outdoors){

@@ -11,7 +11,7 @@ import {JIANGNAN_ENTRY,JIANGNAN_TARGETS,jiangnanLook,jiangnanWalk,jiangnanDestin
 import {createJiangnanTime,watchJiangnanWeather} from './jiangnan-time.mjs';
 import {jiangnanWindowView,clampJiangnanWindowLook,jiangnanWindowRoute} from './jiangnan-window-view.mjs';
 import {mountMagicClock} from './magic-clock.js';
-import {buildJiangnanRoom} from './jiangnan-room.js';
+import {buildJiangnanRoom,primeBoards} from './jiangnan-room.js';
 import {jiangnanArtworkView} from './jiangnan-artwork.mjs';
 import {buildJiangnanExterior} from './jiangnan-exterior.js';
 import {mountRoomAudio} from './room-audio.js';
@@ -25,6 +25,8 @@ import {createJiangnanDoorFade} from './jiangnan-door-fade.mjs';
 import {createPracticalLightRamp} from './jiangnan-practical-light.mjs';
 
 export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,preparePassage,crossWater,drawers=[],onPaper,onComputer,onPhoto,onDetail,onInspect,onCat,onFailure,onTravel,onReturn,onNotebook,onDiagnostic,isBlocked=()=>false,materialBase,books=[]}) {
+  const samples=document.querySelector('[data-space-world-module]')?.takeBoards?.();
+  if(samples?.length)primeBoards(samples);
   const abort=new AbortController(),resources=new Set(),textures=new Set(),anchors=[];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),zh=document.documentElement.lang.startsWith('zh'),t=(cn,en)=>zh?cn:en;
   let renderer,css,scene,camera,host,workspace,cssObject,pbr,room,exterior,audio,resident,objectControls,computerExpand,observer,blockedObserver,hiddenObserver,depthBlur,roomLights,stopWeather,magicClock;

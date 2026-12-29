@@ -305,7 +305,7 @@
   text-shadow:0 1px 6px #100d09b0;
 }
 .space[data-world-renderer="jiangnan"] .space-cafe__header { top:max(var(--top),env(safe-area-inset-top)); }
-.space .space-cafe .space-cafe__brand,.space .space-boot .study-guide {
+.space .space-cafe .space-cafe__brand {
   display:inline-flex; align-items:center; gap:11px; min-height:44px; font:400 32px/1 Georgia,serif; letter-spacing:-.045em;
 }
 .space-room-mark { flex:none; }

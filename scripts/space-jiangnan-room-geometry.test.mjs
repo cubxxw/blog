@@ -5,6 +5,8 @@ import * as THREE from '../assets/js/vendor/three.module.min.js';
 import {JIANGNAN_WINDOW,JIANGNAN_DESK,JIANGNAN_WORKSTATION,JIANGNAN_PHOTO_WALL} from '../assets/js/space/jiangnan-layout.mjs';
 import {JIANGNAN_ARTWORK} from '../assets/js/space/jiangnan-artwork.mjs';
 import {JIANGNAN_ENTRY} from '../assets/js/space/jiangnan-state.mjs';
+import {BOARD_WIDTH, BOARD_HEIGHT, JIANGNAN_BOARDS, sampleBoards} from '../assets/js/space/jiangnan-boards.mjs';
+import {createTimberSampler} from '../assets/js/space/jiangnan-timber-sampling.mjs';
 
 // A canvas data surface is enough for geometry tests; browser rendering owns
 // the visual checks. The real Three meshes, matrices, lights and raycaster run.
@@ -31,11 +33,11 @@ const roomSource = (await readFile(new URL('../assets/js/space/jiangnan-room.js'
   .replace("from './jiangnan-floor.mjs'", `from '${new URL('../assets/js/space/jiangnan-floor.mjs',import.meta.url).href}'`)
   .replace("from './jiangnan-cat-grounding.mjs'", `from '${new URL('../assets/js/space/jiangnan-cat-grounding.mjs',import.meta.url).href}'`)
   .replace("from './jiangnan-timber-finish.mjs'", `from '${new URL('../assets/js/space/jiangnan-timber-finish.mjs',import.meta.url).href}'`)
-  .replace("from './jiangnan-timber-sampling.mjs'", `from '${new URL('../assets/js/space/jiangnan-timber-sampling.mjs',import.meta.url).href}'`)
+  .replace("from './jiangnan-boards.mjs'", `from '${new URL('../assets/js/space/jiangnan-boards.mjs',import.meta.url).href}'`)
   .replace("from './jiangnan-lighting.mjs'", `from '${new URL('../assets/js/space/jiangnan-lighting.mjs',import.meta.url).href}'`)
   .replace("from './jiangnan-artwork.mjs'", `from '${new URL('../assets/js/space/jiangnan-artwork.mjs',import.meta.url).href}'`)
   .replace("from './jiangnan-furnishings-state.mjs'", `from '${new URL('../assets/js/space/jiangnan-furnishings-state.mjs',import.meta.url).href}'`);
-const {buildJiangnanRoom} = await import('data:text/javascript;base64,'+Buffer.from(roomSource).toString('base64'));
+const {buildJiangnanRoom, primeBoards} = await import('data:text/javascript;base64,'+Buffer.from(roomSource).toString('base64'));
 const pendingImages = [];
 globalThis.document = {createElement:canvas};
 const originalLoad = THREE.TextureLoader.prototype.load;
@@ -593,4 +595,70 @@ test('all attached geometry, materials and textures have ownership and release i
   assert.equal(lateReleased,true); assert.equal(textures.has(lateTexture),false);
   t.diagnostic(JSON.stringify({meshes,vertices,owned,released,resources:resources.size,textures:textures.size}));
   THREE.TextureLoader.prototype.load=originalLoad;
+});
+
+test('worker pigment and roughness match every byte of the original Three color conversion', () => {
+  assert.deepEqual([BOARD_WIDTH, BOARD_HEIGHT, JIANGNAN_BOARDS.length], [1024, 512, 5]);
+  const samples = sampleBoards();
+  const channel = x => Math.round(THREE.MathUtils.clamp(x, 0, 255));
+  for (const [index, {base, seed, worn}] of JIANGNAN_BOARDS.entries()) {
+    const rgb = new THREE.Color(base).convertLinearToSRGB();
+    const sample = createTimberSampler(BOARD_WIDTH, BOARD_HEIGHT, seed, worn);
+    const bytes = samples[index];
+    for (let y = 0; y < BOARD_HEIGHT; y++) for (let x = 0; x < BOARD_WIDTH; x++) {
+      const {tone, oil} = sample(x, y), p = (y * BOARD_WIDTH + x) * 4;
+      if (bytes[p] !== channel(rgb.r * 255 + tone) || bytes[p+1] !== channel(rgb.g * 255 + tone * .83)
+        || bytes[p+2] !== channel(rgb.b * 255 + tone * .62) || bytes[p+3] !== channel(oil * 255)) {
+        assert.fail(`board ${index} differs at ${x},${y}`);
+      }
+    }
+  }
+});
+
+test('partial worker results survive room disposal without sharing live canvases, then expire', t => {
+  const timers = new Map(), previousWindow = globalThis.window;
+  globalThis.window = Object.assign(new EventTarget(), {
+    setTimeout(fn, ms) {timers.set(fn, ms); return fn;},
+    clearTimeout(fn) {timers.delete(fn);}
+  });
+  t.after(() => {
+    window.dispatchEvent(new Event('pagehide'));
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  });
+  t.mock.method(THREE.TextureLoader.prototype, 'load', () => new THREE.Texture());
+  const size = BOARD_WIDTH * BOARD_HEIGHT * 4;
+  const prefix = [new Uint8Array(size).fill(31), new Uint8Array(size).fill(57)];
+  for (const malformed of [[], new Array(1), [...prefix, new Uint8Array(1)], Array(6).fill(prefix[0]),
+    [new Uint8Array(size * 2).subarray(0, size)]]) assert.equal(primeBoards(malformed), false);
+  assert.equal(primeBoards(prefix), true);
+  const missing = sampleBoards(prefix);
+  for (let visit = 0; visit < 2; visit++) {
+    const resources = new Set(), textures = new Set();
+    try {
+      buildJiangnanRoom({scene:new THREE.Scene(), pbr:{bind(){}}, resources, textures, wake(){}, isDisposed:()=>false});
+      const boards = [...resources].filter(m => m.map && m.bumpMap === m.map && m.roughnessMap);
+      assert.equal(boards.length, 5);
+      boards.forEach((board, index) => {
+        const pixels = texture => texture.image.getContext('2d').getImageData(0, 0, BOARD_WIDTH, BOARD_HEIGHT).data;
+        const pigment = pixels(board.map), roughness = pixels(board.roughnessMap), expected = missing[index];
+        for (let p = 0; p < size; p += 4) {
+          if (pigment[p] !== expected[p] || pigment[p+1] !== expected[p+1] || pigment[p+2] !== expected[p+2]
+            || pigment[p+3] !== 255 || roughness[p] !== expected[p+3] || roughness[p+3] !== 255) {
+            assert.fail(`visit ${visit}, board ${index} differs at byte ${p}`);
+          }
+        }
+        pigment.fill(0); roughness.fill(0);
+      });
+    } finally {
+      for (const value of [...resources, ...textures]) value.dispose?.();
+    }
+    assert.equal(primeBoards(missing), false, 'late worker cannot overwrite completed boards');
+    assert.deepEqual([...timers.values()], [120000]);
+  }
+  timers.keys().next().value();
+  assert.equal(primeBoards(prefix), true, 'timeout released the cached samples');
+  window.dispatchEvent(new Event('pagehide'));
+  assert.equal(timers.size, 0);
+  assert.equal(primeBoards(prefix), true, 'pagehide released the cached samples');
 });
