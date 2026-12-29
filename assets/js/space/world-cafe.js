@@ -326,7 +326,12 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     const m=new THREE.MeshPhysicalMaterial({color:pond?'#3b5143':themeId==='coast'?'#35646a':'#365b53',metalness:0,roughness:.52,roughnessMap:waterRoughness,normalMap:waterNormals,normalScale:new THREE.Vector2(.22,.22),ior:1.333,clearcoat:0,specularIntensity:.55,envMapIntensity:.65});environmentResources.add(m);water=mesh(g,m,x,pond?-.14:-.18,z,outdoors);water.castShadow=false;
     water.userData.clock=waterLight(m,themeId,MOORING);
     water.userData.base=p.array.slice();const normals=g.attributes.normal;for(let i=0;i<p.count;i++){const xx=p.getX(i)+x,zz=p.getZ(i)+z;const sample=sampleWater(xx,zz,0,themeId,waterSampleValue);p.setY(i,water.userData.base[i*3+1]+sample[0]);normals.setXYZ(i,sample[1],sample[2],sample[3]);}p.needsUpdate=normals.needsUpdate=true;
-    if(pond){for(let i=0;i<17;i++){const angle=i*Math.PI*2/17,xx=x+Math.cos(angle)*(width/2+.05),zz=z+Math.sin(angle)*(depth/2+.05),stone=nature.rock(xx,zz,.13+(i%3)*.035,outdoors,[0,angle,0]);stone.position.y=groundLevel(xx,zz,themeId)+.035;}}
+    if(pond)for(let i=0;i<17;i++){
+      const angle=i*Math.PI*2/17,xx=x+Math.cos(angle)*(width/2+.05),zz=z+Math.sin(angle)*(depth/2+.05);
+      if(Math.abs(xx)<3&&zz>TERRACE.edge-3.3)continue;
+      const stone=nature.rock(xx,zz,.13+(i%3)*.035,outdoors,[0,angle,0]);
+      stone.position.y=groundLevel(xx,zz,themeId)+.035;
+    }
   }
   function disposeEnvironment() {
     outdoors.traverse(object=>{if(object.isInstancedMesh)object.dispose();});
@@ -443,7 +448,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
       createCafeSteppingStones(groundSurface,outdoors,cylinderGeometry,stone,-3.4);
       if(id==='zen'){
         // Stone lantern on the dry bank, clear of the stepping path.
-        const x=.98,z=-13.28,y=-.075;
+        const x=.98,z=TERRACE.edge-2.61,y=-.075;
         cyl(x,y+.035,z,.27,.19,stone,outdoors);
         cyl(x,y+.37,z,.118,.48,stone,outdoors);
         cyl(x,y+.65,z,.262,.10,stone,outdoors);

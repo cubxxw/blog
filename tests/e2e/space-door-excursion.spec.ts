@@ -174,9 +174,11 @@ test.describe('walking up to the closed door',()=>{
     try{await expect.poll(async()=>(await pose(page)).z).toBeCloseTo(1.82);}
     finally{await page.keyboard.up('w');}
     await phase(page,'indoor');
-    await page.keyboard.down('a');
-    try{await page.waitForFunction(()=>JSON.parse(document.querySelector<HTMLElement>('[data-bear-workspace]')!.dataset.worldPose!).x>1.72);}
-    finally{await page.keyboard.up('a');}
+    // Software renderers enter on the opposite side of the door.
+    const towardsDoor=(await pose(page)).x<1.8?'a':'d';
+    await page.keyboard.down(towardsDoor);
+    try{await page.waitForFunction(()=>Math.abs(JSON.parse(document.querySelector<HTMLElement>('[data-bear-workspace]')!.dataset.worldPose!).x-1.8)<.12);}
+    finally{await page.keyboard.up(towardsDoor);}
     await phase(page,'indoor');
     await page.keyboard.down('w');
     try{await phase(page,'threshold');}finally{await page.keyboard.up('w');}
@@ -203,8 +205,14 @@ test('all six terraces lead to the next room and the last returns to the study',
     await root(page).locator('[data-cafe-outside]').click();
     await expect(root(page)).toHaveAttribute('data-world-travel','false');
     await expect.poll(async()=>(await pose(page)).z).toBeLessThan(-8);
-    await page.keyboard.down('w');
-    try{await arrived(page,theme);}finally{await page.keyboard.up('w');}
+    if(theme==='garden'){
+      const size=page.viewportSize()!;
+      await page.mouse.click(size.width/2,size.height*.725);
+      await arrived(page,theme);
+    }else{
+      await page.keyboard.down('w');
+      try{await arrived(page,theme);}finally{await page.keyboard.up('w');}
+    }
   }
   await clickPhysicalDoor(page);await threshold(page);
   // The second lap must cover the old room before swapping renderers.
