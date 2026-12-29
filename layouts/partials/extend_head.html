@@ -108,5 +108,9 @@
 {{- /* Head custom content area end */ -}}
 {{- if or .IsHome (eq .Layout "about") -}}
 {{- $experienceCSS := slice (resources.Get "css/home-about-experience.css") (resources.Get "css/bear-bookmark.css") | resources.Concat "css/home-about-study.css" | minify | fingerprint -}}
+{{- if .IsHome }}
+<style data-home-study>{{ $experienceCSS.Content | safeCSS }}</style>
+{{- else }}
 <link rel="stylesheet" href="{{ $experienceCSS.RelPermalink }}" integrity="{{ $experienceCSS.Data.Integrity }}">
+{{- end }}
 {{- end -}}

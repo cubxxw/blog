@@ -189,7 +189,8 @@
 # progress bar — many times faster than the original inline-critical-css.
 #
 # Scope: we deliberately limit it to LANDING templates via `globs` — the
-# homepage, section index pages and column landing pages (both languages).
+# section index pages and column landing pages (both languages).
+# The two homes already include their full CSS in the HTML for Space returns.
 # Every article body shares the same theme critical CSS, so extracting it
 # per-post across 1,100+ pages was pure waste and the cause of ~16-minute
 # builds. Bodies simply load the normal (fingerprinted, cached) stylesheet.
@@ -207,8 +208,6 @@
     taskTimeout = 120000
     showProgressBar = true
     globs = [
-      "index.html",
-      "zh/index.html",
       "start-here/index.html",
       "zh/start-here/index.html",
       "ai-agent/index.html",

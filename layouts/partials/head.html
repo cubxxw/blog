@@ -330,7 +330,12 @@
 {{- if .IsHome }}{{ $stylesheetTarget = "assets/css/home-stylesheet.css" }}{{ end }}
 {{- $stylesheet := (slice $license_css $core $extended) | resources.Concat $stylesheetTarget | resources.Minify }}
 
-{{- if $isNarrativeAbout }}
+{{- /* The home document doubles as the return surface for Space. Ship
+       its existing sheets in cascade order with that response so a stalled
+       HTTP/2 stream cannot block the parser before it reaches the desk. */}}
+{{- if .IsHome }}
+<style data-home-shell>{{ $stylesheet.Content | safeCSS }}</style>
+{{- else if $isNarrativeAbout }}
 <style>{{ $stylesheet.Content | safeCSS }}</style>
 {{- /* The natural-experience layer is About-only and loads last so its
        deliberate overrides win the cascade without touching other pages. */}}
@@ -355,7 +360,9 @@
   {{- $diagram := resources.Get "css/eval-matrix.css" | minify }}
   <style>{{ $diagram.Content | safeCSS }}</style>
 {{- end }}
-{{- if .IsHome }}{{ $conditionalCSS = $conditionalCSS | append $homepageCSS }}{{ end }}
+{{- if .IsHome }}
+<style data-home-layout>{{ ($homepageCSS | resources.Minify).Content | safeCSS }}</style>
+{{- end }}
 {{- if eq .Layout "travel" }}{{ $conditionalCSS = $conditionalCSS | append $travelCSS }}{{ end }}
 {{- if and (eq .Kind "section") (eq .Section "growth") }}{{ $conditionalCSS = $conditionalCSS | append $growthCSS }}{{ end }}
 {{- range $conditionalCSS }}

@@ -279,3 +279,53 @@ test('the cold study prepares home before room CSS and keeps the desk when the i
   await home.locator('.study-caption a').click();
   await expect(page.locator('.space-listening-page')).toBeHidden();
 });
+
+test('the return shot works while home styles and nonessential scripts are stalled',async({page,isMobile})=>{
+  const prefix=isMobile?'/zh/':'/';
+  let release!:()=>void;
+  const held=new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/*',async route=>{
+    const request=route.request();
+    if(['stylesheet','script'].includes(request.resourceType()) && request.frame()!==page.mainFrame()){
+      await held;
+    }
+    await route.fallback();
+  });
+  try{
+    await page.goto(prefix+'space/',{waitUntil:'commit'});
+    const room=page.locator('[data-bear-workspace]');
+    await expect(room).toHaveAttribute('data-boot-state','complete',{timeout:30000});
+    await page.locator('.space-cafe__brand').click({noWaitAfter:true});
+    const home=page.frameLocator('.space-listening-page iframe');
+    const desk=home.locator('.study-view');
+    await expect(desk).toBeVisible({timeout:3500});
+    const box=await desk.boundingBox();
+    expect(box!.width/box!.height).toBeCloseTo(1.5,1);
+    await home.locator('.study-caption a').click({noWaitAfter:true});
+    await expect(room).toHaveAttribute('data-room-page-open','false');
+  }finally{
+    release();
+  }
+});
+
+test('a simultaneous module disconnect recovers the chosen room before a second visit',async({page})=>{
+  const interrupted=new Set<string>();
+  const pattern=/\/(three\.module\.min|world-jiangnan|cafe-scene|bear-workspace)\.[a-f0-9]+\.js$/;
+  await page.route(url=>pattern.test(url.pathname),route=>{
+    const url=new URL(route.request().url());
+    const module=url.pathname.match(pattern)![1];
+    if(url.search||interrupted.has(module))return route.continue();
+    interrupted.add(module);
+    return route.abort('connectionclosed');
+  });
+  await page.goto('/zh/space/',{waitUntil:'commit'});
+  const room=page.locator('[data-bear-workspace]');
+  await expect(room).toHaveAttribute('data-world-ready','true',{timeout:20000});
+  expect(interrupted.size).toBe(4);
+  await expect(room).toHaveAttribute('data-world-renderer','jiangnan');
+  await expect(room.locator('.space-world__canvas')).toHaveCount(1);
+  await page.locator('.space-cafe__brand').click();
+  await page.frameLocator('.space-listening-page iframe').locator('.study-caption a').click();
+  await expect(room).toHaveAttribute('data-room-page-open','false');
+  await expect(room.locator('.space-world__canvas')).toHaveCount(1);
+});
