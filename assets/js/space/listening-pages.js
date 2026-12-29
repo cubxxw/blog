@@ -187,11 +187,11 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     // Change only that step's parent address and ownership marker.
     history.replaceState(mark('page',request?.scroll,entry),'',actual.href);
     bindDocument(childDocument);
-    if(layer.hasAttribute('data-study-pending')){
-      studyShot(childDocument,false,()=>layer.removeAttribute('data-study-pending'));
-    }
     if(wasLoading&&request?.focus)frame.contentWindow.focus();
     if(request?.scroll)frame.contentWindow.scrollTo(request.scroll.x||0,request.scroll.y||0);
+    if(wasLoading&&layer.hasAttribute('data-study-pending')){
+      studyShot(childDocument,false,()=>layer.removeAttribute('data-study-pending'));
+    }
     notify();
   }
   function beginPage(next,{kind,scroll,focus=true}){

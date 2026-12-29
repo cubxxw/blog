@@ -85,6 +85,7 @@
     const print = picture.cloneNode(true);
     // Use the original pane mask. Do not duplicate its id or any controls.
     print.querySelector('defs').remove();
+    print.querySelector('img').alt = '';
     Object.assign(print.style, {left: box.left+'px', top: box.top+'px', width: box.width+'px'});
     layer.style.setProperty('--study-wood',picture.style.getPropertyValue('--study-wood'));
     layer.append(print);

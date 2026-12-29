@@ -672,7 +672,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     renderPose({...eye,x:eye.x-Math.sin(eye.yaw)*.15*weight,
       y:eye.y-.036*weight,z:eye.z-Math.cos(eye.yaw)*.15*weight,fov:eye.fov-1.8*weight});
   }
-  if(arriving)for(const event of ['pointerdown','keydown','wheel']){
+  if(arriving)for(const event of ['keydown','wheel']){
     listen(root,event,settleArrival,{capture:true,passive:true,once:true});
   }
   function tick(stamp){
@@ -855,6 +855,12 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       if(drag||isBlocked()||!['roam','inspect'].includes(mode)||event.button!==0||event.isPrimary===false||touchPoints.size>1)return;
       picker.clear();renderer.domElement.removeAttribute('title');hover.hold();
       drag=beginRoomPointer(event);
+      // Pick against the displayed eye before settling the opening camera.
+      // A miss is also final, even if the next frame puts an object there.
+      if(arriving){
+        drag.arrivalHit=hit(drag);
+        settleArrival();
+      }
       renderer.domElement.setPointerCapture(event.pointerId);
     });
     listen(renderer.domElement,'pointermove',event=>{
@@ -892,7 +898,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       if(tapped){
         // Hit the original contact point so a thumb rolling on release cannot
         // open a neighbouring photograph or turn a lamp tap into a window tap.
-        const target=hit(press),kind=targetAction(target);
+        const target='arrivalHit' in press?press.arrivalHit:hit(press),kind=targetAction(target);
         if(kind)activate(kind);
         else if(mode==='inspect')restoreInspection();
         else if(event.pointerType==='touch' && nearNotebook(press))activate('notebook');

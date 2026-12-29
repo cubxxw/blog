@@ -452,6 +452,7 @@
 
 /* While the home document loads, retain the actual room. A slow network
    must not keep a usable child hidden indefinitely. */
+.space-listening-page[data-study-pending] > iframe { pointer-events: none; }
 .space-listening-page[data-study-pending] {
   animation: study-loading 1.25s step-end;
 }

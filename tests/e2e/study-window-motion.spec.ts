@@ -1,6 +1,11 @@
 import { test, expect } from '../helpers/frozen-site';
 
 test('the study keeps its targets fixed and retires motion outside the viewport', async ({ page, isMobile }) => {
+  // Keep the good-connection path deterministic. A busy local runner can
+  // otherwise be classified as 3G by Chromium's network quality estimator.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', {
+    configurable: true, value: { effectiveType: '4g', saveData: false },
+  }));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/zh/');
   const study = page.locator('.study-window');
@@ -12,12 +17,8 @@ test('the study keeps its targets fixed and retires motion outside the viewport'
   await expect(study.locator('.study-shower').first()).toHaveCSS('animation-name', 'study-rain');
   if (!isMobile) {
     const before = await spot.boundingBox();
-    await picture.evaluate(el => {
-      const box = el.getBoundingClientRect();
-      el.parentElement!.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true, pointerType: 'mouse', clientX: box.right - 20, clientY: box.top + 10,
-      }));
-    });
+    await expect(study).not.toHaveAttribute('data-still', '');
+    await study.locator('.study-view').hover({position: {x: 85, y: 65}});
     await expect(picture).not.toHaveCSS('transform', 'none');
     expect(await spot.boundingBox()).toEqual(before);
   }

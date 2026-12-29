@@ -415,7 +415,7 @@ body.dark .study-picture { filter: brightness(.87) saturate(.96); }
   z-index: 2147483640;
   inset: 0;
   overflow: clip;
-  pointer-events: none;
+  pointer-events: auto;
 }
 .study-flight::before {
   content: "";
