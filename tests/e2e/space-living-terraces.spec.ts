@@ -162,6 +162,11 @@ test('short landscape players leave both physical knobs and the volume slider re
     await expect(room(page)).toHaveAttribute('data-world-rendered-mode','inspect');
     for(const [width,height] of [[568,320],[640,360],[812,375]]){
       await page.setViewportSize({width,height});
+      // ResizeObserver updates the canvas before the next render publishes
+      // the reframed camera. Project the knobs from that completed frame.
+      await page.evaluate(()=>new Promise<void>(done=>{
+        requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())));
+      }));
       for(const name of ['volume','tuner'])await expect.poll(async()=>(await point(page,name)).clear).toBe(true);
       const slider=page.locator('input[data-room-volume]');
       await expect(slider).toBeInViewport({ratio:.99});
@@ -171,7 +176,9 @@ test('short landscape players leave both physical knobs and the volume slider re
       })).toBe(true);
       const knob=await point(page,'volume');
       const old=Number(await slider.inputValue());
-      await page.mouse.move(knob.x,knob.y);await page.mouse.down();
+      await page.mouse.move(knob.x,knob.y);
+      await expect(page.locator('.space-world__canvas')).toHaveCSS('cursor','ns-resize');
+      await page.mouse.down();
       await page.mouse.move(knob.x,knob.y+(old<50?-30:30),{steps:3});await page.mouse.up();
       expect(Number(await slider.inputValue())).not.toBe(old);
     }
