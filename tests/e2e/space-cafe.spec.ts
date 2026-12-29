@@ -117,6 +117,9 @@ test('each room keeps its own inline print if the gallery images are unavailable
 });
 
 test('the picker warms a single window request and keeps the current seat intact',async({page})=>{
+  // Chromium can reclassify localhost as 3G during the preceding slow-request
+  // scenario. Pin the unmetered branch just as the next test pins Save-Data.
+  await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{effectiveType:'4g',saveData:false}}));
   const snow=/\/mountain-vista\.[a-f0-9]+\.webp$/;
   let requests=0;
   page.on('request',r=>{if(snow.test(r.url()))requests++;});
