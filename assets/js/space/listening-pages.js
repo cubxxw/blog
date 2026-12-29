@@ -175,7 +175,9 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     // stable cursor owner using the browser's child slot key where available.
     // https://developer.mozilla.org/en-US/docs/Web/API/NavigationHistoryEntry/key
     const slot=childDocument.defaultView.navigation?.currentEntry?.key,key=slot?`${slot} ${actual.href}`:null;
-    const explicit=request?.kind==='replace'||kind==='push'||kind==='replace';
+    // One parked document (same child key) can serve many parent visits.
+    // Only autonomous child traversal should look up an earlier child slot.
+    const explicit=Boolean(request)||kind==='push'||kind==='replace';
     const entry=!explicit&&key&&childEntries.has(key)?childEntries.get(key):nativeStep?++entryCounter:owned(history.state)?history.state.spaceListening.entry:++entryCounter;
     if(key)childEntries.set(key,entry);
     clearTimeout(timer);timer=null;pending=null;loading=false;url=actual.href;displayedEntry=entry;
@@ -184,8 +186,13 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     // Change only that step's parent address and ownership marker.
     history.replaceState(mark('page',request?.scroll,entry),'',actual.href);
     bindDocument(childDocument);
-    if(request?.kind==='resume'&&request.scroll){
-      frame.contentWindow.scrollTo({left:request.scroll.x,top:request.scroll.y,behavior:'instant'});
+    if(request?.scroll&&childDocument.querySelector('.study-window[data-ready]')){
+      // A just-unhidden iframe may still have a zero-sized viewport. Flush
+      // its bounds before restoring scroll or measuring the fold target.
+      const view=frame.contentWindow;
+      if(view.scrollY!==request.scroll.y||view.scrollX!==request.scroll.x){
+        view.scrollTo({left:request.scroll.x,top:request.scroll.y,behavior:'instant'});
+      }
     }else if(request?.scroll)frame.contentWindow.scrollTo(request.scroll.x||0,request.scroll.y||0);
     if(wasLoading&&layer.hasAttribute('data-study-pending')){
       fold.play(childDocument,false,()=>{
@@ -224,7 +231,11 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     if(document.fullscreenElement&&!document.fullscreenElement.contains(layer))Promise.resolve(document.exitFullscreen?.()).catch(()=>{});
     const home=!active&&next.href===root.querySelector('.space-cafe__brand')?.href;
     const reuse=home&&readyHome(next.href);
-    const warming=home&&preparing===next.href;
+    // The iframe load (or a failed/redirected load) may have finished
+    // before this module was mounted. Only join a live navigation.
+    const child=frame.contentDocument;
+    const warming=home&&preparing===next.href&&child&&
+      (child.URL==='about:blank'||(child.URL===next.href&&child.readyState!=='complete'));
     beginPage(next,{kind:reuse||warming?'resume':'replace',scroll:reuse?(scroll||{x:0,y:0}):scroll});
     if(reuse){reconcileFrame();return true;}
     if(warming)return true;

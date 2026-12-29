@@ -185,3 +185,51 @@ test('six offline study round trips keep one home, canvas and navigation per cli
     await page.context().setOffline(false);
   }
 });
+
+test.describe('English study opened directly from a Chinese browser', () => {
+  test.use({locale:'zh-CN'});
+  test('a prepared home preserves its language and each visit restores its own scroll', async ({page}) => {
+    await page.goto('/space/');
+    const room = page.locator('[data-bear-workspace]');
+    await expect(room).toHaveAttribute('data-boot-state','complete',{timeout:30000});
+    const layer = page.locator('.space-listening-page');
+    const home = page.frameLocator('.space-listening-page iframe').locator('.study-window[data-ready]');
+    await home.waitFor({state:'attached',timeout:10000});
+    expect(await home.evaluate(node => node.ownerDocument.location.pathname)).toBe('/');
+    expect(await page.evaluate(() => localStorage.getItem('lang-preference'))).toBeNull();
+    const scroll = () => home.evaluate(node => node.ownerDocument.defaultView!.scrollY);
+    for (const y of [600,1400]) {
+      await page.locator('.space-cafe__brand').click();
+      await expect(home).toBeVisible();
+      await expect.poll(scroll).toBe(0);
+      await home.evaluate((node,y) => node.ownerDocument.defaultView!.scrollTo({top:y,behavior:'instant'}),y);
+      await expect.poll(scroll).toBe(y);
+      await page.keyboard.press('Escape');
+      await expect(layer).toBeHidden();
+    }
+    await page.goBack();
+    await expect(home).toBeVisible();
+    await expect.poll(scroll).toBe(1400);
+    await page.goBack();
+    await expect(layer).toBeHidden();
+    await page.goBack();
+    await expect(home).toBeVisible();
+    await expect.poll(scroll).toBe(600);
+  });
+});
+
+test('a dropped engine preload recovers once without constructing another room', async ({page}) => {
+  const attempts: string[] = [];
+  await page.route(url => /\/three\.module\.min\.[a-f0-9]+\.js$/.test(url.pathname),route => {
+    const query = new URL(route.request().url()).search;
+    attempts.push(query);
+    return query ? route.continue() : route.abort('connectionclosed');
+  });
+  await page.goto('/zh/space/');
+  const room = page.locator('[data-bear-workspace]');
+  await expect(room).toHaveAttribute('data-world-ready','true',{timeout:30000});
+  await expect(room).toHaveAttribute('data-boot-state','complete');
+  await expect(room).toHaveAttribute('data-world-renderer','jiangnan');
+  await expect(room.locator('.space-world__canvas')).toHaveCount(1);
+  expect(attempts).toEqual(['','?retry=1']);
+});

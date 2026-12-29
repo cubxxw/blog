@@ -2,6 +2,9 @@
 (function () {
   'use strict';
   if (location.pathname !== '/' && location.pathname !== '/index.html') return;
+  // An embedded home already follows its room's explicit language.
+  // Preparing it must never change the visitor's browser preference.
+  if (globalThis.frameElement?.closest('.space-listening-page')) return;
   var key = 'lang-preference';
   try {
     if (localStorage.getItem(key)) return;
