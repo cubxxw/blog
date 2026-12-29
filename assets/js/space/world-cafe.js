@@ -13,7 +13,7 @@ import { createCafeDetails } from './world-details.js';
 import { inspectView, tabletopProfile, TABLE_VIEWS } from './world-details.mjs';
 import { createWorldMaterials } from './world-materials.js';
 import { addLivedDetails, placeSettings } from './world-props.js';
-import { afterTerraceEntry, buildTerraceRoom, firstTerraceHit, terraceLayouts } from './terrace-room.js';
+import { buildTerraceRoom, firstTerraceHit, terraceLayouts } from './terrace-room.js';
 import { mountWritingDesk,deskPose } from './terrace-desk.mjs';
 import { cupSteam, createFinishes, dressInterior } from './terrace-interior.js';
 import { setStillLife } from './terrace-still-life.js';
@@ -294,7 +294,6 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     renderer.toneMappingExposure=sea?1.03:1.08;
     const layout=layouts.select(id);
     pool=layout.pool;
-    // A fast room switch can build both layouts before the capture finishes.
     if(roomReflection&&layout.reflection!==roomReflection){
       bindReflection(layout.setting);bindReflection(layout.outdoors);
       layout.reflection=roomReflection;
@@ -345,7 +344,6 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
       renderer.setRenderTarget(target);
       capture?.removeFromParent();generator?.dispose();cube?.dispose();
       renderer.shadowMap.needsUpdate=true;
-      wake();
     }
   }
   const screen=document.createElement('div');screen.className='space-spatial-screen';screen.setAttribute('aria-label','CUBXXW OS');css.domElement.append(screen);
@@ -515,8 +513,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   resident=createCafeResident({scene,asset:catAsset,wake,onChange:catEvent});catEvent('loading');
   resident.ready.then(loaded=>{if(!disposed){root.dataset.catLoaded=String(loaded);catEvent(loaded?'ready':'unavailable');wake();}});
   let blocked=isBlocked();
-  const scheduleReflection=afterTerraceEntry(firstFrame,abort.signal,()=>active&&!isBlocked(),reflectRoom);
-  const blockedObserver=new MutationObserver(()=>{const next=isBlocked();if(next!==blocked){blocked=next;if(blocked&&!root.dataset.waterPassage)cancelDive();resident.resetClock();if(!next){wake();scheduleReflection();}}});
+  const blockedObserver=new MutationObserver(()=>{const next=isBlocked();if(next!==blocked){blocked=next;if(blocked&&!root.dataset.waterPassage)cancelDive();resident.resetClock();if(!next)wake();}});
   blockedObserver.observe(root,{attributes:true,subtree:true,attributeFilter:['open','hidden','data-water-passage']});
   let firstViewPending=true;
   function tick(time) {
@@ -533,6 +530,9 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     if(lifeActive&&!moving&&!walkToPool&&!keys.size&&!touchKeys.size&&!drag&&time-lastPaint<1000/30-1){frame=requestAnimationFrame(tick);return;}
     lastPaint=time;
     drawing=true;
+    // Bind the final environment before the first on-screen draw. Capturing
+    // after reveal recompiles the visible materials and stalls the first input.
+    if(firstPending)reflectRoom();
     const catSeconds=last?(time-last)/1000:0;
     const dt=last?Math.min((time-last)/1000,.04):0;last=time;elapsed+=dt;
     fade.update(catSeconds,{at:time/1000});
@@ -578,7 +578,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     if(!disposed&&(moving||fade.pending||(mode==='roam'&&!isBlocked()&&(walkToPool||keys.size||touchKeys.size))||(lifeActive&&(pool||resident.loaded))||(catInteractive&&resident.pending)))frame=requestAnimationFrame(tick);
     else last=0;
   }
-  function visibility() {resident.resetClock();active=visible();passage.setPaused(!active);fade.setActive(active);if(!active&&moving?.flight){moving.start=null;moving.elapsed??=0;}keys.clear();touchKeys.clear();last=0;if(active){scheduleReflection();if(!frame){resize();wake();}}else if(frame){cancelAnimationFrame(frame);frame=0;}}
+  function visibility() {resident.resetClock();active=visible();passage.setPaused(!active);fade.setActive(active);if(!active&&moving?.flight){moving.start=null;moving.elapsed??=0;}keys.clear();touchKeys.clear();last=0;if(active){if(!frame){resize();wake();}}else if(frame){cancelAnimationFrame(frame);frame=0;}}
   listen(root,'space:readingpage',visibility);
   listen(document,'visibilitychange',visibility);const hiddenObserver=new MutationObserver(visibility);hiddenObserver.observe(root,{attributes:true,attributeFilter:['hidden']});
   listen(reduced,'change',()=>{stillWater();resident.resetClock();if(reduced.matches){finishMoving();resident?.settle();}wake();});

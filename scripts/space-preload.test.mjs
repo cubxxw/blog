@@ -66,14 +66,16 @@ test('the workspace fallback preloads only one fresh URL and retains its integri
   assert.equal(links.at(-1).onerror,undefined);
 });
 
-test('only the active room gets early desk and floor maps, below the engine and vista',()=>{
+test('only the active room gets early finish maps, below the engine and vista',()=>{
   const materialRoot='/cafe/';
   for(const saved of ['jiangnan','coast','mountain']){
     const images=preload({saved,materialRoot,vista:'/study',terraces:{coast:'/sea',mountain:'/snow'}}).filter(link=>link.as==='image');
     const study=saved==='jiangnan';
     assert.equal(images.shift().fetchPriority,'high');
-    assert.deepEqual(images.map(link=>link.href), ['wood_table_001',study?'wood_floor_grain':'wood_floor'].flatMap(wood=>
-      ['color','normal','roughness'].map(channel=>materialRoot+(study?'materials-v1/':'interiors-v1/')+wood+'-'+channel+'.jpg')));
+    const maps=['wood_table_001',study?'wood_floor_grain':'wood_floor'].flatMap(wood=>
+      ['normal','roughness','color'].map(channel=>materialRoot+(study?'materials-v1/':'interiors-v1/')+wood+'-'+channel+'.jpg'));
+    if(study)maps.push('/cafe/materials-v1/painted_plaster_wall-color.jpg','/cafe/materials-v1/rock_boulder_dry-color.jpg');
+    assert.deepEqual(images.map(link=>link.href),maps);
     assert.ok(images.every(link=>link.fetchPriority==='low'&&link.crossOrigin==='anonymous'));
   }
   for(const connection of [{saveData:true},{effectiveType:'slow-2g'},{effectiveType:'3g'}]){

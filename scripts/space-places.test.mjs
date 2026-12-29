@@ -241,35 +241,3 @@ test('a terrace builds only when visited, keeps inactive meshes out of picks and
   assert.equal(new Set(released).size,4);
   box.dispose();material.dispose();
 });
-
-test('terrace reflections run once after the first successful visible frame, and cancel on teardown',async t=>{
-  const {afterTerraceEntry}=await places('terrace-room.js');
-  const frames=new Map();let id=0,captures=0,visible=false;
-  for(const [key,value] of Object.entries({
-    requestAnimationFrame:fn=>{frames.set(++id,fn);return id;},
-    cancelAnimationFrame:key=>frames.delete(key)
-  })){
-    const previous=Object.getOwnPropertyDescriptor(globalThis,key);
-    globalThis[key]=value;
-    t.after(()=>{if(previous)Object.defineProperty(globalThis,key,previous);else delete globalThis[key];});
-  }
-  const draw=()=>{const frame=frames.get(id);frames.delete(id);frame();};
-  const abort=new AbortController();
-  const start=result=>afterTerraceEntry(Promise.resolve(result),abort.signal,()=>visible,()=>captures++);
-  const schedule=start(true);
-  schedule();await Promise.resolve();
-  assert.equal(frames.size,0);
-  visible=true;schedule();schedule();
-  assert.equal(frames.size,1);
-  visible=false;draw();
-  assert.equal(captures,0);
-  visible=true;schedule();draw();schedule();
-  assert.equal(captures,1);
-  const failed=start(false);await Promise.resolve();failed();
-  assert.equal(frames.size,0);
-  const unmounted=start(true);await Promise.resolve();
-  assert.equal(frames.size,1);
-  abort.abort();unmounted();
-  assert.equal(frames.size,0);
-  assert.equal(captures,1);
-});

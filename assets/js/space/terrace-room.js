@@ -1,23 +1,5 @@
 import * as THREE from 'three';
 
-// Cubemap capture needs six room draws. Wait for the first real frame,
-// the arrival overlay and the active tab, even in a motionless room.
-export function afterTerraceEntry(firstFrame,signal,visible,capture){
-  let painted=false,queued=0,done=false;
-  function schedule(){
-    if(!painted||done||queued||signal.aborted||!visible())return;
-    queued=requestAnimationFrame(()=>{
-      queued=0;
-      if(signal.aborted||!visible())return;
-      done=true;
-      capture();
-    });
-  }
-  firstFrame.then(value=>{painted=value;schedule();});
-  signal.addEventListener('abort',()=>{if(queued)cancelAnimationFrame(queued);},{once:true});
-  return schedule;
-}
-
 // Only the active furniture and facade belong to the raycast and render trees.
 // Keep the two built layouts with their renderer, including the instanced
 // buffers. Their shared material, geometry and texture owners live in the world.

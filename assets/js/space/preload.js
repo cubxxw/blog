@@ -120,9 +120,15 @@
     if (warmed.has(study)) return;
     warmed.add(study);
     const base = config.materialRoot + (study ? 'materials-v1/' : 'interiors-v1/');
-    for (const wood of ['wood_table_001', study ? 'wood_floor_grain' : 'wood_floor']) {
-      for (const channel of ['color', 'normal', 'roughness']) {
+    const floor = study ? 'wood_floor_grain' : 'wood_floor';
+    for (const wood of ['wood_table_001', floor]) {
+      for (const channel of ['normal', 'roughness', 'color']) {
         image(base + wood + '-' + channel + '.jpg', 'low');
+      }
+    }
+    if (study && id === theme) {
+      for (const surface of ['painted_plaster_wall', 'rock_boulder_dry']) {
+        image(base + surface + '-color.jpg', 'low');
       }
     }
   };
