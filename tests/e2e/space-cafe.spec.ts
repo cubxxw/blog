@@ -44,6 +44,9 @@ test.describe('Space café',()=>{
     // Open the composer without sending a model request in frozen-site QA.
     await page.keyboard.press('Control+j');await expect(space).toHaveAttribute('data-cafe-mode','desktop');
     await expect(page.locator('[data-agent-input]')).toBeFocused();
+    // Reproduce a queued close notification arriving after the shortcut.
+    await page.locator('[data-cafe-dialog]').dispatchEvent('close');
+    await expect(page.locator('[data-agent-input]')).toBeFocused();
   });
 
   test('an old About route can return to the room across language and reload',async({page})=>{

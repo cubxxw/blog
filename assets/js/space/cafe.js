@@ -258,6 +258,12 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   let ready=initialize();
   function closePicker(){dialog.close();}
   dialog.addEventListener('close',()=>{
+    // The native close event is queued. A keyboard shortcut may already
+    // have moved focus to an editor or opened a new dialog in the meantime.
+    const active=document.activeElement;
+    if(dialog.open||(active&&active!==document.body&&!dialog.contains(active)&&!active.closest('[inert]'))){
+      world?.wake();return;
+    }
     const target=trigger?.isConnected&&!trigger.closest('[inert]')?trigger:mode==='cafe'?root.querySelector('[data-cafe-read]'):root.querySelector('.space-world-hud [data-cafe-visit]');
     target?.focus({preventScroll:true});world?.wake();
   },{signal:abort.signal});
