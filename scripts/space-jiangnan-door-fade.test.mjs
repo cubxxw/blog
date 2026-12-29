@@ -86,7 +86,7 @@ function worldFixture() {
   const root={dataset:{worldPbrMaps:'12'}},water={style};
   const world=runInNewContext(`
     // Door travel is a post-entry scene with its first real frame already painted.
-    let quiet=false,disposed=false,firstPending=false,frame=0,last=0,environmentTime=0,frames=1,moving=null,clockReturn=null,standbyClock=null;
+    let arriving=false,quiet=false,disposed=false,firstPending=false,frame=0,last=0,environmentTime=0,frames=1,moving=null,clockReturn=null,standbyClock=null;
     let mode='workspace',doorWater=water,doorReturn=null,doorPanel=null,drag=null;
     const keys=new Set(),touchKeys=new Set(),reduced={matches:false};
     const workspace={dataset:{surface:'desktop'}},renderer={};

@@ -712,7 +712,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     else if(hover.pending){
       hover.advance(delta);renderPose(hover.view(pose));
     }
-    presentArrival(stamp);
+    if(arriving)presentArrival(stamp);
     if(clockReturn){const progress=Math.min(1,(stamp-clockReturn.at)/1400),eased=progress*progress*(3-2*progress);roomTime.travelTo(clockReturn.from+clockReturn.span*eased+(stamp-clockReturn.at)/1000*10,{persist:false});if(progress===1){roomTime.returnNow();clockReturn=null;}}
     const day=roomTime.at();
     room.update(environmentTime,day);
@@ -859,6 +859,9 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       // A miss is also final, even if the next frame puts an object there.
       if(arriving){
         drag.arrivalHit=hit(drag);
+        if(event.pointerType==='touch'&&!targetAction(drag.arrivalHit)){
+          drag.arrivalNotebook=Boolean(nearNotebook(drag));
+        }
         settleArrival();
       }
       renderer.domElement.setPointerCapture(event.pointerId);
@@ -901,7 +904,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
         const target='arrivalHit' in press?press.arrivalHit:hit(press),kind=targetAction(target);
         if(kind)activate(kind);
         else if(mode==='inspect')restoreInspection();
-        else if(event.pointerType==='touch' && nearNotebook(press))activate('notebook');
+        else if(event.pointerType==='touch' && (press.arrivalNotebook??nearNotebook(press)))activate('notebook');
         else if(navigate()&&event.pointerType==='touch'&&Math.abs(target?.point.y)<.06)travel(jiangnanDestination(pose,target.point),650);
       }
       if(event.pointerType!=='touch'&&!moving)picker.move(event,{defer:tapped});
