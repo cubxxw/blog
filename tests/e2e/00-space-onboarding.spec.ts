@@ -54,6 +54,10 @@ test('a saved room is identified before the workspace module arrives',async({pag
     await page.goto('/space/',{waitUntil:'commit'});
     await expect(page.locator('[data-boot-title]')).toHaveText('Porto at High Tide');
     await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','coast');
+    const image=page.locator('link[rel="preload"][as="image"][href*="-vista."]');
+    await expect(image).toHaveCount(1);
+    const selected=await page.locator('[data-cafe-catalog]').evaluate(el=>JSON.parse(el.textContent!).themes.find((room:{id:string})=>room.id==='coast').vista);
+    await expect(image).toHaveAttribute('href',selected);
     await page.locator('.space-boot__log summary').click();
     await expect(page.locator('[data-boot-scene]')).toHaveText('coast');
     await expect(page.locator('[data-boot-skip]')).toBeHidden();
