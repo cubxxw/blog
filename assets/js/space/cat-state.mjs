@@ -1,12 +1,8 @@
 import { WORLD_COLLIDERS } from './world-state.mjs';
 
-// Floor-level routes leave space around chairs as well as table tops. The cat
-// has its own radius; a route safe for the visitor need not be safe for a cat.
+// The two rooms share a resident, including any in-progress approach.
 export const CAT_RADIUS = .16;
-export const CAT_COLLIDERS = Object.freeze([...WORLD_COLLIDERS,
-  ...[[-3.1,.35],[-3.1,2.2],[-.2,.5],[-.2,2.35],[3.65,-1.17]]
-    .map(([x,z]) => ({minX:x-.32,maxX:x+.32,minZ:z-.34,maxZ:z+.34})),
-]);
+export const CAT_COLLIDERS = WORLD_COLLIDERS;
 export const CAT_PLACES = Object.freeze([
   {name:'sunlight',x:1.25,z:1.5,links:[1,2]},
   {name:'aisle',x:1.25,z:3.4,links:[0,6,7]},

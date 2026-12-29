@@ -63,6 +63,38 @@ test('the actual cup and book raycasts enter the same detail views; a drag retai
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-(yaw-p.yaw)/.0035,y-(pitch-p.pitch)/.003,{steps:6});await page.mouse.up();await settled(page,'roam');const monitor=await point(page,[3.65,1.86,-2.63]);await page.mouse.click(monitor.x,monitor.y);await settled(page,'workspace');await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');
 });
 
+test('Nagawa turns from the hearth to a working computer on the side wall',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('space:cafe:theme:v2','mountain'));
+  await page.setViewportSize({width:1440,height:900});
+  await ready(page);
+  await expect(root(page)).toHaveAttribute('data-world-theme','mountain');
+  const p=await pose(page);
+  const coffee=await point(page,[-.05,.865,1.30]);
+  await page.mouse.click(coffee.x,coffee.y);
+  await settled(page,'inspect');
+  await expect(root(page)).toHaveAttribute('data-world-inspect','coffee');
+  await page.keyboard.press('Escape');
+  await samePose(page,p);
+
+  const target=[5.947,1.4364,.95];
+  const [x,y,z]=target;
+  const yaw=Math.atan2(p.x-x,p.z-z),pitch=Math.atan2(y-p.y,Math.hypot(x-p.x,z-p.z));
+  const b=(await root(page).boundingBox())!,cx=b.x+b.width*.46,cy=b.y+b.height*.55;
+  await page.mouse.move(cx,cy);
+  await page.mouse.down();
+  await page.mouse.move(cx-(yaw-p.yaw)/.0035,cy-(pitch-p.pitch)/.003,{steps:7});
+  await page.mouse.up();
+  await frames(page);
+  await settled(page,'roam');
+  const facing=await pose(page),monitor=await point(page,target);
+  await page.mouse.click(monitor.x,monitor.y);
+  await settled(page,'workspace');
+  expect((await pose(page)).yaw).toBeCloseTo(-Math.PI/2,2);
+  await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');
+  await page.locator('.space-world-hud [data-cafe-visit]').click();
+  await samePose(page,facing);
+});
+
 test('six scene changes and both detail views preserve the original Notes node, draft and selection through the live workspace',async({page})=>{
   const renderErrors:string[]=[];
   page.on('console',message=>{

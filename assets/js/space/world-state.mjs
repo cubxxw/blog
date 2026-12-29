@@ -1,29 +1,58 @@
-// Metres, with a visitor radius. The opening in the north wall leads to the terrace.
-// The gap between the counter and the projecting sill is narrower than a visitor.
-const counter={minX:-6.3,maxX:-3.675,minZ:-4.4,maxZ:-1.1};
-export const WORLD_COLLIDERS = Object.freeze([
-  {minX:-7.2,maxX:-6.65,minZ:-4.8,maxZ:5.8},
-  {minX:6.65,maxX:7.2,minZ:-4.8,maxZ:5.8},
-  {minX:-7,maxX:-1.1,minZ:-4.7,maxZ:-4.4},
-  {minX:1.1,maxX:7,minZ:-4.7,maxZ:-4.4},
-  counter,
-  {minX:2.1,maxX:5.2,minZ:-3.1,maxZ:-1.9},
-  {minX:-3.9,maxX:-2.3,minZ:.5,maxZ:2.1},
-  {minX:-.9,maxX:.5,minZ:.7,maxZ:2.1},
-  {minX:-6.4,maxX:-5.2,minZ:2.1,maxZ:4.5},
-]);
+// Room metres, before allowing for a visitor's body. The shared centre
+// opening remains a straight path out onto the terrace.
+const bounds=(minX,maxX,minZ,maxZ)=>({minX,maxX,minZ,maxZ});
+const common=[
+  bounds(-7.2,-6.65,-4.8,5.8),bounds(6.65,7.2,-4.8,5.8),
+  bounds(-6.3,-3.675,-4.4,-1.1), // counter or tansu
+  bounds(-6.45,-5.35,1.95,4.45), // window seat
+  bounds(5.6,6.2,-3.92,-3.32), // floor plant
+];
+const porto=[
+  bounds(-7,-1.05,-5.02,-4.29),bounds(1.05,7,-5.02,-4.29),
+  bounds(-4.94,-3.76,-4.3,-4.03),bounds(3.76,4.94,-4.3,-4.03), // shutters
+  bounds(-3.96,-2.38,.45,2.23),bounds(-2.30,-1.75,1.06,1.57), // banquette, bentwood chair
+  bounds(-.78,.38,.82,1.98), // marble table
+  bounds(2.42,4.88,-2.98,-2.02),bounds(3.42,3.88,-1.67,-1.23), // desk, chair
+];
+const nagawa=[
+  bounds(-7,-1.05,-4.72,-4.11),bounds(1.05,7,-4.72,-4.11), // shoji and sill
+  bounds(-3.315,-1.165,-4.30,-3.79), // cedar bookcase
+  bounds(-3.96,-2.08,.15,2.47),bounds(-1.15,.75,.765,2.035), // tatami platforms
+  bounds(2.32,4.21,-2.78,-1.18), // hearth and slate
+  bounds(5.39,6.31,-.23,2.13),bounds(4.62,5.06,.73,1.17), // desk, chair
+];
+const coastRoom=[...common,...porto],snowRoom=[...common,...nagawa];
+// The resident's route survives room changes, so every segment must be
+// walkable in both layouts. Visitors only collide with the visible room.
+export const WORLD_COLLIDERS=Object.freeze([...common,...porto,...nagawa]);
 const visitorRadius=.22;
-const bookcase={minX:-3.315,maxX:-1.165,minZ:-4.30,maxZ:-3.79};
-const snowRoom=[...WORLD_COLLIDERS,bookcase];
 const overlaps=(x,z,b)=>x>b.minX-visitorRadius&&x<b.maxX+visitorRadius&&z>b.minZ-visitorRadius&&z<b.maxZ+visitorRadius;
 
-export function cafeWalk(theme,position,yaw,input,seconds) {
-  if(theme!=='mountain')return stepWalk(position,yaw,input,seconds);
-  // Changing rooms beside Porto's window can put the visitor inside the shelf.
-  if(overlaps(position.x,position.z,bookcase)){
-    position={...position,x:Math.max(position.x,counter.maxX+visitorRadius),z:bookcase.maxZ+visitorRadius};
+function clearLanding(position,colliders){
+  const {x,z}=position;
+  if(!colliders.some(b=>overlaps(x,z,b)))return position;
+  // A room switch can put us inside the new furniture. Find the nearest
+  // free edge or corner on the same side of the window, even where two
+  // pieces meet. Never push the reader through the wall onto the deck.
+  const xs=[x],zs=[z];
+  for(const b of colliders){
+    xs.push(b.minX-visitorRadius,b.maxX+visitorRadius);
+    zs.push(b.minZ-visitorRadius,b.maxZ+visitorRadius);
   }
-  return stepWalk(position,yaw,input,seconds,snowRoom);
+  let best=position,distance=Infinity;
+  for(const u of xs)for(const v of zs){
+    if(Math.abs(u)>6.4||v>9||v< -11||(v< -4.5)!==(z< -4.5))continue;
+    const d=(x-u)**2+(z-v)**2;
+    if(d<distance&&!colliders.some(b=>overlaps(u,v,b))){
+      best={...position,x:u,z:v};distance=d;
+    }
+  }
+  return best;
+}
+
+export function cafeWalk(theme,position,yaw,input,seconds) {
+  const colliders=theme==='mountain'?snowRoom:coastRoom;
+  return stepWalk(clearLanding(position,colliders),yaw,input,seconds,colliders);
 }
 
 export function stepWalk(position,yaw,input,seconds,colliders=WORLD_COLLIDERS) {

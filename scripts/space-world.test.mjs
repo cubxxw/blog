@@ -173,3 +173,36 @@ test('the cedar bookcase blocks only Nagawa, leaves an exit and cannot trap a vi
   for(let i=0;i<90;i++)aisle=cafeWalk('coast',aisle,0,{right:-1},1/60);
   assert.ok(aisle.x>=-3.455,'the gap behind the counter is too narrow');
 });
+
+test('the two plans leave different paths around the tables, chair and writing desk',()=>{
+  function walk(theme,x,z,forward=1,steps=14){
+    let p={x,z};
+    for(let i=0;i<steps;i++)p=cafeWalk(theme,p,0,{forward},.04);
+    return p.z;
+  }
+  assert.ok(walk('mountain',.72,2.69)>2.25);
+  assert.ok(walk('coast',.72,2.69)<1.4);
+  assert.ok(walk('coast',-1.95,2.69)>1.78);
+  assert.ok(walk('mountain',5.8,2.69)>2.34);
+  assert.ok(walk('coast',5.8,2.69)<1.4);
+  assert.ok(walk('coast',4,-3.35)>-3.82,'shutter projects inward');
+  assert.ok(walk('mountain',2,-3.35)>-3.90,'paper screens');
+  assert.ok(walk('coast',2,-5.6,-1)<-5.23,'external iron rail');
+  for(const theme of ['coast','mountain']){
+    assert.ok(walk(theme,0,-3,1,30)<-5.7,'clear doorway');
+  }
+});
+
+test('switching beside a chair, screen, rail or desk finds a stable landing on the same side',()=>{
+  for(const [theme,x,z] of [['mountain',.72,1.44],['mountain',5.84,.94],['mountain',2,-4.06],
+    ['coast',-1.85,1.32],['coast',4.7,-2.67],['coast',2,-4.98]]){
+    const p=cafeWalk(theme,{x,z},0,{},.04);
+    assert.notDeepEqual(p,{x,z});
+    assert.equal(p.z< -4.5,z< -4.5);
+    assert.deepEqual(cafeWalk(theme,p,0,{},.04),p);
+    assert.ok([{forward:1},{forward:-1},{right:1},{right:-1}].some(input=>{
+      const q=cafeWalk(theme,p,0,input,.04);
+      return Math.hypot(q.x-p.x,q.z-p.z)>.05;
+    }));
+  }
+});

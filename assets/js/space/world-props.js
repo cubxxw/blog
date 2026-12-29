@@ -95,7 +95,7 @@ export function arrangeTable(id,parent,{geo,mat,mesh,segment,sphere,grainMap,bra
 }
 
 
-export function addLivedDetails({room,resources,pbr,materials}){
+export function addLivedDetails({room,deskGroup,barGroup,resources,materials}){
   const own=g=>{resources.add(g);return g;},mat=m=>{resources.add(m);return m;},up=new THREE.Vector3(0,1,0),board=own(new THREE.BoxGeometry(1,1,1));
   function box(x,y,z,w,h,d,material){const mesh=new THREE.Mesh(board,material);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);mesh.castShadow=mesh.receiveShadow=true;room.add(mesh);return mesh;}
   function lathe(profile,material,x,y,z){const g=own(new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),48)),mesh=new THREE.Mesh(g,material);mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;room.add(mesh);return mesh;}
@@ -104,16 +104,18 @@ export function addLivedDetails({room,resources,pbr,materials}){
   box(-6.745,.075,.2,.035,.13,10.35,materials.wood);box(6.64,.065,.4,.035,.11,10.1,materials.wood);
   for(const [x,w] of [[-5.05,3.1],[-2.2,2.1],[2.2,2.1],[5.05,3.1]])box(x,.22,-4.415,w,.055,.13,materials.wood);
   // A pencil on the desk and a folded cloth at the bar.
-  const pencil=tube([[2.94,1.084,-2.14],[3.10,1.084,-2.12]],.003,materials.wood);pencil.name='desk pencil';
+  const pencil=tube([[2.94,1.084,-2.14],[3.10,1.084,-2.12]],.003,materials.wood);pencil.name='desk pencil';deskGroup.add(pencil);
+  const beforeCloth=room.children.length;
   box(-4.45,1.145,-1.69,.32,.020,.24,materials.cloth);box(-4.45,1.158,-1.69,.31,.005,.12,materials.cloth);
   lathe([[0,0],[.062,0],[.068,.006],[.073,.15],[.07,.17],[.065,.17],[.063,.018],[0,.018]],materials.steel,-4.83,1.135,-1.74);
   tube([[-4.765,1.27,-1.74],[-4.72,1.28,-1.74],[-4.70,1.21,-1.74],[-4.77,1.18,-1.74]],.006,materials.steel);
+  barGroup.add(...room.children.slice(beforeCloth));
   // A cat's water bowl sits on its mat, off the existing walking network.
   box(2.6,.012,4.3,.58,.008,.46,materials.cloth);
   const ceramic=mat(new THREE.MeshPhysicalMaterial({color:'#cbcbbf',roughness:.35,clearcoat:.2}));lathe([[0,0],[.10,0],[.125,.012],[.13,.052],[.118,.052],[.108,.016],[0,.016]],ceramic,2.6,.0166,4.3);
   const water=new THREE.Mesh(own(new THREE.CircleGeometry(.112,40)),mat(new THREE.MeshPhysicalMaterial({color:'#a8b5aa',roughness:.17,transparent:true,opacity:.72,envMapIntensity:.7})));water.rotation.x=-Math.PI/2;water.position.set(2.6,.052,4.3);water.receiveShadow=true;room.add(water);
   // A real floor plant: hollow pot, soil, curved stems, petioles and thin leaves.
-  const pot=mat(new THREE.MeshStandardMaterial({color:'#a88265',roughness:.86})),soil=pbr.bind(mat(new THREE.MeshStandardMaterial({color:'#494337',roughness:1})),'brown_mud_rocks_01',{metres:.6,normal:.2,roughness:.9});
+  const pot=mat(new THREE.MeshStandardMaterial({color:'#a88265',roughness:.86})),soil=mat(new THREE.MeshStandardMaterial({color:'#40392e',roughness:1}));
   lathe([[.18,0],[.22,.04],[.29,.52],[.30,.55],[.265,.55],[.252,.49],[.19,.035]],pot,5.9,.008,-3.62);
   const soilMesh=new THREE.Mesh(own(new THREE.CircleGeometry(.253,40)),soil);soilMesh.rotation.x=-Math.PI/2;soilMesh.position.set(5.9,.49,-3.62);room.add(soilMesh);
   const leafGeo=own(new THREE.PlaneGeometry(1,1,6,14)),positions=leafGeo.attributes.position;for(let i=0;i<positions.count;i++){const t=positions.getY(i)+.5,s=positions.getX(i);positions.setXYZ(i,s*Math.sin(t*Math.PI)*.65,t,Math.sin(t*Math.PI)*(.10-Math.abs(s)*.14));}leafGeo.computeVertexNormals();

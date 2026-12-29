@@ -37,8 +37,8 @@ const tableFrame=(x,y,z,aimX,aimY)=>Object.freeze({
   position:Object.freeze([x,y,z]),target:Object.freeze([aimX,aimY,1.4]),fov:54
 });
 export const TABLE_VIEWS=Object.freeze({
-  coast:tableFrame(-.36,1.39,2.83,-.22,1.18),
-  mountain:tableFrame(-.025,1.46,2.96,-.165,1.18)
+  coast:tableFrame(-.105,1.39,2.83,-.249,1.21),
+  mountain:tableFrame(-.45,1.30,2.69,-.218,1.14)
 });
 
 // One shared tabletop profile: x/z scale supplies the .50/.55 m radii, while
