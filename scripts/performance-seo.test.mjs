@@ -73,7 +73,7 @@ test('ordinary articles omit unrelated channel/decorative CSS and column article
     // .hp-bear-orbit-wrap is a CSS selector, not a request for bear-orb.js.
     const resources = nodes.map(n => attribute(n,'src') || attribute(n,'href') || '')
       .filter(value => !/^data:text\/css(?:;base64)?,/.test(value));
-    for (const match of styles.matchAll(/(?:url\(\s*|@import\s+)["']?([^"')\s]+)/gi)) resources.push(match[1]);
+    for (const match of styles.matchAll(/(?:url\(\s*|@import\s+(?=["']))["']?([^"')\s]+)/gi)) resources.push(match[1]);
     for (const resource of resources) assert.doesNotMatch(resource, /three\.module|hero-field|bear-orb/);
     assert.ok(fs.statSync(path.join(root,'images/study-window.avif')).size < 40000);
   }
