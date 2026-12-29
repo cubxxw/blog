@@ -340,14 +340,16 @@ test('a pen remains under the pointer while the moving camera settles',async({pa
   });
   await ready(page);
   const targets=JSON.parse((await root(page).getAttribute('data-world-targets'))!);
-  const pen=await point(page,targets.pen);
+  const pen=await point(page,targets.pen),before=await pose(page);
   await page.mouse.move(640,400);
   await page.mouse.move(pen.x,pen.y,{steps:10});
   await frames(page,32);
   await page.mouse.down();
   await frames(page,15);
+  await page.mouse.move(pen.x+5,pen.y);
   await page.mouse.up();
   await expect(page.locator('#diary-sheet textarea')).toBeFocused();
+  expect(await pose(page)).toEqual(before);
   await expect(page.locator('#notebook')).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(page.locator('#diary-sheet')).toBeHidden();

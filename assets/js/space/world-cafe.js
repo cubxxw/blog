@@ -547,6 +547,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     camera.translateX(look.x*.061);camera.translateY(look.y*.038);
     camera.rotateY(-look.x*.012);camera.rotateX(look.y*.009);camera.rotateZ(look.roll*.017);
   }
+  const dragThreshold=6;
   const writingTool=hit=>hit==='pen'||hit==='notebook';
   const canLook=()=>!moving&&!isBlocked()&&(mode==='roam'||mode==='inspect'&&inspection?.kind==='window');
   listen(canvas,'pointerdown',event=>{
@@ -587,7 +588,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
       drag.volume=Math.min(1,Math.max(0,drag.volume+(dx-dy)/152));
       cycle.volume(drag.volume);return;
     }
-    if(!canLook()||drag.distance<4)return;
+    if(!canLook()||drag.distance<dragThreshold)return;
     walkToPool=false;
     if(drag.tool)look.aimX=look.aimY=0;
     if(!still())look.roll=limit(look.roll-dx*.019);
@@ -597,7 +598,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   });
   listen(canvas,'pointerup',event=>{
     if(drag?.id!==event.pointerId)return;
-    const click=drag.distance<6&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<6;
+    const click=drag.distance+Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<dragThreshold;
     const tool=drag.tool;
     drag=null;canvas.style.cursor='';
     if(!click||moving||isBlocked())return;
