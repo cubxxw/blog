@@ -33,6 +33,14 @@ test.describe('Space café',()=>{
     test.skip(await space.getAttribute('data-world-failed')==='true','This engine has no WebGL; ordinary workspace fallback is tested separately.');
     await expect(space).toHaveAttribute('data-world-rendered-mode','roam');
     for(const control of ['[data-cafe-read]','[data-cafe-enter]'])expect(await page.locator(control).evaluate(el=>{const b=el.getBoundingClientRect();return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));})).toBe(true);
+    await page.setViewportSize({width:568,height:480});
+    await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
+    const cards=page.locator('[data-cafe-choices] button');
+    await expect(cards).toHaveCount(3);
+    expect(await cards.evaluateAll(nodes=>nodes.every(card=>
+      card.querySelector('strong')!.getBoundingClientRect().top>=card.querySelector('img')!.getBoundingClientRect().bottom
+    ))).toBe(true);
+    await page.keyboard.press('Escape');
     // Open the composer without sending a model request in frozen-site QA.
     await page.keyboard.press('Control+j');await expect(space).toHaveAttribute('data-cafe-mode','desktop');
     await expect(page.locator('[data-agent-input]')).toBeFocused();

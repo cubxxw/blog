@@ -56,7 +56,7 @@ export function terraceVista({scene, resources, textures, root, themes, wake}) {
     if(dead||selected!==id)return;
     image.value=record.full||record.preview||null;
     progress.value=image.value?1:0;
-    root.dataset.terraceVista=record.full?'ready':record.preview?'preview':'loading';
+    root.dataset.terraceVista=record.full?'ready':record.preview?'preview':record.unavailable?'unavailable':'loading';
     wake();
   }
   function select(id){
@@ -64,17 +64,31 @@ export function terraceVista({scene, resources, textures, root, themes, wake}) {
     const scene=themes.find(item=>item.id===id);
     if(!cache.has(id))cache.set(id,{});
     const record=cache.get(id);
+    record.unavailable=false;
     show(id,record);
-    for(const [type,url] of [['preview',scene.preview],['full',scene.vista]]){
-      if(record[type]||record[type+'Pending'])continue;
-      record[type+'Pending']=true;
+    const requests= [['preview',scene.preview],['full',scene.vista]]
+      .filter(([type])=>!record[type]&&!record[type+'Pending']);
+    for(const [type] of requests)record[type+'Pending']=true;
+    function load(type,url,retry=true){
       new THREE.TextureLoader().load(url,texture=>{
         record[type+'Pending']=false;
         if(dead){texture.dispose();return;}
         texture.colorSpace=THREE.SRGBColorSpace;
         textures.add(texture);record[type]=texture;show(id,record);
-      },undefined,()=>{record[type+'Pending']=false;});
+      },undefined,()=>{
+        record[type+'Pending']=false;
+        if(dead||selected!==id||record.full||record.preview||record.fullPending||record.previewPending)return;
+        // The card print includes the room itself. Only retry the exterior.
+        if(retry){
+          record.fullPending=true;
+          load('full',scene.vista,false);
+        }else{
+          record.unavailable=true;
+          show(id,record);
+        }
+      });
     }
+    for(const [type,url] of requests)load(type,url);
   }
   return {select,clock,dispose(){dead=true;cache.clear();delete root.dataset.terraceVista;}};
 }

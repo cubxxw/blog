@@ -166,3 +166,25 @@ test('the active terrace owns its panorama through late images, retries and disp
   assert.equal(disposed,true);
   assert.equal(root.dataset.terraceVista,undefined);
 });
+
+test('when both exterior sources fail, retry the panorama once and allow later recovery',async t=>{
+  const {terraceVista}=await places('terrace-vista.js');
+  const requests=[],root={dataset:{}};
+  t.mock.method(THREE.TextureLoader.prototype,'load',(url,load,progress,fail)=>requests.push({url,load,fail}));
+  const themes=[{id:'coast',vista:'ocean',preview:'small'}];
+  const view=terraceVista({scene:new THREE.Scene(),root,themes,resources:new Set(),textures:new Set(),wake(){}});
+  view.select('coast');
+  requests[1].fail();
+  requests[0].fail();
+  assert.deepEqual(requests.map(r=>r.url),['small','ocean','ocean']);
+  requests[2].fail();
+  assert.equal(requests.length,3);
+  assert.equal(root.dataset.terraceVista,'unavailable');
+  view.select('coast');
+  assert.equal(root.dataset.terraceVista,'loading');
+  requests[4].load(new THREE.Texture());
+  requests[3].fail();
+  assert.equal(root.dataset.terraceVista,'ready');
+  assert.equal(requests.length,5);
+  view.dispose();
+});
