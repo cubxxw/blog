@@ -7,6 +7,14 @@
 <link rel="expect" href="{{ if .IsHome }}#study-door{{ else }}#space-menu{{ end }}" blocking="render" media="(prefers-reduced-motion: no-preference)">
 <style>
 @media (prefers-reduced-motion:no-preference) {
+  /* The normal 220ms page fade would leave a small picture on blank
+     paper while the room expands, especially during a busy WebGL boot. */
+  :root:active-view-transition-type(study-expand)::view-transition-old(root),
+  :root:active-view-transition-type(study-expand)::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root:active-view-transition-type(study-expand)::view-transition-new(root) { opacity: 0; }
   ::view-transition-group(study) {
     z-index: 1;
     animation-duration: 700ms;
@@ -39,6 +47,7 @@
     if (!scene) return transition.skipTransition();
     const box = scene.getBoundingClientRect();
     if (!box.width || box.bottom < 0 || box.top > innerHeight) return transition.skipTransition();
+    if (!home) transition.types?.add('study-expand');
     scene.style.viewTransitionName = 'study';
     transition.finished.finally(() => scene.style.removeProperty('view-transition-name'));
   }
