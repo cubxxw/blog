@@ -6,11 +6,18 @@ export function roomStartupError(code,cause){
 // A failed static dependency can poison the renderer's module graph.
 // Skip that graph if the engine preload already failed. Otherwise a
 // single fresh key is reserved for an interrupted local module fetch.
+export function roomModuleUrl(url,source){
+  return source?.dataset?.engineState==='failed'?url+'?retry=engine':url;
+}
+
 export async function importRoomModule(url,source){
-  if(source?.dataset?.engineState==='failed')return import(url+'?retry=engine');
-  try{return await import(url);}
+  const initial=roomModuleUrl(url,source);
+  try{return await import(initial);}
   catch(error){
     if(!(error instanceof TypeError)||!url?.startsWith('/')||globalThis.navigator?.onLine===false)throw error;
+    // An interrupted renderer still needs a fresh key when Three itself
+    // has already recovered. Both keys use the same scoped engine import.
+    if(initial!==url)return import(url+'?retry=engine-2');
     // An in-flight renderer can reject before the preload's error event.
     // Reuse the engine only after its successful load was confirmed.
     const retryEngine=source&&source.dataset?.engineState!=='ready';

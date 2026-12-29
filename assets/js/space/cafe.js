@@ -5,7 +5,7 @@ import { mountOnboarding } from './onboarding.js';
 import {coffeePreferences,mountRoomInspection} from './room-inspection.js';
 import {createRecordCatalog} from './record-catalog.js';
 import {mountListeningPages} from './listening-pages.js';
-import {createRoomDiagnostics,roomStartupError,waitForRoomWork,importRoomModule} from './room-startup.mjs';
+import {createRoomDiagnostics,roomStartupError,waitForRoomWork,importRoomModule,roomModuleUrl} from './room-startup.mjs';
 
 export function mountCafe({root,route,navigation,localeResume,execute,notify,onEnter,beforeVisit,focusDesktop,entryFocusManaged=false}) {
   const surface=root.querySelector('[data-space-cafe]'),dialog=root.querySelector('[data-cafe-dialog]');
@@ -184,7 +184,10 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   }
   function preparePassage(){
     paintUnderwater(doorWater);
-    if((nextRoom()==='jiangnan')!==(theme==='jiangnan'))preloadOtherRoom();
+    const id=nextRoom();
+    if((id==='jiangnan')===(theme==='jiangnan')||navigator.connection?.saveData)return;
+    // Warm the import only. The active room keeps its canvas until entry.
+    world?.prepareTheme(id).catch(()=>{});
   }
   async function crossWater(stillCrossing,returnToRoom){
     if(disposed||!world||mode!=='cafe'||root.dataset.waterPassage)return;
@@ -258,8 +261,9 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   dialog.addEventListener('click',event=>{if(event.target===dialog){const b=dialog.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)closePicker();}},{signal:abort.signal});
   function preloadOtherRoom(){
     if(navigator.connection?.saveData)return;
-    const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
-    const url=theme==='jiangnan'?config.spatial:config.jiangnan;
+    const source=document.querySelector('[data-space-world-module]');
+    const config=JSON.parse(source.textContent);
+    const url=roomModuleUrl(theme==='jiangnan'?config.spatial:config.jiangnan,source);
     if(document.querySelector(`link[rel="modulepreload"][href="${url}"]`))return;
     const link=document.createElement('link');
     link.rel='modulepreload';link.fetchPriority='high';link.href=url;document.head.append(link);
