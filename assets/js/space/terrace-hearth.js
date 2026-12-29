@@ -188,12 +188,29 @@ export function buildHearth({parent,box,cyl,sphere,mesh,segment,geo,mat,owner,br
   // Three close-packed rows of split oak on a steel cradle.
   block(.691,.103,-.126,.4,.036,.415,cast);
   for(const side of [-1,1])for(const z of [-.272,.02])drum(.691+side*.191,.261,z,.012,.32,rim);
-  const endGrain=mat('#b48354',{roughness:.94});
+  const ends=document.createElement('canvas');ends.width=ends.height=128;
+  const g=ends.getContext('2d');
+  g.fillStyle='#704426';g.fillRect(0,0,128,128);
+  g.translate(64,64);
+  // An eccentric heart, growth rings and a check in the drying wood.
+  for(let i=28;i>0;i--){
+    g.beginPath();
+    for(let a=0;a<6.4;a+=.08){
+      const r=i*(2+.096*Math.sin(3*a+i*.071)+.04*Math.sin(9*a));
+      g.lineTo(r*Math.cos(a)+6-i*.2,r*Math.sin(a)-2);
+    }
+    g.closePath();
+    g.fillStyle=i>24?'#c8a67b':i%2?'#ae7648':'#bd8a58';g.fill();
+    g.strokeStyle='#603f232a';g.stroke();
+  }
+  g.fillStyle='#442914';g.fill(new Path2D('M-48 32L-21 14L-18 15L-6 6L-17 18L-22 18L-45 36ZM6-58L14-41L10-36L17-25L8-35L10-41L3-56Z'));
+  const cuts=new THREE.CanvasTexture(ends);cuts.colorSpace=THREE.SRGBColorSpace;owner.add(cuts);
+  const endGrain=mat('#ead6bc',{map:cuts,roughness:.94});
   for(let row=0;row<3;row++)for(let n=0;n<3-row;n++){
     const x=.691+(n-1+.5*row)*.118,y=.18+row*.102;
     const depth=.49+.046*Math.sin(4*n+row);
     drum(x,y,-.12,.059,depth,walnut).rotation.x=Math.PI/2;
-    drum(x,y,-.12+depth/2,.052,.003,endGrain).rotation.x=Math.PI/2;
-    block(x,y,-.1175+depth/2,.006,.071,.001,walnut).rotation.z=n*1.9-row;
+    const end=drum(x,y,-.12+depth/2,.056,.003,endGrain);
+    end.rotation.set(Math.PI/2,n*1.9-row,0);
   }
 }

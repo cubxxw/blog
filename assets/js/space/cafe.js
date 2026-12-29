@@ -69,6 +69,9 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   function commit(id) {
     theme=id;root.dataset.cafeTheme=id;const scene=themes.find(scene=>scene.id===id);
     root.querySelector('[data-cafe-name]').textContent=scene.name;
+    const book=root.querySelector('[data-desk-journal]');
+    if(scene.vista)book.style.setProperty('--art','url("'+scene.vista+'")');
+    else book.style.removeProperty('--art');
     root.querySelector('[data-room-name]').textContent=scene.name;
     root.querySelector('[data-room-number]').textContent=String(themes.indexOf(scene)+1).padStart(2,'0');
     root.querySelector('[data-cafe-note]').textContent=scene.note;
@@ -144,7 +147,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
       const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
       let module;try{module=await importRoomModule(config.module);}catch(error){throw roomStartupError('module-load',error);}
       if(!current())return null;
-      world=module.createCafeWorld({root,theme,drawers,doorWater,preparePassage,crossWater,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,themes,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onRetreat:restoreInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:journal.open,onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
+      world=module.createCafeWorld({root,theme,drawers,doorWater,preparePassage,crossWater,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,themes,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onRetreat:restoreInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:journal.open,onPen:journal.write,onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
         onFailure:error=>{if(current()){diagnostics.record(error);failWorld(t('场景已暂停，工作区仍可使用。','The room has paused. Your workspace is available.'));}},
         onDiagnostic:code=>{if(current())diagnostics.record(code);},
         onBootStage:stage=>{if(current())boot.event(stage);},

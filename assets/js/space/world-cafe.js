@@ -12,12 +12,13 @@ import { createCafeResident } from './world-cat.js';
 import { createCafeDetails } from './world-details.js';
 import { inspectView, tabletopProfile, TABLE_VIEWS } from './world-details.mjs';
 import { createWorldMaterials } from './world-materials.js';
-import { addLivedDetails, placeSettings } from './world-props.js';
+import { addLivedDetails } from './world-props.js';
 import { buildTerraceRoom, firstTerraceHit, terraceLayouts } from './terrace-room.js';
 import { mountWritingDesk,deskPose } from './terrace-desk.mjs';
 import { cupSteam, createFinishes, dressInterior } from './terrace-interior.js';
 import { setStillLife } from './terrace-still-life.js';
 import { terraceCycle } from './terrace-cycle.js';
+import { terraceDiary } from './terrace-diary.js';
 import { terraceInstruments } from './terrace-instruments.js';
 import { terraceVista } from './terrace-vista.js';
 import { CAFE_LIGHT, DECK_TOP } from './world-landscape.mjs';
@@ -33,7 +34,7 @@ export function createCafeSteppingStones(ground,parent,geometry,material,offset=
 
 // Three r160 and its CSS3D renderer share one camera. The live workspace is a
 // real DOM plane in the room; apps and their private state are never duplicated.
-export function createCafeWorld({ root, theme, workspaceScroll, doorWater, preparePassage, crossWater, onComputer, onTravel, onFailure, isBlocked, catAsset, photoAsset, latteAsset, themes, materialBase, books=[], onDetail, onInspect, onRetreat, onCat, composition='human' }) {
+export function createCafeWorld({ root, theme, workspaceScroll, doorWater, preparePassage, crossWater, onComputer, onNotebook, onPen, onTravel, onFailure, isBlocked, catAsset, photoAsset, latteAsset, themes, materialBase, books=[], onDetail, onInspect, onRetreat, onCat, composition='human' }) {
   const host=document.createElement('div');host.className='space-world';
   const renderer=roomRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
   root.prepend(host);
@@ -139,6 +140,20 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   // Owner's desk. This computer is raycastable, not a flat image hotspot.
   box(3.65,1.02,-2.5,3.1,.12,1.2,oak);
   for(const x of [2.27,5.03])for(const z of [-3,-2])box(x,.51,z,.07,1,.07,walnut);
+  // Recessed apron and brass label pulls follow the desk when it turns
+  // against the lodge wall. Keep the knee space free under the monitor.
+  box(3.65,.9,-2.032,2.76,.115,.061,walnut);
+  box(3.65,.953,-1.937,3.07,.015,.014,brass);
+  box(2.65,.544,-2.501,.694,.83,1.039,walnut);
+  for(let i=0;i<3;i++){
+    const y=.275+i*.269;
+    box(2.65,y,-1.972,.638,.245,.052,oak);
+    box(2.65,y,-1.943,.579,.194,.013,walnut);
+    box(2.65,y+.017,-1.933,.19,.077,.014,brass);
+    box(2.65,y+.024,-1.924,.154,.04,.005,paper);
+    box(2.65,y-.007,-1.905,.19,.015,.053,brass);
+  }
+  for(const x of [2.27,5.03])for(const z of [-3,-2])box(x,.045,z,.077,.085,.077,brass);
   chair(3.65,-1.17,Math.PI);cup(4.72,1.08,-2.12);
   box(2.36,1.1125,-2.24,.4,.065,.55,mat('#45564b')).rotation.y=-.08;
   box(2.39,1.159,-2.29,.35,.028,.5,paper).rotation.y=.12;
@@ -269,7 +284,15 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   }
   const still=()=>quiet||reduced.matches;
   const cycle=terraceCycle({root,vista,sun,ambient,windowLight,pendant,renderer,still,quiet:()=>quiet,wake,onClose:onRetreat});
-  let instruments,hover=null;
+  let instruments,diary,lamp,hover=null;
+  const lightButton=root.querySelector('[data-terrace-lamp]');
+  function toggleLamp(){
+    if(!lamp||mode!=='roam'||isBlocked())return;
+    lamp.on=!lamp.on;
+    lightButton.setAttribute('aria-pressed',String(lamp.on));
+    wake();
+  }
+  listen(lightButton,'click',toggleLamp);
   function setTheme(id) {
     themeId=id;
     vista.select(id);
@@ -287,15 +310,17 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     barLight.intensity=sea?9:4;
     hearthLight.position.set(...(sea?[2.91,1.44,-2.09]:[2.82,.68,-1.157]));
     hearthLight.intensity=sea?.48:2.34;
-    readingLight.position.set(...(sea?[-.68,1.47,1.04]:[-.56,1.062,1.07]));
-    readingLight.intensity=sea?.12:.48;
     renderer.toneMappingExposure=sea?1.03:1.08;
     const layout=layouts.select(id);
     pool=layout.pool;
     instruments=layout.instruments;
+    diary=layout.diary;
+    lamp=layout.lamp;
+    lamp.update(readingLight,0);
+    lightButton.setAttribute('aria-pressed',String(lamp.on));
     hover=null;
     cycle.select(id);
-    root.dataset.worldTargets=JSON.stringify(instruments.targets);
+    root.dataset.worldTargets=JSON.stringify({...instruments.targets,notebook:diary.target,pen:diary.pen,lamp:lamp.target});
     if(roomReflection&&layout.reflection!==roomReflection){
       bindReflection(layout.setting);bindReflection(layout.outdoors);
       layout.reflection=roomReflection;
@@ -307,20 +332,19 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   function buildLayout(id,setting,outdoors){
     const kit={box,cyl,sphere,mesh,segment,geo:envGeo,mat:envMat,
       owner:environmentResources,clock:vista.clock,brass,plaster,walnut,grainMap,finishes,tabletopProfile};
-    const shadow=dressInterior(id,{...kit,parent:setting});
+    const {shadow,lamp}=dressInterior(id,{...kit,parent:setting});
     setStillLife(id,{...kit,shadow,parent:setting});
     cupSteam({...kit,parent:setting});
     const instruments=terraceInstruments(id,{...kit,torus,textures,oak,parent:setting,shadow});
-    batchStatic(setting,instruments.moving);
-    const {edition}=placeSettings[id];
-    details.tableBook(-.37,.785,1.5,setting,edition);
+    const diary=terraceDiary(id,{...kit,textures,parent:setting,shadow});
+    batchStatic(setting,[...instruments.moving,diary.hinge]);
     box(0,DECK_TOP-.08,-8,13.4,.16,6,floor,outdoors);
     for(let x=-6.3;x<6.5;x+=.3)box(x,DECK_TOP,-8,.008,.004,6,walnut,outdoors).castShadow=false;
     const pool=buildPool(outdoors);
     buildTerraceRoom(id,{...kit,parent:outdoors});
     const objectCount=outdoors.children.length;
     batchStatic(outdoors,[pool]);
-    return {pool,objectCount,instruments};
+    return {pool,objectCount,instruments,diary,lamp};
   }
   setTheme(theme);
   // Capture static lighting only. Never bake the moving cat into the room.
@@ -523,15 +547,24 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     camera.translateX(look.x*.061);camera.translateY(look.y*.038);
     camera.rotateY(-look.x*.012);camera.rotateX(look.y*.009);camera.rotateZ(look.roll*.017);
   }
+  const dragThreshold=6;
+  const writingTool=hit=>hit==='pen'||hit==='notebook';
   const canLook=()=>!moving&&!isBlocked()&&(mode==='roam'||mode==='inspect'&&inspection?.kind==='window');
   listen(canvas,'pointerdown',event=>{
     if(event.button!==0||drag||moving||isBlocked()||!(mode==='roam'||mode==='inspect'))return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,distance:0};
+    if(mode==='roam'){
+      const hit=hitDetail(event);
+      if(writingTool(hit))drag.tool=hit;
+    }
     if(inspection?.kind==='speaker'&&hitDetail(event)==='volume'){
       drag.volume=Number(root.dataset.roomVolume);canvas.style.cursor='ns-resize';
     }
     canvas.setPointerCapture(event.pointerId);
-    if(canLook()){canvas.style.cursor='grabbing';look.aimX=look.aimY=0;}
+    if(canLook()){
+      canvas.style.cursor='grabbing';
+      if(!drag.tool)look.aimX=look.aimY=0;
+    }
   });
   listen(canvas,'pointermove',event=>{
     if(!canLook()&&!(mode==='inspect'&&['speaker','cat'].includes(inspection?.kind)&&!moving&&!isBlocked()))return;
@@ -540,7 +573,12 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
       const hit=hitDetail(event);
       if(hit!==hover){hover=hit;wake();}
       canvas.style.cursor=hit==='window'?'zoom-in':hit==='volume'?'ns-resize':hit?'pointer':mode==='roam'?'grab':'zoom-out';
-      if(mode==='roam'&&!still()){look.aimX=limit(pointer.x);look.aimY=limit(pointer.y);}
+      if(mode==='roam'&&!still()){
+        // Stop the settling camera under a precise target. Otherwise a pen
+        // can slide out from under a stationary cursor and turn into a book.
+        look.aimX=writingTool(hit)?look.x:limit(pointer.x);
+        look.aimY=writingTool(hit)?look.y:limit(pointer.y);
+      }
       return;
     }
     if(drag.id!==event.pointerId)return;
@@ -550,8 +588,9 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
       drag.volume=Math.min(1,Math.max(0,drag.volume+(dx-dy)/152));
       cycle.volume(drag.volume);return;
     }
-    if(!canLook()||drag.distance<4)return;
+    if(!canLook()||drag.distance<dragThreshold)return;
     walkToPool=false;
+    if(drag.tool)look.aimX=look.aimY=0;
     if(!still())look.roll=limit(look.roll-dx*.019);
     const yaw=pose.yaw-dx*.0035;
     pose.yaw=mode==='inspect'?Math.max(-.68,Math.min(.68,yaw)):yaw;
@@ -559,13 +598,17 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   });
   listen(canvas,'pointerup',event=>{
     if(drag?.id!==event.pointerId)return;
-    const click=drag.distance<6&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<6;
+    const click=drag.distance+Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<dragThreshold;
+    const tool=drag.tool;
     drag=null;canvas.style.cursor='';
     if(!click||moving||isBlocked())return;
-    const hit=hitDetail(event);
+    const hit=tool||hitDetail(event);
     if(mode==='roam'){
       if(hit==='pool'){walkToPool=!walkToPool;wake();}
       else if(hit==='computer')onComputer();
+      else if(hit==='pen')onPen?.(canvas);
+      else if(hit==='lamp')toggleLamp();
+      else if(hit==='notebook')onNotebook?.(canvas,{x:event.clientX,y:event.clientY});
       else if(hit){
         if(hit==='speaker'&&!quiet)cycle.toggleMusic();
         onDetail?.(hit,canvas);
@@ -626,6 +669,8 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     if(firstPending)reflectRoom();
     const catSeconds=last?(time-last)/1000:0;
     const dt=last?Math.min((time-last)/1000,.04):0;last=time;if(animate)elapsed+=dt;
+    lamp.update(readingLight,lifeActive?dt:0);
+    diary.update(hover==='notebook'&&lifeActive&&!drag,lifeActive?dt:0);
     fade.update(catSeconds,{at:time/1000});
     if(moving) {
       if(moving.start===null)moving.start=time-moving.elapsed;
