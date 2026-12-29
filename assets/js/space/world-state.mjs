@@ -10,13 +10,25 @@ export const WORLD_COLLIDERS = Object.freeze([
   {minX:-.9,maxX:.5,minZ:.7,maxZ:2.1},
   {minX:-6.4,maxX:-5.2,minZ:2.1,maxZ:4.5},
 ]);
+const visitorRadius=.22;
+const bookcase={minX:-3.315,maxX:-1.165,minZ:-4.30,maxZ:-3.79};
+const snowRoom=[...WORLD_COLLIDERS,bookcase];
+const overlaps=(x,z,b)=>x>b.minX-visitorRadius&&x<b.maxX+visitorRadius&&z>b.minZ-visitorRadius&&z<b.maxZ+visitorRadius;
+
+export function cafeWalk(theme,position,yaw,input,seconds) {
+  if(theme!=='mountain')return stepWalk(position,yaw,input,seconds);
+  // Changing rooms beside Porto's window can put the visitor inside the shelf.
+  if(overlaps(position.x,position.z,bookcase))position={...position,z:bookcase.maxZ+visitorRadius};
+  return stepWalk(position,yaw,input,seconds,snowRoom);
+}
+
 export function stepWalk(position,yaw,input,seconds,colliders=WORLD_COLLIDERS) {
   let f=input.forward||0,r=input.right||0; const length=Math.hypot(f,r);
   if(!length)return {...position}; f/=length;r/=length;
   const distance=Math.min(Math.max(seconds,0),.04)*2.4;
   const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*distance;
   const dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*distance;
-  const clear=(x,z)=>!colliders.some(b=>x>b.minX-.22&&x<b.maxX+.22&&z>b.minZ-.22&&z<b.maxZ+.22);
+  const clear=(x,z)=>!colliders.some(b=>overlaps(x,z,b));
   let x=Math.max(-6.4,Math.min(6.4,position.x+dx)),z=position.z;
   if(!clear(x,z))x=position.x;
   const nextZ=Math.max(-11.5,Math.min(9,position.z+dz));

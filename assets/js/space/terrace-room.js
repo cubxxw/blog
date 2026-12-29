@@ -1,5 +1,12 @@
 import * as THREE from 'three';
 
+// The window wall belongs to the replaceable group. Its opaque panels
+// obstruct picks from the deck, while the opening still lets a ray through.
+export function firstTerraceHit(raycaster,room,outdoors){
+  return raycaster.intersectObjects([room,outdoors],true)
+    .find(hit=>hit.object.visible&&!hit.object.material?.transparent);
+}
+
 // Built into the replaceable group so the two rooms can share the actual
 // workspace, cat and camera while changing the building around them.
 export function buildTerraceRoom(id, kit){

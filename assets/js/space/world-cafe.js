@@ -7,13 +7,13 @@ import * as THREE from 'three';
 import { buildDesktopCase, buildKeycaps } from './retro-computer.mjs';
 import { CSS3DRenderer, CSS3DObject } from '../vendor/CSS3DRenderer.js';
 import { worldRenderBudget, worldPixelRatio } from './world-render-budget.mjs';
-import { stepWalk, travelPose, screenFit } from './world-state.mjs';
+import { cafeWalk, travelPose, screenFit } from './world-state.mjs';
 import { createCafeResident } from './world-cat.js';
 import { createCafeDetails } from './world-details.js';
 import { inspectView, tabletopProfile, TABLE_VIEWS } from './world-details.mjs';
 import { createWorldMaterials } from './world-materials.js';
 import { addLivedDetails, arrangeTable, placeSettings } from './world-props.js';
-import { buildTerraceRoom } from './terrace-room.js';
+import { buildTerraceRoom, firstTerraceHit } from './terrace-room.js';
 import { terraceVista } from './terrace-vista.js';
 import { CAFE_LIGHT, DECK_TOP } from './world-landscape.mjs';
 
@@ -496,7 +496,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   }
   function hitDetail(event) {
     const bounds=renderer.domElement.getBoundingClientRect();pointer.set(((event.clientX-bounds.left)/bounds.width)*2-1,-((event.clientY-bounds.top)/bounds.height)*2+1);
-    raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(room.children,true).find(hit=>hit.object.visible&&!hit.object.material?.transparent);
+    raycaster.setFromCamera(pointer,camera);const hit=firstTerraceHit(raycaster,room,outdoors);
     if(pose.z<-5.2&&Math.abs(pose.x)<2.5&&raycaster.intersectObject(pool).length)return 'pool';
     const cat=resident?.hit(raycaster);if(cat&&(!hit||cat.distance<hit.distance))return 'cat';
     for(let object=hit?.object;object&&object!==room;object=object.parent)if(object.userData.inspect)return object.userData.inspect;
@@ -556,7 +556,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
       const has=(...names)=>names.some(name=>keys.has(name)||touchKeys.has(name));
       const input={forward:Number(has('KeyW','ArrowUp','forward'))-Number(has('KeyS','ArrowDown','back')),right:Number(has('KeyD','ArrowRight','right'))-Number(has('KeyA','ArrowLeft','left'))};
       const yaw=walkToPool?Math.atan2(pose.x,pose.z-TERRACE.edge+.4):pose.yaw;
-      const next=stepWalk(pose,yaw,walkToPool?{forward:1}:input,dt);
+      const next=cafeWalk(themeId,pose,yaw,walkToPool?{forward:1}:input,dt);
       const step=terraceStep(pose,next);
       if(pose.z>=-7&&next.z<-7)preparePassage();
       applyPose(step.pose);

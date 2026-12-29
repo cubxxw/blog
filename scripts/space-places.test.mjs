@@ -188,3 +188,18 @@ test('when both exterior sources fail, retry the panorama once and allow later r
   assert.equal(requests.length,5);
   view.dispose();
 });
+
+test('opaque terrace walls block a detail hit, while a doorway and clear glass allow it',async()=>{
+  const {firstTerraceHit}=await places('terrace-room.js');
+  const room=new THREE.Group(),outside=new THREE.Group(),shape=new THREE.BoxGeometry(1,1,.1);
+  const lamp=new THREE.Mesh(shape),panel=new THREE.Mesh(shape);
+  room.add(lamp);outside.add(panel);
+  panel.position.z=-4.5;room.updateMatrixWorld();outside.updateMatrixWorld();
+  const ray=new THREE.Raycaster(new THREE.Vector3(0,0,-6),new THREE.Vector3(0,0,1));
+  assert.equal(firstTerraceHit(ray,room,outside).object,panel);
+  panel.material.transparent=true;
+  assert.equal(firstTerraceHit(ray,room,outside).object,lamp);
+  outside.remove(panel);
+  assert.equal(firstTerraceHit(ray,room,outside).object,lamp);
+  shape.dispose();lamp.material.dispose();panel.material.dispose();
+});
