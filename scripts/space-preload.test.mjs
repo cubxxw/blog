@@ -34,3 +34,13 @@ test('the selected photographic room preloads its full vista at high priority wi
   assert.ok(image);assert.equal(image.href,'/vista.webp');assert.equal(image.as,'image');assert.equal(image.fetchPriority,'high');assert.equal(image.crossOrigin,'anonymous');
   for(const options of [{saved:'zen'},{nested:true}])assert.equal(preload({...options,vista:'/vista.webp'}).some(link=>link.as==='image'),false);
 });
+
+test('a lost connection preloads the selected recovery graph without starting a second workspace',()=>{
+  for(const [saved,renderer] of [['jiangnan','jiangnan'],['coast','world']]){
+    const links=preload({saved});
+    links[1].onerror();
+    links[2].onerror();
+    assert.deepEqual(links.slice(4).map(link=>link.href),['/controller.js?retry=1','/three.js?retry=1','/'+renderer+'.js?retry=engine']);
+    assert.ok(links.slice(4).every(link=>link.rel==='modulepreload'&&!link.onerror));
+  }
+});

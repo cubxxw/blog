@@ -13,6 +13,11 @@
   (function () {
     try {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      {{ if .IsHome }}
+      // The room can show the home before external scripts or load. Its
+      // articles must already be readable during that handoff.
+      if (window.frameElement?.parentElement?.classList.contains('space-listening-page')) return;
+      {{ end }}
       var de = document.documentElement;
       de.classList.add('motion-reveal');
       // Failsafe: if the enhancement script never initialises (e.g. it
@@ -108,5 +113,9 @@
 {{- /* Head custom content area end */ -}}
 {{- if or .IsHome (eq .Layout "about") -}}
 {{- $experienceCSS := slice (resources.Get "css/home-about-experience.css") (resources.Get "css/bear-bookmark.css") | resources.Concat "css/home-about-study.css" | minify | fingerprint -}}
+{{- if .IsHome }}
+{{ partial "home/inline-style.html" $experienceCSS }}
+{{- else }}
 <link rel="stylesheet" href="{{ $experienceCSS.RelPermalink }}" integrity="{{ $experienceCSS.Data.Integrity }}">
+{{- end }}
 {{- end -}}

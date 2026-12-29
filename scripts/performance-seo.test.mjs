@@ -18,6 +18,10 @@ function css(route, includeInline = true) {
     const rel = (attribute(n, 'rel') || '').split(/\s+/);
     if (n.tagName !== 'link' || !(rel.includes('stylesheet') || (rel.includes('preload') && attribute(n, 'as') === 'style'))) return [];
     const url = new URL(attribute(n, 'href'), 'https://cubxxw.com');
+    // Hugo can emit either base64 or percent-encoded data sheets. Inspect
+    // their rules and asset references just like external stylesheets.
+    if (url.href.startsWith('data:text/css,')) return [decodeURIComponent(url.href.slice('data:text/css,'.length))];
+    if (url.href.startsWith('data:text/css;base64,')) return [Buffer.from(url.href.split(',')[1], 'base64').toString()];
     return url.origin === 'https://cubxxw.com' ? fs.readFileSync(path.join(root, url.pathname), 'utf8') : [];
   }).join('\n');
 }
@@ -61,10 +65,16 @@ test('ordinary articles omit unrelated channel/decorative CSS and column article
   assert.match(member, /\.column-outro\{/);
   assert.match(css('/zh/columns/agent-engineering/'), /\.column-page\{/);
   for (const route of ['/', '/zh/']) {
-    assert.doesNotMatch(css(route), /\.hp-hero-field\{|hp-orbit-spin|hp-chibi-bob/);
+    const styles = css(route);
+    assert.match(styles, /\.study-view\{/);
+    assert.doesNotMatch(styles, /\.hp-hero-field\{|hp-orbit-spin|hp-chibi-bob/);
     const nodes = page(route);
     assert.ok(nodes.some(n => n.tagName === 'img' && attribute(n, 'src') === '/images/study-window.avif'));
-    assert.ok(!nodes.some(n => /three\.module|hero-field|bear-orb/.test(attribute(n,'src') || attribute(n,'href') || '')));
+    // .hp-bear-orbit-wrap is a CSS selector, not a request for bear-orb.js.
+    const resources = nodes.map(n => attribute(n,'src') || attribute(n,'href') || '')
+      .filter(value => !/^data:text\/css(?:;base64)?,/.test(value));
+    for (const match of styles.matchAll(/(?:url\(\s*|@import\s+(?=["']))["']?([^"')\s]+)/gi)) resources.push(match[1]);
+    for (const resource of resources) assert.doesNotMatch(resource, /three\.module|hero-field|bear-orb/);
     assert.ok(fs.statSync(path.join(root,'images/study-window.avif')).size < 40000);
   }
 });

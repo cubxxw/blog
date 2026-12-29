@@ -11,7 +11,19 @@
     if (['jiangnan', 'zen', 'garden', 'coast', 'mountain', 'lake', 'rain'].includes(saved)) theme = saved;
   } catch {}
   if (source.dataset) source.dataset.loadingRoom = theme;
-  for (const href of [config.workspace, config.module, config.vendor, theme === 'jiangnan' ? config.jiangnan : config.spatial]) {
+  const renderer = theme === 'jiangnan' ? config.jiangnan : config.spatial;
+  // An interrupted connection can take several streams down at once. Start
+  // the same single retry used by importRoomModule while CSS is recovering.
+  // A preload does not execute either the renderer or the workspace.
+  function recover(href) {
+    if (window.navigator?.onLine === false) return;
+    const retry = document.createElement('link');
+    retry.rel = 'modulepreload';
+    retry.fetchPriority = 'high';
+    retry.href = href;
+    document.head.append(retry);
+  }
+  for (const href of [config.workspace, config.module, config.vendor, renderer]) {
     if (!href) continue;
     const link = document.createElement('link');
     link.rel = 'modulepreload';
@@ -21,7 +33,13 @@
     }
     if (href === config.vendor) {
       link.onload = () => { source.dataset.engineState = 'ready'; };
-      link.onerror = () => { source.dataset.engineState = 'failed'; };
+      link.onerror = () => {
+        source.dataset.engineState = 'failed';
+        recover(href + '?retry=1');
+        if (renderer) recover(renderer + '?retry=engine');
+      };
+    } else if (href === config.module) {
+      link.onerror = () => recover(href + '?retry=1');
     }
     link.href = href;
     document.head.append(link);

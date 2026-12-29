@@ -51,6 +51,9 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
   const roomView=()=>inspection?.kind==='window';
   const canLook=()=>navigate()||mode==='inspect'&&['window','clock'].includes(inspection?.kind)&&visible()&&!isBlocked();
   const hover=createJiangnanHover();
+  // Touch-only browsers can emit compatibility mouse moves before a tap.
+  // Keep the eye still there, without disabling deliberate drags or glide.
+  const hoverPointer=matchMedia('(any-hover: hover) and (any-pointer: fine)');
   const canHover=()=>navigate()&&!moving&&!quiet&&!reduced.matches&&excursion.phase==='indoor';
   function stop(){cancelAnimationFrame(frame);frame=0;last=0;if(moving)moving.started=null;}
   function wake(){if(!disposed&&renderer&&visible()&&!frame)frame=requestAnimationFrame(tick);}
@@ -873,7 +876,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     listen(renderer.domElement,'pointermove',event=>{
       if(!drag){
         if(event.pointerType!=='touch'&&event.buttons===0)picker.move(event);
-        if(event.pointerType==='mouse'&&event.buttons===0&&canHover()){
+        if(event.pointerType==='mouse'&&event.buttons===0&&hoverPointer.matches&&canHover()){
           const bounds=renderer.domElement.getBoundingClientRect();
           hover.aim(2*(event.clientX-bounds.left)/bounds.width-1,1-2*(event.clientY-bounds.top)/bounds.height);
           if(hover.pending)wake();
