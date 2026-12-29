@@ -300,6 +300,9 @@ test('the return shot works while home styles and nonessential scripts are stall
     const home=page.frameLocator('.space-listening-page iframe');
     const desk=home.locator('.study-view');
     await expect(desk).toBeVisible({timeout:3500});
+    // The deployment minifier previously invalidated percentage-alpha
+    // borders and moved the target up one pixel.
+    await expect(home.locator('.header-wrapper')).toHaveCSS('border-bottom-width','1px');
     const box=await desk.boundingBox();
     expect(box!.width/box!.height).toBeCloseTo(1.5,1);
     await expect(home.locator('.hp-post-card').first()).toHaveCSS('opacity','1');

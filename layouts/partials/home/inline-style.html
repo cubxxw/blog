@@ -1,0 +1,6 @@
+{{- /* A second minification of <style> during deployment can turn
+       rgba(30,35,30,6%) into invalid mixed RGB units. An embedded sheet
+       needs no JS or extra request. Resolve site-root URLs before encoding
+       because a data URL has no directory for fonts or backgrounds. */ -}}
+{{- $css := replaceRE `url\((["']?)/([^/])` (printf "url(${1}%s${2}" (absURL "/")) .Content -}}
+<link rel="stylesheet" href="{{ printf "data:text/css;base64,%s" ($css | base64Encode) | safeURL }}">

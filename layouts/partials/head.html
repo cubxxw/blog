@@ -334,7 +334,7 @@
        its existing sheets in cascade order with that response so a stalled
        HTTP/2 stream cannot block the parser before it reaches the desk. */}}
 {{- if .IsHome }}
-<style data-home-shell>{{ $stylesheet.Content | safeCSS }}</style>
+{{ partial "home/inline-style.html" $stylesheet }}
 {{- else if $isNarrativeAbout }}
 <style>{{ $stylesheet.Content | safeCSS }}</style>
 {{- /* The natural-experience layer is About-only and loads last so its
@@ -361,7 +361,7 @@
   <style>{{ $diagram.Content | safeCSS }}</style>
 {{- end }}
 {{- if .IsHome }}
-<style data-home-layout>{{ ($homepageCSS | resources.Minify).Content | safeCSS }}</style>
+{{ partial "home/inline-style.html" ($homepageCSS | resources.Minify) }}
 {{- end }}
 {{- if eq .Layout "travel" }}{{ $conditionalCSS = $conditionalCSS | append $travelCSS }}{{ end }}
 {{- if and (eq .Kind "section") (eq .Section "growth") }}{{ $conditionalCSS = $conditionalCSS | append $growthCSS }}{{ end }}
