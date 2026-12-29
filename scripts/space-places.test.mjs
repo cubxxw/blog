@@ -203,3 +203,41 @@ test('opaque terrace walls block a detail hit, while a doorway and clear glass a
   assert.equal(firstTerraceHit(ray,room,outside).object,lamp);
   shape.dispose();lamp.material.dispose();panel.material.dispose();
 });
+
+test('a terrace builds only when visited, keeps inactive meshes out of picks and frees both batches once',async()=>{
+  const {terraceLayouts,firstTerraceHit}=await places('terrace-room.js');
+  const room=new THREE.Group(),exterior=new THREE.Group(),built=[],released=[];
+  const box=new THREE.BoxGeometry(),material=new THREE.MeshBasicMaterial();
+  const layouts=terraceLayouts(room,exterior,(id,setting,outdoors)=>{
+    built.push(id);
+    for(const group of [setting,outdoors]){
+      const batch=new THREE.InstancedMesh(box,material,1);
+      batch.name=id;
+      batch.position.z=group===outdoors?-4:id==='coast'?-1:-2;
+      batch.addEventListener('dispose',()=>released.push(batch.uuid));
+      group.add(batch);
+    }
+    return {pool:{name:id},objectCount:1};
+  });
+  const coast=layouts.select('coast');
+  assert.deepEqual(built,['coast']);
+  const ray=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,0,-1));
+  const snow=layouts.select('mountain');
+  for(let i=0;i<20;i++){
+    const id=i%2?'coast':'mountain',layer=layouts.select(id);
+    assert.equal(layer,id==='coast'?coast:snow);
+    assert.equal(layer.pool.name,id);
+    assert.deepEqual(room.children,[layer.setting]);
+    assert.deepEqual(exterior.children,[layer.outdoors]);
+    room.updateMatrixWorld();exterior.updateMatrixWorld();
+    assert.equal(firstTerraceHit(ray,room,exterior).object.name,id);
+  }
+  assert.throws(()=>layouts.select('other'),/Unknown terrace/);
+  assert.deepEqual(built,['coast','mountain']);
+  assert.deepEqual(released,[]);
+  layouts.dispose();layouts.dispose();
+  assert.equal(room.children.length+exterior.children.length,0);
+  assert.equal(released.length,4);
+  assert.equal(new Set(released).size,4);
+  box.dispose();material.dispose();
+});

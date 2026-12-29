@@ -5,10 +5,39 @@ import { createJiangnanObjectState } from './jiangnan-furnishings-state.mjs';
 import { buildJiangnanFloor } from './jiangnan-floor.mjs';
 import { createCatSupport, createCushionSampler } from './jiangnan-cat-grounding.mjs';
 import { createTimberFinish } from './jiangnan-timber-finish.mjs';
-import { createTimberSampler } from './jiangnan-timber-sampling.mjs';
+import { BOARD_HEIGHT, BOARD_WIDTH, JIANGNAN_BOARDS, sampleBoards } from './jiangnan-boards.mjs';
 import { createTablePool, groundFurnishings, JIANGNAN_TABLE_LIGHT } from './jiangnan-lighting.mjs';
 import { JIANGNAN_ARTWORK } from './jiangnan-artwork.mjs';
 import { JIANGNAN_WINDOW, JIANGNAN_DESK, JIANGNAN_WORK_CHAIR, JIANGNAN_READING_CHAIR, JIANGNAN_CAT_BED, JIANGNAN_WORKSTATION, JIANGNAN_PHOTO_WALL } from './jiangnan-layout.mjs';
+
+// A quick return to the study can reuse the five original pigment + roughness
+// samples (5 x 1024 x 512 x 4 = 10 MiB). Never retain a canvas, a photograph,
+// or a Three object. Each room paints wear and photo fibres onto its own copy.
+let boardSamples = [];
+let boardExpiry;
+function releaseBoardSamples() {
+  boardSamples = [];
+  window.clearTimeout(boardExpiry);
+  window.removeEventListener('pagehide', releaseBoardSamples);
+}
+function rememberBoards(samples) {
+  if (typeof window === 'undefined') return samples;
+  boardSamples = samples;
+  window.clearTimeout(boardExpiry);
+  boardExpiry = window.setTimeout(releaseBoardSamples, 120000);
+  window.addEventListener('pagehide', releaseBoardSamples, {once: true});
+  return samples;
+}
+
+export function primeBoards(samples) {
+  if (typeof window === 'undefined' || !Array.isArray(samples) || samples.length <= boardSamples.length || samples.length > JIANGNAN_BOARDS.length) return false;
+  const size = BOARD_WIDTH * BOARD_HEIGHT * 4;
+  for (const bytes of samples) {
+    if (!(bytes instanceof Uint8Array) || bytes.byteLength !== size || bytes.buffer.byteLength !== size) return false;
+  }
+  rememberBoards(samples.slice());
+  return true;
+}
 
 // Furniture is built in metres. The live desktop belongs to the world runtime;
 // this module supplies its physical display, cabinetry and the surrounding room.
@@ -65,21 +94,38 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   // geometry in the resource set so the world's normal disposal owns it all.
   const batch = objects => {
     if (objects.length < 2) return;
-    const positions = [], normals = [], uvs = [], indices = [];
-    let offset = 0;
+    // Write into the final buffers. Cloning every extruded fitting first
+    // rebuilds its geometry and spreading the arrays boxes every component.
+    let vertices = 0, indexCount = 0;
+    for (const {geometry: g} of objects) {
+      vertices += g.attributes.position.count;
+      indexCount += g.index?.count ?? g.attributes.position.count;
+    }
+    const positions = new Float32Array(vertices * 3), normals = new Float32Array(vertices * 3);
+    const uvs = new Float32Array(vertices * 2);
+    const indices = vertices > 65535 ? new Uint32Array(indexCount) : new Uint16Array(indexCount);
+    const normalMatrix = new THREE.Matrix3();
+    let offset = 0, cursor = 0;
     for (const o of objects) {
       o.updateMatrix();
-      const g = o.geometry.clone().applyMatrix4(o.matrix);
-      positions.push(...g.attributes.position.array); normals.push(...g.attributes.normal.array);
-      uvs.push(...g.attributes.uv.array);
-      if (g.index) for (const i of g.index.array) indices.push(i + offset);
-      else for (let i = 0; i < g.attributes.position.count; i++) indices.push(i + offset);
-      offset += g.attributes.position.count; g.dispose();
+      const {attributes: {position, normal, uv}, index} = o.geometry;
+      const end = offset + position.count;
+      positions.set(position.array, offset * 3);
+      normals.set(normal.array, offset * 3);
+      uvs.set(uv.array, offset * 2);
+      // Apply Three's usual transforms to the destination slice only. Other
+      // objects can still reference the same untransformed source geometry.
+      new THREE.BufferAttribute(positions.subarray(offset * 3, end * 3), 3).applyMatrix4(o.matrix);
+      new THREE.BufferAttribute(normals.subarray(offset * 3, end * 3), 3).applyNormalMatrix(normalMatrix.getNormalMatrix(o.matrix));
+      if (index) for (let i = 0; i < index.count; i++) indices[cursor++] = index.array[i] + offset;
+      else for (let i = offset; i < end; i++) indices[cursor++] = i;
+      offset = end;
     }
     const merged = keep(new THREE.BufferGeometry());
-    merged.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    merged.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-    merged.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); merged.setIndex(indices);
+    merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    merged.setIndex(new THREE.BufferAttribute(indices, 1));
     const combined = mesh(merged, objects[0].material, 0, 0, 0, objects[0].parent);
     combined.castShadow = objects.some(o => o.castShadow); combined.receiveShadow = objects.some(o => o.receiveShadow);
     for (const o of objects) o.removeFromParent();
@@ -107,20 +153,13 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   // bands and quiet pores follow the length; wear changes the oil's roughness
   // rather than covering the joinery with unrelated scratches.
   const nativeTimbers = [];
-  const timber = (base, seed, worn = false) => {
-    const width = 1024, height = 512, color = new THREE.Color(base);
-    const channel = value => Math.round(THREE.MathUtils.clamp(value, 0, 255));
-    const sample = createTimberSampler(width, height, seed, worn);
-    // Color.getRGB is linear; the authored pigment values are stored in sRGB.
-    const rgb = new THREE.Color(color).convertLinearToSRGB();
-    const roughnessValues = new Uint8Array(width * height);
+  const timber = (samples, index) => {
+    const {seed, worn} = JIANGNAN_BOARDS[index];
+    const width = BOARD_WIDTH, height = BOARD_HEIGHT;
     const map = canvasTexture(width, height, (c, w, h) => {
       const pixels = c.createImageData(w, h);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const {tone, oil} = sample(x, y), p = (y * w + x) * 4;
-        roughnessValues[y * w + x] = channel(oil * 255);
-        pixels.data[p] = channel(rgb.r * 255 + tone); pixels.data[p + 1] = channel(rgb.g * 255 + tone * .83); pixels.data[p + 2] = channel(rgb.b * 255 + tone * .62); pixels.data[p + 3] = 255;
-      }
+      pixels.data.set(samples);
+      for (let p = 3; p < samples.length; p += 4) pixels.data[p] = 255;
       c.putImageData(pixels, 0, 0);
       if (worn) {
         // A few shallow checks belong to this slab's end, rather than a
@@ -133,8 +172,8 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
     });
     const roughnessMap = canvasTexture(width, height, (c, w, h) => {
       const pixels = c.createImageData(w, h);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const value = roughnessValues[y * w + x], p = (y * w + x) * 4;
+      for (let p = 0; p < samples.length; p += 4) {
+        const value = samples[p + 3];
         pixels.data[p] = pixels.data[p + 1] = pixels.data[p + 2] = value; pixels.data[p + 3] = 255;
       }
       c.putImageData(pixels, 0, 0);
@@ -158,11 +197,8 @@ export function buildJiangnanRoom({ scene, pbr, resources, textures, wake, photo
   const finish = createTimberFinish({THREE,textures,resources,wake,isDisposed});
   const deskTimber = finish.make('desk');
   const chairTimber = finish.make('support');
-  const windowTimber = timber('#514737', 8.4, true);
-  const joineryTimber = timber('#775438', 6.3);
-  const frameTimber = timber('#4c3d2e', 9.4);
-  const artOak = timber('#c4aa80', 13.2);
-  const sashTimber = timber('#302a20', 4.7);
+  const [windowTimber, joineryTimber, frameTimber, artOak, sashTimber] =
+    rememberBoards(sampleBoards(boardSamples)).map(timber);
   // Keep the photograph's real fibres, without its red pigment or its former
   // small repeated world tile. Only this hidden donor uses PBR's map registry;
   // the visible boards retain their native, lengthwise, non-repeating UVs.

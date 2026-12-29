@@ -122,6 +122,18 @@
   [headers.values]
     Cache-Control = "public, max-age=120, s-maxage=3600, stale-while-revalidate=86400"
 
+# The two public room documents contain no session state. Match the home
+# navigation window so a brief visit back to the blog can resume Space.
+[[headers]]
+  for = "/space/"
+  [headers.values]
+    Cache-Control = "public, max-age=120, s-maxage=3600, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/zh/space/"
+  [headers.values]
+    Cache-Control = "public, max-age=120, s-maxage=3600, stale-while-revalidate=86400"
+
 # Fingerprinted CSS and JS (Hugo asset pipeline output).
 [[headers]]
   for = "/assets/*"
@@ -144,6 +156,22 @@
 # — immutable, 1-year TTL. More specific than /js/*, so it wins for vendor.
 [[headers]]
   for = "/js/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The room modules, desktop and its stylesheet use content-hashed names.
+[[headers]]
+  for = "/js/space/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/js/bear-workspace.*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/css/bear-os.min.*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 

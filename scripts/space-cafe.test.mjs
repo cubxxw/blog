@@ -1,3 +1,4 @@
+import {cafeWalk} from '../assets/js/space/world-state.mjs';
 import {terraceStep,TERRACE} from '../assets/js/space/water-passage.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -207,14 +208,15 @@ function lifecycleActivityScenario(source,o={}){
  const ctx={workspaceScroll:{capture(){},restore(){}},disposed:false,frame:1,active:true,initialized:true,mode:o.mode??'roam',quiet:Boolean(o.quiet),reduced:{matches:Boolean(o.reduced)},isBlocked:()=>blocked,
   keys:new Set(),touchKeys:new Set(),drag:null,lastPaint:o.throttle?990:0,drawing:false,last:900,elapsed:0,
   moving:o.next?{from:{x:0},to:{x:1},start:0,duration:1000,nextMode:o.next,resolve(){resolved++;}}:null,
-  inspection:o.inspect?{kind:o.inspect}:null,pose:{x:0,y:0,z:0,yaw:0,pitch:0,fov:54},catStamp:0,water:null,rain:null,walkToPool:false,terraceStep,TERRACE,fade:{update(){}},pool:{},firstPending:false,
+  inspection:o.inspect?{kind:o.inspect}:null,pose:{x:0,y:0,z:0,yaw:0,pitch:0,fov:54},catStamp:0,water:null,rain:null,walkToPool:false,cafeWalk,terraceStep,TERRACE,fade:{update(){}},pool:{},firstPending:Boolean(o.boot),firstViewPending:true,
   themeId:'coast',vista:{clock:{value:0}},hearthLight:{intensity:0},
-  root:{dataset:{catActive:'true',catPose:'old'}},screen:{inert:false,style:{}},scene:{},camera:{},
+  root:{dataset:{catActive:'true',catPose:'old',terraceVista:o.vista}},screen:{inert:false,style:{}},scene:{},camera:{},
   resident:{get loaded(){return o.loaded!==false;},get pending(){return pending;},resetClock(){resets++;},settle(){settles++;pending=false;},update(seconds,flags){calls.push({seconds,...flags});},snapshot(){return {x:0,z:0,yaw:0,phase:'rest',loaded:o.loaded!==false};}},
   travelPose:(_a,b)=>b,applyPose(value){ctx.pose=value;ctx.wake();},stepWalk:()=>({}),detailPose:()=>({}),
   onTravel(){events.push('travel-ended');if(o.blockOnTravel)blocked=true;},
-  renderer:{render(){if(o.renderFails)throw Error('controlled render failure');rendered++;},info:{render:{frame:2,triangles:1,calls:1}}},css:{render(){}},
-  settleFirst(){},onFailure(){failed++;},requestAnimationFrame(){rafs++;return 1;},
+  reflectRoom(){events.push("reflection");},
+  renderer:{render(){if(o.boot)events.push("draw");if(o.renderFails)throw Error('controlled render failure');rendered++;},info:{render:{frame:2,triangles:1,calls:1}}},css:{render(){}},
+  settleFirst(){ctx.firstPending=false;},onFailure(){failed++;},requestAnimationFrame(){rafs++;return 1;},
  };
  const context=vm.createContext(ctx);vm.runInContext(lifecycleActivityFunctions(source),context);context.tick(o.midway?500:1000);
  const snap=()=>JSON.parse(JSON.stringify({mode:ctx.mode,activity:calls.at(-1),catActive:ctx.root.dataset.catActive,renderedMode:ctx.root.dataset.worldRenderedMode,frame:ctx.frame,rendered,rafs,resolved,settles,resets,failed,screenInert:ctx.screen.inert,screenVisibility:ctx.screen.style.visibility}));
@@ -235,4 +237,15 @@ test('completed travel uses current resident eligibility in the same rendered fr
  const failure=lifecycleActivityScenario(source,{next:'workspace',renderFails:true}).first;
  assert.equal(failure.failed,1);assert.equal(failure.rendered,0);assert.equal(failure.renderedMode,undefined);
  assert.equal(failure.catActive,'true','a failed render cannot publish a successful inactive frame');
+});
+
+test('pending terrace preview gets one frame at most and reflection precedes the visible draw',()=>{
+ const source=readFileSync(new URL('../assets/js/space/world-cafe.js',import.meta.url),'utf8');
+ const waiting=lifecycleActivityScenario(source,{boot:true,vista:'loading',nextFrame:true});
+ assert.equal(waiting.first.rendered,0);
+ assert.equal(waiting.final.rendered,1);
+ assert.deepEqual(waiting.events,['reflection','draw']);
+ const warm=lifecycleActivityScenario(source,{boot:true,vista:'ready',nextFrame:true});
+ assert.equal(warm.first.rendered,1);
+ assert.deepEqual(warm.events,['reflection','draw','draw']);
 });

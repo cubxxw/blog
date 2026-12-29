@@ -115,3 +115,44 @@ test('each room keeps its own inline print if the gallery images are unavailable
   await page.locator('button[data-cafe-theme="mountain"]').click();
   await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-theme','mountain');
 });
+
+test('the picker warms a single window request and keeps the current seat intact',async({page})=>{
+  // Chromium can reclassify localhost as 3G during the preceding slow-request
+  // scenario. Pin the unmetered branch just as the next test pins Save-Data.
+  await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{effectiveType:'4g',saveData:false}}));
+  const snow=/\/mountain-vista\.[a-f0-9]+\.webp$/;
+  let requests=0;
+  page.on('request',r=>{if(snow.test(r.url()))requests++;});
+  await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
+  const room=page.locator('[data-bear-workspace]');
+  await expect(room).toHaveAttribute('data-boot-state','complete');
+  const pose=await room.getAttribute('data-world-pose');
+  const picker=page.locator('.space-cafe__utilities [data-cafe-picker]');
+  expect(requests).toBe(0);
+  await picker.click();
+  await expect.poll(()=>requests).toBe(1);
+  await expect(room).toHaveAttribute('data-world-theme','coast');
+  await page.locator('button[data-cafe-theme="coast"]').click();
+  await expect(page.locator('[data-cafe-dialog]')).toBeHidden();
+  expect(await room.getAttribute('data-world-pose')).toBe(pose);
+  await picker.click();
+  await page.locator('button[data-cafe-theme="mountain"]').click();
+  await expect(room).toHaveAttribute('data-world-theme','mountain');
+  await expect(room).toHaveAttribute('data-terrace-vista','ready');
+  await expect(page.locator('.space-world__canvas')).toHaveCount(1);
+  expect(requests).toBe(1);
+});
+
+test('on a metered connection the gallery waits for a choice before fetching scenery',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}));
+  const requests:string[]=[];
+  page.on('request',r=>{if(/\/(?:mountain-vista|jiangnan-vista-study|world-jiangnan)/.test(r.url()))requests.push(r.url());});
+  await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
+  await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
+  await page.locator('button[data-cafe-theme="mountain"]').focus();
+  await expect.poll(()=>page.locator('[data-cafe-choices] img').evaluateAll(list=>list.every(el=>(el as HTMLImageElement).complete))).toBe(true);
+  expect(requests).toEqual([]);
+  await page.locator('button[data-cafe-theme="mountain"]').click();
+  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-terrace-vista','ready');
+  expect(requests).toHaveLength(1);
+});

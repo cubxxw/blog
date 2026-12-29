@@ -26,7 +26,10 @@ export function createTimberSampler(width, height, seed, worn = false) {
     const fibre = Math.sin(grain * 196 + Math.sin(u * 6.8 + v * 11) * .48) * 1.9
       + Math.sin(grain * 479 + column.fibreB) * 1.1;
     const pore = Math.pow(Math.max(0, Math.sin(grain * 750 + column.poreWave)), 22) * 4;
-    const noise = (Math.sin(x * 12.9898 + y * 78.233 + seed) * 43758.5453 % 1) * 1.4;
+    // Keep the signed fraction for negative samples too, without a floating
+    // point remainder on every texel of the five full-resolution boards.
+    const random = Math.sin(x * 12.9898 + y * 78.233 + seed) * 43758.5453;
+    const noise = (random - Math.trunc(random)) * 1.4;
     const heart = Math.exp(-(kx * kx * 680 + ky * ky * 2500)) * (worn ? 17 : 20);
     // A couple of broad, irregular oxidised areas belong to this old slab;
     // the remaining joinery keeps its existing quiet pigment and finish.

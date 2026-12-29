@@ -63,8 +63,74 @@
   }
   // Get the saved view into the queue before the room's material maps.
   const vista=theme==='jiangnan'?config.vista:config.terraces?.[theme];
-  if(vista){
-    const link=document.createElement('link');link.rel='preload';link.as='image';
-    link.href=vista;link.crossOrigin='anonymous';link.fetchPriority='high';document.head.append(link);
+  function image(href, priority) {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = href;
+    link.crossOrigin = 'anonymous';
+    link.fetchPriority = priority;
+    document.head.append(link);
   }
+  if (vista) image(vista, 'high');
+
+  // TextureLoader would otherwise start these only after the renderer
+  // imports and builds the room. Keep the colour and relief of the desk
+  // and floor together, behind the engine and styles in the fetch queue.
+  const connection = window.navigator?.connection;
+  if (!config.materialRoot || connection?.saveData || /2g|3g/.test(connection?.effectiveType)) return;
+  // Sample the five procedural boards in parallel with the initial transfer.
+  // The renderer takes whatever is ready without awaiting the worker. Expire
+  // unclaimed buffers on a stalled startup or an abandoned room choice.
+  if (config.boards && window.Worker) {
+    source.warmBoards = () => {
+      if (document.hidden || window.navigator?.onLine === false) return;
+      delete source.warmBoards;
+      // The tiny local program travels with the HTML. On a congested
+      // connection a separate script often arrives after scene construction.
+      let worker, url;
+      try {
+        url = URL.createObjectURL(new Blob([config.boards], {type:'text/javascript'}));
+        worker = new Worker(url);
+      } catch {
+        if (url) URL.revokeObjectURL(url);
+        return;
+      }
+      const samples = [];
+      const expiry = setTimeout(discard, 30000);
+      function discard() {
+        window.removeEventListener('pagehide', discard);
+        clearTimeout(expiry);
+        delete source.takeBoards;
+        worker.onmessage = worker.onerror = null;
+        worker.terminate();
+        URL.revokeObjectURL(url);
+      }
+      window.addEventListener('pagehide', discard, {once:true});
+      worker.onmessage = event => samples.push(event.data);
+      worker.onerror = event => { event.preventDefault(); discard(); };
+      source.takeBoards = () => { discard(); return samples; };
+    };
+    if (theme === 'jiangnan') source.warmBoards();
+  }
+  // Both terraces share the same set. Only warm the other set on intent.
+  const warmed = new Set();
+  source.warmMaterials = id => {
+    const study = id === 'jiangnan';
+    if (warmed.has(study)) return;
+    warmed.add(study);
+    const base = config.materialRoot + (study ? 'materials-v1/' : 'interiors-v1/');
+    const floor = study ? 'wood_floor_grain' : 'wood_floor';
+    for (const wood of ['wood_table_001', floor]) {
+      for (const channel of ['normal', 'roughness', 'color']) {
+        image(base + wood + '-' + channel + '.jpg', 'low');
+      }
+    }
+    if (study && id === theme) {
+      for (const surface of ['painted_plaster_wall', 'rock_boulder_dry']) {
+        image(base + surface + '-color.jpg', 'low');
+      }
+    }
+  };
+  source.warmMaterials(theme);
 })();

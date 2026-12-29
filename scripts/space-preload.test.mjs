@@ -5,9 +5,9 @@ import {runInNewContext} from 'node:vm';
 
 const source=readFileSync(new URL('../assets/js/space/preload.js',import.meta.url),'utf8');
 const config={workspace:'/desktop.js',module:'/controller.js',vendor:'/three.js',jiangnan:'/jiangnan.js',spatial:'/world.js'};
-function preload({saved=null,denied=false,nested=false,vista,terraces}={}){
-  const links=[],window={addEventListener(){}};window.parent=nested?{}:window;
-  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{addEventListener(){},querySelector:()=>({dataset:{workspaceIntegrity:'sha256-abcd'},textContent:JSON.stringify({...config,vista,terraces})}),createElement:()=>({}),head:{append:link=>links.push(link)}}});
+function preload({saved=null,denied=false,nested=false,vista,terraces,materialRoot,connection}={}){
+  const links=[],window={navigator:{connection},addEventListener(){}};window.parent=nested?{}:window;
+  runInNewContext(source,{window,localStorage:{getItem(){if(denied)throw Error('Storage denied');return saved;}},document:{addEventListener(){},querySelector:()=>({dataset:{workspaceIntegrity:'sha256-abcd'},textContent:JSON.stringify({...config,vista,terraces,materialRoot})}),createElement:()=>({}),head:{append:link=>links.push(link)}}});
   return links;
 }
 test('a first visit preloads the default room, workspace and shared engine together',()=>{
@@ -64,4 +64,77 @@ test('the workspace fallback preloads only one fresh URL and retains its integri
   assert.equal(links.at(-1).integrity,links[0].integrity);
   assert.equal(links.at(-1).rel,'modulepreload');
   assert.equal(links.at(-1).onerror,undefined);
+});
+
+test('only the active room gets early finish maps, below the engine and vista',()=>{
+  const materialRoot='/cafe/';
+  for(const saved of ['jiangnan','coast','mountain']){
+    const images=preload({saved,materialRoot,vista:'/study',terraces:{coast:'/sea',mountain:'/snow'}}).filter(link=>link.as==='image');
+    const study=saved==='jiangnan';
+    assert.equal(images.shift().fetchPriority,'high');
+    const maps=['wood_table_001',study?'wood_floor_grain':'wood_floor'].flatMap(wood=>
+      ['normal','roughness','color'].map(channel=>materialRoot+(study?'materials-v1/':'interiors-v1/')+wood+'-'+channel+'.jpg'));
+    if(study)maps.push('/cafe/materials-v1/painted_plaster_wall-color.jpg','/cafe/materials-v1/rock_boulder_dry-color.jpg');
+    assert.deepEqual(images.map(link=>link.href),maps);
+    assert.ok(images.every(link=>link.fetchPriority==='low'&&link.crossOrigin==='anonymous'));
+  }
+  for(const connection of [{saveData:true},{effectiveType:'slow-2g'},{effectiveType:'3g'}]){
+    assert.deepEqual(preload({materialRoot,connection,vista:'/study'}).filter(link=>link.as==='image').map(link=>link.href),['/study']);
+  }
+});
+
+function bootWorker({saved='jiangnan',connection,blocked=false}={}){
+  const calls=[],links=[],listeners=new Map();
+  const node={dataset:{},textContent:JSON.stringify({...config,boards:'code',materialRoot:'/cafe/'})};
+  let worker,expire;
+  class Worker{
+    constructor(url){calls.push(url);if(blocked)throw Error('Worker disabled');worker=this;}
+    terminate(){calls.push('stop');}
+  }
+  const window={Worker,navigator:{connection},addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener:name=>listeners.delete(name)};
+  window.parent=window;
+  runInNewContext(source,{
+    window,Worker,Blob,URL:{createObjectURL:()=>'/worker',revokeObjectURL:()=>calls.push('revoke')},
+    localStorage:{getItem:()=>saved},setTimeout:fn=>{expire=fn;},clearTimeout(){expire=null;},
+    document:{querySelector:()=>node,createElement:()=>({}),head:{append:link=>links.push(link)}}
+  });
+  return {node,calls,links,listeners,get worker(){return worker;},get expire(){return expire;}};
+}
+
+test('the worker transfers completed boards once, then releases its resources without waiting for the rest',()=>{
+  const fixture=bootWorker();
+  const bytes=new Uint8Array([1,2,3,4]);
+  fixture.worker.onmessage({data:bytes});
+  const samples=fixture.node.takeBoards();
+  assert.equal(samples.length,1);
+  assert.equal(samples[0],bytes);
+  assert.equal(fixture.node.takeBoards,undefined);
+  assert.equal(fixture.listeners.has('pagehide'),false);
+  assert.equal(fixture.expire,null);
+  assert.deepEqual(fixture.calls,['/worker','stop','revoke']);
+});
+
+test('a worker is optional, bounded, and never warms an unselected study on entry',()=>{
+  const terrace=bootWorker({saved:'coast'});
+  assert.deepEqual(terrace.calls,[]);
+  terrace.node.warmMaterials('mountain');
+  terrace.node.warmMaterials('jiangnan');
+  terrace.node.warmMaterials('jiangnan');
+  assert.equal(terrace.links.filter(link=>link.as==='image').length,12);
+  terrace.node.warmBoards();
+  assert.equal(terrace.node.warmBoards,undefined);
+  terrace.listeners.get('pagehide')();
+  assert.deepEqual(terrace.calls,['/worker','stop','revoke']);
+  const abandoned=bootWorker();
+  abandoned.expire();
+  assert.equal(abandoned.node.takeBoards,undefined);
+  assert.deepEqual(abandoned.calls,['/worker','stop','revoke']);
+  const blocked=bootWorker({blocked:true});
+  assert.equal(blocked.node.takeBoards,undefined);
+  assert.deepEqual(blocked.calls,['/worker','revoke']);
+  const failed=bootWorker();
+  failed.worker.onerror({preventDefault(){}});
+  assert.deepEqual(failed.calls,['/worker','stop','revoke']);
+  assert.equal(failed.node.takeBoards,undefined);
+  assert.deepEqual(bootWorker({connection:{saveData:true}}).calls,[]);
 });

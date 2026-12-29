@@ -46,7 +46,11 @@ import * as params from '@params';
   // ownership from a pending shortcut, a closed dialog or a retry.
   const connectionAllowsWarmup = () =>
     !navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType || '');
-  const canWarm = () => !attempts && !owned && !document.hidden && connectionAllowsWarmup();
+  // Space has its own search. Its hidden reading frame needs this search
+  // only when opened. Keep explicit shortcuts and retries independent.
+  const canWarm = () => !attempts && !owned && !document.hidden && connectionAllowsWarmup()
+    && !document.querySelector('[data-bear-workspace]')
+    && !window.frameElement?.closest('.space-listening-page:is([hidden],[data-study-pending])');
   function warm() {
     if (!canWarm()) return;
     loadSearch().then(() => {

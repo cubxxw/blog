@@ -108,7 +108,11 @@
         "controllerIntegrity" $searchControllerJS.Data.Integrity
       )
     ) | fingerprint }}
+{{- if and (eq .Kind "section") (eq .Section "projects") -}}
+{{- .Store.Set "space-search" $searchBootstrapJS -}}
+{{- else -}}
 <script defer src="{{ $searchBootstrapJS.RelPermalink }}" integrity="{{ $searchBootstrapJS.Data.Integrity }}"></script>
+{{- end -}}
 
 {{- /* Head custom content area end */ -}}
 {{- if or .IsHome (eq .Layout "about") -}}

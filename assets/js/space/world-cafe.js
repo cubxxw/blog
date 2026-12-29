@@ -13,7 +13,7 @@ import { createCafeDetails } from './world-details.js';
 import { inspectView, tabletopProfile, TABLE_VIEWS } from './world-details.mjs';
 import { createWorldMaterials } from './world-materials.js';
 import { addLivedDetails, placeSettings } from './world-props.js';
-import { buildTerraceRoom, firstTerraceHit } from './terrace-room.js';
+import { buildTerraceRoom, firstTerraceHit, terraceLayouts } from './terrace-room.js';
 import { mountWritingDesk,deskPose } from './terrace-desk.mjs';
 import { cupSteam, createFinishes, dressInterior } from './terrace-interior.js';
 import { setStillLife } from './terrace-still-life.js';
@@ -57,6 +57,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   const listen=(target,type,fn,opts={})=>target.addEventListener(type,fn,{...opts,signal:abort.signal});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const finishesBase=materialBase+'../interiors-v1/';
+  root.dataset.worldPbrMaps='0';
   const pbr=createWorldMaterials({base:finishesBase,renderer,resources,textures,isDisposed:()=>disposed,wake,root});
   const finishes=createFinishes({base:finishesBase,textures,wake,isDisposed:()=>disposed});
   let seed=79;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -94,7 +95,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     for(const dx of [-.23,.23])box(dx,.83,-.21,.04,.64,.04,walnut,group);
     mesh(chairBack,walnut,0,.94,-.25,group);
   }
-  const setting=new THREE.Group(),editions=new Map();
+  const setting=new THREE.Group();
   room.add(setting);
   cup(-.05,.785,1.30);
   // The fixed floor carries the furniture and live workspace. Window
@@ -222,11 +223,9 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     }
   }
   batchStatic(room,[deskGroup,barGroup,...detailGroups]);
+  const layouts=terraceLayouts(setting,outdoors,buildLayout);
   function disposeEnvironment() {
-    outdoors.traverse(object=>{if(object.isInstancedMesh)object.dispose();});
-    setting.traverse(object=>{if(object.isInstancedMesh)object.dispose();});
-    setting.clear();
-    outdoors.clear();
+    layouts.dispose();
     for(const r of environmentResources){if(r.isMaterial)pbr.detach(r);r.dispose();}
     environmentResources.clear();environmentMaterials.clear();
   }
@@ -246,9 +245,9 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   // Both lanterns sit outside the walkable width, with the same opening in
   // every landscape. The near rim is the actual end of the oak boards.
   let pool;
-  function buildPool(){
+  function buildPool(outdoors){
     const {edge,waterY}=TERRACE;
-    pool=rippleSurface(THREE,environmentResources,{width:2.92,depth:2.2,x:0,y:waterY,z:edge-1.1});
+    const pool=rippleSurface(THREE,environmentResources,{width:2.92,depth:2.2,x:0,y:waterY,z:edge-1.1});
     pool.material.uniforms.seconds=vista.clock;
     outdoors.add(pool);
     const glow=envMat('#fff1cb',{emissive:'#ffab55',emissiveIntensity:1.7});
@@ -264,9 +263,10 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     box(0,-.41,edge-2.61,5.52,.67,.92,stone,outdoors);
     box(0,-.045,edge-2.21,3.1,.09,.14,walnut,outdoors);
     box(0,-.44,edge+.08,3.1,.52,.16,walnut,outdoors);
+    return pool;
   }
   function setTheme(id) {
-    themeId=id;disposeEnvironment();
+    themeId=id;
     vista.select(id);
     const sea=id==='coast';
     mountWritingDesk({THREE,group:deskGroup,screen:cssObject,theme:id});
@@ -292,6 +292,17 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     readingLight.position.set(...(sea?[-.68,1.47,1.04]:[-.56,1.062,1.07]));
     readingLight.intensity=sea?.12:.48;
     renderer.toneMappingExposure=sea?1.03:1.08;
+    const layout=layouts.select(id);
+    pool=layout.pool;
+    if(roomReflection&&layout.reflection!==roomReflection){
+      bindReflection(layout.setting);bindReflection(layout.outdoors);
+      layout.reflection=roomReflection;
+    }
+    renderer.shadowMap.needsUpdate=true;
+    root.dataset.worldTheme=id;root.dataset.worldObjects=String(layout.objectCount);
+    wake();
+  }
+  function buildLayout(id,setting,outdoors){
     const kit={box,cyl,sphere,mesh,segment,geo:envGeo,mat:envMat,
       owner:environmentResources,clock:vista.clock,brass,plaster,walnut,grainMap,finishes,tabletopProfile};
     const shadow=dressInterior(id,{...kit,parent:setting});
@@ -299,37 +310,42 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     cupSteam({...kit,parent:setting});
     batchStatic(setting);
     const {edition}=placeSettings[id];
-    // Attach only the visible book so a hidden cover cannot catch a ray.
-    if(!editions.has(edition))editions.set(edition,details.tableBook(-.37,.785,1.5,setting,edition));
-    const volume=editions.get(edition);
-    if(volume&&volume.parent!==setting)setting.add(volume);
-    bindReflection(setting);
+    details.tableBook(-.37,.785,1.5,setting,edition);
     box(0,DECK_TOP-.08,-8,13.4,.16,6,floor,outdoors);
     for(let x=-6.3;x<6.5;x+=.3)box(x,DECK_TOP,-8,.008,.004,6,walnut,outdoors).castShadow=false;
-    buildPool();
+    const pool=buildPool(outdoors);
     buildTerraceRoom(id,{...kit,parent:outdoors});
-    bindReflection(outdoors);
     const objectCount=outdoors.children.length;
-    batchStatic(outdoors,[pool]);renderer.shadowMap.needsUpdate=true;
-    root.dataset.worldTheme=id;root.dataset.worldObjects=String(objectCount);
-    wake();
+    batchStatic(outdoors,[pool]);
+    return {pool,objectCount};
   }
   setTheme(theme);
-  // One small local reflection capture, before the live DOM plane or resident
-  // exists. Reflections describe this room; no HDR/network or idle render loop.
-  let reflectionCube,reflectionGenerator,reflectionCamera;
-  try {
-    reflectionCube=new THREE.WebGLCubeRenderTarget(64,{type:THREE.HalfFloatType,generateMipmaps:false});
-    reflectionGenerator=new THREE.PMREMGenerator(renderer);
-    reflectionCamera=new THREE.CubeCamera(.06,220,reflectionCube);reflectionCamera.position.set(0,1.6,.4);scene.add(reflectionCamera);
-    outdoors.visible=false;reflectionCamera.update(renderer,scene);
-    const reflection=reflectionGenerator.fromCubemap(reflectionCube.texture);
-    resources.add(reflection);
-    roomReflection=reflection.texture;
-    bindReflection(room);bindReflection(outdoors);
-    root.dataset.worldReflection='room';
-  } catch { root.dataset.worldReflection='direct'; }
-  finally {outdoors.visible=true;reflectionCamera?.removeFromParent();reflectionGenerator?.dispose();reflectionCube?.dispose();renderer.shadowMap.needsUpdate=true;}
+  // Capture static lighting only. Never bake the moving cat into the room.
+  function reflectRoom(){
+    let cube,generator,capture;
+    const cat=scene.getObjectByName('cafe-resident'),catVisible=cat?.visible;
+    const target=renderer.getRenderTarget();
+    try {
+      cube=new THREE.WebGLCubeRenderTarget(64,{type:THREE.HalfFloatType,generateMipmaps:false});
+      generator=new THREE.PMREMGenerator(renderer);
+      capture=new THREE.CubeCamera(.06,220,cube);capture.position.set(0,1.6,.4);scene.add(capture);
+      outdoors.visible=false;
+      if(cat)cat.visible=false;
+      capture.update(renderer,scene);
+      const reflection=generator.fromCubemap(cube.texture);
+      resources.add(reflection);
+      roomReflection=reflection.texture;
+      bindReflection(room);bindReflection(outdoors);
+      root.dataset.worldReflection='room';
+    } catch {root.dataset.worldReflection='direct';}
+    finally {
+      outdoors.visible=true;
+      if(cat)cat.visible=catVisible;
+      renderer.setRenderTarget(target);
+      capture?.removeFromParent();generator?.dispose();cube?.dispose();
+      renderer.shadowMap.needsUpdate=true;
+    }
+  }
   const screen=document.createElement('div');screen.className='space-spatial-screen';screen.setAttribute('aria-label','CUBXXW OS');css.domElement.append(screen);
   const anchors=[];
   for(const node of [root.querySelector('[data-space-windows]'),root.querySelector('[data-space-snap]'),root.querySelector('.space-bottom'),root.querySelector('.space-menu')]){
@@ -499,8 +515,14 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   let blocked=isBlocked();
   const blockedObserver=new MutationObserver(()=>{const next=isBlocked();if(next!==blocked){blocked=next;if(blocked&&!root.dataset.waterPassage)cancelDive();resident.resetClock();if(!next)wake();}});
   blockedObserver.observe(root,{attributes:true,subtree:true,attributeFilter:['open','hidden','data-water-passage']});
+  let firstViewPending=true;
   function tick(time) {
     if(disposed)return;frame=0;if(!active)return;
+    // Give the embedded vista and cached textures one task turn to settle.
+    // Avoid compiling a temporary untextured variant before their callbacks.
+    if(firstPending&&root.dataset.terraceVista==='loading'&&firstViewPending){
+      firstViewPending=false;frame=requestAnimationFrame(tick);return;
+    }
     let lifeActive=mode==='roam'&&!quiet&&!reduced.matches&&!isBlocked();
     let catInteractive=!quiet&&!reduced.matches&&!isBlocked()&&(mode==='roam'||mode==='inspect'&&inspection?.kind==='cat')&&resident.pending;
     // rAF timestamps fluctuate around the display interval. A 1 ms tolerance
@@ -508,6 +530,9 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     if(lifeActive&&!moving&&!walkToPool&&!keys.size&&!touchKeys.size&&!drag&&time-lastPaint<1000/30-1){frame=requestAnimationFrame(tick);return;}
     lastPaint=time;
     drawing=true;
+    // Bind the final environment before the first on-screen draw. Capturing
+    // after reveal recompiles the visible materials and stalls the first input.
+    if(firstPending)reflectRoom();
     const catSeconds=last?(time-last)/1000:0;
     const dt=last?Math.min((time-last)/1000,.04):0;last=time;elapsed+=dt;
     fade.update(catSeconds,{at:time/1000});
@@ -553,7 +578,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     if(!disposed&&(moving||fade.pending||(mode==='roam'&&!isBlocked()&&(walkToPool||keys.size||touchKeys.size))||(lifeActive&&(pool||resident.loaded))||(catInteractive&&resident.pending)))frame=requestAnimationFrame(tick);
     else last=0;
   }
-  function visibility() {resident.resetClock();active=visible();passage.setPaused(!active);fade.setActive(active);if(!active&&moving?.flight){moving.start=null;moving.elapsed??=0;}keys.clear();touchKeys.clear();last=0;if(active&&!frame){resize();wake();}else if(!active&&frame){cancelAnimationFrame(frame);frame=0;}}
+  function visibility() {resident.resetClock();active=visible();passage.setPaused(!active);fade.setActive(active);if(!active&&moving?.flight){moving.start=null;moving.elapsed??=0;}keys.clear();touchKeys.clear();last=0;if(active){if(!frame){resize();wake();}}else if(frame){cancelAnimationFrame(frame);frame=0;}}
   listen(root,'space:readingpage',visibility);
   listen(document,'visibilitychange',visibility);const hiddenObserver=new MutationObserver(visibility);hiddenObserver.observe(root,{attributes:true,attributeFilter:['hidden']});
   listen(reduced,'change',()=>{stillWater();resident.resetClock();if(reduced.matches){finishMoving();resident?.settle();}wake();});
@@ -562,6 +587,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   function dispose() {
     if(disposed)return;disposed=true;delete root.dataset.atPool;passage.dispose();fade.dispose();delete root.dataset.roomDoorState;delete root.dataset.roomDoorStill;clearInspection();cancelAnimationFrame(frame);moving?.resolve();moving=null;abort.abort();observer.disconnect();hiddenObserver.disconnect();blockedObserver.disconnect();
     settleFirst(false);resident?.dispose();vista.dispose();pbr.dispose();
+    delete root.dataset.worldReflection;
     for(const [node,anchor] of anchors){movePreservingState(anchor.parentNode,node,anchor);anchor.remove();}cssObject.removeFromParent();disposeEnvironment();
     room.traverse(object=>{if(object.isInstancedMesh)object.dispose();});sun.shadow.map?.dispose();sun.shadow.mapPass?.dispose();
     for(const r of resources)r.dispose();for(const t of textures)t.dispose();renderer.dispose();renderer.forceContextLoss();host.remove();

@@ -9,6 +9,7 @@
   layer.hidden = true;
   const frame = document.createElement('iframe');
   frame.title = {{ cond (eq .Lang "zh") "博客首页" "Blog home" }};
+  frame.fetchPriority = 'low';
   frame.referrerPolicy = 'same-origin';
   frame.src = {{ "/" | relLangURL }};
   layer.dataset.studyHome = frame.src;

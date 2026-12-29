@@ -1,5 +1,42 @@
 import * as THREE from 'three';
 
+// Only the active furniture and facade belong to the raycast and render trees.
+// Keep the two built layouts with their renderer, including the instanced
+// buffers. Their shared material, geometry and texture owners live in the world.
+export function terraceLayouts(interior,exterior,build){
+  const layouts=new Map();
+  let active;
+  function select(id){
+    if(id!=='coast'&&id!=='mountain')throw new RangeError('Unknown terrace');
+    if(!layouts.has(id)){
+      const setting=new THREE.Group(),outdoors=new THREE.Group();
+      const {pool,objectCount}=build(id,setting,outdoors);
+      layouts.set(id,{setting,outdoors,pool,objectCount});
+    }
+    const next=layouts.get(id);
+    if(active!==next){
+      active?.setting.removeFromParent();
+      active?.outdoors.removeFromParent();
+      interior.add(next.setting);
+      exterior.add(next.outdoors);
+      active=next;
+    }
+    return next;
+  }
+  function dispose(){
+    for(const {setting,outdoors} of layouts.values()){
+      for(const group of [setting,outdoors]){
+        group.removeFromParent();
+        group.traverse(object=>{if(object.isInstancedMesh)object.dispose();});
+        group.clear();
+      }
+    }
+    active=null;
+    layouts.clear();
+  }
+  return {select,dispose};
+}
+
 // Opaque fittings in either group can stand between a visitor and a detail.
 // A hidden coffee counter must not intercept rays in the winter room.
 export function firstTerraceHit(raycaster,room,outdoors){

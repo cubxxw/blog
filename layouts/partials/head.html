@@ -76,7 +76,9 @@
 {{- end }}
 {{- if $isProjectsLanding }}
 {{- partial "space/home-frame.html" . -}}
-{{- partial "space/preload.html" . -}}
+{{- with resources.Get "css/space-boot.css" | minify -}}
+<style>{{ .Content | safeCSS }}</style>
+{{- end -}}
 {{- /* Opt in before the workspace stylesheet arrives. The
      browser determines cross-document transition eligibility at reveal. */}}
 <style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:220ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}}</style>
@@ -342,8 +344,8 @@
 {{- $aboutExperienceCSS := resources.Get "css/about-natural-experience.css" | resources.Minify }}
 <style>{{ $aboutExperienceCSS.Content | safeCSS }}</style>
 {{- else if and $isProjectsLanding (not site.Params.assets.disableFingerprinting) }}
-{{- /* Keep the two render-blocking sheets together at the end of the head,
-       after inline scripts, so the parser can create the body immediately. */}}
+{{- /* Preload this sheet alongside the desktop, then apply both after
+       the room preview. The unversioned branch below emits its own link. */}}
 {{- .Store.Set "space-shell" ($stylesheet | fingerprint) -}}
 {{- else if not site.Params.assets.disableFingerprinting }}
 {{- $stylesheet := $stylesheet | fingerprint }}
@@ -536,12 +538,10 @@
 {{- /* OG/Twitter/Schema covered by seo.html and seo/structured-data.html */ -}}
 {{- end -}}
 {{- if $isProjectsLanding -}}
-{{- with .Store.Get "space-shell" -}}
-<link crossorigin="anonymous" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" rel="preload stylesheet" as="style" onerror="this.onerror=null;this.href+='?retry=1'">
-{{- end }}
-{{- /* The workspace hides the regular header. Load its styles in the head
-       so the 45px navigation never paints above the loading screen. */ -}}
-{{- $css := slice (resources.Get "css/space.css") (resources.Get "css/space-profile.css") (resources.Get "css/space-media.css") (resources.Get "css/space-agent.css") (resources.Get "css/space-classic.css") (resources.Get "css/space-companion.css") (resources.Get "css/space-cafe.css") (resources.Get "css/space-rain-room.css") (resources.Get "css/space-jiangnan.css") (resources.Get "css/space-mac.css") (resources.Get "css/space-browser.css") (resources.Get "css/space-works.css") (resources.Get "css/space-reading.css") (resources.Get "css/space-transfer.css") (resources.Get "css/space-video.css") (resources.Get "css/bear-bookmark.css") (resources.Get "css/space-study.css") (resources.Get "css/home-notebook.css") (resources.Get "css/space-notebook.css") | resources.Concat "css/bear-os.css" | minify | fingerprint -}}
-{{- /* A truncated transfer can leave the whole desktop unstyled. Keep SRI and retry once with a fresh cache key. */ -}}
-<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" onerror="this.onerror=null;this.href+='?retry=1'">
+{{- $css := slice (resources.Get "css/space.css") (resources.Get "css/space-profile.css") (resources.Get "css/space-media.css") (resources.Get "css/space-agent.css") (resources.Get "css/space-classic.css") (resources.Get "css/space-companion.css") (resources.Get "css/space-cafe.css") (resources.Get "css/space-rain-room.css") (resources.Get "css/space-jiangnan.css") (resources.Get "css/space-mac.css") (resources.Get "css/space-browser.css") (resources.Get "css/space-works.css") (resources.Get "css/space-reading.css") (resources.Get "css/space-transfer.css") (resources.Get "css/space-video.css") (resources.Get "css/bear-bookmark.css") (resources.Get "css/space-study.css") (resources.Get "css/home-notebook.css") (resources.Get "css/space-notebook.css") (resources.Get "css/space-shelf.css") | resources.Concat "css/bear-os.css" | minify | fingerprint -}}
+{{- /* Queue both sheets now. Their consumers follow the self-contained room preview. */ -}}
+{{- $styles := slice $css -}}
+{{- with .Store.Get "space-shell" -}}{{- $styles = slice . $css -}}{{- end -}}
+{{- .Store.Set "space-styles" $styles -}}
+{{- partial "space/preload.html" . -}}
 {{- end -}}
