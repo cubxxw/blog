@@ -336,7 +336,7 @@
        deliberate overrides win the cascade without touching other pages. */}}
 {{- $aboutExperienceCSS := resources.Get "css/about-natural-experience.css" | resources.Minify }}
 <style>{{ $aboutExperienceCSS.Content | safeCSS }}</style>
-{{- else if $isProjectsLanding }}
+{{- else if and $isProjectsLanding (not site.Params.assets.disableFingerprinting) }}
 {{- /* Keep the two render-blocking sheets together at the end of the head,
        after inline scripts, so the parser can create the body immediately. */}}
 {{- .Store.Set "space-shell" ($stylesheet | fingerprint) -}}
