@@ -123,6 +123,15 @@ test('the visitor stays inside the open jambs, and the ordinary collision box re
     }
     assert.equal(step.z,landing.z+landing.depth);
   }
+  for(const x of [opening.minX+.081,opening.maxX-.081]){
+    let view={...threshold,x,z:JIANGNAN_BOUNDS.maxZ,yaw:Math.PI};
+    while(view.z<JIANGNAN_DOOR.wall.z-JIANGNAN_DOOR.wall.depth/2){
+      const next=passageStep(view,{forward:1,right:0},1/60,JIANGNAN_DOOR);
+      assert.ok(Math.abs(next.x-view.x)<=1.56/60);
+      view=next;
+    }
+    assert.ok(view.x>opening.minX+.2&&view.x<opening.maxX-.2);
+  }
   let pose={...threshold,yaw:Math.PI,pitch:0};
   for(let i=0;i<180;i++) pose=jiangnanWalk(pose,{forward:1},.04);
   assert.ok(pose.z <= JIANGNAN_BOUNDS.maxZ);

@@ -170,15 +170,22 @@ test.describe('walking up to the closed door',()=>{
     const x=turn<0?1260:180;
     await page.mouse.move(x,360);await page.mouse.down();await page.mouse.move(x+turn,360);await page.mouse.up();
     await page.mouse.move(720,450);await page.waitForTimeout(500);
+    // Approach the blank wall first. Hardware and software renderers
+    // start on different sides of the physical opening.
+    const left=start.x<1.8;
+    const away=left?'d':'a';
+    await page.keyboard.down(away);
+    try{await page.waitForFunction(()=>Math.abs(JSON.parse(document.querySelector<HTMLElement>('[data-bear-workspace]')!.dataset.worldPose!).x-1.8)>.63);}
+    finally{await page.keyboard.up(away);}
     await page.keyboard.down('w');
     try{await expect.poll(async()=>(await pose(page)).z).toBeCloseTo(1.82);}
     finally{await page.keyboard.up('w');}
     await phase(page,'indoor');
-    // Software renderers enter on the opposite side of the door.
-    const towardsDoor=(await pose(page)).x<1.8?'a':'d';
+    const towardsDoor=left?'a':'d';
     await page.keyboard.down(towardsDoor);
-    try{await page.waitForFunction(()=>Math.abs(JSON.parse(document.querySelector<HTMLElement>('[data-bear-workspace]')!.dataset.worldPose!).x-1.8)<.12);}
+    try{await page.waitForFunction(()=>Math.abs(JSON.parse(document.querySelector<HTMLElement>('[data-bear-workspace]')!.dataset.worldPose!).x-1.8)<.29);}
     finally{await page.keyboard.up(towardsDoor);}
+    expect(Math.abs((await pose(page)).x-1.8)).toBeLessThan(.38);
     await phase(page,'indoor');
     await page.keyboard.down('w');
     try{await phase(page,'threshold');}finally{await page.keyboard.up('w');}

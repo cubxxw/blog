@@ -10,7 +10,10 @@ export function passageStep(pose, input, seconds, door) {
   const dx = Math.cos(pose.yaw)*input.right-Math.sin(pose.yaw)*input.forward;
   const dz = -Math.cos(pose.yaw)*input.forward-Math.sin(pose.yaw)*input.right;
   // Leave shoulder room on both sides, including the hinge and brass handle.
-  const x = Math.max(opening.minX+.21,Math.min(opening.maxX-.21,pose.x+dx*step));
+  // When approaching off-centre, ease into the clear lane as we walk
+  // the last few centimetres before the jamb. Never snap sideways on entry.
+  const target = Math.max(opening.minX+.21,Math.min(opening.maxX-.21,pose.x+dx*step));
+  const x = pose.x+Math.max(-step,Math.min(step,target-pose.x));
   const edge = landing.z+landing.depth;
   const z = Math.min(edge,pose.z+dz*step);
   return {...pose,x,z};

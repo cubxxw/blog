@@ -690,7 +690,7 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
         // At the back wall the collision bound already clamps z. A forward
         // press after sidestepping into the opening must still reach the door.
         if(pose.z>1&&input.forward>0&&Math.cos(pose.yaw)<-.72&&
-          Math.abs(pose.x-JIANGNAN_DOOR.opening.centerX)<.25)beginDoorExcursion(renderer.domElement,true);
+          pose.x>JIANGNAN_DOOR.opening.minX+.08&&pose.x<JIANGNAN_DOOR.opening.maxX-.08)beginDoorExcursion(renderer.domElement,true);
       }
     }
     if(mode==='excursion'&&excursion.phase==='submerged'&&doorReturn.contact){
