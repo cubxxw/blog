@@ -97,6 +97,8 @@
         {{- end }}
 
     </section>
+    {{- $study := resources.Get "js/study-window.js" | js.Build (dict "minify" true) -}}
+    <script id="study-door">{{ $study.Content | safeJS }}</script>
 
     {{- $seen := newScratch -}}
     {{- $archive := partialCached "articles/collection.html" . $lang -}}
@@ -398,8 +400,6 @@
 </div><!-- .homepage-root -->
 
 {{ partial "home/notebook.html" . }}
-{{- $study := resources.Get "js/study-window.js" | js.Build (dict "minify" true) -}}
-<script>{{ $study.Content | safeJS }}</script>
 
 <script>
 (function() {

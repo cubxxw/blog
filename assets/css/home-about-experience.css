@@ -420,9 +420,11 @@ body.dark .study-picture { filter: brightness(.87) saturate(.96); }
 .study-flight::before {
   content: "";
   position: absolute;
-  background: linear-gradient(#1b233582, #201308b3), var(--study-wood) center / cover;
+  background: linear-gradient(#1b233582, #201308b3), var(--study-wood) center / cover #282226;
   filter: blur(32px);
   inset: -88px;
+}
+.study-flight.is-ready::before {
   animation: study-unveil 1180ms cubic-bezier(.45,0,.3,1) both;
 }
 .study-flight .study-picture { position: absolute; border-radius: 11px; transition: none; }

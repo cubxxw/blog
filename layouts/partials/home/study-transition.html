@@ -1,6 +1,9 @@
 {{- /* Only pair the localized home and the room. Each document may also
        participate in the site's normal navigation and theme transitions. */ -}}
 {{- /* pagereveal may otherwise precede the relevant part of streamed HTML. */ -}}
+{{- if .IsHome }}
+<link rel="preload" as="image" href="{{ "images/study-window.avif" | relURL }}" fetchpriority="high" media="(min-width:1000px) and (min-height:620px) and (prefers-reduced-motion:no-preference)">
+{{- end }}
 <link rel="expect" href="{{ if .IsHome }}#study-door{{ else }}#space-menu{{ end }}" blocking="render" media="(prefers-reduced-motion: no-preference)">
 <style>
 @media (prefers-reduced-motion:no-preference) {

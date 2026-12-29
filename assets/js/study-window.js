@@ -53,10 +53,11 @@
       (navigation?.type !== 'reload' && document.referrer.startsWith(location.origin + '/'))) return;
 
   const events = new AbortController();
-  let layer;
+  let layer, deadline;
   function end() {
     if (events.signal.aborted) return;
     events.abort();
+    clearTimeout(deadline);
     layer?.remove();
     flying = false;
   }
@@ -65,11 +66,25 @@
   }
   document.addEventListener('visibilitychange', end, {signal: events.signal});
   motion.addEventListener('change', end, {signal: events.signal});
+  // Paint the backdrop with the hero. Waiting for decode here would briefly
+  // show the finished page before cutting back to the close-up.
+  const wide = innerWidth >= 1000 && innerHeight >= 620 && fine.matches;
+  if (wide) {
+    if (scrollY || performance.getEntriesByName('first-contentful-paint').length) return end();
+    flying = true;
+    layer = document.createElement('div');
+    layer.className = 'study-flight';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.setProperty('--study-wood',picture.style.getPropertyValue('--study-wood'));
+    document.body.append(layer);
+  }
   const started = performance.now();
+  deadline = setTimeout(end, 350);
   image.decode().then(() => {
     const box = view.getBoundingClientRect();
     if (events.signal.aborted || performance.now() - started > 350 || scrollY || box.top >= innerHeight || !box.width) return end();
-    if (innerWidth < 1000 || innerHeight < 620 || !fine.matches) {
+    clearTimeout(deadline);
+    if (!wide) {
       const arrival = picture.animate([
         {transform: 'translateZ(-55px) rotateX(6deg) rotateY(-6deg)'}, {transform: 'none'}
       ], {duration: 750, easing: 'cubic-bezier(.18,.75,.24,1)'});
@@ -78,18 +93,13 @@
       return;
     }
 
-    flying = true;
-    layer = document.createElement('div');
-    layer.className = 'study-flight';
-    layer.setAttribute('aria-hidden', 'true');
     const print = picture.cloneNode(true);
     // Use the original pane mask. Do not duplicate its id or any controls.
     print.querySelector('defs').remove();
     print.querySelector('img').alt = '';
     Object.assign(print.style, {left: box.left+'px', top: box.top+'px', width: box.width+'px'});
-    layer.style.setProperty('--study-wood',picture.style.getPropertyValue('--study-wood'));
     layer.append(print);
-    document.body.append(layer);
+    layer.classList.add('is-ready');
     const dx = (innerWidth - box.width) / 2 - box.left;
     const dy = (innerHeight - box.height) / 2 - box.top;
     const zoom = Math.min(innerWidth * .86, innerHeight * 1.2, 1120) / box.width;
@@ -101,10 +111,13 @@
       {transform:`translate(${dx}px,${dy}px) scale(${zoom}) perspective(1000px) rotateY(-6deg) rotateX(3deg)`},
       {transform:'translate(0,0) scale(1) perspective(1000px) rotateY(0) rotateX(0)'}
     ], timing).finished.then(end, end);
-    layer.animate([{opacity:1,offset:.83},{opacity:0}],timing);
+    // Crossfade in wall-clock time once the moving picture and original
+    // line up. Camera easing here would expose two desks side by side.
+    const fade = {duration: timing.duration};
+    layer.animate([{opacity:1,offset:.91},{opacity:0}],fade);
     const reveal = study.closest('.hp-bear-orbit-wrap').animate([
-      {opacity:0,offset:0},{opacity:0,offset:.78},{opacity:1,offset:.88},{opacity:1}
-    ],timing);
+      {opacity:0,offset:0},{opacity:0,offset:.88},{opacity:1,offset:.91},{opacity:1}
+    ],fade);
     events.signal.addEventListener('abort', () => reveal.cancel());
   }).catch(end);
 })();

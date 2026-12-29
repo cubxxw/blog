@@ -46,3 +46,23 @@ test('a reading link bypasses the opening shot and leaves the shelf operable', a
   await expect(page.locator('.study-shelf a').last()).toBeVisible();
   await expect(page.locator('html')).not.toHaveAttribute('data-saw-flight', 'true');
 });
+
+test('the study never keeps a slow image in front of the reader', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', {
+      configurable: true, value: { effectiveType: '4g', saveData: false },
+    });
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function () {
+      if (!this.closest('.study-picture')) return decode.call(this);
+      document.documentElement.dataset.hadBackdrop = String(!!document.querySelector('.study-flight'));
+      return new Promise<void>(() => {});
+    };
+  });
+  await page.goto('/zh/');
+  await expect(page.locator('html')).toHaveAttribute('data-had-backdrop', String(!isMobile));
+  await expect(page.locator('.study-flight')).toHaveCount(0, {timeout: 2000});
+  await page.locator('.study-shelf summary').click();
+  await expect(page.locator('.study-shelf a').first()).toBeVisible();
+});
