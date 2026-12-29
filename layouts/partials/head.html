@@ -273,6 +273,9 @@
     (resources.Get "css/extended/zzz-theme-toggle-reveal.css")
     (resources.Get "css/extended/zz-theme-toggle-fx.css")
   -}}
+  {{- /* Keep the same cascade while avoiding three extra blocking fetches
+         in front of the room's first paint and the cross-document dissolve. */}}
+  {{- $projectsShellFiles = $projectsShellFiles | append $projectsCSS $projectsBearCSS $bearKnowledgeCSS -}}
   {{- $extended = $projectsShellFiles | resources.Concat "assets/css/projects-shell.css" | resources.Minify -}}
 {{- end }}
 
@@ -334,7 +337,7 @@
 <style>{{ $aboutExperienceCSS.Content | safeCSS }}</style>
 {{- else if not site.Params.assets.disableFingerprinting }}
 {{- $stylesheet := $stylesheet | fingerprint }}
-<link crossorigin="anonymous" href="{{ $stylesheet.RelPermalink }}" integrity="{{ $stylesheet.Data.Integrity }}" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="{{ $stylesheet.RelPermalink }}" integrity="{{ $stylesheet.Data.Integrity }}" rel="preload stylesheet" as="style"{{ if $isProjectsLanding }} onerror="this.onerror=null;this.href+='?retry=1'"{{ end }}>
 {{- else }}
 <link crossorigin="anonymous" href="{{ $stylesheet.RelPermalink }}" rel="preload stylesheet" as="style">
 {{- end }}
@@ -349,9 +352,6 @@
 {{- end }}
 {{- if .IsHome }}{{ $conditionalCSS = $conditionalCSS | append $homepageCSS }}{{ end }}
 {{- if eq .Layout "travel" }}{{ $conditionalCSS = $conditionalCSS | append $travelCSS }}{{ end }}
-{{- if and (eq .Kind "section") (eq .Section "projects") }}
-  {{- $conditionalCSS = $conditionalCSS | append $projectsCSS $projectsBearCSS $bearKnowledgeCSS }}
-{{- end }}
 {{- if and (eq .Kind "section") (eq .Section "growth") }}{{ $conditionalCSS = $conditionalCSS | append $growthCSS }}{{ end }}
 {{- range $conditionalCSS }}
 {{- $c := . | resources.Minify }}

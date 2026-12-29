@@ -36,6 +36,10 @@
 </style>
 <script>
 (() => {
+  // A slow stylesheet can outlive the browser's snapshot deadline. In
+  // that case ready rejects before pagereveal, which has no transition.
+  // Leave the existing animated room preview in charge of first paint.
+  document.activeViewTransition?.ready.catch(() => {});
   const home = {{ .IsHome }};
   const other = {{ cond .IsHome ("/space/" | relLangURL) ("/" | relLangURL) }};
   function pair(transition, url) {
