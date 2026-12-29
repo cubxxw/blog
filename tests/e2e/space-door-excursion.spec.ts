@@ -364,8 +364,12 @@ test.describe('stalled renderer presentation',()=>{
     await expect(root(page).locator('.space-cafe-door-water')).toHaveCSS('opacity','1');
     const state=await page.evaluate(()=>{const p=(window as any).__stalledRoomFrames;return {paused:p.paused,atPause:p.drawsAtPause,current:p.draws};});
     expect(state.paused).toBe(true);expect(state.current).toBe(state.atPause);
+    // Hold the GPU past the dive timer, then cancel while frames are
+    // still blocked. A late covered frame must not steal the return.
+    await page.waitForTimeout(900);
+    await page.keyboard.press('Escape');await phase(page,'returning');
     await page.evaluate(()=>(window as any).__stalledRoomFrames.resume());
-    await page.keyboard.press('Escape');await returned(page,before);
+    await returned(page,before);
     await page.keyboard.press('Control+k');await expect(page.locator('[data-space-search]')).toBeVisible();await page.locator('[data-space-search-close]').click();
     const expand=page.locator('.jiangnan-computer-expand');if(await expand.isVisible())await expand.click();
     await page.locator('[data-mac-menu="file"]').click();await page.locator('[data-mac-panel="file"] [data-open="notes"]').click();

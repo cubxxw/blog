@@ -186,20 +186,22 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     paintUnderwater(doorWater);
     if((nextRoom()==='jiangnan')!==(theme==='jiangnan'))preloadOtherRoom();
   }
-  async function crossWater(){
+  async function crossWater(stillCrossing){
     if(disposed||!world||mode!=='cafe'||root.dataset.waterPassage)return;
     const current=++revision,id=nextRoom(),switching=new AbortController();
     startupController=switching;
-    doorWater.style.removeProperty('opacity');
-    root.dataset.waterPassage='deep';
-    root.dataset.worldLoading='true';
     const valid=()=>!disposed&&current===revision&&!switching.signal.aborted;
     const painted=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     try{
-      // Give the compositor one covered paint before any heavy scene setup.
+      // A CSS fade can finish even while rAF is stalled. Keep Escape live
+      // until the covered frame has actually been presented. The outgoing
+      // room owns its token up to this point, then setTheme can dispose it.
       const arrive=async()=>{
         await painted();
-        if(!valid())return false;
+        if(!valid()||!stillCrossing())return false;
+        root.dataset.waterPassage='deep';
+        root.dataset.worldLoading='true';
+        doorWater.style.removeProperty('opacity');
         if(!await world.setTheme(id)||!valid())return false;
         await world.start({animate:false,focus:false});
         doorWater.style.removeProperty('opacity');
@@ -219,15 +221,17 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
         await firstVisibleFrame(reveal.finished,switching.signal);
       }
     }catch(error){
-      if(valid()&&error.name!=='AbortError'){
+      if(valid()&&(root.dataset.waterPassage||stillCrossing())&&error.name!=='AbortError'){
         diagnostics.record(error);
         failWorld(t('场景切换未能完成，仍可阅读或打开工作区。','The scene could not finish loading. You can still read or open the workspace.'));
       }
     }finally{
       if(startupController===switching){
         startupController=null;
-        delete root.dataset.worldLoading;
-        clearPassage();
+        if(root.dataset.waterPassage){
+          delete root.dataset.worldLoading;
+          clearPassage();
+        }
         world?.wake();
       }
     }

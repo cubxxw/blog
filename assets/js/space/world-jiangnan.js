@@ -387,7 +387,7 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
       doorReturn.contact={...pose};
       room?.door?.splash?.();
       if(!excursion.advance(run,'submerged'))return;
-      if(await excursion.wait(run,800)&&excursion.check(run))crossWater();
+      if(await excursion.wait(run,800)&&excursion.check(run))crossWater(()=>excursion.check(run));
     })();
   }
   function clearGestureState(){hover.glide=null;clearPointerFeedback();touchPoints.clear();pinchStart=0;pinchUsed=false;}
