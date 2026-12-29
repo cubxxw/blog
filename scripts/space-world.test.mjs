@@ -164,6 +164,12 @@ test('the cedar bookcase blocks only Nagawa, leaves an exit and cannot trap a vi
   const safe=cafeWalk('mountain',coast,0,{},.04);
   assert.ok(safe.z>=-3.57);
   assert.ok(cafeWalk('mountain',safe,0,{right:1},.04).x>safe.x);
-  const corner=cafeWalk('mountain',{x:-3.53,z:-4},0,{},1/60);
-  assert.ok(cafeWalk('mountain',corner,0,{right:-1},1/60).x<corner.x);
+  for(const x of [-3.53,-3.46,-3.43,-2.24,-1.18]){
+    let corner=cafeWalk('mountain',{x,z:-4},0,{},1/60);
+    for(let i=0;i<60;i++)corner=cafeWalk('mountain',corner,0,{forward:-1},1/60);
+    assert.ok(corner.z>-3,'the corridor must open back into the room');
+  }
+  let aisle={x:-2.24,z:-4};
+  for(let i=0;i<90;i++)aisle=cafeWalk('coast',aisle,0,{right:-1},1/60);
+  assert.ok(aisle.x>=-3.455,'the gap behind the counter is too narrow');
 });

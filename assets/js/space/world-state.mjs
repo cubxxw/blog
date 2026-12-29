@@ -1,10 +1,12 @@
 // Metres, with a visitor radius. The opening in the north wall leads to the terrace.
+// The gap between the counter and the projecting sill is narrower than a visitor.
+const counter={minX:-6.3,maxX:-3.675,minZ:-4.4,maxZ:-1.1};
 export const WORLD_COLLIDERS = Object.freeze([
   {minX:-7.2,maxX:-6.65,minZ:-4.8,maxZ:5.8},
   {minX:6.65,maxX:7.2,minZ:-4.8,maxZ:5.8},
   {minX:-7,maxX:-1.1,minZ:-4.7,maxZ:-4.4},
   {minX:1.1,maxX:7,minZ:-4.7,maxZ:-4.4},
-  {minX:-6.3,maxX:-3.7,minZ:-3.7,maxZ:-1.1},
+  counter,
   {minX:2.1,maxX:5.2,minZ:-3.1,maxZ:-1.9},
   {minX:-3.9,maxX:-2.3,minZ:.5,maxZ:2.1},
   {minX:-.9,maxX:.5,minZ:.7,maxZ:2.1},
@@ -19,12 +21,7 @@ export function cafeWalk(theme,position,yaw,input,seconds) {
   if(theme!=='mountain')return stepWalk(position,yaw,input,seconds);
   // Changing rooms beside Porto's window can put the visitor inside the shelf.
   if(overlaps(position.x,position.z,bookcase)){
-    const z=bookcase.maxZ+visitorRadius;
-    // At the left end the counter blocks a forward exit. Slide clear of
-    // the bookcase along the window instead of pushing into that counter.
-    position=WORLD_COLLIDERS.some(b=>overlaps(position.x,z,b))
-      ?{...position,x:bookcase.minX-visitorRadius}
-      :{...position,z};
+    position={...position,x:Math.max(position.x,counter.maxX+visitorRadius),z:bookcase.maxZ+visitorRadius};
   }
   return stepWalk(position,yaw,input,seconds,snowRoom);
 }
