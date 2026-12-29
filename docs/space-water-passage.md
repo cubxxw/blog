@@ -18,3 +18,5 @@
 
 - `node --test scripts/space-jiangnan-door*.test.mjs scripts/space-workspace-scroll-state.test.mjs scripts/space-cafe.test.mjs`
 - 在现有 Playwright 站点产物上运行 `npx playwright test tests/e2e/space-door-excursion.spec.ts --project=desktop --workers=1`。用例内设置了 1440 和 390 像素视口、触控和减少动态效果。触控仿真不能代表真机帧率。
+
+网络中断时，工作区脚本只在可执行模块加载失败后重试一次，沿用原文件完整性校验。需要另一个渲染器时，先在水下等它下载，期间可以返回。超过十秒仍未下载完成就退回原房间，迟到的模块不会自行切换场景。可以再次走出，复用已下载的模块。相关用例见 `tests/e2e/space-startup-resilience.spec.ts`。

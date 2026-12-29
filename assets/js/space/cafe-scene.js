@@ -13,10 +13,11 @@ export function createCafeWorld(options) {
     capture:screen=>scroll.capture(screen.querySelector('[data-space-windows]')),
     restore:screen=>scroll.restore(screen.querySelector('[data-space-windows]'))
   };
+  const loadRoom=id=>importRoomModule(id==='jiangnan'?config.jiangnan:config.spatial,source);
   const controller=createRendererController({
     load:async id=>{
       if(source.dataset)source.dataset.requestedRenderer=id;
-      let module;try{module=await importRoomModule(id==='jiangnan'?config.jiangnan:config.spatial,source);}catch(error){throw roomStartupError('module-load',error);}
+      let module;try{module=await loadRoom(id);}catch(error){throw roomStartupError('module-load',error);}
       options.onBootStage?.('module');return module.createCafeWorld;
     },
     create:(factory,theme)=>{
@@ -29,6 +30,7 @@ export function createCafeWorld(options) {
   // Existing focus handoffs read mode immediately after invoking inspect/restore.
   const call=name=>(...args)=>controller.current?controller.current[name]?.(...args):initial.then(()=>controller.current?.[name]?.(...args));
   return {
+    prepareTheme:loadRoom,
     firstFrame,start:call('start'),focus:call('focus'),leave:call('leave'),outside:call('outside'),
     inspect:call('inspect'),restoreInspection:call('restoreInspection'),interactCat:call('interactCat'),
     toggleObject:call('toggleObject'),selectRecord:call('selectRecord'),toggleMusic:call('toggleMusic'),

@@ -15,11 +15,12 @@
   // An interrupted connection can take several streams down at once. Start
   // the same single retry used by importRoomModule while CSS is recovering.
   // A preload does not execute either the renderer or the workspace.
-  function recover(href) {
+  function recover(href, integrity) {
     if (window.navigator?.onLine === false) return;
     const retry = document.createElement('link');
     retry.rel = 'modulepreload';
     retry.fetchPriority = 'high';
+    if (integrity) retry.integrity = integrity;
     retry.href = href;
     document.head.append(retry);
   }
@@ -30,6 +31,22 @@
     link.fetchPriority = 'high';
     if (href === config.workspace && source.dataset?.workspaceIntegrity) {
       link.integrity = source.dataset.workspaceIntegrity;
+      link.onerror = () => recover(href + '?retry=1', link.integrity);
+      // Only failure of the executable module can start its replacement.
+      // A failed preload alone must never mount a second desktop.
+      const replace = event => {
+        const script = event.target;
+        if (script?.tagName !== 'SCRIPT' || script.getAttribute('src') !== href || script.integrity !== link.integrity) return;
+        document.removeEventListener('error', replace, true);
+        if (window.navigator?.onLine === false) return;
+        const retry = document.createElement('script');
+        retry.type = 'module';
+        retry.integrity = link.integrity;
+        retry.src = href + '?retry=1';
+        document.head.append(retry);
+      };
+      document.addEventListener('error', replace, true);
+      window.addEventListener('load', () => document.removeEventListener('error', replace, true), {once:true});
     }
     if (href === config.vendor) {
       link.onload = () => { source.dataset.engineState = 'ready'; };
