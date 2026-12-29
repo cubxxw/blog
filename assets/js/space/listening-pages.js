@@ -198,6 +198,7 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
       fold.play(childDocument,false,()=>{
         direct.hidden=true;layer.removeAttribute('data-study-pending');
         if(request?.focus)frame.contentWindow.focus();
+        childDocument.dispatchEvent(new window.CustomEvent('study-visible'));
       });
     }else if(wasLoading&&request?.focus)frame.contentWindow.focus();
     notify();

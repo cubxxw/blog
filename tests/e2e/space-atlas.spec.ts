@@ -233,9 +233,7 @@ for (const when of ['early','during import']) test(`a dropped engine preload rec
   try {
     await page.goto('/zh/space/',{waitUntil:'commit'});
     if(when==='during import'){
-      await expect(room).toHaveAttribute('data-world-loading','true',{timeout:15000});
-      // Allow the scene module to join the pending engine request.
-      await page.waitForTimeout(300);
+      await expect(page.locator('[data-space-world-module]')).toHaveAttribute('data-requested-renderer','jiangnan',{timeout:15000});
     }
   } finally {
     release();

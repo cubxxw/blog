@@ -494,7 +494,10 @@
         if (loaded) return;
         // A prepared café home has not had a visit yet.
         const frame = window.frameElement;
-        if (frame?.closest('.space-listening-page[hidden]')) return;
+        if (frame?.closest('.space-listening-page:is([hidden],[data-study-pending])')) {
+            document.addEventListener('study-visible', loadGA, {once:true});
+            return;
+        }
         loaded = true;
         var s = document.createElement('script');
         s.async = true;

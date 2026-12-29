@@ -24,6 +24,16 @@ export function createStudyFold(root, signal) {
 
   function play(child, enter, change) {
     if (shot?.enter === enter) return;
+    // Escape can arrive before the desk has settled into the illustration.
+    // Reverse the same timeline, so neither the crop nor the light jumps.
+    if (enter && shot && shot.home===child?.documentElement && shot.animation.reverse) {
+      shot.enter = true;
+      shot.finish = change;
+      if (!shot.animation.currentTime) return settle();
+      html.dataset.studyShot = shot.home.dataset.studyHandoff = 'enter';
+      try { shot.animation.reverse(); } catch { settle(); }
+      return;
+    }
     end(false);
     const home = child?.documentElement;
     const box = child?.querySelector('.study-view')?.getBoundingClientRect();

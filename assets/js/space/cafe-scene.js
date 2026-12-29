@@ -7,6 +7,7 @@ export function createCafeWorld(options) {
   const config=JSON.parse(source.textContent);
   const controller=createRendererController({
     load:async id=>{
+      if(source.dataset)source.dataset.requestedRenderer=id;
       let module;try{module=await importRoomModule(id==='jiangnan'?config.jiangnan:config.spatial,source);}catch(error){throw roomStartupError('module-load',error);}
       options.onBootStage?.('module');return module.createCafeWorld;
     },

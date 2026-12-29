@@ -71,7 +71,9 @@
         {scale:1}, {scale:1.04,offset:.36}, {scale:1.045,offset:.85}, {scale:1}
       ],{duration:1700,easing:'cubic-bezier(.2,.72,.32,1)'});
     });
-    window.addEventListener('pagehide', () => approach?.cancel());
+    const stopApproach = () => approach?.cancel();
+    motion.addEventListener('change', stopApproach);
+    window.addEventListener('pagehide', stopApproach);
   }
   const navigation = performance.getEntriesByType('navigation')[0];
   if (!motion.matches || limited || document.hidden || location.hash || window !== window.top ||

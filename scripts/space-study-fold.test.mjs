@@ -69,3 +69,22 @@ test('an out-of-view frame or unavailable animation cannot block the link',t => 
   assert.equal(animations.length,0);
   assert.equal(html.dataset.studyShot,undefined);
 });
+
+test('Escape in mid-return reverses the exact running frame only once',async t => {
+  const {fold,home,animations,html}=fixture(t);
+  let closes=0, reversals=0;
+  fold.play(home,false,()=>{});
+  const current=animations[0];
+  current.currentTime=248;
+  current.reverse=()=>reversals++;
+  fold.play(home,true,()=>closes++);
+  fold.play(home,true,()=>closes++);
+  assert.equal(animations.length,1);
+  assert.equal(current.currentTime,248);
+  assert.equal(reversals,1);
+  assert.equal(html.dataset.studyShot,'enter');
+  current.finish();
+  await Promise.resolve();
+  assert.equal(closes,1);
+  assert.equal(html.dataset.studyShot,undefined);
+});
