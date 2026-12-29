@@ -432,7 +432,15 @@ test('simultaneous edits and a failed draft leave both days readable',async({pag
 
     // A delayed deletion must not erase a newer version from another tab.
     await sheet.locator('input').fill(date);
+    await hold();
     await ink.fill('Old page');
+    await expect.poll(waiting).toBe(1);
+    await sheet.locator('input').fill('2024-02-29');
+    await expect(ink).toHaveValue('');
+    await release();
+    await page.evaluate(day=>navigator.locks.request('space:diary:day:v1:'+day,()=>{}),date);
+    await sheet.locator('input').fill(date);
+    await expect(ink).toHaveValue('Old page');
     await expect(sheet.locator('select option:checked')).toHaveText(date);
     await hold();
     await ink.fill('');

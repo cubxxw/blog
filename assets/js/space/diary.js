@@ -5,7 +5,7 @@ export function mountDiary(root,book,signal){
   const date=sheet.querySelector('input'),ink=sheet.querySelector('textarea');
   const status=sheet.querySelector('small'),pin=sheet.querySelector('[data-diary-pin]');
   const days=sheet.querySelector('select'),prefix='space:diary:day:v1:';
-  const fallback=new Map();
+  const fallback=new Map(),pending=new Map();
   const t=(zh,en)=>book.lang==='zh'?zh:en;
   const flagKey=id=>'space:diary:flag:v1:'+id;
   const listen=(node,event,listener)=>node.addEventListener(event,listener,{signal});
@@ -43,7 +43,7 @@ export function mountDiary(root,book,signal){
     }
   });
 
-  let key,trigger,baseline,pending,changed=false;
+  let key,trigger,baseline,changed=false;
   const entryId=()=>key.slice(prefix.length);
   const currentDate=()=>entryId().split('~')[0];
   // List only dates. A day's contents are read on demand, never copied
@@ -56,7 +56,7 @@ export function mountDiary(root,book,signal){
         if(item?.startsWith(prefix))entries.add(item.slice(prefix.length));
       }
     }catch{/* Storage disabled; the in-tab dates below remain usable. */}
-    for(const [item,{value}] of fallback){
+    for(const [item,{value}] of new Map([...fallback,...pending])){
       if(!item.startsWith(prefix))continue;
       const day=item.slice(prefix.length);
       if(value)entries.add(day);
@@ -85,10 +85,9 @@ export function mountDiary(root,book,signal){
     if(status.textContent!==message)status.textContent=message;
   }
   function load(id){
-    flush();
     key=prefix+id;
     date.value=currentDate();
-    const draft=fallback.get(key);
+    const draft=pending.get(key)??fallback.get(key);
     baseline=draft?draft.base:stored(key);
     ink.value=draft?.value??baseline??'';
     changed=false;
@@ -118,53 +117,53 @@ export function mountDiary(root,book,signal){
     indexDays();
     report();
   });
-  function commit(ticket,copy=false){
-    if(!ticket||ticket!==pending)return;
-    pending=null;
+  function commit(draft,leaving=false){
+    const {source,base,value}=draft;
+    if(pending.get(source)!==draft)return;
+    pending.delete(source);
     // Storage events can arrive late. Compare and replace under the
     // same per-entry lock, even if both tabs started typing together.
-    const latest=stored(key);
-    const conflict=latest!==ink.value&&(copy||latest!==baseline);
+    const latest=stored(source);
+    const conflict=latest!==value&&(leaving||latest!==base);
+    const active=sheet.open&&key===source;
+    let target=source;
     if(conflict){
+      fallback.delete(source);
+      // A stale deletion cannot erase a newer version or make an empty copy.
+      if(!value){
+        if(active)load(entryId());
+        else if(sheet.open)indexDays();
+        return;
+      }
       const id=globalThis.crypto?.randomUUID?.()??(Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
-      fallback.delete(key);
-      key=prefix+currentDate()+'~'+id;
-      baseline='';
+      target=source.split('~')[0]+'~'+id;
     }
-    changed=false;
-    save(key,ink.value,baseline);
-    if(!fallback.has(key))baseline=ink.value;
-    if(!ink.value)save(flagKey(key),'');
-    if(conflict||pin.disabled!==!ink.value)indexDays();
+    if(latest===value)fallback.delete(source);
+    else save(target,value,conflict?'':base);
+    if(!value)save(flagKey(target),'');
+    if(!sheet.open)return;
+    if(active){
+      key=target;
+      baseline=fallback.has(target)?fallback.get(target).base:value;
+      changed=false;
+    }
+    if(!active||conflict||pin.disabled!==!value)indexDays();
     report();
   }
-  // Never wait on another window during navigation. If an edit is
-  // still queued, preserve it under its own key before leaving the day.
+  // Changing dates or closing the sheet leaves the queued write intact.
+  // Only unloading the document requires a synchronous recovery copy.
   function flush(){
-    if(!pending)return;
-    if(ink.value)return commit(pending,true);
-    // An empty copy cannot represent a deletion. Keep the original
-    // key and compare it under the queued lock after the sheet moves.
-    const target=key,base=baseline;
-    pending.erase=()=>{
-      if(stored(target)===base){
-        save(target,'',base);
-        save(flagKey(target),'');
-      }else fallback.delete(target);
-      if(!sheet.open)return;
-      if(key===target)changed=stored(key)!==baseline;
-      indexDays();
-      report();
-    };
-    pending=null;
+    for(const draft of pending.values())if(draft.value)commit(draft,true);
   }
   listen(window,'pagehide',flush);
   signal.addEventListener('abort',flush,{once:true});
   listen(ink,'input',()=>{
-    if(pending)return; // the queued commit reads the latest textarea value
-    const ticket=pending={};
-    if(!navigator.locks)return commit(ticket);
-    const finish=()=>ticket.erase?ticket.erase():commit(ticket);
+    const queued=pending.get(key);
+    if(queued){queued.value=ink.value;return;}
+    const draft={source:key,base:baseline,value:ink.value};
+    pending.set(key,draft);
+    const finish=()=>commit(draft);
+    if(!navigator.locks)return finish();
     navigator.locks.request(key,finish).catch(finish);
   });
   listen(pin,'click',()=>{
@@ -176,7 +175,6 @@ export function mountDiary(root,book,signal){
   listen(sheet.querySelector('[data-diary-close]'),'click',()=>sheet.close());
   listen(sheet,'close',()=>{
     if(sheet.open)return;
-    flush();
     ink.value='';
     baseline=null;
     days.replaceChildren();
