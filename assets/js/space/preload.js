@@ -26,9 +26,16 @@
   }
   // Some HTTP/2 connections hand their last streams to low priority
   // images before the workspace even gets a request slot. Keep that
-  // whole batch off the wire until the entry modules are available.
+  // whole batch off the wire until the entry modules and both blocking
+  // styles are available. A cached link that already fired, or a failed
+  // request, can still take the renderer's normal import path.
   const modules = [config.workspace, config.module, config.vendor, renderer].filter(Boolean);
-  let remaining = modules.length;
+  const styles = document.querySelectorAll('link[data-space-style]');
+  let remaining = modules.length + styles.length;
+  function arrived() {
+    if (--remaining === 0) source.startRoomImages?.();
+  }
+  for (const style of styles) style.addEventListener('load', arrived, {once:true});
   for (const href of modules) {
     const link = document.createElement('link');
     link.rel = 'modulepreload';
@@ -62,9 +69,7 @@
     } else if (href === config.module) {
       link.onerror = () => recover(href + '?retry=1');
     }
-    link.addEventListener('load', () => {
-      if (--remaining === 0) source.startRoomImages?.();
-    }, {once:true});
+    link.addEventListener('load', arrived, {once:true});
     link.href = href;
     document.head.append(link);
   }
