@@ -13,7 +13,20 @@ export function createCafeWorld(options) {
     capture:screen=>scroll.capture(screen.querySelector('[data-space-windows]')),
     restore:screen=>scroll.restore(screen.querySelector('[data-space-windows]'))
   };
-  const loadRoom=id=>importRoomModule(id==='jiangnan'?config.jiangnan:config.spatial,source);
+  // Opening the door, crossing the water and mounting the new world must
+  // all share the successful import, including a recovered module URL.
+  const modules=new Map();
+  const loadRoom=id=>{
+    const url=id==='jiangnan'?config.jiangnan:config.spatial;
+    if(!modules.has(url)){
+      const pending=importRoomModule(url,source).catch(error=>{
+        modules.delete(url);
+        throw error;
+      });
+      modules.set(url,pending);
+    }
+    return modules.get(url);
+  };
   const controller=createRendererController({
     load:async id=>{
       if(source.dataset)source.dataset.requestedRenderer=id;

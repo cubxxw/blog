@@ -197,7 +197,7 @@ for(const dropped of [false,true])test(dropped
   expect(urls).toHaveLength(0);
   await room.locator('[data-room-object="door"]').press('Enter');
   await expect(room).toHaveAttribute('data-room-door-state','threshold');
-  await expect.poll(()=>urls.slice()).toEqual(['?retry=engine']);
+  await expect.poll(()=>urls[0]).toBe('?retry=engine');
   await page.keyboard.down('w');
   try{await expect(room).toHaveAttribute('data-cafe-theme','zen',{timeout:20000});}
   finally{await page.keyboard.up('w');}

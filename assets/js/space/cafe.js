@@ -184,7 +184,10 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   }
   function preparePassage(){
     paintUnderwater(doorWater);
-    if((nextRoom()==='jiangnan')!==(theme==='jiangnan'))preloadOtherRoom();
+    const id=nextRoom();
+    if((id==='jiangnan')===(theme==='jiangnan')||navigator.connection?.saveData)return;
+    // Warm the import only. The active room keeps its canvas until entry.
+    world?.prepareTheme(id).catch(()=>{});
   }
   async function crossWater(stillCrossing,returnToRoom){
     if(disposed||!world||mode!=='cafe'||root.dataset.waterPassage)return;
