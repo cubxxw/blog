@@ -152,3 +152,29 @@ test.describe('handheld daylight',()=>{
     await expect(room(page)).toHaveAttribute('data-world-rendered-mode','roam');
   });
 });
+
+test('short landscape players leave both physical knobs and the volume slider reachable',async({page})=>{
+  await page.setViewportSize({width:568,height:320});
+  await start(page);
+  for(const id of ['coast','mountain']){
+    if(id==='mountain')await choose(page,id);
+    await control(page,'speaker').click();
+    await expect(room(page)).toHaveAttribute('data-world-rendered-mode','inspect');
+    for(const [width,height] of [[568,320],[640,360],[812,375]]){
+      await page.setViewportSize({width,height});
+      for(const name of ['volume','tuner'])await expect.poll(async()=>(await point(page,name)).clear).toBe(true);
+      const slider=page.locator('input[data-room-volume]');
+      await expect(slider).toBeInViewport({ratio:.99});
+      expect(await slider.evaluate(el=>{
+        const rect=el.getBoundingClientRect();
+        return rect.width>=72&&document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)===el;
+      })).toBe(true);
+      const knob=await point(page,'volume');
+      const old=Number(await slider.inputValue());
+      await page.mouse.move(knob.x,knob.y);await page.mouse.down();
+      await page.mouse.move(knob.x,knob.y+(old<50?-30:30),{steps:3});await page.mouse.up();
+      expect(Number(await slider.inputValue())).not.toBe(old);
+    }
+    await page.locator('[data-room-player-close]').click();
+  }
+});

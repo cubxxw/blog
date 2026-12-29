@@ -581,3 +581,18 @@
   .space[data-terrace-vista] .magic-clock__presets { margin-top:4px; width:182px; }
   .space[data-terrace-vista][data-world-inspect="clock"] .space-cafe-inspect > button { left:auto; right:16px; }
 }
+
+/* The hardware already shows the live spectrum. Leave both dials within reach. */
+.space[data-terrace-vista] .room-records__meter { display:none; }
+@media (min-aspect-ratio:21/20) and (max-width:1024px) {
+  .space[data-terrace-vista] .space-object-detail[data-kind="speaker"] {
+    left:auto; right:max(12px,env(safe-area-inset-right)); bottom:max(12px,env(safe-area-inset-bottom));
+    width:min(428px,46vw); max-height:calc(100dvh - 84px); margin:0; padding:12px 12px 2px;
+  }
+  .space[data-terrace-vista] .room-records__transport { gap:6px; margin:12px -6px 5px 0; }
+  .space[data-terrace-vista] .room-records__transport h2 { font-size:16px; }
+}
+@media (max-width:740px) {
+  .space[data-terrace-vista] .room-records__footer a { width:44px; justify-content:center; font-size:0; }
+  .space[data-terrace-vista] .room-records__footer a::after { content:'↗'; font-size:18px; }
+}
