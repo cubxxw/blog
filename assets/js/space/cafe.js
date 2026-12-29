@@ -299,7 +299,9 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     }
   }
   function preloadOtherRoom(){
-    if(!canWarm())return;
+    // Opening the picker is an explicit request. Even on a slower link,
+    // start the small module now. Leave the large panoramas for selection.
+    if(document.hidden||navigator.onLine===false||navigator.connection?.saveData)return;
     const source=document.querySelector('[data-space-world-module]');
     const config=JSON.parse(source.textContent);
     const url=roomModuleUrl(theme==='jiangnan'?config.spatial:config.jiangnan,source);
@@ -311,7 +313,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   function anticipate(event){
     const choice=event.target.closest('button[data-cafe-theme]');
     if(choice)warmVista(choice.dataset.cafeTheme);
-    else if(event.target.closest('[data-cafe-picker]'))preloadOtherRoom();
+    else if(event.target.closest('[data-cafe-picker]')&&canWarm())preloadOtherRoom();
   }
   for(const type of ['pointerover','pointerdown','focusin']){
     root.addEventListener(type,anticipate,{signal:abort.signal,passive:true});

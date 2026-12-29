@@ -200,6 +200,7 @@ test('the close wooden working chair opens the same physical Mac and retreats na
 });
 
 test('room prints survive a slow network and the other renderer waits for the picker',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{effectiveType:'3g',saveData:false}}));
   const requests:string[]=[];
   page.on('request',r=>requests.push(new URL(r.url()).pathname));
   await page.route('**/images/space/cafe/materials-v1/wood_floor_grain-color.jpg',route=>route.abort());
@@ -221,6 +222,7 @@ test('room prints survive a slow network and the other renderer waits for the pi
   const picker=page.locator('.space-cafe__utilities [data-cafe-picker]');
   await picker.click();
   await expect.poll(()=>renderer().length).toBe(1);
+  expect(requests.filter(url=>/\/(coast|mountain)-vista\./.test(url))).toEqual([]);
   await page.keyboard.press('Escape');
   await picker.click();
   await expect(page.locator('[data-cafe-dialog]')).toBeVisible();
