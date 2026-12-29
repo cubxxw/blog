@@ -8,6 +8,7 @@ const common=[
   bounds(5.6,6.2,-3.92,-3.32), // floor plant
 ];
 const porto=[
+  bounds(-2.73,-1.51,-1.56,-.6), // radio stand
   bounds(-7,-1.05,-5.02,-4.29),bounds(1.05,7,-5.02,-4.29),
   bounds(-4.94,-3.76,-4.3,-4.03),bounds(3.76,4.94,-4.3,-4.03), // shutters
   bounds(-3.96,-2.38,.45,2.23),bounds(-2.30,-1.75,1.06,1.57), // banquette, bentwood chair
@@ -15,6 +16,7 @@ const porto=[
   bounds(2.42,4.88,-2.98,-2.02),bounds(3.42,3.88,-1.67,-1.23), // desk, chair
 ];
 const nagawa=[
+  bounds(.71,1.93,-1.25,-.31), // stereo cabinet
   bounds(-7,-1.05,-4.72,-4.11),bounds(1.05,7,-4.72,-4.11), // shoji and sill
   bounds(-3.315,-1.165,-4.30,-3.79), // cedar bookcase
   bounds(-3.96,-2.08,.15,2.47),bounds(-1.15,.75,.765,2.035), // tatami platforms

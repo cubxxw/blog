@@ -17,6 +17,8 @@ import { buildTerraceRoom, firstTerraceHit, terraceLayouts } from './terrace-roo
 import { mountWritingDesk,deskPose } from './terrace-desk.mjs';
 import { cupSteam, createFinishes, dressInterior } from './terrace-interior.js';
 import { setStillLife } from './terrace-still-life.js';
+import { terraceCycle } from './terrace-cycle.js';
+import { terraceInstruments } from './terrace-instruments.js';
 import { terraceVista } from './terrace-vista.js';
 import { CAFE_LIGHT, DECK_TOP } from './world-landscape.mjs';
 
@@ -31,7 +33,7 @@ export function createCafeSteppingStones(ground,parent,geometry,material,offset=
 
 // Three r160 and its CSS3D renderer share one camera. The live workspace is a
 // real DOM plane in the room; apps and their private state are never duplicated.
-export function createCafeWorld({ root, theme, workspaceScroll, doorWater, preparePassage, crossWater, onComputer, onTravel, onFailure, isBlocked, catAsset, photoAsset, latteAsset, themes, materialBase, books=[], onDetail, onInspect, onCat, composition='human' }) {
+export function createCafeWorld({ root, theme, workspaceScroll, doorWater, preparePassage, crossWater, onComputer, onTravel, onFailure, isBlocked, catAsset, photoAsset, latteAsset, themes, materialBase, books=[], onDetail, onInspect, onRetreat, onCat, composition='human' }) {
   const host=document.createElement('div');host.className='space-world';
   const renderer=roomRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
   root.prepend(host);
@@ -265,6 +267,9 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     box(0,-.44,edge+.08,3.1,.52,.16,walnut,outdoors);
     return pool;
   }
+  const still=()=>quiet||reduced.matches;
+  const cycle=terraceCycle({root,vista,sun,ambient,windowLight,pendant,renderer,still,quiet:()=>quiet,wake,onClose:onRetreat});
+  let instruments,hover=null;
   function setTheme(id) {
     themeId=id;
     vista.select(id);
@@ -274,16 +279,9 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     barGroup.visible=sea;
     ambient.color.set(sea?'#fffbeb':'#bbcaff');
     ambient.groundColor.set(sea?'#d1a47e':'#bd815c');
-    ambient.intensity=sea?.61:.46;
-    sun.position.set(sea?-6.6:6.45,sea?6.1:4.45,-14);
-    sun.color.set(sea?'#ffda9b':'#ffe8d0');
-    sun.intensity=sea?3.16:1.19;
     windowLight.position.set(sea?-.82:-.6,2,-3.9);
-    windowLight.color.set(sea?'#cae6ff':'#bcd9ff');
-    windowLight.intensity=sea?3.6:3.1;
     windowLight.distance=6;
     pendant.position.set(sea?-2.32:-1.87,sea?2.14:1.85,sea?-.63:-2.48);
-    pendant.intensity=sea?1.9:2.89;
     barLight.position.set(sea?-4.58:-4.3,2.84,-1.68);
     barLight.target.position.set(-4.8,1.05,-3.19);
     barLight.intensity=sea?9:4;
@@ -294,6 +292,10 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     renderer.toneMappingExposure=sea?1.03:1.08;
     const layout=layouts.select(id);
     pool=layout.pool;
+    instruments=layout.instruments;
+    hover=null;
+    cycle.select(id);
+    root.dataset.worldTargets=JSON.stringify(instruments.targets);
     if(roomReflection&&layout.reflection!==roomReflection){
       bindReflection(layout.setting);bindReflection(layout.outdoors);
       layout.reflection=roomReflection;
@@ -308,7 +310,8 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     const shadow=dressInterior(id,{...kit,parent:setting});
     setStillLife(id,{...kit,shadow,parent:setting});
     cupSteam({...kit,parent:setting});
-    batchStatic(setting);
+    const instruments=terraceInstruments(id,{...kit,torus,textures,oak,parent:setting,shadow});
+    batchStatic(setting,instruments.moving);
     const {edition}=placeSettings[id];
     details.tableBook(-.37,.785,1.5,setting,edition);
     box(0,DECK_TOP-.08,-8,13.4,.16,6,floor,outdoors);
@@ -317,7 +320,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     buildTerraceRoom(id,{...kit,parent:outdoors});
     const objectCount=outdoors.children.length;
     batchStatic(outdoors,[pool]);
-    return {pool,objectCount};
+    return {pool,objectCount,instruments};
   }
   setTheme(theme);
   // Capture static lighting only. Never bake the moving cat into the room.
@@ -426,6 +429,9 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     const previous=walkingPose();
     const atTable=value=>value&&Object.keys(previous).every(key=>Math.abs(value[key]-previous[key])<1e-6);
     seatAspect=camera.aspect;
+    if(inspection&&['clock','speaker','window'].includes(inspection.kind)){
+      finishMoving();applyPose(inspection.pose);clearInspection();setMode('roam');
+    }
     setTheme(id);
     if(moving?.nextMode==='workspace')moving.to=workspacePose();
     else if(mode==='workspace'&&!moving)applyPose(workspacePose());
@@ -434,24 +440,35 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     if(atTable(moving?.to))moving.to=walkingPose();
     if(mode==='roam'&&!moving&&atTable(pose))applyPose(walkingPose());
   }
-  const detailPose=kind=>{const view=kind==='cat'?resident.view(camera.aspect,inspection?.catYaw):inspectView(kind,camera.aspect);return lookPose(view.position,view.target,view.fov);};
+  const landscape=kind=>kind==='clock'||kind==='window';
+  const detailPose=kind=>{
+    if(landscape(kind)){
+      const sea=themeId==='coast',portrait=camera.aspect<.82;
+      const y=portrait?1.72:sea?2.39:2.63;
+      return lookPose([0,1.58,kind==='clock'?-2.4:-3.85],[sea?.46:1.65,y,-14],portrait?56:49);
+    }
+    const view=kind==='speaker'?instruments.view(camera.aspect):kind==='cat'?resident.view(camera.aspect,inspection?.catYaw):inspectView(kind,camera.aspect);
+    return lookPose(view.position,view.target,view.fov);
+  };
   const workspacePose=()=>deskPose(themeId,fit);
   let pose=introPose(),returnPose=walkingPose(),inspection=null;
   function applyPose(value) {pose=value;camera.position.set(value.x,value.y,value.z);camera.rotation.set(value.pitch,value.yaw,0,'YXZ');if(camera.fov!==value.fov){camera.fov=value.fov;camera.updateProjectionMatrix();}wake();}
   function setMode(value) {if(mode==='workspace'&&value!=='workspace')workspaceScroll.capture(screen);if(mode!==value)resident?.resetClock();mode=value;root.dataset.worldMode=value;screen.inert=value!=='workspace';screen.style.visibility=value==='workspace'?'visible':'hidden';if(value==='workspace')workspaceScroll.restore(screen);root.dataset.worldTravel='false';if(value==='workspace'||value==='inspect'&&inspection?.kind!=='cat')resident?.settle();wake();}
   function travel(target,nextMode,duration=1700) {
-    keys.clear();touchKeys.clear();moving?.resolve();moving=null;
+    resetLook();keys.clear();touchKeys.clear();moving?.resolve();moving=null;
     if(reduced.matches||quiet){applyPose(target);setMode(nextMode);onTravel?.(false);return Promise.resolve();}
     root.dataset.worldTravel='true';onTravel?.(true);
     return new Promise(resolve=>{moving={from:{...pose},to:target,start:performance.now(),duration,nextMode,resolve};wake();});
   }
   function finishMoving(){if(!moving)return;const previous=moving;moving=null;applyPose(previous.to);setMode(previous.nextMode);onTravel?.(false);previous.resolve();}
-  function clearInspection(){if(!inspection)return;inspection=null;delete root.dataset.worldInspect;onInspect?.(null);}
+  function clearInspection(){if(!inspection)return;cycle.close();inspection=null;delete root.dataset.worldInspect;onInspect?.(null);}
   function inspect(kind){
-    if(disposed||!(kind==='cat'?resident?.loaded:inspectView(kind))||isBlocked()||!['roam','inspect'].includes(mode))return Promise.resolve(false);
+    if(disposed||!(kind==='cat'?resident?.loaded:landscape(kind)||kind==='speaker'||inspectView(kind))||isBlocked()||!['roam','inspect'].includes(mode))return Promise.resolve(false);
     if(!inspection)inspection={kind,pose:{...pose}};else inspection.kind=kind;
     if(kind==='cat')inspection.catYaw=resident.snapshot().yaw;
     root.dataset.worldInspect=kind;onInspect?.(kind);setMode('inspect');
+    cycle.open(kind);
+    if(landscape(kind)&&!still())vista.weather.stir();
     if(kind==='cat'){const view=detailPose(kind);resident.attend(view);catEvent('watching');}
     return travel(detailPose(kind),'inspect',650).then(()=>!disposed&&inspection?.kind===kind);
   }
@@ -480,21 +497,90 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     raycaster.setFromCamera(pointer,camera);const hit=firstTerraceHit(raycaster,room,outdoors);
     if(pose.z<-5.2&&Math.abs(pose.x)<2.5&&raycaster.intersectObject(pool).length)return 'pool';
     const cat=resident?.hit(raycaster);if(cat&&(!hit||cat.distance<hit.distance))return 'cat';
-    for(let object=hit?.object;object&&object!==room;object=object.parent)if(object.userData.inspect)return object.userData.inspect;
+    for(let object=hit?.object;object&&object!==room;object=object.parent){
+      const kind=object.userData.inspect;
+      if(!kind)continue;
+      // In the wide shot the entire radio is one generous target.
+      if(inspection?.kind!=='speaker'&&(kind==='tuner'||kind==='volume'))return 'speaker';
+      return kind;
+    }
+    if(!hit&&raycaster.ray.direction.z<-.7&&pose.z>-4)return 'window';
     return null;
   }
-  listen(renderer.domElement,'pointerdown',event=>{
-    if(!(mode==='roam'||mode==='inspect'&&inspection?.kind==='cat')||isBlocked()||moving)return;drag={id:event.pointerId,x:event.clientX,y:event.clientY,distance:0};renderer.domElement.setPointerCapture(event.pointerId);
+  // Movement of the head relative to the walking camera is transient. Never
+  // feed that offset back into collisions, the CSS desktop or a saved seat.
+  const canvas=renderer.domElement;
+  const look={x:0,y:0,roll:0,aimX:0,aimY:0};
+  const limit=n=>Math.max(-1,Math.min(1,n));
+  function resetLook(){
+    drag=null;hover=null;canvas.style.cursor='';
+    look.x=look.y=look.roll=look.aimX=look.aimY=0;
+  }
+  function lean(dt){
+    const k=1-Math.exp(-dt*8.7);
+    look.x+=(look.aimX-look.x)*k;look.y+=(look.aimY-look.y)*k;
+    look.roll*=Math.exp(-dt*8.1);
+    camera.translateX(look.x*.061);camera.translateY(look.y*.038);
+    camera.rotateY(-look.x*.012);camera.rotateX(look.y*.009);camera.rotateZ(look.roll*.017);
+  }
+  const canLook=()=>!moving&&!isBlocked()&&(mode==='roam'||mode==='inspect'&&inspection?.kind==='window');
+  listen(canvas,'pointerdown',event=>{
+    if(event.button!==0||drag||moving||isBlocked()||!(mode==='roam'||mode==='inspect'))return;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,distance:0};
+    if(inspection?.kind==='speaker'&&hitDetail(event)==='volume'){
+      drag.volume=Number(root.dataset.roomVolume);canvas.style.cursor='ns-resize';
+    }
+    canvas.setPointerCapture(event.pointerId);
+    if(canLook()){canvas.style.cursor='grabbing';look.aimX=look.aimY=0;}
   });
-  listen(renderer.domElement,'pointermove',event=>{
-    if(!(mode==='roam'||mode==='inspect'&&inspection?.kind==='cat')||isBlocked())return;
-    if(!drag){renderer.domElement.style.cursor=hitDetail(event)?'pointer':mode==='roam'?'grab':'default';return;}
-    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;drag.distance+=Math.abs(dx)+Math.abs(dy);drag.x=event.clientX;drag.y=event.clientY;
-    if(mode==='inspect')return;
-    walkToPool=false;pose.yaw-=dx*.0035;pose.pitch=Math.max(-.75,Math.min(.65,pose.pitch-dy*.003));applyPose({...pose});
+  listen(canvas,'pointermove',event=>{
+    if(!canLook()&&!(mode==='inspect'&&['speaker','cat'].includes(inspection?.kind)&&!moving&&!isBlocked()))return;
+    if(!drag){
+      if(event.pointerType==='touch')return;
+      const hit=hitDetail(event);
+      if(hit!==hover){hover=hit;wake();}
+      canvas.style.cursor=hit==='window'?'zoom-in':hit==='volume'?'ns-resize':hit?'pointer':mode==='roam'?'grab':'zoom-out';
+      if(mode==='roam'&&!still()){look.aimX=limit(pointer.x);look.aimY=limit(pointer.y);}
+      return;
+    }
+    if(drag.id!==event.pointerId)return;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    drag.distance+=Math.abs(dx)+Math.abs(dy);drag.x=event.clientX;drag.y=event.clientY;
+    if(Number.isFinite(drag.volume)){
+      drag.volume=Math.min(1,Math.max(0,drag.volume+(dx-dy)/152));
+      cycle.volume(drag.volume);return;
+    }
+    if(!canLook()||drag.distance<4)return;
+    walkToPool=false;
+    if(!still())look.roll=limit(look.roll-dx*.019);
+    const yaw=pose.yaw-dx*.0035;
+    pose.yaw=mode==='inspect'?Math.max(-.68,Math.min(.68,yaw)):yaw;
+    pose.pitch=Math.max(-.75,Math.min(.65,pose.pitch-dy*.003));applyPose({...pose});
   });
-  listen(renderer.domElement,'pointerup',event=>{if(drag?.id!==event.pointerId)return;const click=drag.distance<6;drag=null;if(!click||isBlocked())return;const hit=hitDetail(event);if(mode==='roam'){if(hit==='pool'){walkToPool=!walkToPool;wake();}else if(hit==='computer')onComputer();else if(hit)onDetail?.(hit,renderer.domElement);}else if(mode==='inspect'&&inspection?.kind==='cat'&&hit==='cat')interactCat('pet');});
-  listen(renderer.domElement,'pointercancel',()=>{drag=null;});
+  listen(canvas,'pointerup',event=>{
+    if(drag?.id!==event.pointerId)return;
+    const click=drag.distance<6&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<6;
+    drag=null;canvas.style.cursor='';
+    if(!click||moving||isBlocked())return;
+    const hit=hitDetail(event);
+    if(mode==='roam'){
+      if(hit==='pool'){walkToPool=!walkToPool;wake();}
+      else if(hit==='computer')onComputer();
+      else if(hit){
+        if(hit==='speaker'&&!quiet)cycle.toggleMusic();
+        onDetail?.(hit,canvas);
+      }
+    }else if(mode==='inspect'){
+      if(inspection?.kind==='cat'&&hit==='cat')interactCat('pet');
+      else if(inspection?.kind==='speaker'&&hit==='speaker')cycle.toggleMusic();
+      else if(inspection?.kind==='speaker'&&hit==='volume')root.querySelector('[data-room-volume]')?.focus({preventScroll:true});
+      else if(inspection?.kind==='speaker'&&hit==='tuner')cycle.tune();
+      else if(inspection?.kind==='speaker'&&hit==='clock')onDetail?.('clock',canvas);
+      else if(landscape(inspection?.kind)||inspection?.kind==='speaker')onRetreat?.();
+    }
+  });
+  listen(canvas,'pointerleave',()=>{if(!drag){hover=null;look.aimX=look.aimY=0;wake();}});
+  for(const event of ['pointercancel','lostpointercapture'])listen(canvas,event,e=>{if(drag?.id===e.pointerId)resetLook();});
   listen(document,'keydown',event=>{
     if(event.key==='Escape'&&departure&&!root.dataset.waterPassage){event.preventDefault();cancelDive();return;}
     if(mode!=='roam'||isBlocked()||event.metaKey||event.ctrlKey||event.altKey||event.target.closest('input,textarea,[contenteditable="true"]'))return;
@@ -502,7 +588,7 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     if(event.code==='KeyE'){event.preventDefault();onComputer();}
   });
   listen(document,'keyup',event=>keys.delete(event.code));
-  listen(window,'blur',()=>{keys.clear();touchKeys.clear();drag=null;});
+  listen(window,'blur',()=>{keys.clear();touchKeys.clear();resetLook();});
   for(const button of root.querySelectorAll('[data-world-walk]')){
     listen(button,'pointerdown',event=>{if(mode!=='roam'||isBlocked())return;event.preventDefault();walkToPool=false;touchKeys.add(button.dataset.worldWalk);button.setPointerCapture(event.pointerId);wake();});
     const release=()=>touchKeys.delete(button.dataset.worldWalk);listen(button,'pointerup',release);listen(button,'pointercancel',release);listen(button,'lostpointercapture',release);
@@ -523,18 +609,23 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     if(firstPending&&root.dataset.terraceVista==='loading'&&firstViewPending){
       firstViewPending=false;frame=requestAnimationFrame(tick);return;
     }
-    let lifeActive=mode==='roam'&&!quiet&&!reduced.matches&&!isBlocked();
-    let catInteractive=!quiet&&!reduced.matches&&!isBlocked()&&(mode==='roam'||mode==='inspect'&&inspection?.kind==='cat')&&resident.pending;
+    const running=!still()&&!isBlocked();
+    const liveInspection=running&&mode==='inspect'&&(landscape(inspection?.kind)||inspection?.kind==='speaker');
+    let lifeActive=running&&mode==='roam';
+    let catInteractive=running&&(lifeActive||mode==='inspect'&&inspection?.kind==='cat')&&resident.pending;
+    const animate=lifeActive||liveInspection;
     // rAF timestamps fluctuate around the display interval. A 1 ms tolerance
     // avoids accidentally waiting a third refresh on a nominal 60 Hz display.
-    if(lifeActive&&!moving&&!walkToPool&&!keys.size&&!touchKeys.size&&!drag&&time-lastPaint<1000/30-1){frame=requestAnimationFrame(tick);return;}
+    if(animate&&!cycle.moving&&!moving&&!walkToPool&&!keys.size&&!touchKeys.size&&!drag&&time-lastPaint<1000/30-1){frame=requestAnimationFrame(tick);return;}
     lastPaint=time;
     drawing=true;
     // Bind the final environment before the first on-screen draw. Capturing
     // after reveal recompiles the visible materials and stalls the first input.
+    cycle.tick(time,animate,instruments,hover);
+    vista.weather.update(renderer.domElement.height);
     if(firstPending)reflectRoom();
     const catSeconds=last?(time-last)/1000:0;
-    const dt=last?Math.min((time-last)/1000,.04):0;last=time;elapsed+=dt;
+    const dt=last?Math.min((time-last)/1000,.04):0;last=time;if(animate)elapsed+=dt;
     fade.update(catSeconds,{at:time/1000});
     if(moving) {
       if(moving.start===null)moving.start=time-moving.elapsed;
@@ -555,7 +646,11 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     if(mode==='excursion'&&passage.phase==='submerged'&&departure.contact){
       applyPose(submergedPose(departure.contact,fade.value,-1));
     }
-    if(lifeActive){
+    if(animate){
+      if(!moving&&(mode==='roam'||mode==='inspect'&&inspection?.kind==='window')){
+        if(mode==='inspect')applyPose(pose);
+        lean(dt);
+      }
       vista.clock.value=elapsed;
       if(themeId==='mountain')hearthLight.intensity=2.34+.179*Math.sin(4.2*elapsed)+.097*Math.sin(9.03*elapsed);
     }
@@ -575,7 +670,9 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
     drawing=false;
     // The DOM workspace paints itself. Keep the GPU quiet while its camera is
     // still; a new pose, theme, viewport or input wakes the real scene again.
-    if(!disposed&&(moving||fade.pending||(mode==='roam'&&!isBlocked()&&(walkToPool||keys.size||touchKeys.size))||(lifeActive&&(pool||resident.loaded))||(catInteractive&&resident.pending)))frame=requestAnimationFrame(tick);
+    const walking=mode==='roam'&&!isBlocked()&&(walkToPool||keys.size||touchKeys.size);
+    const watch=liveInspection&&mode==='inspect';
+    if(!disposed&&(moving||watch||cycle.moving||fade.pending||walking||lifeActive||catInteractive&&resident.pending))frame=requestAnimationFrame(tick);
     else last=0;
   }
   function visibility() {resident.resetClock();active=visible();passage.setPaused(!active);fade.setActive(active);if(!active&&moving?.flight){moving.start=null;moving.elapsed??=0;}keys.clear();touchKeys.clear();last=0;if(active){if(!frame){resize();wake();}}else if(frame){cancelAnimationFrame(frame);frame=0;}}
@@ -586,12 +683,12 @@ export function createCafeWorld({ root, theme, workspaceScroll, doorWater, prepa
   listen(window,'pagehide',event=>{if(event.persisted){active=false;cancelAnimationFrame(frame);frame=0;}else dispose();});listen(window,'pageshow',visibility);
   function dispose() {
     if(disposed)return;disposed=true;delete root.dataset.atPool;passage.dispose();fade.dispose();delete root.dataset.roomDoorState;delete root.dataset.roomDoorStill;clearInspection();cancelAnimationFrame(frame);moving?.resolve();moving=null;abort.abort();observer.disconnect();hiddenObserver.disconnect();blockedObserver.disconnect();
-    settleFirst(false);resident?.dispose();vista.dispose();pbr.dispose();
+    settleFirst(false);resident?.dispose();cycle.dispose();vista.dispose();pbr.dispose();delete root.dataset.worldTargets;
     delete root.dataset.worldReflection;
     for(const [node,anchor] of anchors){movePreservingState(anchor.parentNode,node,anchor);anchor.remove();}cssObject.removeFromParent();disposeEnvironment();
     room.traverse(object=>{if(object.isInstancedMesh)object.dispose();});sun.shadow.map?.dispose();sun.shadow.mapPass?.dispose();
     for(const r of resources)r.dispose();for(const t of textures)t.dispose();renderer.dispose();renderer.forceContextLoss();host.remove();
   }
   initialized=true;wake();
-  return {start,focus,leave,outside,inspect,restoreInspection,interactCat,setTheme:changePlace,dispose,firstFrame,wake,setQuiet(value){resident.resetClock();quiet=value;stillWater();if(value){finishMoving();resident?.settle();}wake();},get mode(){return mode;}};
+  return {start,focus,leave,outside,inspect,restoreInspection,interactCat,setTheme:changePlace,dispose,firstFrame,wake,toggleMusic:cycle.toggleMusic,selectRecord:cycle.selectRecord,setQuiet(value){resident.resetClock();quiet=value;cycle.setQuiet(value);stillWater();if(value){finishMoving();resident?.settle();}wake();},get mode(){return mode;}};
 }

@@ -534,3 +534,65 @@
   animation-direction:reverse;
 }
 @keyframes study-paper { to {opacity:0;} }
+
+/* The scenery and tangible objects carry the cues at the terrace seats. */
+.space:not([data-terrace-vista]) [data-terrace-control],
+.space[data-terrace-vista] :is(.space-cafe__footer p,.space-world-hud__roam p,.magic-clock__hint,.magic-clock__foot) { display:none; }
+.space[data-terrace-vista] .space-world-hud__details {
+  align-items:center; padding:2px; gap:0; background:#15201dae;
+  border:1px solid #fff0c92b; box-shadow:0 5px 22px #100c0420; backdrop-filter:blur(15px);
+}
+.space[data-terrace-vista] .space-world-hud__details button {
+  display:inline-flex; align-items:center; justify-content:center; padding:0 10px; gap:7px;
+  color:#fff9e8; transition:background .16s,transform .18s;
+}
+.space[data-terrace-vista] .space-world-hud__details button:active { transform:scale(.94); }
+.space[data-terrace-vista] [data-terrace-time] { font:500 13px/1.1 system-ui; font-variant-numeric:tabular-nums; }
+.space[data-terrace-vista][data-room-sound="playing"] [data-cafe-inspect="speaker"] { color:#ffdd98; background:#f2b26524; }
+.space[data-terrace-vista] .space-cafe__utilities [data-cafe-quiet] span {
+  position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden;
+}
+.space[data-terrace-vista] .space-cafe__utilities [data-cafe-quiet] { min-width:44px; justify-content:center; }
+.space[data-terrace-vista] .magic-clock__presets {
+  display:flex; justify-content:space-evenly; margin:11px auto 0; color:#ffedcb;
+  background:#191916d9; border:1px solid #ebcb8742; border-radius:24px; backdrop-filter:blur(12px);
+}
+.space[data-terrace-vista] .magic-clock__presets button {
+  display:grid; place-items:center; padding:0; width:44px; height:44px; min-height:44px;
+  border-radius:50%; background:none; border:0; color:inherit; cursor:pointer;
+}
+.space[data-terrace-vista] .magic-clock__presets button:is(:hover,:focus-visible) { color:#fff6e4; background:#ffda8236; }
+.space[data-terrace-vista] .magic-clock__presets button:active { background:#efb76270; }
+.space[data-terrace-vista][data-world-inspect="clock"] .space-cafe-inspect > button { border-radius:24px; }
+.space[data-terrace-vista][data-world-mode="inspect"] .space-world__canvas { cursor:zoom-out; }
+@media (min-width:760px) and (min-height:500px) {
+  .space[data-terrace-vista] .space-world-hud__roam { bottom:max(30px,env(safe-area-inset-bottom)); }
+}
+@media (max-width:720px) {
+  .space[data-terrace-vista] .space-world-hud__details { max-width:calc(100% - 24px); }
+  .space[data-terrace-vista] .space-world-hud__details button { padding:0 7px; }
+  .space[data-terrace-vista] .space-object-detail[data-kind="speaker"] { max-height:53dvh; }
+}
+@media (max-width:345px) {
+  .space[data-terrace-vista] [data-terrace-time] { display:none; }
+}
+@media (max-height:440px) {
+  .space[data-terrace-vista] .magic-clock { width:174px; left:14px; bottom:8px; }
+  .space[data-terrace-vista] .magic-clock__presets { margin-top:4px; width:182px; }
+  .space[data-terrace-vista][data-world-inspect="clock"] .space-cafe-inspect > button { left:auto; right:16px; }
+}
+
+/* The hardware already shows the live spectrum. Leave both dials within reach. */
+.space[data-terrace-vista] .room-records__meter { display:none; }
+@media (min-aspect-ratio:21/20) and (max-width:1024px) {
+  .space[data-terrace-vista] .space-object-detail[data-kind="speaker"] {
+    left:auto; right:max(12px,env(safe-area-inset-right)); bottom:max(12px,env(safe-area-inset-bottom));
+    width:min(428px,46vw); max-height:calc(100dvh - 84px); margin:0; padding:12px 12px 2px;
+  }
+  .space[data-terrace-vista] .room-records__transport { gap:6px; margin:12px -6px 5px 0; }
+  .space[data-terrace-vista] .room-records__transport h2 { font-size:16px; }
+}
+@media (max-width:740px) {
+  .space[data-terrace-vista] .room-records__footer a { width:44px; justify-content:center; font-size:0; }
+  .space[data-terrace-vista] .room-records__footer a::after { content:'↗'; font-size:18px; }
+}

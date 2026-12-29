@@ -4,7 +4,7 @@ export function mountRoomAudio(options) {
   return options.independentAmbience ? mountIndependentRoomAudio(options) : mountLegacyRoomAudio(options);
 }
 
-function mountIndependentRoomAudio({root,assets,zh,defaultEnabled=false,embedded=false,initialQuiet=false,onStateChange,tracks:recordTracks,backgroundPlayback=false}) {
+function mountIndependentRoomAudio({root,assets,zh,defaultEnabled=false,embedded=false,initialQuiet=false,onStateChange,tracks:recordTracks,backgroundPlayback=false,rememberPlayback=true}) {
   const tracks=Object.freeze((recordTracks?.length?recordTracks:[{id:"night-on-the-docks-sax",title:"Night on the Docks - Sax",titleEn:"Night on the Docks - Sax",artist:"Kevin MacLeod",src:assets.music}]).map(track=>Object.freeze({...track})));
   let selected=tracks[0];
   const t=(cn,en)=>zh?cn:en,abort=new AbortController(),engine=createRoomLoopAudio();
@@ -20,15 +20,15 @@ function mountIndependentRoomAudio({root,assets,zh,defaultEnabled=false,embedded
   let perspective=Object.freeze({music:1,rain:1});
   const musicLoop=track=>engine.createLoop({src:track.src,volume:volume*perspective.music,crossfade:2,trimSilence:true,fadeSeconds:.06});
   const enabledKey='space:cafe:music-enabled:v1';let musicEnabled=Boolean(defaultEnabled);
-  try{const saved=localStorage.getItem(enabledKey);if(saved==='yes'||saved==='no')musicEnabled=saved==='yes';}catch{}
-  const rememberMusic=()=>{try{localStorage.setItem(enabledKey,music.wanted?'yes':'no');}catch{}};
+  if(rememberPlayback)try{const saved=localStorage.getItem(enabledKey);if(saved==='yes'||saved==='no')musicEnabled=saved==='yes';}catch{}
+  const rememberMusic=()=>{if(rememberPlayback)try{localStorage.setItem(enabledKey,music.wanted?'yes':'no');}catch{}};
   const music={audio:musicLoop(selected),wanted:musicEnabled,failure:null,attempt:null,generation:0};
-  const rain={audio:engine.createLoop({src:assets.ambience,volume:1.5,crossfade:8}),wanted:true,failure:null,attempt:null,generation:0};
-  const lanes=[music,rain];let quiet=Boolean(initialQuiet),disposed=false,lastState='',rainLevel=1;
+  const rain={audio:assets.ambience?engine.createLoop({src:assets.ambience,volume:1.5,crossfade:8}):null,wanted:Boolean(assets.ambience),failure:null,attempt:null,generation:0};
+  const lanes=rain.audio?[music,rain]:[music];let quiet=Boolean(initialQuiet),disposed=false,lastState='',rainLevel=1;
   const available=()=>!quiet&&!disposed&&(backgroundPlayback||!document.hidden)&&!root.hidden;
   const canPlay=lane=>lane.wanted&&available();
   const status=lane=>disposed?'disposed':!canPlay(lane)?'paused':!lane.audio.paused?'playing':lane.failure||'wanted';
-  function snapshot(){return Object.freeze({wanted:music.wanted,playing:status(music)==='playing',status:status(music),trackId:selected.id,volume,perspective,quiet,ambientWanted:rain.wanted,ambientPlaying:status(rain)==='playing',ambientStatus:status(rain),musicTime:music.audio.currentTime,ambientTime:rain.audio.currentTime});}
+  function snapshot(){return Object.freeze({wanted:music.wanted,playing:status(music)==='playing',status:status(music),trackId:selected.id,volume,perspective,quiet,ambientWanted:rain.wanted,ambientPlaying:status(rain)==='playing',ambientStatus:status(rain),musicTime:music.audio.currentTime,ambientTime:rain.audio?.currentTime??0});}
   function sync(){
     const state=snapshot();
     if(!disposed){root.dataset.roomSound=state.status;root.dataset.roomSoundWanted=String(music.wanted);root.dataset.roomTrack=selected.id;root.dataset.roomVolume=String(volume);root.dataset.roomAmbient=state.ambientStatus;root.dataset.roomAmbientWanted=String(rain.wanted);}
@@ -108,7 +108,7 @@ function mountIndependentRoomAudio({root,assets,zh,defaultEnabled=false,embedded
     if(next.music===perspective.music&&next.rain===perspective.rain)return snapshot();
     perspective=Object.freeze(next);
     music.audio.setVolume(volume*perspective.music,.55);
-    rain.audio.setVolume(1.5*rainLevel*perspective.rain,.65);
+    rain.audio?.setVolume(1.5*rainLevel*perspective.rain,.65);
     sync();return snapshot();
   }
   function gesture(event){
@@ -124,7 +124,7 @@ function mountIndependentRoomAudio({root,assets,zh,defaultEnabled=false,embedded
   sync();queueMicrotask(()=>{if(!disposed)visibility();});
   return {toggle,selectTrack,setVolume,setPerspective,tracks,snapshot,credits,musicSpectrum:()=>music.audio.spectrum(),get state(){return snapshot();},
     setRainLevel(value){
-      if(disposed||!Number.isFinite(value))return;
+      if(!rain.audio||disposed||!Number.isFinite(value))return;
       const next=Math.round(Math.max(0,Math.min(1,value))*1000)/1000;if(next===rainLevel)return;
       rainLevel=next;rain.audio.setVolume(1.5*next*perspective.rain,.6);
       const wanted=next>.001;if(rain.wanted!==wanted){rain.wanted=wanted;visibility();}

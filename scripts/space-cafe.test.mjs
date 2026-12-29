@@ -209,13 +209,15 @@ function lifecycleActivityScenario(source,o={}){
   keys:new Set(),touchKeys:new Set(),drag:null,lastPaint:o.throttle?990:0,drawing:false,last:900,elapsed:0,
   moving:o.next?{from:{x:0},to:{x:1},start:0,duration:1000,nextMode:o.next,resolve(){resolved++;}}:null,
   inspection:o.inspect?{kind:o.inspect}:null,pose:{x:0,y:0,z:0,yaw:0,pitch:0,fov:54},catStamp:0,water:null,rain:null,walkToPool:false,cafeWalk,terraceStep,TERRACE,fade:{update(){}},pool:{},firstPending:Boolean(o.boot),firstViewPending:true,
-  themeId:'coast',vista:{clock:{value:0}},hearthLight:{intensity:0},
+  themeId:'coast',vista:{clock:{value:0},weather:{update(){}}},
+  cycle:{tick(){},moving:false},instruments:{},hover:null,lean(){},still:()=>ctx.quiet||ctx.reduced.matches,
+  landscape:kind=>kind==='clock'||kind==='window',hearthLight:{intensity:0},
   root:{dataset:{catActive:'true',catPose:'old',terraceVista:o.vista}},screen:{inert:false,style:{}},scene:{},camera:{},
   resident:{get loaded(){return o.loaded!==false;},get pending(){return pending;},resetClock(){resets++;},settle(){settles++;pending=false;},update(seconds,flags){calls.push({seconds,...flags});},snapshot(){return {x:0,z:0,yaw:0,phase:'rest',loaded:o.loaded!==false};}},
   travelPose:(_a,b)=>b,applyPose(value){ctx.pose=value;ctx.wake();},stepWalk:()=>({}),detailPose:()=>({}),
   onTravel(){events.push('travel-ended');if(o.blockOnTravel)blocked=true;},
   reflectRoom(){events.push("reflection");},
-  renderer:{render(){if(o.boot)events.push("draw");if(o.renderFails)throw Error('controlled render failure');rendered++;},info:{render:{frame:2,triangles:1,calls:1}}},css:{render(){}},
+  renderer:{domElement:{height:800},render(){if(o.boot)events.push("draw");if(o.renderFails)throw Error('controlled render failure');rendered++;},info:{render:{frame:2,triangles:1,calls:1}}},css:{render(){}},
   settleFirst(){ctx.firstPending=false;},onFailure(){failed++;},requestAnimationFrame(){rafs++;return 1;},
  };
  const context=vm.createContext(ctx);vm.runInContext(lifecycleActivityFunctions(source),context);context.tick(o.midway?500:1000);

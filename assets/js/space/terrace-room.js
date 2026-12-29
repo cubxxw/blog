@@ -10,8 +10,7 @@ export function terraceLayouts(interior,exterior,build){
     if(id!=='coast'&&id!=='mountain')throw new RangeError('Unknown terrace');
     if(!layouts.has(id)){
       const setting=new THREE.Group(),outdoors=new THREE.Group();
-      const {pool,objectCount}=build(id,setting,outdoors);
-      layouts.set(id,{setting,outdoors,pool,objectCount});
+      layouts.set(id,{setting,outdoors,...build(id,setting,outdoors)});
     }
     const next=layouts.get(id);
     if(active!==next){
