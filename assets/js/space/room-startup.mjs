@@ -7,12 +7,14 @@ export function roomStartupError(code,cause){
 // Skip that graph if the engine preload already failed. Otherwise a
 // single fresh key is reserved for an interrupted local module fetch.
 export async function importRoomModule(url,source){
-  const lostEngine=()=>source?.dataset?.engineFailed==='true';
-  if(lostEngine())return import(url+'?retry=engine');
+  if(source?.dataset?.engineState==='failed')return import(url+'?retry=engine');
   try{return await import(url);}
   catch(error){
     if(!(error instanceof TypeError)||!url?.startsWith('/')||globalThis.navigator?.onLine===false)throw error;
-    return import(url+(lostEngine()?'?retry=engine':'?retry=1'));
+    // An in-flight renderer can reject before the preload's error event.
+    // Reuse the engine only after its successful load was confirmed.
+    const retryEngine=source&&source.dataset?.engineState!=='ready';
+    return import(url+(retryEngine?'?retry=engine':'?retry=1'));
   }
 }
 

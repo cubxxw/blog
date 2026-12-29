@@ -218,15 +218,28 @@ test.describe('English study opened directly from a Chinese browser', () => {
   });
 });
 
-test('a dropped engine preload recovers once without constructing another room', async ({page}) => {
+for (const when of ['early','during import']) test(`a dropped engine preload recovers once (${when})`, async ({page}) => {
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release=resolve; });
   const attempts: string[] = [];
-  await page.route(url => /\/three\.module\.min\.[a-f0-9]+\.js$/.test(url.pathname),route => {
+  await page.route(url => /\/three\.module\.min\.[a-f0-9]+\.js$/.test(url.pathname),async route => {
     const query = new URL(route.request().url()).search;
     attempts.push(query);
-    return query ? route.continue() : route.abort('connectionclosed');
+    if(query)return route.continue();
+    if(when==='during import')await held;
+    await route.abort('connectionclosed');
   });
-  await page.goto('/zh/space/');
   const room = page.locator('[data-bear-workspace]');
+  try {
+    await page.goto('/zh/space/',{waitUntil:'commit'});
+    if(when==='during import'){
+      await expect(room).toHaveAttribute('data-world-loading','true',{timeout:15000});
+      // Allow the scene module to join the pending engine request.
+      await page.waitForTimeout(300);
+    }
+  } finally {
+    release();
+  }
   await expect(room).toHaveAttribute('data-world-ready','true',{timeout:30000});
   await expect(room).toHaveAttribute('data-boot-state','complete');
   await expect(room).toHaveAttribute('data-world-renderer','jiangnan');

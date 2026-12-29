@@ -20,7 +20,8 @@
       link.integrity = source.dataset.workspaceIntegrity;
     }
     if (href === config.vendor) {
-      link.onerror = () => { source.dataset.engineFailed = 'true'; };
+      link.onload = () => { source.dataset.engineState = 'ready'; };
+      link.onerror = () => { source.dataset.engineState = 'failed'; };
     }
     link.href = href;
     document.head.append(link);
