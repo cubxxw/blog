@@ -37,13 +37,13 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   function syncInspect(kind){
     if(kind==='reading-seat'||kind==='window')kind=null;
     const jiangnan=root.dataset.worldRenderer==='jiangnan';
-    roomInspection.show(jiangnan?kind:null);
+    roomInspection.show(jiangnan||kind==='speaker'?kind:null);
     coffeeCaption.hidden=jiangnan||kind!=='coffee';
     if(coffeeCaption.hidden)coffeeCaption.replaceChildren();
     else coffeeCaption.innerHTML=coffeePreferences(zh);
     const shelf=kind==='books'||kind==='spines',zoom=root.querySelector('[data-cafe-bookzoom]');
     root.querySelector('[data-cafe-booklist-toggle]').setAttribute('aria-expanded','false');root.querySelector('#space-cafe-booklist').hidden=true;
-    inspectPanel.hidden=!kind;root.querySelector('[data-cafe-inspect-books]').hidden=!shelf;root.querySelector('[data-cafe-inspect-cat]').hidden=kind!=='cat';
+    inspectPanel.hidden=!kind||!jiangnan&&kind==='speaker';root.querySelector('[data-cafe-inspect-books]').hidden=!shelf;root.querySelector('[data-cafe-inspect-cat]').hidden=kind!=='cat';
     zoom.setAttribute('aria-pressed',String(kind==='spines'));zoom.textContent=kind==='spines'?t('看整个书架','Whole shelf'):t('走近书脊','See spines');
     root.querySelectorAll('[data-cafe-inspect]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cafeInspect===kind||(button.dataset.cafeInspect==='books'&&shelf))));
   }
@@ -144,7 +144,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
       const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
       let module;try{module=await importRoomModule(config.module);}catch(error){throw roomStartupError('module-load',error);}
       if(!current())return null;
-      world=module.createCafeWorld({root,theme,drawers,doorWater,preparePassage,crossWater,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,themes,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:journal.open,onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
+      world=module.createCafeWorld({root,theme,drawers,doorWater,preparePassage,crossWater,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,themes,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onRetreat:restoreInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:journal.open,onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
         onFailure:error=>{if(current()){diagnostics.record(error);failWorld(t('场景已暂停，工作区仍可使用。','The room has paused. Your workspace is available.'));}},
         onDiagnostic:code=>{if(current())diagnostics.record(code);},
         onBootStage:stage=>{if(current())boot.event(stage);},
@@ -342,10 +342,10 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     if(kind==='cat'&&root.dataset.catLoaded!=='true')return false;
     const current=++revision;inspectTrigger=source;await ready;if(current!==revision||disposed||!world)return false;
     const ownsFocus=document.activeElement===source,pending=world.inspect(kind);
-    if(ownsFocus&&world.mode==='inspect'){if(kind==='reading-seat'||kind==='window')root.querySelector('.space-world__canvas').focus({preventScroll:true});else if(root.dataset.worldRenderer==='jiangnan')roomInspection.focus();else root.querySelector('[data-cafe-inspect-exit]').focus({preventScroll:true});}return pending;
+    if(ownsFocus&&world.mode==='inspect'&&kind!=='clock'){if(kind==='reading-seat'||kind==='window')root.querySelector('.space-world__canvas').focus({preventScroll:true});else if(root.dataset.worldRenderer==='jiangnan'||kind==='speaker')roomInspection.focus();else root.querySelector('[data-cafe-inspect-exit]').focus({preventScroll:true});}return pending;
   }
   async function restoreInspect(){
-    if(!world||world.mode!=='inspect')return false;++revision;const source=inspectTrigger,ownsFocus=inspectPanel.contains(document.activeElement)||roomInspection.contains(document.activeElement);inspectTrigger=null;const pending=world.restoreInspection();
+    if(!world||world.mode!=='inspect')return false;++revision;const source=inspectTrigger,ownsFocus=inspectPanel.contains(document.activeElement)||roomInspection.contains(document.activeElement)||document.activeElement?.closest('.magic-clock');inspectTrigger=null;const pending=world.restoreInspection();
     if(ownsFocus){const target=source?.isConnected&&source.getClientRects().length&&!source.closest('[inert]')?source:root.querySelector('.space-world__canvas');target?.focus({preventScroll:true});}return pending;
   }
   async function enterDesktop(focus=false,{waitForFrame=false}={}){

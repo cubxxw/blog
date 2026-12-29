@@ -6,12 +6,13 @@ export const CAT_COLLIDERS = WORLD_COLLIDERS;
 export const CAT_PLACES = Object.freeze([
   {name:'sunlight',x:1.25,z:1.5,links:[1,2]},
   {name:'aisle',x:1.25,z:3.4,links:[0,6,7]},
-  {name:'desk-side',x:1.4,z:-.3,links:[0,3,4]},
-  {name:'window',x:.3,z:-3.7,links:[2]},
-  {name:'books',x:-1.8,z:-.3,links:[2,5]},
+  {name:'desk-side',x:1.4,z:.05,links:[0,8]},
+  {name:'window',x:.3,z:-3.7,links:[8]},
+  {name:'books',x:-1.8,z:-.3,links:[8,5]},
   {name:'reading-corner',x:-4.5,z:-.3,links:[4,6]},
   {name:'quiet-corner',x:-4.5,z:3.4,links:[5,1]},
   {name:'entrance',x:1.25,z:4.5,links:[1]},
+  {name:'listening',x:.36,z:-.13,links:[2,3,4]},
 ]);
 export function catPositionClear(x,z,colliders=CAT_COLLIDERS) {
   return x>=-6.4 && x<=6.4 && z>=-4.2 && z<=5 &&

@@ -55,3 +55,19 @@ test('published room-clock samples bind their rate to the actual sampling timest
     const snapshot=clock[method](stamp);assert.equal(snapshot.sampledAt,1000);assert.ok(Number.isFinite(snapshot.unwrapped));
   }
 });
+
+test('each terrace remembers its own dial offset without borrowing the study clock',()=>{
+  const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+  const open=(room,initialHour,now=1_000_000)=>time.createJiangnanTime({room,initialHour,now,storage});
+  const coast=open('coast',17.32),lodge=open('mountain',6.7),study=open();
+  assert.equal(coast.at(1_000_000).label,'17:19');
+  assert.equal(lodge.at(1_000_000).label,'06:42');
+  coast.travelTo(22*3600,{stamp:1_000_000});
+  lodge.hold(1_000_000);lodge.travelTo(12*3600,{persist:false,stamp:1_010_000});
+  assert.equal(lodge.at(1_030_000).label,'12:00');
+  lodge.commit(1_030_000);
+  assert.equal(open('coast',17.32,1_060_000).at(1_060_000).label,'22:10');
+  assert.equal(open('mountain',6.7,1_060_000).at(1_060_000).label,'12:05');
+  assert.equal(study.at(1_060_000).label,'21:10');
+  assert.equal(open(undefined,undefined,1_060_000).at(1_060_000).borrowed,false);
+});
