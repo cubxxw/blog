@@ -71,6 +71,9 @@
 
 {{- $isArticlesLibrary := and (eq .Kind "section") (eq .Section "articles") -}}
 {{- $isProjectsLanding := and (eq .Kind "section") (eq .Section "projects") -}}
+{{- if or .IsHome $isProjectsLanding }}
+{{- partial "home/study-transition.html" . -}}
+{{- end }}
 {{- if $isProjectsLanding }}
 {{- partial "space/preload.html" . -}}
 {{- /* Opt in before the workspace stylesheet arrives. The

@@ -32,7 +32,46 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     for(const element of document.body.children){if(element===layer||element===style||['SCRIPT','STYLE','LINK'].includes(element.tagName))continue;if(!background.has(element))background.set(element,Boolean(element.inert));element.inert=true;}
   }
   function releaseBackground(){for(const [element,inert]of background)element.inert=inert;background.clear();}
-  function cancelPending(){++generation;clearTimeout(timer);timer=null;pending=null;}
+  // A child browsing context cannot share a named view-transition element
+  // with its parent. Move the parent's real room snapshot to the child's
+  // measured illustration instead, without replacing the room or its audio.
+  let studyTransition;
+  const motionAllowed=()=>document.startViewTransition && window.matchMedia('(prefers-reduced-motion:no-preference)').matches;
+  function studyShot(child,enter,change){
+    const box=child?.querySelector('.study-picture')?.getBoundingClientRect();
+    if(!motionAllowed()||!box?.width||box.top<0||box.bottom>window.innerHeight)return change();
+    studyTransition?.skipTransition();
+    const html=document.documentElement,current=generation;
+    const scale=Math.max(box.width/window.innerWidth,box.height/window.innerHeight);
+    html.style.setProperty('--study-x',(box.left+box.width/2-window.innerWidth/2)+'px');
+    html.style.setProperty('--study-y',(box.top+box.height/2-window.innerHeight/2)+'px');
+    html.style.setProperty('--study-zoom',String(scale));
+    html.style.setProperty('--study-crop-x',Math.max(0,(window.innerWidth-box.width/scale)/2)+'px');
+    html.style.setProperty('--study-crop-y',Math.max(0,(window.innerHeight-box.height/scale)/2)+'px');
+    html.dataset.studyShot=enter?'enter':'return';
+    const transition=document.startViewTransition(()=>{
+      if(current!==generation||disposed||studyTransition!==transition)return;
+      // close() invalidates pending work, but this snapshot now owns the change.
+      if(enter)studyTransition=null;
+      change();
+      if(enter)studyTransition=transition;
+    });
+    studyTransition=transition;
+    transition.finished.finally(()=>{
+      if(studyTransition!==transition)return;
+      studyTransition=null;
+      delete html.dataset.studyShot;
+      for(const key of ['x','y','zoom','crop-x','crop-y'])html.style.removeProperty('--study-'+key);
+    });
+  }
+  layer.addEventListener('animationend',event=>{
+    if(event.animationName==='study-loading')layer.removeAttribute('data-study-pending');
+  },{signal:abort.signal});
+  function cancelPending(){
+    studyTransition?.skipTransition();
+    layer.removeAttribute('data-study-pending');
+    ++generation;clearTimeout(timer);timer=null;pending=null;
+  }
   function rememberScroll(){
     if(!active||loading)return;
     try{
@@ -61,7 +100,13 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     if(!childDocument&&anchor.matches(desktopLinkSelector))return;
     const base=childDocument?childDocument.location.href:window.location.href;
     const next=listeningLinkURL(anchor,event,base);
-    if(next){event.preventDefault();event.stopPropagation();open(next.href);return;}
+    if(next){
+      event.preventDefault();event.stopPropagation();
+      if(childDocument && anchor.closest('.study-caption,.study-computer') && isListeningRoomURL(next.href,homeURL)){
+        studyShot(childDocument,true,()=>open(next.href));
+      }else open(next.href);
+      return;
+    }
     // A same-tab external page/file leaves the listening session just as it
     // would in the top document. Modifiers, downloads, hashes and named targets
     // retain the browser's native behavior.
@@ -142,12 +187,18 @@ export function mountListeningPages({root,zh=false,returnFocus,onStateChange,loa
     // Change only that step's parent address and ownership marker.
     history.replaceState(mark('page',request?.scroll,entry),'',actual.href);
     bindDocument(childDocument);
+    if(layer.hasAttribute('data-study-pending')){
+      studyShot(childDocument,false,()=>layer.removeAttribute('data-study-pending'));
+    }
     if(wasLoading&&request?.focus)frame.contentWindow.focus();
     if(request?.scroll)frame.contentWindow.scrollTo(request.scroll.x||0,request.scroll.y||0);
     notify();
   }
   function beginPage(next,{kind,scroll,focus=true}){
-    cancelPending();active=true;loading=true;url=next.href;holdBackground();layer.hidden=false;
+    const fromRoom=!active && next.href===root.querySelector('.space-cafe__brand')?.href;
+    cancelPending();
+    if(fromRoom && motionAllowed())layer.setAttribute('data-study-pending','');
+    active=true;loading=true;url=next.href;holdBackground();layer.hidden=false;
     displayedEntry=history.state?.spaceListening?.entry;
     pending={kind,url:next.href,scroll:scrolls.get(displayedEntry)||scroll,focus};
     status.textContent=zh?'正在打开文章。按 Esc 回到咖啡馆。':'Opening the page. Press Escape to return to the café.';

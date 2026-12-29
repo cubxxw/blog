@@ -1,0 +1,47 @@
+import { test, expect } from '../helpers/frozen-site';
+
+test('the study keeps its targets fixed and retires motion outside the viewport', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/zh/');
+  const study = page.locator('.study-window');
+  const picture = study.locator('.study-picture');
+  const spot = study.locator('.study-computer');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.study-flight')).toHaveCount(0);
+  await expect(study.locator('img')).toBeVisible();
+  await expect(study.locator('.study-shower').first()).toHaveCSS('animation-name', 'study-rain');
+  if (!isMobile) {
+    const before = await spot.boundingBox();
+    await picture.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      el.parentElement!.dispatchEvent(new PointerEvent('pointermove', {
+        bubbles: true, pointerType: 'mouse', clientX: box.right - 20, clientY: box.top + 10,
+      }));
+    });
+    await expect(picture).not.toHaveCSS('transform', 'none');
+    expect(await spot.boundingBox()).toEqual(before);
+  }
+  await page.evaluate(() => window.scrollTo({top: document.body.scrollHeight, behavior: 'instant'}));
+  await expect(study.locator('.study-shower').first()).toHaveCSS('animation-play-state', 'paused');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await study.scrollIntoViewIfNeeded();
+  await expect(picture).toHaveCSS('transform', 'none');
+  await expect(study.locator('.study-shower').first()).toHaveCSS('animation-name', 'none');
+  await expect(study.locator('.study-caption a')).toHaveAttribute('href', '/zh/space/');
+});
+
+test('a reading link bypasses the opening shot and leaves the shelf operable', async ({ page }) => {
+  await page.addInitScript(() => {
+    new MutationObserver(records => {
+      if (records.some(record => Array.from(record.addedNodes).some(node =>
+        node instanceof Element && node.matches('.study-flight')))) {
+        document.documentElement.dataset.sawFlight = 'true';
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/#hp-posts');
+  await expect(page.locator('#hp-posts')).toBeInViewport();
+  await page.locator('.study-shelf summary').click();
+  await expect(page.locator('.study-shelf a').last()).toBeVisible();
+  await expect(page.locator('html')).not.toHaveAttribute('data-saw-flight', 'true');
+});
