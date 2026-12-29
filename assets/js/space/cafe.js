@@ -283,19 +283,19 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     }
     const url=id==='jiangnan'?catalog.night.vista:themes.find(item=>item.id===id)?.vista;
     if(!url)return;
-    if(!views.has(id)){
+    const cached=views.get(id);
+    if(!cached){
       const image=new Image();
       views.set(id,image);
       image.crossOrigin='anonymous';
-      image.fetchPriority='low';
+      image.fetchPriority=priority;
       image.decoding='async';
       image.onerror=()=>views.delete(id);
       image.src=url;
-    }
-    const image=views.get(id);
-    if(priority==='high'&&image.fetchPriority!=='high'){
-      image.fetchPriority='high';
-      image.decode?.().catch(()=>{});
+      if(priority==='high')image.decode?.().catch(()=>{});
+    }else if(priority==='high'&&cached.fetchPriority!=='high'){
+      cached.fetchPriority='high';
+      cached.decode?.().catch(()=>{});
     }
   }
   function preloadOtherRoom(){
