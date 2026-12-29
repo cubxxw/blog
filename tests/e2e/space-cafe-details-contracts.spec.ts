@@ -289,3 +289,44 @@ test.describe('diary on the table',()=>{
     await expect(journal).toBeFocused();
   });
 });
+
+test('two open pens preserve both versions of a day after reload',async({page,context})=>{
+  await context.addInitScript(()=>{
+    localStorage.setItem('space:cafe:onboarding:v1','seen');
+    localStorage.setItem('space:cafe:theme:v2','coast');
+  });
+  async function openPen(tab:Page){
+    await ready(tab);
+    const pen=JSON.parse((await root(tab).getAttribute('data-world-targets'))!).pen;
+    const p=await point(tab,pen);
+    await tab.mouse.click(p.x,p.y);
+    const sheet=tab.locator('#diary-sheet');
+    await expect(sheet).toBeVisible();
+    return sheet;
+  }
+  const first=await openPen(page);
+  const other=await context.newPage();
+  try{
+    const second=await openPen(other);
+    const date=await second.locator('input').inputValue();
+    await first.locator('textarea').fill('A day by the sea');
+    await expect(second.getByRole('status')).toContainText('另存副本');
+    await second.locator('textarea').fill('On the mountain');
+    await expect(second.getByRole('status')).toContainText('本机副本');
+    await other.close();
+    await page.bringToFront();
+    const fresh=await openPen(page);
+    await expect(fresh.locator('textarea')).toHaveValue('A day by the sea');
+    const menu=fresh.locator('select');
+    const copy=menu.locator('option').filter({hasText:'副本'});
+    await expect(copy).toHaveCount(1);
+    await menu.selectOption((await copy.getAttribute('value'))!);
+    await expect(fresh.locator('textarea')).toHaveValue('On the mountain');
+    await fresh.locator('input').fill('');
+    await expect(fresh.locator('input')).toHaveValue(date);
+    await fresh.locator('textarea').fill('');
+    await expect(copy).toHaveCount(0);
+    await menu.selectOption(date);
+    await expect(fresh.locator('textarea')).toHaveValue('A day by the sea');
+  }finally{if(!other.isClosed())await other.close();}
+});

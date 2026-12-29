@@ -3,7 +3,7 @@
 <dialog id="diary-sheet" aria-label="{{ $label }}" lang="{{ .Lang }}">
   <div>
     <label for="diary-ink">{{ $label }}</label>
-    <input type="date" aria-label="{{ if $zh }}日记日期{{ else }}Diary date{{ end }}" required>
+    <input type="date" max="9999-12-31" aria-label="{{ if $zh }}日记日期{{ else }}Diary date{{ end }}" required>
     <button type="button" data-diary-close aria-label="{{ if $zh }}收起日记{{ else }}Close diary{{ end }}">
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 14 14M5 19 19 5"/></svg>
     </button>
