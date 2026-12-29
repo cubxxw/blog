@@ -49,7 +49,7 @@ for(const view of [{width:1440,height:900,lang:'zh'},{width:390,height:844,lang:
     const source=parse(readFileSync('data/travel.yml','utf8')).books,books=await page.locator('[data-cafe-catalog]').evaluate(el=>JSON.parse(el.textContent!).books);
     expect(books).toEqual(source.map((b:any,index:number)=>({id:`book-${index}`,title:b[`title_${view.lang}`],author:b[`author_${view.lang}`],note:b[`note_${view.lang}`],own:b.own===true,url:b.url||''})));expect(books).toHaveLength(10);
     const osBooks=await page.locator('[data-space-catalog]').evaluate(el=>JSON.parse(el.textContent!).books);expect(osBooks).toHaveLength(4);expect(osBooks.map((b:any)=>b.title)).toEqual(books.filter((b:any)=>b.own).map((b:any)=>b.title));
-    await expect(root(page)).toHaveAttribute('data-world-reflection','room');const before=await pose(page);expect(before.y).toBe(1.52);expect(before.pitch).toBeGreaterThan(-.35);await inspect(page,'coffee');await expect(exit(page)).toBeFocused();await expect(page.locator('[data-cafe-inspect-coffee]')).toBeVisible();await page.keyboard.press('Escape');await samePose(page,before);await expect(detail(page,'coffee')).toBeFocused();
+    await expect(root(page)).toHaveAttribute('data-world-reflection','room');const before=await pose(page);expect(before.y).toBe(1.39);expect(before.pitch).toBeGreaterThan(-.35);await inspect(page,'coffee');await expect(exit(page)).toBeFocused();await expect(page.locator('[data-cafe-inspect-coffee]')).toBeVisible();await page.keyboard.press('Escape');await samePose(page,before);await expect(detail(page,'coffee')).toBeFocused();
     await inspect(page,'books');const zoom=page.locator('[data-cafe-bookzoom]');await hit(zoom);await zoom.click();await settled(page,'inspect');await expect(root(page)).toHaveAttribute('data-world-inspect','spines');await expect(zoom).toBeFocused();await expect(zoom).toHaveAttribute('aria-pressed','true');await expect(detail(page,'books')).toHaveAttribute('aria-pressed','true');await page.keyboard.press('Escape');await samePose(page,before);await expect(detail(page,'books')).toBeFocused();await inspect(page,'books');await zoom.click();await settled(page,'inspect');await zoom.click();await settled(page,'inspect');await expect(root(page)).toHaveAttribute('data-world-inspect','books');await expect(zoom).toBeFocused();await expect(zoom).toHaveAttribute('aria-pressed','false');const list=page.locator('[data-cafe-inspect-books] ul'),toggle=page.locator('[data-cafe-booklist-toggle]');await expect(list).toBeHidden();await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(toggle).toHaveAttribute('aria-controls','space-cafe-booklist');await hit(toggle);await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');await expect(list.locator('li strong')).toHaveText(books.map((b:any)=>b.title));await expect(list.locator('li span')).toHaveText(books.map((b:any)=>b.author));await expect(list.locator('a')).toHaveCount(0);
     for(const title of books.filter((b:any)=>b.own).map((b:any)=>b.title)){const label=list.locator('strong').filter({hasText:title}).first();await label.scrollIntoViewIfNeeded();await expect(label).toBeVisible();}
     await list.locator('li').last().scrollIntoViewIfNeeded();await expect(list.locator('li').last()).toBeVisible();await hit(exit(page));await exit(page).click();await samePose(page,before);await expect(detail(page,'books')).toBeFocused();await inspect(page,'books');await expect(list).toBeHidden();await expect(toggle).toHaveAttribute('aria-expanded','false');await exit(page).click();await samePose(page,before);expect(await root(page).evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
@@ -72,7 +72,7 @@ test('six scene changes and both detail views preserve the original Notes node, 
   await page.setViewportSize({width:1440,height:900});await ready(page);await enterWorkspace(page);await page.locator('[data-space-dock] [data-open="notes"]').click();const editor=page.locator('[data-note-editor]'),original=await editor.elementHandle(),draft='Coffee on the table.\nContinue this same notebook.';await editor.fill(draft);await editor.evaluate((el:HTMLTextAreaElement)=>el.setSelectionRange(3,18,'backward'));const selection=await editor.evaluate((el:HTMLTextAreaElement)=>[el.selectionStart,el.selectionEnd,el.selectionDirection]);
   await page.locator('.space-world-hud [data-cafe-visit]').click();await settled(page,'roam');const before=await pose(page);await inspect(page,'coffee');await exit(page).click();await samePose(page,before);await inspect(page,'books');await page.keyboard.press('Escape');await samePose(page,before);
   const seats=new Set<string>();
-  for(const id of ['zen','garden','coast','mountain','lake','rain']){
+  for(const id of ['mountain','coast','mountain','coast','mountain','coast']){
     await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
     const choice=page.locator('[data-cafe-dialog]').locator(`button[data-cafe-theme="${id}"]`);
     await expect(choice).toHaveCount(1);
@@ -91,7 +91,7 @@ test('six scene changes and both detail views preserve the original Notes node, 
     await page.keyboard.press('Escape');
     await samePose(page,seat);
   }
-  expect(seats.size).toBe(6);
+  expect(seats.size).toBe(2);
   await page.mouse.move(650,420);
   await page.mouse.down();
   await page.mouse.move(725,447,{steps:5});
@@ -100,8 +100,8 @@ test('six scene changes and both detail views preserve the original Notes node, 
   const turned=await pose(page);
   expect(seats.has(JSON.stringify(turned))).toBe(false);
   await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
-  await page.locator('[data-cafe-dialog] button[data-cafe-theme="garden"]').click();
-  await expect(root(page)).toHaveAttribute('data-world-theme','garden');
+  await page.locator('[data-cafe-dialog] button[data-cafe-theme="mountain"]').click();
+  await expect(root(page)).toHaveAttribute('data-world-theme','mountain');
   await frames(page);
   await samePose(page,turned);
   await page.locator('[data-cafe-enter]').click();await settled(page,'workspace');expect(await editor.evaluate((el,old)=>el===old,original)).toBe(true);await expect(editor).toHaveValue(draft);expect(await editor.evaluate((el:HTMLTextAreaElement)=>[el.selectionStart,el.selectionEnd,el.selectionDirection])).toEqual(selection);

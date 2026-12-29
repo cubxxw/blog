@@ -7,9 +7,9 @@ import path from 'node:path';
 test.use({channel:'chromium',launchOptions:{args:process.env.SPACE_SOFTWARE_QA==='1'?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:process.platform==='darwin'?['--enable-gpu','--use-angle=metal']:['--enable-unsafe-swiftshader']}});
 test.beforeEach(async({page},info)=>{
   reserveWorldJourney(page);
-  // These journeys exercise the six-scene outdoor controller. Default-room
+  // These journeys exercise the two-scene terrace controller. Default-room
   // cases explicitly select Jiangnan and cover its own photographic renderer.
-  if(!info.title.startsWith('the default personal room'))await page.addInitScript(()=>localStorage.setItem('space:cafe:theme:v2','zen'));
+  if(!info.title.startsWith('the default personal room'))await page.addInitScript(()=>localStorage.setItem('space:cafe:theme:v2','coast'));
 });
 const root='[data-bear-workspace]';
 const room=async(page:import('@playwright/test').Page)=>{
@@ -52,10 +52,10 @@ test('a saved room is identified before the workspace module arrives',async({pag
   await page.route('**/bear-workspace.*.js',async route=>{await gate;await route.continue();});
   try{
     await page.goto('/space/',{waitUntil:'commit'});
-    await expect(page.locator('[data-boot-title]')).toHaveText('Zen Courtyard');
-    await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','zen');
+    await expect(page.locator('[data-boot-title]')).toHaveText('Porto at High Tide');
+    await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','coast');
     await page.locator('.space-boot__log summary').click();
-    await expect(page.locator('[data-boot-scene]')).toHaveText('zen');
+    await expect(page.locator('[data-boot-scene]')).toHaveText('coast');
     await expect(page.locator('[data-boot-skip]')).toBeHidden();
   }finally{release();}
   await room(page);
@@ -67,8 +67,8 @@ test('the centered loader stays visible until a real scene frame',async({page})=
   await page.goto('/zh/space/');
   try {
     await expect(page.locator('[data-space-boot]')).toBeVisible();
-    await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','zen');
-    await expect(page.locator('[data-boot-title]')).toHaveText('禅庭');
+    await expect(page.locator('[data-boot-art]:visible')).toHaveAttribute('data-boot-art','coast');
+    await expect(page.locator('[data-boot-title]')).toHaveText('波尔图潮声');
     await expect(page.locator('[data-boot-skip]')).toBeVisible();
     await expect(page.locator('[data-boot-step]').first()).toHaveAttribute('data-state','current');
     await expect(page.locator(root)).not.toHaveAttribute('data-world-ready','true');

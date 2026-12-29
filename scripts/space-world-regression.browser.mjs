@@ -29,7 +29,7 @@ try {
     await page.waitForTimeout(350);assert.equal(Number(await root.getAttribute('data-world-frames')),frames);
     await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await page.waitForTimeout(150);
     assert.equal(Number(await root.getAttribute('data-world-frames')),frames+1,'one resume queues only one paint');
-    await page.locator('.space-world-hud [data-cafe-picker]').click();await page.locator('[data-cafe-theme="lake"]').click();
+    await page.locator('.space-world-hud [data-cafe-picker]').click();await page.locator('[data-cafe-theme="mountain"]').click();
     await page.waitForFunction(frames=>Number(document.querySelector('[data-bear-workspace]').dataset.worldFrames)>frames,frames+1);
     await page.locator('.space-world-hud [data-cafe-visit]').click();await page.waitForFunction(()=>document.querySelector('[data-bear-workspace]').dataset.worldRenderedMode==='roam');
     const before=await root.getAttribute('data-world-pose');await page.keyboard.down('w');await page.waitForTimeout(250);await page.keyboard.up('w');

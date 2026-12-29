@@ -45,7 +45,7 @@ test('Space navigation opens the shelf, paper journal and real computer in place
   await expect(bar).toBeVisible();
   const view=bar.locator('[data-cafe-picker]');
   await view.click();
-  await expect(page.locator('[data-cafe-choices] button')).toHaveCount(7);
+  await expect(page.locator('[data-cafe-choices] button')).toHaveCount(3);
   await page.keyboard.press('Escape');
   await expect(view).toBeFocused();
   await bar.locator('[data-room-library]').click();

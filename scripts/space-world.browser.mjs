@@ -8,9 +8,9 @@ const evidence=path.resolve(process.env.WORLD_EVIDENCE_DIR||'output/playwright/s
 // Full Chromium uses the Mac GPU; its headless shell software fallback can
 // spend tens of seconds compiling the same scene and distort input timing.
 const browser=await chromium.launch({channel:'chromium',args:process.platform==='darwin'?['--enable-gpu','--use-angle=metal']:['--enable-unsafe-swiftshader']});
-// This standalone probe owns the six navigable 3D rooms. The new photographic
+// This standalone probe owns the two navigable 3D rooms. The new photographic
 // default is exercised by space-night-cafe.spec.ts.
-const spatialContext=async options=>{const context=await browser.newContext(options);await context.addInitScript(()=>{if(!localStorage.getItem('space:cafe:theme:v2'))localStorage.setItem('space:cafe:theme:v2','zen');});return context;};
+const spatialContext=async options=>{const context=await browser.newContext(options);await context.addInitScript(()=>{if(!localStorage.getItem('space:cafe:theme:v2'))localStorage.setItem('space:cafe:theme:v2','coast');});return context;};
 const errors=[],checks=[];
 const context=await spatialContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
 const page=await context.newPage();page.on('pageerror',error=>{errors.push(error.message);console.log('PAGE ERROR',error.message);});
@@ -22,9 +22,10 @@ const pose=()=>root.getAttribute('data-world-pose').then(JSON.parse);
 async function check(name,action){await action();checks.push(name);console.log('PASS',name);}
 try {
   await page.goto(base+'/zh/space/');await ready(page);
-  await check('the game entry renders real geometry without a photographic backdrop',async()=>{
+  await check('the café renders a navigable 3D room with the selected panoramic view',async()=>{
     await page.waitForFunction(()=>Number(document.querySelector('[data-bear-workspace]').dataset.worldTriangles)>10000);
     assert.equal(await page.locator('[data-cafe-image]').count(),0);
+    await page.waitForFunction(()=>document.querySelector('[data-bear-workspace]').dataset.terraceVista==='ready');
     assert.equal(await root.getAttribute('data-world-mode'),'roam');
     assert.equal(await page.locator('[data-space-windows]').evaluate(el=>el.inert),true);
     await page.screenshot({path:path.join(evidence,'01-entry.png')});
@@ -37,16 +38,16 @@ try {
     assert.ok(Math.abs((await pose()).yaw-after.yaw)>.2);
     await page.screenshot({path:path.join(evidence,'02-walk.png')});
   });
-  await check('six scenes replace actual landscape geometry while retaining the room',async()=>{
+  await check('two scenes replace actual landscape geometry while retaining the room',async()=>{
     const objectCounts=[];
-    for(const id of ['garden','coast','mountain','lake','rain','zen']) {
+    for(const id of ['mountain','coast']) {
       await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
       await page.locator(`button[data-cafe-theme="${id}"]`).click();
       await page.waitForFunction(id=>document.querySelector('[data-bear-workspace]').dataset.worldTheme===id,id);
       objectCounts.push(await root.getAttribute('data-world-objects'));
       assert.equal(await page.locator('.space-world__canvas').count(),1);
     }
-    assert.ok(new Set(objectCounts).size>3);
+    assert.ok(new Set(objectCounts).size===2);
   });
   await check('the live workspace is a three-dimensional plane inside the room',async()=>{
     await page.locator('.space-world-hud [data-cafe-enter]').click();await mode(page,'workspace');

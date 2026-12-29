@@ -136,9 +136,9 @@ test('alternate scenes also keep the room free of the floating work strip',async
  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-world-ready','true',{timeout:30_000});
  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
  await page.locator('.space-cafe__header [data-cafe-picker]').click();
- await page.locator('[data-cafe-theme="zen"]').click();
+ await page.locator('[data-cafe-theme="coast"]').click();
  // Match the existing scene-handoff contract: commit follows the new first frame.
- await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-theme','zen',{timeout:30_000});
+ await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-theme','coast',{timeout:30_000});
  await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
  await expect(page.locator('.space-work-entry')).toHaveCount(0);
  await expect(page.locator('.space-cafe__header [data-cafe-picker]')).toBeVisible();

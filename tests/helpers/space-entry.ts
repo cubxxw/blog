@@ -6,9 +6,9 @@ export async function reserveWorldJourney(page:Page,timeout=90_000) {
   if(info.timeout>0&&info.timeout<timeout)info.setTimeout(timeout);
   page.setDefaultTimeout(30_000);
   page.setDefaultNavigationTimeout(30_000);
-  // These legacy contracts intentionally exercise the six navigable 3D rooms.
+  // These legacy contracts intentionally exercise the two navigable 3D rooms.
   // The Jiangnan default has its own geometry, navigation and interaction suite.
-  await page.addInitScript(()=>{if(!localStorage.getItem('space:cafe:theme:v2'))localStorage.setItem('space:cafe:theme:v2','zen');});
+  await page.addInitScript(()=>{if(!localStorage.getItem('space:cafe:theme:v2'))localStorage.setItem('space:cafe:theme:v2','coast');});
 }
 export async function enterWorkspace(page:Page) {
   await reserveWorldJourney(page);

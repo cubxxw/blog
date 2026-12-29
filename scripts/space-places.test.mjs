@@ -132,3 +132,37 @@ test('garden and rain foundations meet the actual terrain across their whole foo
     clear(owner,group);
   }
 });
+
+test('the active terrace owns its panorama through late images, retries and disposal',async t=>{
+  const {terraceVista}=await places('terrace-vista.js');
+  const pending=new Map(),scene=new THREE.Scene(),root={dataset:{}};
+  t.mock.method(THREE.TextureLoader.prototype,'load',(url,load,progress,fail)=>pending.set(url,{load,fail}));
+  const themes=['coast','mountain'].map(id=>({id,vista:id,preview:id+'-small'}));
+  const view=terraceVista({scene,root,themes,resources:new Set(),textures:new Set(),wake(){}});
+  const {viewMap,sea}=scene.children[0].material.uniforms;
+  const small=new THREE.Texture(),snow=new THREE.Texture(),ocean=new THREE.Texture();
+  view.select('coast');
+  assert.equal(pending.has('mountain'),false);
+  pending.get('coast-small').load(small);
+  assert.equal(viewMap.value,small);
+  pending.get('coast').fail();
+  assert.equal(root.dataset.terraceVista,'preview');
+  const previous=pending.get('coast');
+  view.select('coast');
+  assert.notEqual(previous,pending.get('coast'));
+  view.select('mountain');
+  pending.get('mountain').load(snow);
+  pending.get('coast').load(ocean);
+  assert.equal(viewMap.value,snow);
+  assert.equal(sea.value,false);
+  assert.equal(root.dataset.terraceVista,'ready');
+  view.select('coast');
+  assert.equal(viewMap.value,ocean);
+  view.dispose();
+  const unused=new THREE.Texture();
+  let disposed=false;
+  unused.addEventListener('dispose',()=>{disposed=true;});
+  pending.get('mountain-small').load(unused);
+  assert.equal(disposed,true);
+  assert.equal(root.dataset.terraceVista,undefined);
+});

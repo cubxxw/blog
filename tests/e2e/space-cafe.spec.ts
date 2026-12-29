@@ -4,7 +4,7 @@ test.use({reducedMotion:'reduce',channel:'chromium',launchOptions:{args:process.
 test.beforeEach(({page})=>reserveWorldJourney(page));
 
 test.describe('Space café',()=>{
-  test('the café entry offers the night room and six spatial scenes, then opens the real workspace search',async({page})=>{
+  test('the café entry offers the night room and two terrace scenes, then opens the real workspace search',async({page})=>{
     await page.goto('/zh/space/');const space=page.locator('[data-bear-workspace]');
     await expect(space).toHaveAttribute('data-ready','true');await expect(space).toHaveAttribute('data-cafe-mode','cafe');
     await expect(page.locator('[data-space-dock]')).toBeHidden();
@@ -15,12 +15,12 @@ test.describe('Space café',()=>{
     const compact=await page.evaluate(()=>matchMedia('(max-width:640px)').matches);
     await expect(page.locator('.space-cafe__utilities [data-cafe-picker]')).toHaveAccessibleName(compact?'换景':'换个地方');
     await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
-    await expect(page.locator('button[data-cafe-theme]')).toHaveCount(7);
-    await expect(prints).toHaveCount(7);
-    await expect.poll(()=>prints.evaluateAll(images=>images.filter(el=>(el as HTMLImageElement).naturalWidth===480&&(el as HTMLImageElement).naturalHeight===320).length)).toBe(7);
+    await expect(page.locator('button[data-cafe-theme]')).toHaveCount(3);
+    await expect(prints).toHaveCount(3);
+    await expect.poll(()=>prints.evaluateAll(images=>images.filter(el=>(el as HTMLImageElement).naturalWidth===480&&(el as HTMLImageElement).naturalHeight===320).length)).toBe(3);
     await expect(page.locator('[data-cafe-choices] [aria-pressed="true"]')).toBeFocused();
     expect(await page.locator('[data-cafe-dialog]').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
-    await page.locator('button[data-cafe-theme="coast"]').click();await expect(space).toHaveAttribute('data-cafe-theme','coast');
+    await page.locator('button[data-cafe-theme="mountain"]').click();await expect(space).toHaveAttribute('data-cafe-theme','mountain');
     await expect(page.locator('[data-cafe-dialog]')).toBeHidden();
     await page.keyboard.press('Control+k');await expect(space).toHaveAttribute('data-cafe-mode','desktop');
     await expect(page.locator('[data-space-search]')).toBeVisible();
@@ -42,13 +42,13 @@ test.describe('Space café',()=>{
     await page.goto('/zh/space/?profile=about#identity');const space=page.locator('[data-bear-workspace]');
     await expect(space).toHaveAttribute('data-ready','true');await expect(space).toHaveAttribute('data-cafe-mode','desktop');
     await page.locator('[data-space-menu-trigger]').click();await page.locator('.space-menu [data-cafe-visit]').click();
-    await page.locator('.space-cafe__utilities [data-cafe-picker]').click();await page.locator('button[data-cafe-theme="garden"]').click();
-    await expect(space).toHaveAttribute('data-cafe-theme','garden');await page.locator('[data-cafe-language]').click();
+    await page.locator('.space-cafe__utilities [data-cafe-picker]').click();await page.locator('button[data-cafe-theme="mountain"]').click();
+    await expect(space).toHaveAttribute('data-cafe-theme','mountain');await page.locator('[data-cafe-language]').click();
     await expect(page).toHaveURL(/\/space\/$/);await expect(space).toHaveAttribute('data-cafe-mode','cafe');
     const compact=await page.evaluate(()=>matchMedia('(max-width:640px)').matches);
     await expect(page.locator('.space-cafe__utilities [data-cafe-picker]')).toHaveAccessibleName(compact?'Scenes':'Change the scene');
-    await expect(page.locator('[data-cafe-name]')).toHaveText('Scholar’s Garden');await page.reload();
-    await expect(space).toHaveAttribute('data-cafe-mode','cafe');await expect(space).toHaveAttribute('data-cafe-theme','garden');
+    await expect(page.locator('[data-cafe-name]')).toHaveText('First Light in Nagawa');await page.reload();
+    await expect(space).toHaveAttribute('data-cafe-mode','cafe');await expect(space).toHaveAttribute('data-cafe-theme','mountain');
   });
 
   test('visiting the room preserves the exact note editor and private workspace',async({page})=>{
@@ -63,4 +63,31 @@ test.describe('Space café',()=>{
     await page.reload();await expect(page.locator('[data-bear-workspace]')).toHaveAttribute('data-cafe-mode','cafe');await enterWorkspace(page);
     await expect(page.locator('[data-note-editor]')).toHaveValue('A private note beside the window.');
   });
+});
+
+test('a slow Atlantic view cannot replace the snow after the visitor moves',async({page})=>{
+  let release!:()=>void;
+  const gate=new Promise<void>(resolve=>{release=resolve;});
+  const coast=/\/coast-vista\.[a-f0-9]+\.webp$/;
+  const loading=page.waitForRequest(coast);
+  await page.route(coast,async route=>{await gate;await route.continue();});
+  const room=page.locator('[data-bear-workspace]');
+  try{
+    await page.goto('/zh/space/',{waitUntil:'domcontentloaded'});
+    await loading;
+    await expect(room).toHaveAttribute('data-terrace-vista','preview',{timeout:20_000});
+    await expect(room).toHaveAttribute('data-world-rendered-mode','roam');
+    await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
+    await page.locator('button[data-cafe-theme="mountain"]').click();
+    await expect(room).toHaveAttribute('data-cafe-theme','mountain');
+    await expect(room).toHaveAttribute('data-terrace-vista','ready');
+    await expect(page.locator('.space-world__canvas')).toHaveCount(1);
+    const finished=page.waitForResponse(coast);
+    release();
+    await (await finished).finished();
+    await page.evaluate(()=>new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    await expect(room).toHaveAttribute('data-world-theme','mountain');
+    await expect(room).toHaveAttribute('data-terrace-vista','ready');
+    await expect(page.locator('[data-cafe-name]')).toHaveText('奈川雪晨');
+  }finally{release();}
 });

@@ -8,7 +8,7 @@
   let theme = 'jiangnan';
   try {
     const saved = localStorage.getItem('space:cafe:theme:v2');
-    if (['jiangnan', 'zen', 'garden', 'coast', 'mountain', 'lake', 'rain'].includes(saved)) theme = saved;
+    if (['jiangnan', 'coast', 'mountain'].includes(saved)) theme = saved;
   } catch {}
   if (source.dataset) source.dataset.loadingRoom = theme;
   const renderer = theme === 'jiangnan' ? config.jiangnan : config.spatial;

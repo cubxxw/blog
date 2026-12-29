@@ -1,0 +1,26 @@
+{
+  "kind": "original-terrace-panoramas",
+  "generator": "OpenAI image generation",
+  "created": "2026-12-29",
+  "usage": "Imagined views for the Space café. The localities are visual inspiration. These illustrations are not documentary photographs.",
+  "outputs": [
+    {
+      "image": "coast-vista.webp",
+      "subject": "Atlantic surf at Praia dos Ingleses, Porto, Portugal",
+      "size": [
+        1942,
+        809
+      ],
+      "sha256": "01406255fec0d81ee5e0dd71de2af577810d22ba6a090ae96f114cee5d71d5e0"
+    },
+    {
+      "image": "mountain-vista.webp",
+      "subject": "Snowy cedar farmhouse at dawn in Nagawa, Matsumoto, Japan",
+      "size": [
+        1942,
+        809
+      ],
+      "sha256": "022372b22cea49b9d84accfa6596417a7c45e145ce964f7d08ddc843fc641a3f"
+    }
+  ]
+}

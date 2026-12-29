@@ -104,7 +104,7 @@ test('a held replacement renderer can also be cancelled immediately without stea
   const release=await hold(page,/\/world-cafe\.[a-f0-9]+\.js/);
   try{
     await page.locator('.space-cafe__utilities [data-cafe-picker]').click();
-    await page.locator('[data-cafe-theme="zen"]').click();
+    await page.locator('[data-cafe-theme="coast"]').click();
     await expect(page.locator('[data-space-boot]')).toBeVisible();
     await page.locator('[data-boot-skip]').click();
     await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop',{timeout:1500});
@@ -161,7 +161,7 @@ test('a delayed next room leaves the original door usable and a later walk succe
     await page.keyboard.down('w');
     try{await page.waitForFunction(()=>{
       const data=document.querySelector<HTMLElement>('[data-bear-workspace]')!.dataset;
-      return data.roomDoorState==='submerged'||data.cafeTheme==='zen';
+      return data.roomDoorState==='submerged'||data.cafeTheme==='coast';
     });}finally{await page.keyboard.up('w');}
   };
   try{
@@ -175,7 +175,7 @@ test('a delayed next room leaves the original door usable and a later walk succe
   }finally{await release();}
   await expect(room).toHaveAttribute('data-cafe-theme','jiangnan');
   await walk();
-  await expect(room).toHaveAttribute('data-cafe-theme','zen',{timeout:20000});
+  await expect(room).toHaveAttribute('data-cafe-theme','coast',{timeout:20000});
   await expect(room).toHaveAttribute('data-world-mode','roam');
   await expect(room.locator('.space-world__canvas')).toHaveCount(1);
 });
@@ -199,7 +199,7 @@ for(const dropped of [false,true])test(dropped
   await expect(room).toHaveAttribute('data-room-door-state','threshold');
   await expect.poll(()=>urls[0]).toBe('?retry=engine');
   await page.keyboard.down('w');
-  try{await expect(room).toHaveAttribute('data-cafe-theme','zen',{timeout:20000});}
+  try{await expect(room).toHaveAttribute('data-cafe-theme','coast',{timeout:20000});}
   finally{await page.keyboard.up('w');}
   expect(urls).toEqual(dropped?['?retry=engine','?retry=engine-2']:['?retry=engine']);
   await expect(room.locator('.space-world__canvas')).toHaveCount(1);

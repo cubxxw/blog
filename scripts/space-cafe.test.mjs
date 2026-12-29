@@ -6,9 +6,9 @@ import vm from 'node:vm';
 import { cafeTheme, cafeEntryMode, createSceneSelection } from '../assets/js/space/cafe.mjs';
 import {createBoot, advanceBoot} from '../assets/js/space/onboarding.mjs';
 
-test('the night room is the default and all six spatial cafés remain restorable', () => {
-  for (const id of ['jiangnan', 'zen', 'garden', 'coast', 'mountain', 'lake', 'rain']) assert.equal(cafeTheme(id), id);
-  for (const value of [null, '', '__proto__', 'https://other.example/image', {}, '<script>']) assert.equal(cafeTheme(value), 'jiangnan');
+test('the night room is the default and both terrace cafés restore, retired scenes fall back safely', () => {
+  for (const id of ['jiangnan', 'coast', 'mountain']) assert.equal(cafeTheme(id), id);
+  for (const value of ['zen', 'garden', 'lake', 'rain', null, '', '__proto__', 'https://other.example/image', {}, '<script>']) assert.equal(cafeTheme(value), 'jiangnan');
 });
 test('direct content routes take priority over a café visit', () => {
   assert.equal(cafeEntryMode({ route: { view: 'bear', app: 'reader' }, navigation: 'navigate' }), 'desktop');

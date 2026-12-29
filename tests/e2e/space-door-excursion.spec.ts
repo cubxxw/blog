@@ -111,7 +111,7 @@ for(const width of [1440,390]) for(const motion of ['no-preference','reduce'] as
     const touch=width===390;
     test.use({viewport:{width,height:touch?844:900},isMobile:touch,hasTouch:touch,reducedMotion:motion});
 
-    test('walk through the physical door, sink and emerge in a playable courtyard',async({page})=>{
+    test('walk through the physical door, sink and emerge in the Porto café',async({page})=>{
       await ready(page);
       await lookAtRoomObject(page,'door');
       await savedScreenshot(page,'closed-rear-door');
@@ -163,13 +163,13 @@ for(const width of [1440,390]) for(const motion of ['no-preference','reduce'] as
         expect(await page.evaluate(()=>(window as any).__waterFrames)).toEqual(['falling','submerged']);
         await savedScreenshot(page,'underwater');
       }
-      await arrived(page,'zen');
+      await arrived(page,'coast');
       await page.keyboard.up('w');
-      const courtyard=await pose(page);
-      expect(courtyard.z).toBeCloseTo(3.05);
+      const coast=await pose(page);
+      expect(coast.z).toBeCloseTo(2.83);
       await savedScreenshot(page,'arrived');
       await page.keyboard.down('d');
-      try{await expect.poll(async()=>(await pose(page)).x).toBeGreaterThan(courtyard.x+.1);}
+      try{await expect.poll(async()=>(await pose(page)).x).toBeGreaterThan(coast.x+.1);}
       finally{await page.keyboard.up('d');}
     });
   });
@@ -210,23 +210,23 @@ test.describe('walking up to the closed door',()=>{
     await expect.poll(async()=>Number(await root(page).getAttribute('data-world-frames'))).toBeGreaterThan(frames);
     expect((await pose(page)).yaw).not.toBe(looking.yaw);
     await page.keyboard.down('w');
-    try{await arrived(page,'zen');}finally{await page.keyboard.up('w');}
+    try{await arrived(page,'coast');}finally{await page.keyboard.up('w');}
   });
 });
 
-test('all six terraces lead to the next room and the last returns to the study',async({page})=>{
+test('both terraces lead to the next room and the last returns to the study',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await ready(page);
   await root(page).locator('[data-cafe-picker]:visible').first().click();
-  await root(page).locator('button[data-cafe-theme="zen"]').click();
-  await arrived(page,'zen');
-  for(const theme of ['garden','coast','mountain','lake','rain','jiangnan']){
+  await root(page).locator('button[data-cafe-theme="coast"]').click();
+  await arrived(page,'coast');
+  for(const theme of ['mountain','jiangnan']){
     if(theme==='jiangnan')await page.emulateMedia({reducedMotion:'no-preference'});
     await root(page).locator('[data-cafe-picker]:visible').first().click();
     await root(page).locator('[data-cafe-outside]').click();
     await expect(root(page)).toHaveAttribute('data-world-travel','false');
     await expect.poll(async()=>(await pose(page)).z).toBeLessThan(-8);
-    if(theme==='garden'){
+    if(theme==='mountain'){
       const size=page.viewportSize()!;
       await page.mouse.click(size.width/2,size.height*.725);
       await arrived(page,theme);
@@ -242,7 +242,7 @@ test('all six terraces lead to the next room and the last returns to the study',
     const room=document.querySelector<HTMLElement>('[data-bear-workspace]')!;
     return !room.dataset.waterPassage&&room.querySelector<HTMLElement>('.space-cafe-door-water')!.style.opacity==='1';
   },undefined,{timeout:3000});
-  await arrived(page,'zen');
+  await arrived(page,'coast');
 });
 
 test.describe('escape during a moving excursion',()=>{
@@ -345,7 +345,7 @@ test.describe('the working Mac survives the excursion',()=>{
     await backToRoom(page);
     await clickPhysicalDoor(page);await threshold(page);
     await page.keyboard.down('w');
-    try{await arrived(page,'zen');}finally{await page.keyboard.up('w');}
+    try{await arrived(page,'coast');}finally{await page.keyboard.up('w');}
     await root(page).locator('[data-cafe-enter]:visible').first().click();
     await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');
     expect(await editor.evaluate((el,old)=>el===old,originalEditor)).toBe(true);

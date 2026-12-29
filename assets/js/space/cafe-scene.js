@@ -2,7 +2,7 @@ import {createWorkspaceScrollState} from './workspace-scroll-state.mjs';
 import {createRendererController} from './rain-room-state.mjs';
 import {roomStartupError,importRoomModule} from './room-startup.mjs';
 
-// The private night room and the six outdoor variants share one live workspace.
+// The private night room and the two terrace rooms share one live workspace.
 export function createCafeWorld(options) {
   const source=document.querySelector('[data-space-world-module]');
   const config=JSON.parse(source.textContent);
