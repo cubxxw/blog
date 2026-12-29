@@ -411,3 +411,11 @@
   .room-drawer header,.room-drawer button:last-child,.room-drawer [data-open="reader"] { grid-column:1/-1; }
   .room-drawer button span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 }
+
+/* Keep touch walking within thumb reach through the open doorway. */
+@media (pointer:coarse),(max-width:640px) {
+  .space[data-world-renderer="jiangnan"][data-room-door-state="threshold"] .space-world-touch {
+    display:grid!important; position:absolute; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,44px); gap:4px;
+    left:max(18px,env(safe-area-inset-left)); bottom:max(24px,env(safe-area-inset-bottom));
+  }
+}

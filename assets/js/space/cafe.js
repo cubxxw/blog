@@ -1,3 +1,4 @@
+import {paintUnderwater} from './underwater.js';
 import { mountDeskJournal } from './desk-journal.js';
 import { cafeTheme, cafeEntryMode } from './cafe.mjs';
 import { mountOnboarding } from './onboarding.js';
@@ -100,7 +101,10 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     world?.wake();
   }});
   root.dataset.worldLoading='true';desktop.forEach(el=>{el.inert=true;});
+  // This surface belongs to the workspace, so swapping a renderer cannot
+  // expose an empty canvas. The room owns the descent up to full coverage.
   function cancelRoom(){
+    clearPassage();
     ++attempt;startupController?.abort();startupController=null;initializing=false;
     world?.dispose();world=null;catTravel=false;root.dataset.computerView='expanded';
     for(const key of ['worldReady','worldMode','worldTravel','worldLoading'])delete root.dataset[key];
@@ -140,11 +144,11 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
       const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
       let module;try{module=await importRoomModule(config.module);}catch(error){throw roomStartupError('module-load',error);}
       if(!current())return null;
-      world=module.createCafeWorld({root,theme,drawers,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,mapleAsset:catalog.mapleAsset,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:journal.open,onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
+      world=module.createCafeWorld({root,theme,drawers,doorWater,preparePassage,crossWater,onPaper:(app,payload)=>execute('open',{app,payload}),catAsset:catalog.catAsset,photoAsset:catalog.photoAsset,latteAsset:catalog.latteAsset,mapleAsset:catalog.mapleAsset,materialBase:catalog.materialBase,books:catalog.books,onDetail:(kind,source)=>inspect(kind,source),onInspect:syncInspect,onCat:syncCat,onComputer:()=>enterDesktop(true),onReturn:()=>visit(),onNotebook:journal.open,onPhoto:async id=>{if(await enterDesktop())execute('open',{app:'photos',payload:id});},
         onFailure:error=>{if(current()){diagnostics.record(error);failWorld(t('场景已暂停，工作区仍可使用。','The room has paused. Your workspace is available.'));}},
         onDiagnostic:code=>{if(current())diagnostics.record(code);},
         onBootStage:stage=>{if(current())boot.event(stage);},
-        isBlocked:()=>boot.active||dialog.open||Boolean(root.querySelector('dialog[open]'))||root.hidden||root.dataset.roomPageOpen==='true',
+        isBlocked:()=>Boolean(root.dataset.waterPassage)||boot.active||dialog.open||Boolean(root.querySelector('dialog[open]'))||root.hidden||root.dataset.roomPageOpen==='true',
         onTravel:busy=>{if(!current())return;catTravel=busy;syncCat();root.querySelectorAll('[data-cafe-enter],[data-room-desk],[data-cafe-start],[data-cafe-outside],[data-cafe-visit]').forEach(button=>{button.disabled=busy;});}
       });
       world.setQuiet(quiet);
@@ -160,6 +164,74 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
       return null;
     }).finally(()=>{if(startupController===control){initializing=false;startupController=null;}});
   }
+  const doorWater=document.createElement('div');
+  doorWater.className='space-cafe-door-water';
+  doorWater.setAttribute('aria-hidden','true');
+  for(let i=0;i<23;i++){
+    const bubble=document.createElement('i');
+    bubble.style.cssText=`left:${(i*43+5)%100}%;--size:${4+(i*7)%17}px;--delay:-${(i*13)%31/10}s;--rise:${1.5+(i*11)%18/10}s`;
+    doorWater.append(bubble);
+  }
+  root.append(doorWater);
+  let reveal=null;
+  function clearPassage(){
+    reveal?.cancel();reveal=null;
+    delete root.dataset.waterPassage;
+    doorWater.style.opacity='0';
+  }
+  function nextRoom(){
+    return themes[(themes.findIndex(scene=>scene.id===theme)+1)%themes.length].id;
+  }
+  function preparePassage(){
+    paintUnderwater(doorWater);
+    if((nextRoom()==='jiangnan')!==(theme==='jiangnan'))preloadOtherRoom();
+  }
+  async function crossWater(){
+    if(disposed||!world||mode!=='cafe'||root.dataset.waterPassage)return;
+    const current=++revision,id=nextRoom(),switching=new AbortController();
+    startupController=switching;
+    doorWater.style.removeProperty('opacity');
+    root.dataset.waterPassage='deep';
+    root.dataset.worldLoading='true';
+    const valid=()=>!disposed&&current===revision&&!switching.signal.aborted;
+    const painted=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    try{
+      // Give the compositor one covered paint before any heavy scene setup.
+      const arrive=async()=>{
+        await painted();
+        if(!valid())return false;
+        if(!await world.setTheme(id)||!valid())return false;
+        await world.start({animate:false,focus:false});
+        doorWater.style.removeProperty('opacity');
+        await painted();
+        return valid();
+      };
+      if(!await firstVisibleFrame(arrive(),switching.signal))return;
+      commit(id);
+      root.querySelector('.space-world__canvas')?.focus({preventScroll:true});
+      if(!quiet&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        root.dataset.waterPassage='rising';
+        reveal=doorWater.animate([
+          {transform:'translateY(0)',opacity:1},
+          {transform:'translateY(14%)',opacity:.96,offset:.24},
+          {transform:'translateY(104%)',opacity:.68}
+        ],{duration:780,easing:'cubic-bezier(.42,0,.2,1)',fill:'forwards'});
+        await firstVisibleFrame(reveal.finished,switching.signal);
+      }
+    }catch(error){
+      if(valid()&&error.name!=='AbortError'){
+        diagnostics.record(error);
+        failWorld(t('场景切换未能完成，仍可阅读或打开工作区。','The scene could not finish loading. You can still read or open the workspace.'));
+      }
+    }finally{
+      if(startupController===switching){
+        startupController=null;
+        delete root.dataset.worldLoading;
+        clearPassage();
+        world?.wake();
+      }
+    }
+  }
   let ready=initialize();
   function closePicker(){dialog.close();}
   dialog.addEventListener('close',()=>{
@@ -167,16 +239,17 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     target?.focus({preventScroll:true});world?.wake();
   },{signal:abort.signal});
   dialog.addEventListener('click',event=>{if(event.target===dialog){const b=dialog.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)closePicker();}},{signal:abort.signal});
+  function preloadOtherRoom(){
+    if(navigator.connection?.saveData)return;
+    const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
+    const url=theme==='jiangnan'?config.spatial:config.jiangnan;
+    if(document.querySelector(`link[rel="modulepreload"][href="${url}"]`))return;
+    const link=document.createElement('link');
+    link.rel='modulepreload';link.href=url;document.head.append(link);
+  }
   function openPicker(source){
-    if(dialog.open)return;trigger=source;
-    // The gallery is the first signal of intent to cross between renderers.
-    // Fetch the other module once, without evaluating it or touching the canvas.
-    if(!choices.children.length&&!navigator.connection?.saveData){
-      const config=JSON.parse(document.querySelector('[data-space-world-module]').textContent);
-      const link=document.createElement('link');
-      link.rel='modulepreload';link.href=theme==='jiangnan'?config.spatial:config.jiangnan;
-      document.head.append(link);
-    }
+    if(dialog.open||root.dataset.waterPassage)return;trigger=source;
+    if(!choices.children.length)preloadOtherRoom();
     if(!choices.children.length)for(const scene of themes){
       const button=document.createElement('button');button.type='button';button.dataset.cafeTheme=scene.id;
       // Fetch the seven small prints only after a visitor opens the picker.
@@ -271,5 +344,5 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     }
   },{signal:abort.signal});
   window.addEventListener('pagehide',event=>{if(!event.persisted){disposed=true;abort.abort();boot.dispose();roomInspection.dispose();listeningPages.dispose();cancelRoom();}},{signal:abort.signal});
-  return {get ready(){return ready;},get active(){return mode==='cafe';},get modalOpen(){return dialog.open||boot.active||journal.active;},get mode(){return mode;},get spatial(){return Boolean(world);},enterDesktop,visit,openPicker,escape(){if(world?.mode==='inspect')restoreInspect();else if(world?.mode==='roam')world.start();}};
+  return {get ready(){return ready;},get active(){return mode==='cafe';},get modalOpen(){return Boolean(root.dataset.waterPassage)||dialog.open||boot.active||journal.active;},get mode(){return mode;},get spatial(){return Boolean(world);},enterDesktop,visit,openPicker,escape(){if(world?.mode==='inspect')restoreInspect();else if(world?.mode==='roam')world.start();}};
 }

@@ -1,7 +1,6 @@
 import { roomRenderer } from './room-renderer.js';
 import * as THREE from 'three';
 import {movePreservingState} from '../dom-transfer.mjs';
-import {createWorkspaceScrollState} from './workspace-scroll-state.mjs';
 import {createJiangnanRoomLights} from './jiangnan-lighting.mjs';
 import {CSS3DRenderer,CSS3DObject} from '../vendor/CSS3DRenderer.js';
 import {createWorldMaterials} from './world-materials.js';
@@ -20,11 +19,12 @@ import {createRecordCatalog} from './record-catalog.js';
 import {createJiangnanResident} from './jiangnan-cat.js';
 import {jiangnanCatAction} from './jiangnan-cat-state.mjs';
 import {buildJiangnanDoor} from './jiangnan-door.js';
-import {createJiangnanDoorExcursion,jiangnanDoorPoses} from './jiangnan-door-state.mjs';
+import {passageStep,waterFall,submergedPose} from './water-passage.mjs';
+import {createJiangnanDoorExcursion,jiangnanDoorPoses,JIANGNAN_DOOR} from './jiangnan-door-state.mjs';
 import {createJiangnanDoorFade} from './jiangnan-door-fade.mjs';
 import {createPracticalLightRamp} from './jiangnan-practical-light.mjs';
 
-export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDetail,onInspect,onCat,onFailure,onTravel,onReturn,onNotebook,onDiagnostic,isBlocked=()=>false,materialBase,books=[]}) {
+export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,preparePassage,crossWater,drawers=[],onPaper,onComputer,onPhoto,onDetail,onInspect,onCat,onFailure,onTravel,onReturn,onNotebook,onDiagnostic,isBlocked=()=>false,materialBase,books=[]}) {
   const abort=new AbortController(),resources=new Set(),textures=new Set(),anchors=[];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),zh=document.documentElement.lang.startsWith('zh'),t=(cn,en)=>zh?cn:en;
   let renderer,css,scene,camera,host,workspace,cssObject,pbr,room,exterior,audio,resident,objectControls,computerExpand,observer,blockedObserver,hiddenObserver,depthBlur,roomLights,stopWeather,magicClock;
@@ -41,15 +41,16 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
   const startTime=performance.now();
   const targets={...JIANGNAN_TARGETS,bridge:[-3.2,1.2,-17.8]};
   let readingPage=false,lastSwitchState='',ignoreOpeningClick=false;const touchPoints=new Map();let pinchStart=0,pinchUsed=false;
-  let doorReturn=null,doorPanel=null,doorWater=null,doorExit=null;
+  let doorReturn=null,doorWater=null,doorExit=null;
+  const doorInput=()=>['opening','threshold'].includes(excursion.phase)&&visible()&&!isBlocked();
+  const atDoor=()=>excursion.phase==='threshold'&&!moving&&visible()&&!isBlocked();
   const doorFade=createJiangnanDoorFade({now:()=>performance.now()/1000,setTimer:setTimeout,clearTimer:clearTimeout,still:()=>quiet||reduced.matches,onChange:opacity=>{if(doorWater)doorWater.style.opacity=String(opacity);}});
   const excursion=createJiangnanDoorExcursion({onPhase:phase=>{root.dataset.roomDoorState=phase;doorFade.setPhase(phase,{at:performance.now()/1000});wake();},still:()=>quiet||reduced.matches});
   const records=createRecordCatalog();
-  const workspaceScroll=createWorkspaceScrollState();
   const visible=()=>!document.hidden&&!root.hidden&&!readingPage;
   const navigate=()=>canJiangnanNavigate({mode,visible:visible(),blocked:isBlocked()});
   const roomView=()=>inspection?.kind==='window';
-  const canLook=()=>navigate()||mode==='inspect'&&['window','clock'].includes(inspection?.kind)&&visible()&&!isBlocked();
+  const canLook=()=>navigate()||atDoor()||mode==='inspect'&&['window','clock'].includes(inspection?.kind)&&visible()&&!isBlocked();
   const hover=createJiangnanHover();
   // Touch-only browsers can emit compatibility mouse moves before a tap.
   // Keep the eye still there, without disabling deliberate drags or glide.
@@ -66,7 +67,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
   }
   function applyPose(next){pose={...next};renderPose(hover.view(pose));}
   function recenterHover(){hover.aim(0,0);if(hover.pending)wake();}
-  function syncMode(next){mode=next;root.dataset.worldMode=next;if(objectControls)objectControls.inert=next!=='roam';keys.clear();touchKeys.clear();drag=null;}
+  function syncMode(next,keepWalking=false){mode=next;root.dataset.worldMode=next;if(objectControls)objectControls.inert=next!=='roam';if(!keepWalking){keys.clear();touchKeys.clear();}drag=null;}
   const computerView=()=>['framed','expanded'].includes(root.dataset.computerView)?root.dataset.computerView:root.dataset.computerDefault==='framed'?'framed':'expanded';
   function surfaceChanged(){root.dispatchEvent(new CustomEvent('space:surfacechange'));}
   function rememberFocus(){
@@ -183,15 +184,15 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
   }
   function cancelTravel(){if(!moving)return;const previous=moving;moving=null;root.dataset.worldTravel='false';onTravel?.(false);previous.resolve(false);}
   function finishTravel(){if(!moving)return;const previous=moving;moving=null;applyPose(previous.to);previous.finish?.();root.dataset.worldTravel='false';onTravel?.(false);previous.resolve(true);wake();}
-  function travel(to,duration=850,finish){
+  function travel(to,duration=850,finish,flight){
     clearPointerFeedback();
     const velocity=moving?.motion.velocityAt(moving.elapsed)||{};
     const from=hover.view(pose);
     hover.reset();
-    cancelTravel();root.dataset.worldTravel='true';onTravel?.(true);keys.clear();touchKeys.clear();
+    cancelTravel();root.dataset.worldTravel='true';onTravel?.(true);if(excursion.phase!=='threshold'){keys.clear();touchKeys.clear();}
     const unchanged=Object.keys(to).every(key=>Math.abs(to[key]-from[key])<.00001);
     if(quiet||reduced.matches||duration===0||unchanged){applyPose(to);finish?.();root.dataset.worldTravel='false';onTravel?.(false);wake();return Promise.resolve(true);}
-    const motion=createJiangnanCameraMove(from,to,{route:jiangnanWindowRoute(from,to),duration,velocity});
+    const motion=flight||createJiangnanCameraMove(from,to,{route:jiangnanWindowRoute(from,to),duration,velocity});
     return new Promise(resolve=>{moving={from:{...from},to:{...to},motion,elapsed:0,started:visible()?performance.now():null,duration:motion.duration,finish,resolve};wake();});
   }
   function entry(aspect=camera.aspect){
@@ -202,7 +203,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     return jiangnanLook([1.48,1.52,1.54],[.06,1.12,-1.40],Math.min(55,Math.max(42,lens(37.5))));
   }
   function resetInspection(){if(inspection?.kind.startsWith('drawer:'))room.setDrawer(null);magicClock?.hide();inspection=null;delete root.dataset.worldInspect;onInspect?.(null);}
-  function syncDoorStill(){const still=excursion.setStill(quiet||reduced.matches);doorFade.update(0);root.dataset.roomDoorStill=String(still);doorPanel?.classList.toggle('space-cafe-door--still',still);}
+  function syncDoorStill(){const still=excursion.setStill(quiet||reduced.matches);doorFade.update(0);root.dataset.roomDoorStill=String(still);}
   function start({animate=true,focus=false}={}){abandonDoorExcursion();returnInspection=null;resetInspection();if(workspace.dataset.surface!=='monitor')attachMonitor();syncMode('roam');const pending=travel(entry(),animate?850:0);if(focus)renderer.domElement.focus({preventScroll:true});return pending;}
   function focus(animate=true){
     // A workspace shortcut may interrupt any door beat. Keep the place we
@@ -299,33 +300,10 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
   }
   function interactCat(kind='pet'){if(!resident?.loaded)return false;const result=resident.interact(kind,pose,{instant:quiet||reduced.matches,nearby:mode==='inspect',now:performance.now()/1000});publishResident();wake();return result;}
   function retreat(){if(mode==='inspect')return restoreInspection();if(mode==='workspace'&&computerView()==='framed'){onReturn?.();return true;}return false;}
-  // The rear-door excursion is one localized, repeatable story. Every awaited
-  // beat holds the machine's run token, so escape, scene switches and disposal
-  // can interrupt anywhere — including mid-transition — and land safely back
-  // in the warm room with the exact pre-door pose, mode, focus and music.
-  function hideDoorPanel(){doorPanel?.remove();doorPanel=null;}
-  function showDoorPanel(kind){
-    hideDoorPanel();
-    const panel=document.createElement('div');panel.className='space-cafe-door';panel.dataset.doorPanel=kind;
-    panel.setAttribute('role','region');panel.setAttribute('aria-label',t(kind==='threshold'?'后门外':'落水小插曲',kind==='threshold'?'Outside the back door':'A little splash'));
-    const note=document.createElement('p');note.className='space-cafe-door__note';
-    const actions=document.createElement('div');actions.className='space-cafe-door__actions';
-    const button=(label,action)=>{const node=document.createElement('button');node.type='button';node.textContent=label;listen(node,'click',action);return node;};
-    if(kind==='threshold'){
-      note.textContent=t('门外有夜风，还有一小片安静的蓝水。','Night air waits outside, over a quiet patch of blue water.');
-      actions.append(button(t('到外面走一步','Take a step outside'),()=>stepOutOfDoor()),button(t('留在暖光里','Stay by the warm light'),()=>returnFromDoor()));
-    }else{
-      note.setAttribute('role','status');
-      note.textContent=t('哎呀——水花小小的，鱼却都看见了。','A tidy little splash. The fish were impressed.');
-      actions.append(button(t('回到咖啡馆','Back to the café'),()=>returnFromDoor()));
-    }
-    panel.append(note,actions);root.append(panel);doorPanel=panel;
-    if(excursion.still)panel.classList.add('space-cafe-door--still');
-    actions.querySelector('button')?.focus({preventScroll:true});
-  }
+  // A click frames the opening. Walking into the same doorway opens it
+  // without taking the controls away or advancing the visitor to the edge.
   function restoreRoomFromDoor(){
     const back=doorReturn;doorReturn=null;
-    hideDoorPanel();
     const rest=back?.inspection||null;
     if(rest){inspection={...rest};root.dataset.worldInspect=rest.kind;onInspect?.(rest.kind);if(rest.kind==='clock')magicClock?.show();}else resetInspection();
     syncMode(rest?'inspect':'roam');
@@ -333,15 +311,14 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     if(trigger?.isConnected&&!trigger.closest('[inert]')&&trigger.getClientRects().length)trigger.focus({preventScroll:true});
     else renderer.domElement.focus({preventScroll:true});
   }
-  async function travelOrRecover(run,to,duration){
-    const arrived=await travel(to,duration);
+  async function travelOrRecover(run,to,duration,flight){
+    const arrived=await travel(to,duration,undefined,flight);
     if(!arrived&&excursion.check(run))escapeDoorExcursion();
     // A resolved camera promise can resume after the tab was hidden. The
     // narrative's visibility gate prevents it revealing the next beat unseen.
     return arrived&&excursion.check(run)&&await excursion.wait(run,0);
   }
   async function resumeCafe(run){
-    hideDoorPanel();
     audio?.setPerspective?.({music:1,rain:1});
     room?.door?.close?.();
     if(doorReturn&&!await travelOrRecover(run,doorReturn.pose,900))return;
@@ -363,44 +340,54 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
   function abandonDoorExcursion(){
     doorFade.setPhase('indoor',{instant:true});
     if(excursion.phase==='indoor')return false;
-    excursion.abort();hideDoorPanel();doorReturn=null;
+    excursion.abort();doorReturn=null;
     audio?.setPerspective?.({music:1,rain:1});
     room?.door?.close?.({immediate:true});
     return true;
   }
-  function beginDoorExcursion(source=renderer.domElement){
+  function beginDoorExcursion(source=renderer.domElement,walking=false){
     if(isBlocked()||!visible()||!['roam','inspect'].includes(mode)||excursion.phase!=='indoor')return false;
     const run=excursion.begin();
     if(!run)return false;
     doorReturn={pose:{...pose},mode,inspection:inspection?{...inspection}:null,trigger:source instanceof Element?source:null,focus:document.activeElement instanceof Element&&document.activeElement!==document.body?document.activeElement:null};
     if(inspection)resetInspection();
-    syncMode('excursion');
+    syncMode('excursion',walking);
+    preparePassage();
+    renderer.domElement.focus({preventScroll:true});
     audio?.setPerspective?.({music:.64,rain:1});
-    void approachDoor(run);
+    void approachDoor(run,walking);
     return true;
   }
-  async function approachDoor(run){
+  async function approachDoor(run,walking){
     const poses=jiangnanDoorPoses(camera.aspect);
-    if(!await travelOrRecover(run,poses.rear,950))return;
+    if(!walking&&!await travelOrRecover(run,poses.rear,950))return;
     if(!excursion.check(run)||!excursion.advance(run,'opening'))return;
     room?.door?.open?.();
     if(!await excursion.wait(run,680))return;
     if(!excursion.check(run)||!excursion.advance(run,'threshold'))return;
-    if(!await travelOrRecover(run,jiangnanDoorPoses(camera.aspect).threshold,720))return;
-    if(excursion.check(run))showDoorPanel('threshold');
+    if(!walking)await travelOrRecover(run,jiangnanDoorPoses(camera.aspect).threshold,720);
+  }
+  function walkDoor(input,seconds){
+    if(!atDoor())return;
+    if(input.forward||input.right)doorReturn.tap=false;
+    const next=passageStep(pose,doorReturn.tap?{forward:1,right:0}:input,seconds,JIANGNAN_DOOR);
+    if(next.z<Math.min(.56,pose.z)){returnFromDoor();return;}
+    applyPose(next);
+    const {landing}=JIANGNAN_DOOR;
+    if(next.z>=landing.z+landing.depth)stepOutOfDoor();
   }
   function stepOutOfDoor(){
     const run=excursion.token;
     if(!run||!excursion.advance(run,'falling'))return;
-    hideDoorPanel();
     audio?.setPerspective?.({music:.12,rain:.34});
+    const flight=waterFall(pose,JIANGNAN_DOOR.waterY,1);
     void (async()=>{
-      const poses=jiangnanDoorPoses(camera.aspect);
-      if(!await travelOrRecover(run,poses.water,560))return;
+      if(!await travelOrRecover(run,flight.at(flight.duration),flight.duration,flight))return;
       if(!excursion.check(run))return;
+      doorReturn.contact={...pose};
       room?.door?.splash?.();
       if(!excursion.advance(run,'submerged'))return;
-      showDoorPanel('submerged');
+      if(await excursion.wait(run,1050)&&excursion.check(run))crossWater();
     })();
   }
   function clearGestureState(){hover.glide=null;clearPointerFeedback();touchPoints.clear();pinchStart=0;pinchUsed=false;}
@@ -565,10 +552,8 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     else if(mode==='roam'&&!moving&&atEntry(pose))applyPose(entry());
     if(workspace?.dataset.surface==='desktop')Object.assign(workspace.style,{width:width+'px',height:height+'px'});
     else if(workspace?.dataset.surface==='computer'){applyPose(framedPose());screenBounds();}
-    else if(mode==='excursion'&&excursion.phase!=='returning'){
-      const key=['falling','submerged'].includes(excursion.phase)?'water':excursion.phase==='threshold'?'threshold':'rear';
-      const target=jiangnanDoorPoses(camera.aspect)[key];
-      if(moving)retargetTravel(target);else applyPose(target);
+    else if(mode==='excursion'&&moving&&['approaching','threshold'].includes(excursion.phase)){
+      retargetTravel(jiangnanDoorPoses(camera.aspect)[excursion.phase==='threshold'?'threshold':'rear']);
     }
     else if(moving&&mode==='workspace'&&computerView()==='framed')retargetTravel(framedPose());
     else if(roomView()){
@@ -680,6 +665,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
   }
   function tick(stamp){
     frame=0;if(disposed||!visible())return;
+    if(mode==='excursion'&&excursion.still!==Boolean(quiet||reduced.matches))syncDoorStill();
     const framed=mode==='workspace'&&workspace.dataset.surface==='computer';
     const environmentActive=!quiet&&!reduced.matches&&!isBlocked()&&(mode!=='workspace'||framed);
     // While reading at the desk, scenery keeps moving at a quieter 30fps.
@@ -695,9 +681,19 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     // Physics uses bounded steps; a deliberate camera flight uses visible wall
     // time. Otherwise a busy frame stretches a short approach into a long wait.
     if(moving){if(moving.started===null)moving.started=stamp-moving.elapsed;moving.elapsed=Math.max(0,stamp-moving.started);applyPose(moving.motion.at(moving.elapsed));if(moving.elapsed>=moving.duration)finishTravel();}
-    else if(navigate()&&(keys.size||touchKeys.size)){
+    else if((navigate()||mode==='excursion'&&atDoor())&&(keys.size||touchKeys.size||mode==='excursion'&&doorReturn.tap)){
       const has=(...codes)=>codes.some(c=>keys.has(c)||touchKeys.has(c));const input={forward:Number(has('KeyW','ArrowUp','forward'))-Number(has('KeyS','ArrowDown','back')),right:Number(has('KeyD','ArrowRight','right'))-Number(has('KeyA','ArrowLeft','left'))};
-      for(let left=delta;left>0;left-=.04)pose=jiangnanWalk(pose,input,Math.min(.04,left));applyPose(pose);
+      if(mode==='excursion')walkDoor(input,delta);
+      else{
+        const previous=pose;
+        for(let left=delta;left>0;left-=.04)pose=jiangnanWalk(pose,input,Math.min(.04,left));
+        applyPose(pose);
+        if(pose.z>1&&pose.z>previous.z&&Math.abs(pose.x-JIANGNAN_DOOR.opening.centerX)<.25&&
+          input.forward>0&&Math.cos(pose.yaw)<-.72)beginDoorExcursion(renderer.domElement,true);
+      }
+    }
+    if(mode==='excursion'&&excursion.phase==='submerged'&&doorReturn.contact){
+      applyPose(submergedPose(doorReturn.contact,doorFade.value,1));
     }
     if(hover.glide&&canHover()){
       if(keys.size||touchKeys.size)hover.glide=null;
@@ -751,13 +747,13 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     if(readyMaps&&exterior.vistaMode!=='loading'){root.dataset.worldReady='true';settleFirst(true);}
     // Camera and asset callbacks may already have called wake() in this
     // frame. Never leave an untracked second loop running across a visit.
-    if(!disposed&&(moving||hover.pending||clockReturn||environmentActive||doorFade.pending&&!isBlocked()||navigate()&&(keys.size||touchKeys.size))){
+    if(!disposed&&(moving||hover.pending||clockReturn||environmentActive||doorFade.pending&&!isBlocked()||navigate()&&(keys.size||touchKeys.size)||mode==='excursion'&&atDoor()&&(keys.size||touchKeys.size||doorReturn.tap))){
       if(!frame&&visible())frame=requestAnimationFrame(tick);
     }else last=0;
   }
   function visibility(){doorFade.setActive(visible()&&!isBlocked(),{at:performance.now()/1000});excursion.setPaused(!visible());stop();keys.clear();touchKeys.clear();drag=null;recenterHover();if(!visible()){magicClock?.settle();if(clockReturn){clockReturn=null;roomTime.returnNow();syncRoomTime();}}else wake();}
   function dispose(){
-    if(disposed)return;disposed=true;clearPointerFeedback();stop();stopWeather?.();magicClock?.dispose();clockReturn=null;excursion.dispose();doorFade.dispose();workspaceScroll.dispose();hideDoorPanel();doorWater?.remove();doorWater=null;doorExit?.remove();doorExit=null;doorReturn=null;cancelTravel();clearTimeout(firstTimer);abort.abort();observer?.disconnect();blockedObserver?.disconnect();hiddenObserver?.disconnect();audio?.dispose();resident?.dispose();
+    if(disposed)return;disposed=true;clearPointerFeedback();stop();stopWeather?.();magicClock?.dispose();clockReturn=null;excursion.dispose();doorWater=null;doorFade.dispose();doorExit?.remove();doorExit=null;doorReturn=null;cancelTravel();clearTimeout(firstTimer);abort.abort();observer?.disconnect();blockedObserver?.disconnect();hiddenObserver?.disconnect();audio?.dispose();resident?.dispose();
     cssObject?.removeFromParent();for(const [node,anchor] of anchors)if(anchor.isConnected){movePreservingState(anchor.parentNode,node,anchor);anchor.remove();}workspace?.remove();computerExpand?.remove();for(const {button} of caseButtons)button.remove();pbr?.dispose();for(const object of resources)object.dispose?.();for(const map of textures)map.dispose();renderer?.dispose();renderer?.forceContextLoss();host?.remove();settleFirst(false);
     if(outsideButton)outsideButton.textContent=outsideLabel;
     clearScreenBounds();surfaceChanged();
@@ -769,8 +765,8 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     reflectionDone=software;
     scene=new THREE.Scene();scene.background=new THREE.Color('#192a3c');scene.fog=new THREE.FogExp2('#273d50',.019);camera=new THREE.PerspectiveCamera(63,1,.04,160);camera.rotation.order='YXZ';
     host=document.createElement('div');host.className='space-world space-world--jiangnan';root.prepend(host);renderer.domElement.className='space-world__canvas';renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label',t('三维咖啡馆。拖动环视，方向键或 WASD 行走，点击电脑、手记和相框。','3D café. Drag to look, arrows or WASD to walk. Click the Mac, journal or photograph.'));renderer.domElement.setAttribute('aria-describedby','jiangnan-controls');host.append(renderer.domElement);
-    doorWater=document.createElement('div');doorWater.className='space-cafe-door-water';doorWater.style.opacity=String(doorFade.value);doorWater.setAttribute('aria-hidden','true');root.append(doorWater);root.dataset.roomDoorState='indoor';syncDoorStill();
-    doorExit=document.createElement('button');doorExit.type='button';doorExit.className='space-cafe-door-exit';doorExit.textContent=t('回到暖光里','Back to the warm light');listen(doorExit,'click',escapeDoorExcursion);root.append(doorExit);
+    doorWater=surfaceWater;doorWater.style.opacity='0';root.dataset.roomDoorState='indoor';syncDoorStill();
+    doorExit=document.createElement('button');doorExit.type='button';doorExit.className='space-cafe-door-exit';doorExit.setAttribute('aria-label',t('回到房间','Return to the room'));doorExit.textContent='↶';listen(doorExit,'click',escapeDoorExcursion);root.append(doorExit);
     const guidance=document.createElement('p');guidance.id='jiangnan-controls';guidance.className='jiangnan-guidance';guidance.textContent=t('按 Tab 浏览物件，用上下方向键选择，按回车使用，按 Esc 返回。','Tab to browse objects, up or down to choose, Enter to use, Escape to return.');host.append(guidance);
     objectControls=document.createElement('nav');objectControls.className='jiangnan-object-controls';objectControls.setAttribute('aria-label',t('房间里的物件','Objects in the room'));host.append(objectControls);
     listen(objectControls,'keydown',event=>{
@@ -833,8 +829,8 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     workspace=document.createElement('div');workspace.className='space-spatial-screen jiangnan-workspace';workspace.setAttribute('aria-label','CUBXXW OS');
     // Clipping a CSS3DObject itself breaks Chromium's transformed hit testing.
     // A flat inner viewport clips the exact same live nodes to the glass.
-    const viewport=document.createElement('div');viewport.className='jiangnan-workspace__viewport';workspace.append(viewport);
-    for(const node of [root.querySelector('[data-space-windows]'),root.querySelector('[data-space-snap]'),root.querySelector('.space-bottom'),root.querySelector('.space-menu')]){const anchor=document.createComment('jiangnan workspace return');node.before(anchor);anchors.push([node,anchor]);viewport.append(node);}
+    const viewport=document.createElement('div');viewport.className='jiangnan-workspace__viewport';workspace.append(viewport);root.append(workspace);
+    for(const node of [root.querySelector('[data-space-windows]'),root.querySelector('[data-space-snap]'),root.querySelector('.space-bottom'),root.querySelector('.space-menu')]){const anchor=document.createComment('jiangnan workspace return');node.before(anchor);anchors.push([node,anchor]);movePreservingState(viewport,node);}
     const drive=caseButton('drive-lip',t('打开所有应用','Show all apps'));
     drive.dataset.spaceLaunchpadTrigger='';
     drive.setAttribute('aria-haspopup','dialog');
@@ -859,7 +855,7 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
     if(outsideButton)outsideButton.textContent=t('去窗边看看 ↗','Window view ↗');onCat?.('loading');
     listen(renderer.domElement,'pointerdown',event=>{
       hover.glide=null;
-      if(drag||isBlocked()||!['roam','inspect'].includes(mode)||event.button!==0||event.isPrimary===false||touchPoints.size>1)return;
+      if(drag||isBlocked()||(!['roam','inspect'].includes(mode)&&!atDoor())||event.button!==0||event.isPrimary===false||touchPoints.size>1)return;
       picker.clear();renderer.domElement.removeAttribute('title');hover.hold();
       drag=beginRoomPointer(event);
       // Pick against the displayed eye before settling the opening camera.
@@ -888,6 +884,12 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       const {dx,dy}=movement;
       if(!renderer.domElement.dataset.looking)renderer.domElement.dataset.looking='true';
       cancelTravel();
+      if(atDoor()){
+        doorReturn.tap=false;
+        const yaw=Math.atan2(Math.sin(pose.yaw-Math.PI),Math.cos(pose.yaw-Math.PI));
+        applyPose({...pose,yaw:Math.PI+Math.max(-1.1,Math.min(1.1,yaw-dx*.0035)),pitch:Math.max(-1.2,Math.min(.6,pose.pitch-dy*.003))});
+        return;
+      }
       const looking={...pose,yaw:pose.yaw-dx*(roomView()? .0026 : .0035),pitch:Math.max(-.9,Math.min(.85,pose.pitch-dy*(roomView()? .0022 : .003)))};
       const eye=roomView()?jiangnanWindowView(camera.aspect):null,atWindow=eye&&Math.hypot(pose.x-eye.x,pose.z-eye.z)<.12;
       applyPose(atWindow?clampJiangnanWindowLook(looking,camera.aspect):looking);wake();
@@ -905,11 +907,20 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
         hover.glide=press.glide(event);
         if(hover.glide)wake();
       }
+      if(atDoor()){
+        const first=doorReturn.openingTap;
+        const repeated=first&&event.timeStamp-first.timeStamp<480&&Math.hypot(press.clientX-first.clientX,press.clientY-first.clientY)<24;
+        if(tapped&&!repeated){doorReturn.tap=!doorReturn.tap;wake();}
+        return;
+      }
       if(tapped){
         // Hit the original contact point so a thumb rolling on release cannot
         // open a neighbouring photograph or turn a lamp tap into a window tap.
         const target='arrivalHit' in press?press.arrivalHit:hit(press),kind=targetAction(target);
-        if(kind)activate(kind);
+        if(kind){
+          activate(kind);
+          if(kind==='door'&&doorReturn)doorReturn.openingTap={timeStamp:event.timeStamp,clientX:press.clientX,clientY:press.clientY};
+        }
         else if(mode==='inspect')restoreInspection();
         else if(event.pointerType==='touch' && (press.arrivalNotebook??nearNotebook(press)))activate('notebook');
         else if(navigate()&&event.pointerType==='touch'&&Math.abs(target?.point.y)<.06)travel(jiangnanDestination(pose,target.point),650);
@@ -957,20 +968,20 @@ export function createCafeWorld({root,drawers=[],onPaper,onComputer,onPhoto,onDe
       if(drag?.id!==event.pointerId)return;
       drag=null;clearPointerFeedback();recenterHover();
     });
-    listen(document,'keydown',event=>{if(event.key!=='Escape'||excursion.phase==='indoor')return;if(escapeDoorExcursion())event.preventDefault();});
+    listen(document,'keydown',event=>{if(event.key!=='Escape'||excursion.phase==='indoor'||root.dataset.waterPassage)return;if(escapeDoorExcursion())event.preventDefault();});
     listen(document,'keydown',event=>{
-      if(event.defaultPrevented||event.isComposing||event.keyCode===229||!navigate()||event.metaKey||event.ctrlKey||event.altKey||event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+      if(event.defaultPrevented||event.isComposing||event.keyCode===229||(!navigate()&&!doorInput())||event.metaKey||event.ctrlKey||event.altKey||event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
       if(event.code==='KeyF'){event.preventDefault();root.querySelector('[data-space-fullscreen]')?.click();return;}
       if(event.target.closest('.jiangnan-object-controls'))return;
       if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)){
-        event.preventDefault();cancelTravel();keys.add(event.code);wake();
+        event.preventDefault();if(event.repeat&&!keys.has(event.code))return;if(!doorInput())cancelTravel();keys.add(event.code);wake();
       }
     });
     listen(document,'keyup',event=>keys.delete(event.code));listen(window,'blur',()=>{keys.clear();touchKeys.clear();drag=null;clearGestureState();recenterHover();});
-    for(const button of root.querySelectorAll('[data-world-walk]')){listen(button,'pointerdown',event=>{if(!navigate())return;event.preventDefault();cancelTravel();touchKeys.add(button.dataset.worldWalk);button.setPointerCapture(event.pointerId);wake();});for(const name of ['pointerup','pointercancel','lostpointercapture'])listen(button,name,()=>touchKeys.delete(button.dataset.worldWalk));}
+    for(const button of root.querySelectorAll('[data-world-walk]')){listen(button,'pointerdown',event=>{if(!navigate()&&!doorInput())return;event.preventDefault();if(!doorInput())cancelTravel();touchKeys.add(button.dataset.worldWalk);button.setPointerCapture(event.pointerId);wake();});for(const name of ['pointerup','pointercancel','lostpointercapture'])listen(button,name,()=>touchKeys.delete(button.dataset.worldWalk));}
     listen(document,'visibilitychange',onVisibilityChange);listen(reduced,'change',()=>{syncDoorStill();if(reduced.matches){finishTravel();resident?.settle();}resident?.resetClock();publishResident();last=0;wake();});listen(renderer.domElement,'webglcontextlost',event=>{event.preventDefault();stop();onFailure?.({code:'context-lost'});settleFirst(false);});
     hiddenObserver=new MutationObserver(onVisibilityChange);hiddenObserver.observe(root,{attributes:true,attributeFilter:['hidden']});
-    blockedObserver=new MutationObserver(()=>{doorFade.setActive(visible()&&!isBlocked(),{at:performance.now()/1000});if(isBlocked()){keys.clear();touchKeys.clear();drag=null;clearGestureState();escapeDoorExcursion();}wake();});blockedObserver.observe(root,{attributes:true,subtree:true,attributeFilter:['open','hidden']});
+    blockedObserver=new MutationObserver(()=>{doorFade.setActive(visible()&&!isBlocked(),{at:performance.now()/1000});if(isBlocked()&&!root.dataset.waterPassage){keys.clear();touchKeys.clear();drag=null;clearGestureState();escapeDoorExcursion();}wake();});blockedObserver.observe(root,{attributes:true,subtree:true,attributeFilter:['open','hidden']});
     observer=new ResizeObserver(resize);observer.observe(root);pose=entry();returnPose={...pose};applyPose(pose);syncMode('roam');resize();renderer.shadowMap.needsUpdate=true;
     firstTimer=setTimeout(wake,2300);wake();
   } catch(error){dispose();throw error;}

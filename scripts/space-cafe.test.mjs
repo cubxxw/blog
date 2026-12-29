@@ -1,3 +1,4 @@
+import {terraceStep,TERRACE} from '../assets/js/space/water-passage.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -203,10 +204,10 @@ function lifecycleActivityFunctions(source){
 }
 function lifecycleActivityScenario(source,o={}){
  const calls=[],events=[];let pending=Boolean(o.pending),settles=0,resets=0,rendered=0,rafs=0,resolved=0,failed=0,blocked=Boolean(o.blocked);
- const ctx={disposed:false,frame:1,active:true,initialized:true,mode:o.mode??'roam',quiet:Boolean(o.quiet),reduced:{matches:Boolean(o.reduced)},isBlocked:()=>blocked,
+ const ctx={workspaceScroll:{capture(){},restore(){}},disposed:false,frame:1,active:true,initialized:true,mode:o.mode??'roam',quiet:Boolean(o.quiet),reduced:{matches:Boolean(o.reduced)},isBlocked:()=>blocked,
   keys:new Set(),touchKeys:new Set(),drag:null,lastPaint:o.throttle?990:0,drawing:false,last:900,elapsed:0,
   moving:o.next?{from:{x:0},to:{x:1},start:0,duration:1000,nextMode:o.next,resolve(){resolved++;}}:null,
-  inspection:o.inspect?{kind:o.inspect}:null,pose:{x:0,y:0,z:0,yaw:0,pitch:0,fov:54},catStamp:0,water:null,rain:null,firstPending:false,
+  inspection:o.inspect?{kind:o.inspect}:null,pose:{x:0,y:0,z:0,yaw:0,pitch:0,fov:54},catStamp:0,water:null,rain:null,walkToPool:false,terraceStep,TERRACE,fade:{update(){}},pool:{material:{uniforms:{seconds:{value:0}}}},firstPending:false,
   root:{dataset:{catActive:'true',catPose:'old'}},screen:{inert:false,style:{}},scene:{},camera:{},
   resident:{get loaded(){return o.loaded!==false;},get pending(){return pending;},resetClock(){resets++;},settle(){settles++;pending=false;},update(seconds,flags){calls.push({seconds,...flags});},snapshot(){return {x:0,z:0,yaw:0,phase:'rest',loaded:o.loaded!==false};}},
   travelPose:(_a,b)=>b,applyPose(value){ctx.pose=value;ctx.wake();},stepWalk:()=>({}),detailPose:()=>({}),

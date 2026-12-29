@@ -1,3 +1,7 @@
+import { TERRACE, terraceStep, waterFall, submergedPose, rippleSurface } from './water-passage.mjs';
+import { createJiangnanDoorExcursion } from './jiangnan-door-state.mjs';
+import { createJiangnanDoorFade } from './jiangnan-door-fade.mjs';
+import { movePreservingState } from '../dom-transfer.mjs';
 import { roomRenderer } from './room-renderer.js';
 import * as THREE from 'three';
 import { buildDesktopCase, buildKeycaps } from './retro-computer.mjs';
@@ -18,16 +22,16 @@ import { createForestGround, createCafeWaterGeometry, addGroundTufts, groundMoss
 
 // Read the actual tessellated surface rather than the analytic height field:
 // metre-sized ground triangles can sit slightly above/below that function.
-export function createCafeSteppingStones(ground,parent,geometry,material){
+export function createCafeSteppingStones(ground,parent,geometry,material,offset=0){
   const p=ground.geometry.attributes.position,index=ground.geometry.index,{widthSegments:columns,heightSegments:rows}=ground.geometry.parameters,firstX=p.getX(0),firstZ=p.getZ(0),dx=p.getX(1)-firstX,dz=p.getZ(columns+1)-firstZ;
   const ray=new THREE.Ray(new THREE.Vector3(),new THREE.Vector3(0,-1,0)),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),hit=new THREE.Vector3();
   const support=(x,z)=>{const col=Math.max(0,Math.min(columns-1,Math.floor((x-firstX)/dx))),row=Math.max(0,Math.min(rows-1,Math.floor((z-firstZ)/dz))),start=(row*columns+col)*6;ray.origin.set(x,1,z);for(let t=0;t<2;t++){a.fromBufferAttribute(p,index.getX(start+t*3));b.fromBufferAttribute(p,index.getX(start+t*3+1));c.fromBufferAttribute(p,index.getX(start+t*3+2));if(ray.intersectTriangle(a,b,c,false,hit))return hit.y;}throw new Error('Stepping stone has no ground support');};
-  const stones=[];for(let i=0;i<6;i++){const x=-.4+Math.sin(i)*.2,z=-10.8-i*.65;let lowest=support(x,z);for(let j=0;j<40;j++){const angle=j*Math.PI/20;lowest=Math.min(lowest,support(x+Math.cos(angle)*.3,z+Math.sin(angle)*.3));}const stone=new THREE.Mesh(geometry,material);stone.position.set(x,lowest-.004+.07/2,z);stone.scale.set(.3,.07,.3);stone.castShadow=stone.receiveShadow=true;parent.add(stone);stones.push(stone);}return stones;
+  const stones=[];for(let i=0;i<6;i++){const x=offset-.4+Math.sin(i)*.2,z=-10.8-i*.65;let lowest=support(x,z);for(let j=0;j<40;j++){const angle=j*Math.PI/20;lowest=Math.min(lowest,support(x+Math.cos(angle)*.3,z+Math.sin(angle)*.3));}const stone=new THREE.Mesh(geometry,material);stone.position.set(x,lowest-.004+.07/2,z);stone.scale.set(.3,.07,.3);stone.castShadow=stone.receiveShadow=true;parent.add(stone);stones.push(stone);}return stones;
 }
 
 // Three r160 and its CSS3D renderer share one camera. The live workspace is a
 // real DOM plane in the room; apps and their private state are never duplicated.
-export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, isBlocked, catAsset, photoAsset, latteAsset, mapleAsset, materialBase, books=[], onDetail, onInspect, onCat, composition='human' }) {
+export function createCafeWorld({ root, theme, workspaceScroll, doorWater, preparePassage, crossWater, onComputer, onTravel, onFailure, isBlocked, catAsset, photoAsset, latteAsset, mapleAsset, materialBase, books=[], onDetail, onInspect, onCat, composition='human' }) {
   const host=document.createElement('div');host.className='space-world';
   const renderer=roomRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
   root.prepend(host);
@@ -340,6 +344,34 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
       }
     });
   }
+  // A recessed pool set into the bank immediately beyond the open doors.
+  // Both lanterns sit outside the walkable width, with the same opening in
+  // every landscape. The near rim is the actual end of the oak boards.
+  let pool;
+  function buildPool(ground,id){
+    const {edge,waterY}=TERRACE;
+    const positions=ground.geometry.attributes.position;
+    for(let i=0;i<positions.count;i++){
+      const z=positions.getZ(i);
+      if(Math.abs(positions.getX(i))<=2.5&&z>=edge-3.1&&z<=edge+.9)positions.setY(i,-.62);
+    }
+    ground.geometry.computeVertexNormals();
+    pool=rippleSurface(THREE,environmentResources,{width:2.92,depth:2.2,x:0,y:waterY,z:edge-1.1,night:id==='rain'});
+    outdoors.add(pool);
+    const glow=envMat('#fff1cb',{emissive:'#ffab55',emissiveIntensity:1.7});
+    for(const side of [-1,1]){
+      const x=side*1.48;
+      box(side*2.09,-.41,edge-1.1,1.34,.67,2.22,stone,outdoors);
+      box(x,-.05,edge-1.1,.14,.09,2.27,walnut,outdoors);
+      box(x,.14,edge+.11,.105,.47,.105,walnut,outdoors);
+      for(const y of [.36,.66])box(x,y,edge+.11,.235,.035,.235,walnut,outdoors);
+      box(x,.51,edge+.11,.168,.29,.168,glow,outdoors);
+      for(const dx of [-.09,.09])for(const dz of [-.09,.09])box(x+dx,.51,edge+.11+dz,.015,.29,.015,walnut,outdoors);
+    }
+    box(0,-.41,edge-2.61,5.52,.67,.92,stone,outdoors);
+    box(0,-.045,edge-2.21,3.1,.09,.14,walnut,outdoors);
+    box(0,-.44,edge+.08,3.1,.52,.16,walnut,outdoors);
+  }
   function setTheme(id) {
     themeId=id;seed=79;disposeEnvironment();
     setWeather(id);pbr.setTheme(id);
@@ -362,6 +394,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     box(0,DECK_TOP-.08,-8,13,.16,6,oak,outdoors);
     for(let x=-6.3;x<6.5;x+=.3)box(x,DECK_TOP,-8,.009,.003,6,walnut,outdoors).castShadow=false;
     const groundSurface=createForestGround({theme:id,parent:outdoors,pbr,owner:environmentResources});
+    buildPool(groundSurface,id);
     if(id==='coast'||id==='lake') {
       makeWater(id==='coast'?'#4c9d9f':'#748f81',160,100,0,-65);
       if(id==='lake'){
@@ -391,7 +424,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
         tree(Math.abs(x)<gap ? x+(x<0?-gap:gap) : x,z,3+random()*4,'#45664e','pine');
       }
     } else if(id==='rain') {
-      box(0,-.07,-15,70,.08,6,envMat('#4a5558',{metalness:.25,roughness:.25}),outdoors);
+      box(0,-.07,-15.6,70,.08,4.8,envMat('#4a5558',{metalness:.25,roughness:.25}),outdoors);
       const street=buildRainStreet({parent:outdoors,owner:environmentResources,pbr,ground:groundSurface});
       outdoors.add(streetLight(street,environmentResources));
       rain=streetRain(random,environmentResources);outdoors.add(rain);
@@ -405,7 +438,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
       for(let i=0;i<130*5;i++)random(); // Old scatter's random boundary; new moss is rooted in stone groups.
       const mossMat=mossMaterial(),mounds=groundMossPlans(rockBases,id),mosses=Array.from({length:4},(_,i)=>new THREE.InstancedMesh(nature.mossGeometry(i),mossMat,Math.ceil((mounds.length-i)/4))),mossCounts=[0,0,0,0];
       for(const [i,mound] of mounds.entries()){dummy.position.fromArray(mound.position);dummy.rotation.fromArray(mound.rotation);dummy.scale.fromArray(mound.scale);dummy.updateMatrix();mosses[i%4].setMatrixAt(mossCounts[i%4]++,dummy.matrix);}for(const moss of mosses){moss.receiveShadow=true;outdoors.add(moss);}
-      createCafeSteppingStones(groundSurface,outdoors,cylinderGeometry,stone);
+      createCafeSteppingStones(groundSurface,outdoors,cylinderGeometry,stone,-3.4);
       if(id==='zen'){
         // Stone lantern on the dry bank, clear of the stepping path.
         const x=.98,z=-13.28,y=groundLevel(x,z,id);
@@ -452,7 +485,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   const screen=document.createElement('div');screen.className='space-spatial-screen';screen.setAttribute('aria-label','CUBXXW OS');css.domElement.append(screen);
   const anchors=[];
   for(const node of [root.querySelector('[data-space-windows]'),root.querySelector('[data-space-snap]'),root.querySelector('.space-bottom'),root.querySelector('.space-menu')]){
-    const anchor=document.createComment('spatial workspace return');node.before(anchor);anchors.push([node,anchor]);screen.append(node);
+    const anchor=document.createComment('spatial workspace return');node.before(anchor);anchors.push([node,anchor]);movePreservingState(screen,node);
   }
   const cssObject=new CSS3DObject(screen);screen.style.userSelect='auto';cssObject.position.set(3.65,1.98,-1.5);scene.add(cssObject);
   let fit=screenFit({width:root.clientWidth||innerWidth,height:root.clientHeight||innerHeight});function resize() {
@@ -473,7 +506,48 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     const view=TABLE_VIEWS[themeId];
     return lookPose(view.position,view.target,view.fov);
   }
+  let departure=null,walkToPool=false;
+  const fade=createJiangnanDoorFade({still:()=>quiet||reduced.matches,setTimer:setTimeout,
+    onChange:value=>{doorWater.style.opacity=String(value);}});
+  const passage=createJiangnanDoorExcursion({still:()=>quiet||reduced.matches,onPhase:phase=>{
+    root.dataset.roomDoorState=phase;
+    fade.setPhase(phase,{at:performance.now()/1000});
+    wake();
+  }});
+  function stillWater(){
+    root.dataset.roomDoorStill=String(passage.setStill(quiet||reduced.matches));
+    fade.update(0);
+  }
+  root.dataset.roomDoorState='indoor';
+  stillWater();
+  function cancelDive(){
+    walkToPool=false;
+    if(!departure)return;
+    const {contact,...back}=departure;
+    departure=null;
+    passage.abort();
+    fade.setPhase('indoor',{instant:true});
+    moving?.resolve();moving=null;
+    applyPose(back);setMode('roam');
+  }
+  async function dive(){
+    const run=passage.beginDive();
+    if(!run)return;
+    departure={...pose,z:TERRACE.edge+.6};
+    keys.clear();touchKeys.clear();drag=null;walkToPool=false;
+    setMode('excursion');
+    const flight=waterFall(pose,TERRACE.waterY,-1);
+    if(quiet||reduced.matches)applyPose(flight.at(flight.duration));
+    else await new Promise(resolve=>{
+      moving={flight,to:flight.at(flight.duration),nextMode:'excursion',start:performance.now(),duration:flight.duration,resolve};
+      wake();
+    });
+    if(!passage.advance(run,'submerged'))return;
+    departure.contact={...pose};
+    if(await passage.wait(run,1050)&&passage.check(run))crossWater();
+  }
   function changePlace(id){
+    cancelDive();
     // Reframe only untouched views. Moving, turning or visiting the terrace
     // gives the visitor ownership of the camera across subsequent changes.
     const previous=walkingPose();
@@ -488,7 +562,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   const workspacePose=()=>({x:3.65,y:1.98,z:-1.5+fit.distance,yaw:0,pitch:0,fov:38});
   let pose=introPose(),returnPose=walkingPose(),inspection=null;
   function applyPose(value) {pose=value;camera.position.set(value.x,value.y,value.z);camera.rotation.set(value.pitch,value.yaw,0,'YXZ');if(camera.fov!==value.fov){camera.fov=value.fov;camera.updateProjectionMatrix();}wake();}
-  function setMode(value) {if(mode!==value)resident?.resetClock();mode=value;root.dataset.worldMode=value;screen.inert=value!=='workspace';screen.style.visibility=value==='workspace'?'visible':'hidden';root.dataset.worldTravel='false';if(value==='workspace'||value==='inspect'&&inspection?.kind!=='cat')resident?.settle();wake();}
+  function setMode(value) {if(mode==='workspace'&&value!=='workspace')workspaceScroll.capture(screen);if(mode!==value)resident?.resetClock();mode=value;root.dataset.worldMode=value;screen.inert=value!=='workspace';screen.style.visibility=value==='workspace'?'visible':'hidden';if(value==='workspace')workspaceScroll.restore(screen);root.dataset.worldTravel='false';if(value==='workspace'||value==='inspect'&&inspection?.kind!=='cat')resident?.settle();wake();}
   function travel(target,nextMode,duration=1700) {
     keys.clear();touchKeys.clear();moving?.resolve();moving=null;
     if(reduced.matches||quiet){applyPose(target);setMode(nextMode);onTravel?.(false);return Promise.resolve();}
@@ -510,14 +584,14 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     return travel(previous,'roam',650).then(()=>!disposed&&mode==='roam');
   }
   function start({animate=true,focus=true}={}) {
-    clearInspection();
+    cancelDive();clearInspection();
     setMode('roam');if(focus)renderer.domElement.focus({preventScroll:true});
     if(!animate){applyPose(walkingPose());return Promise.resolve();}
     return travel(walkingPose(),'roam',1100);
   }
-  function focus(animate=true) {if(inspection){returnPose={...inspection.pose};clearInspection();}if(mode==='workspace'&&!moving)return Promise.resolve();if(mode==='roam')returnPose={...pose};screen.style.visibility='hidden';if(!animate){moving?.resolve();moving=null;onTravel?.(false);applyPose(workspacePose());setMode('workspace');css.render(scene,camera);return Promise.resolve();}return travel(workspacePose(),'workspace',1850);}
-  function leave() {clearInspection();screen.inert=true;screen.style.visibility='hidden';setMode('roam');renderer.domElement.focus({preventScroll:true});return travel({...returnPose,fov:54},'roam',1200);}
-  function outside() {clearInspection();setMode('roam');screen.style.visibility='hidden';renderer.domElement.focus({preventScroll:true});return travel(lookPose([0,1.68,-8.8],[0,1.6,-19],58),'roam',2000);}
+  function focus(animate=true) {cancelDive();if(inspection){returnPose={...inspection.pose};clearInspection();}if(mode==='workspace'&&!moving)return Promise.resolve();if(mode==='roam')returnPose={...pose};screen.style.visibility='hidden';if(!animate){moving?.resolve();moving=null;onTravel?.(false);applyPose(workspacePose());setMode('workspace');css.render(scene,camera);return Promise.resolve();}return travel(workspacePose(),'workspace',1850);}
+  function leave() {cancelDive();clearInspection();screen.inert=true;screen.style.visibility='hidden';setMode('roam');renderer.domElement.focus({preventScroll:true});return travel({...returnPose,fov:54},'roam',1200);}
+  function outside() {cancelDive();preparePassage();clearInspection();setMode('roam');screen.style.visibility='hidden';renderer.domElement.focus({preventScroll:true});return travel(lookPose([0,1.60,-8.25],[0,.64,-13],58),'roam',2000);}
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
   function catEvent(code){root.dataset.catInteraction=code;onCat?.(code);}
   function interactCat(kind){
@@ -528,6 +602,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   function hitDetail(event) {
     const bounds=renderer.domElement.getBoundingClientRect();pointer.set(((event.clientX-bounds.left)/bounds.width)*2-1,-((event.clientY-bounds.top)/bounds.height)*2+1);
     raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(room.children,true).find(hit=>!hit.object.material?.transparent);
+    if(pose.z<-5.2&&Math.abs(pose.x)<2.5&&raycaster.intersectObject(pool).length)return 'pool';
     const cat=resident?.hit(raycaster);if(cat&&(!hit||cat.distance<hit.distance))return 'cat';
     for(let object=hit?.object;object&&object!==room;object=object.parent)if(object.userData.inspect)return object.userData.inspect;
     return null;
@@ -540,19 +615,20 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     if(!drag){renderer.domElement.style.cursor=hitDetail(event)?'pointer':mode==='roam'?'grab':'default';return;}
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;drag.distance+=Math.abs(dx)+Math.abs(dy);drag.x=event.clientX;drag.y=event.clientY;
     if(mode==='inspect')return;
-    pose.yaw-=dx*.0035;pose.pitch=Math.max(-.75,Math.min(.65,pose.pitch-dy*.003));applyPose({...pose});
+    walkToPool=false;pose.yaw-=dx*.0035;pose.pitch=Math.max(-.75,Math.min(.65,pose.pitch-dy*.003));applyPose({...pose});
   });
-  listen(renderer.domElement,'pointerup',event=>{if(drag?.id!==event.pointerId)return;const click=drag.distance<6;drag=null;if(!click||isBlocked())return;const hit=hitDetail(event);if(mode==='roam'){if(hit==='computer')onComputer();else if(hit)onDetail?.(hit,renderer.domElement);}else if(mode==='inspect'&&inspection?.kind==='cat'&&hit==='cat')interactCat('pet');});
+  listen(renderer.domElement,'pointerup',event=>{if(drag?.id!==event.pointerId)return;const click=drag.distance<6;drag=null;if(!click||isBlocked())return;const hit=hitDetail(event);if(mode==='roam'){if(hit==='pool'){walkToPool=!walkToPool;wake();}else if(hit==='computer')onComputer();else if(hit)onDetail?.(hit,renderer.domElement);}else if(mode==='inspect'&&inspection?.kind==='cat'&&hit==='cat')interactCat('pet');});
   listen(renderer.domElement,'pointercancel',()=>{drag=null;});
   listen(document,'keydown',event=>{
+    if(event.key==='Escape'&&departure&&!root.dataset.waterPassage){event.preventDefault();cancelDive();return;}
     if(mode!=='roam'||isBlocked()||event.metaKey||event.ctrlKey||event.altKey||event.target.closest('input,textarea,[contenteditable="true"]'))return;
-    if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)){event.preventDefault();keys.add(event.code);wake();}
+    if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)){event.preventDefault();if(event.repeat&&!keys.has(event.code))return;walkToPool=false;keys.add(event.code);wake();}
     if(event.code==='KeyE'){event.preventDefault();onComputer();}
   });
   listen(document,'keyup',event=>keys.delete(event.code));
   listen(window,'blur',()=>{keys.clear();touchKeys.clear();drag=null;});
   for(const button of root.querySelectorAll('[data-world-walk]')){
-    listen(button,'pointerdown',event=>{event.preventDefault();touchKeys.add(button.dataset.worldWalk);button.setPointerCapture(event.pointerId);wake();});
+    listen(button,'pointerdown',event=>{if(mode!=='roam'||isBlocked())return;event.preventDefault();walkToPool=false;touchKeys.add(button.dataset.worldWalk);button.setPointerCapture(event.pointerId);wake();});
     const release=()=>touchKeys.delete(button.dataset.worldWalk);listen(button,'pointerup',release);listen(button,'pointercancel',release);listen(button,'lostpointercapture',release);
   }
   const observer=new ResizeObserver(resize);observer.observe(root);resize();setMode('intro');applyPose(pose);
@@ -561,7 +637,7 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
   resident=createCafeResident({scene,asset:catAsset,wake,onChange:catEvent});catEvent('loading');
   resident.ready.then(loaded=>{if(!disposed){root.dataset.catLoaded=String(loaded);catEvent(loaded?'ready':'unavailable');wake();}});
   let blocked=isBlocked();
-  const blockedObserver=new MutationObserver(()=>{const next=isBlocked();if(next!==blocked){blocked=next;resident.resetClock();if(!next)wake();}});
+  const blockedObserver=new MutationObserver(()=>{const next=isBlocked();if(next!==blocked){blocked=next;if(blocked&&!root.dataset.waterPassage)cancelDive();resident.resetClock();if(!next)wake();}});
   blockedObserver.observe(root,{attributes:true,subtree:true,attributeFilter:['open','hidden']});
   function tick(time) {
     if(disposed)return;frame=0;if(!active)return;
@@ -569,19 +645,35 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     let catInteractive=!quiet&&!reduced.matches&&!isBlocked()&&(mode==='roam'||mode==='inspect'&&inspection?.kind==='cat')&&resident.pending;
     // rAF timestamps fluctuate around the display interval. A 1 ms tolerance
     // avoids accidentally waiting a third refresh on a nominal 60 Hz display.
-    if(lifeActive&&!moving&&!keys.size&&!touchKeys.size&&!drag&&time-lastPaint<1000/30-1){frame=requestAnimationFrame(tick);return;}
+    if(lifeActive&&!moving&&!walkToPool&&!keys.size&&!touchKeys.size&&!drag&&time-lastPaint<1000/30-1){frame=requestAnimationFrame(tick);return;}
     lastPaint=time;
     drawing=true;
     const catSeconds=last?(time-last)/1000:0;
     const dt=last?Math.min((time-last)/1000,.04):0;last=time;elapsed+=dt;
+    fade.update(catSeconds,{at:time/1000});
     if(moving) {
-      const t=Math.min(1,(time-moving.start)/moving.duration);applyPose(travelPose(moving.from,moving.to,t));
+      if(moving.start===null)moving.start=time-moving.elapsed;
+      moving.elapsed=Math.max(0,time-moving.start);
+      const t=Math.min(1,moving.elapsed/moving.duration);
+      applyPose(moving.flight?moving.flight.at(moving.elapsed):travelPose(moving.from,moving.to,t));
       if(t===1){const done=moving;moving=null;setMode(done.nextMode);onTravel?.(false);lifeActive=mode==='roam'&&!quiet&&!reduced.matches&&!isBlocked();catInteractive=!quiet&&!reduced.matches&&!isBlocked()&&(mode==='roam'||mode==='inspect'&&inspection?.kind==='cat')&&resident.pending;done.resolve();}
     } else if(mode==='roam'&&!isBlocked()) {
       const has=(...names)=>names.some(name=>keys.has(name)||touchKeys.has(name));
-      const p=stepWalk(pose,pose.yaw,{forward:Number(has('KeyW','ArrowUp','forward'))-Number(has('KeyS','ArrowDown','back')),right:Number(has('KeyD','ArrowRight','right'))-Number(has('KeyA','ArrowLeft','left'))},dt);
-      applyPose({...pose,...p});
+      const input={forward:Number(has('KeyW','ArrowUp','forward'))-Number(has('KeyS','ArrowDown','back')),right:Number(has('KeyD','ArrowRight','right'))-Number(has('KeyA','ArrowLeft','left'))};
+      const yaw=walkToPool?Math.atan2(pose.x,pose.z-TERRACE.edge+.4):pose.yaw;
+      const next=stepWalk(pose,yaw,walkToPool?{forward:1}:input,dt);
+      const step=terraceStep(pose,next);
+      if(pose.z>=-7&&next.z<-7)preparePassage();
+      if(next.z<-8&&next.z<pose.z&&Math.abs(next.x)<1.7&&Math.cos(pose.yaw)>.7){
+        step.pose.pitch=Math.max(-1.1,pose.pitch-(pose.z-next.z)*.16);
+      }
+      applyPose(step.pose);
+      if(step.crossed)void dive();
     }
+    if(mode==='excursion'&&passage.phase==='submerged'&&departure.contact){
+      applyPose(submergedPose(departure.contact,fade.value,-1));
+    }
+    if(lifeActive)pool.material.uniforms.seconds.value=elapsed;
     if(water&&lifeActive){
       water.userData.clock.value=elapsed;
       const p=water.geometry.attributes.position,n=water.geometry.attributes.normal,b=water.userData.base;for(let i=0;i<p.count;i++){const x=b[i*3]+water.position.x,z=b[i*3+2]+water.position.z;const sample=sampleWater(x,z,elapsed,themeId,waterSampleValue);p.setY(i,b[i*3+1]+sample[0]);n.setXYZ(i,sample[1],sample[2],sample[3]);}p.needsUpdate=n.needsUpdate=true;}
@@ -599,22 +691,22 @@ export function createCafeWorld({ root, theme, onComputer, onTravel, onFailure, 
     drawing=false;
     // The DOM workspace paints itself. Keep the GPU quiet while its camera is
     // still; a new pose, theme, viewport or input wakes the real scene again.
-    if(!disposed&&(moving||(mode==='roam'&&!isBlocked()&&(keys.size||touchKeys.size))||(lifeActive&&(water||rain||resident.loaded))||(catInteractive&&resident.pending)))frame=requestAnimationFrame(tick);
+    if(!disposed&&(moving||fade.pending||(mode==='roam'&&!isBlocked()&&(walkToPool||keys.size||touchKeys.size))||(lifeActive&&(water||rain||resident.loaded))||(catInteractive&&resident.pending)))frame=requestAnimationFrame(tick);
     else last=0;
   }
-  function visibility() {resident.resetClock();active=visible();keys.clear();touchKeys.clear();last=0;if(active&&!frame){resize();wake();}else if(!active&&frame){cancelAnimationFrame(frame);frame=0;}}
+  function visibility() {resident.resetClock();active=visible();passage.setPaused(!active);fade.setActive(active);if(!active&&moving?.flight){moving.start=null;moving.elapsed??=0;}keys.clear();touchKeys.clear();last=0;if(active&&!frame){resize();wake();}else if(!active&&frame){cancelAnimationFrame(frame);frame=0;}}
   listen(root,'space:readingpage',visibility);
   listen(document,'visibilitychange',visibility);const hiddenObserver=new MutationObserver(visibility);hiddenObserver.observe(root,{attributes:true,attributeFilter:['hidden']});
-  listen(reduced,'change',()=>{resident.resetClock();if(reduced.matches){finishMoving();resident?.settle();}wake();});
+  listen(reduced,'change',()=>{stillWater();resident.resetClock();if(reduced.matches){finishMoving();resident?.settle();}wake();});
   listen(renderer.domElement,'webglcontextlost',event=>{event.preventDefault();active=false;cancelAnimationFrame(frame);frame=0;moving?.resolve();moving=null;onTravel?.(false);onFailure?.({code:'context-lost'});});
   listen(window,'pagehide',event=>{if(event.persisted){active=false;cancelAnimationFrame(frame);frame=0;}else dispose();});listen(window,'pageshow',visibility);
   function dispose() {
-    if(disposed)return;disposed=true;clearInspection();cancelAnimationFrame(frame);moving?.resolve();moving=null;abort.abort();observer.disconnect();hiddenObserver.disconnect();blockedObserver.disconnect();
+    if(disposed)return;disposed=true;passage.dispose();fade.dispose();delete root.dataset.roomDoorState;delete root.dataset.roomDoorStill;clearInspection();cancelAnimationFrame(frame);moving?.resolve();moving=null;abort.abort();observer.disconnect();hiddenObserver.disconnect();blockedObserver.disconnect();
     settleFirst(false);resident?.dispose();pbr.dispose();
-    for(const [node,anchor] of anchors){anchor.replaceWith(node);}cssObject.removeFromParent();disposeEnvironment();
+    for(const [node,anchor] of anchors){movePreservingState(anchor.parentNode,node,anchor);anchor.remove();}cssObject.removeFromParent();disposeEnvironment();
     room.traverse(object=>{if(object.isInstancedMesh)object.dispose();});sun.shadow.map?.dispose();sun.shadow.mapPass?.dispose();
     for(const r of resources)r.dispose();for(const t of textures)t.dispose();renderer.dispose();renderer.forceContextLoss();host.remove();
   }
   initialized=true;wake();
-  return {start,focus,leave,outside,inspect,restoreInspection,interactCat,setTheme:changePlace,dispose,firstFrame,wake,setQuiet(value){resident.resetClock();quiet=value;if(value){finishMoving();resident?.settle();}wake();},get mode(){return mode;}};
+  return {start,focus,leave,outside,inspect,restoreInspection,interactCat,setTheme:changePlace,dispose,firstFrame,wake,setQuiet(value){resident.resetClock();quiet=value;stillWater();if(value){finishMoving();resident?.settle();}wake();},get mode(){return mode;}};
 }

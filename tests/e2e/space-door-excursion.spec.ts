@@ -8,8 +8,20 @@ test.use({channel:'chromium',launchOptions:{args:process.platform==='darwin'&&pr
 const root=(page:Page)=>page.locator('[data-bear-workspace]');
 const phase=(page:Page,value:string)=>expect(root(page)).toHaveAttribute('data-room-door-state',value,{timeout:30_000});
 const pose=async(page:Page)=>JSON.parse((await root(page).getAttribute('data-world-pose'))!);
-const panel=(page:Page,kind:string)=>root(page).locator(`.space-cafe-door[data-door-panel="${kind}"]`);
-const stepButton=(page:Page)=>panel(page,'threshold').getByRole('button',{name:'到外面走一步',exact:true});
+const walk=async(page:Page)=>{
+  await page.keyboard.down('w');
+  try{await phase(page,'falling');}finally{await page.keyboard.up('w');}
+};
+async function arrived(page:Page,theme:string){
+  await expect(root(page)).toHaveAttribute('data-cafe-theme',theme,{timeout:30_000});
+  await expect(root(page)).not.toHaveAttribute('data-water-passage',/.+/,{timeout:20_000});
+  await expect(root(page)).toHaveAttribute('data-world-theme',theme);
+  await expect(root(page)).toHaveAttribute('data-world-mode','roam');
+  await expect(root(page)).toHaveAttribute('data-boot-state','complete');
+  await expect(root(page).locator('.space-world__canvas')).toHaveCount(1);
+  await expect(root(page).locator('.space-cafe-door-water')).toHaveCSS('opacity','0');
+  expect(await page.evaluate(()=>localStorage.getItem('space:cafe:theme:v2'))).toBe(theme);
+}
 const safeExit=(page:Page)=>root(page).locator('.space-cafe-door-exit');
 const failures=new WeakMap<Page,string[]>();
 
@@ -46,56 +58,13 @@ async function savedScreenshot(page:Page,name:string) {
   await test.info().attach(name,{path,contentType:'image/png'});
 }
 
-// Read-only observations: never settle, seek, finish or otherwise control an
-// animation. A diagnostic failure must not replace the original CSS assertion.
-async function recordWaterState(page:Page,label:string,includeDOM=false) {
-  try {
-    const state=await page.evaluate(includeDOM=>{
-      const root=document.querySelector<HTMLElement>('[data-bear-workspace]')!;
-      const water=root.querySelector<HTMLElement>('.space-cafe-door-water')!;
-      const selector='.space[data-room-door-state="submerged"] .space-cafe-door-water';
-      const attributes=['id','class','style','hidden','inert','data-room-door-state','data-room-door-still','data-world-mode','data-world-travel','data-world-frames','data-world-pose','data-cafe-mode'];
-      const rootAttributes=Object.fromEntries(attributes.map(name=>[name,root.getAttribute(name)]));
-      const properties=['opacity','display','visibility','transition','transition-property','transition-duration','transition-delay','transition-timing-function','transition-behavior','animation','animation-name','animation-duration','animation-delay','animation-play-state','animation-fill-mode','animation-timing-function','animation-iteration-count'];
-      const styles=(node:Element)=>{const computed=getComputedStyle(node);return Object.fromEntries(properties.map(name=>[name,computed.getPropertyValue(name)]));};
-      const animations=water.getAnimations({subtree:true}).map(animation=>{
-        const effect=animation.effect,frames=effect instanceof KeyframeEffect?effect.getKeyframes():null;
-        const target=effect instanceof KeyframeEffect?effect.target:null;
-        return {id:animation.id,type:animation.constructor.name,playState:animation.playState,pending:animation.pending,
-          currentTime:animation.currentTime,startTime:animation.startTime,playbackRate:animation.playbackRate,
-          // Promise state has no synchronous observer. Retain its type and the
-          // animation's pending flag without awaiting a possibly stalled ready.
-          ready:Object.prototype.toString.call(animation.ready),
-          target:target?{tag:target.tagName,id:target.id,class:target.getAttribute('class')}:null,
-          timing:effect?.getTiming(),computedTiming:effect?.getComputedTiming(),keyframes:frames};
-      });
-      let rootDOM:string|undefined;
-      if(includeDOM){
-        // Keep the exact relevant DOM while omitting unrelated catalog/app data.
-        // Only a detached clone is edited; the live root is never mutated.
-        const clone=root.cloneNode(false) as HTMLElement;
-        for(const attribute of [...clone.attributes])if(!attributes.includes(attribute.name))clone.removeAttribute(attribute.name);
-        for(const node of root.querySelectorAll('.space-cafe-door-water,.space-cafe-door'))clone.append(node.cloneNode(true));
-        rootDOM=clone.outerHTML;
-      }
-      return {rootAttributes,waterCount:root.querySelectorAll('.space-cafe-door-water').length,
-        selector:{value:selector,matches:water.matches(selector),count:document.querySelectorAll(selector).length},
-        water:{connected:water.isConnected,styles:styles(water),bounds:water.getBoundingClientRect().toJSON(),outerHTML:includeDOM?water.outerHTML:undefined},
-        rootStyles:styles(root),rootDOM,animations,
-        environment:{innerWidth,innerHeight,devicePixelRatio,reducedMotion:matchMedia('(prefers-reduced-motion:reduce)').matches,
-          visibilityState:document.visibilityState,hidden:document.hidden,timelineTime:document.timeline.currentTime,performanceNow:performance.now(),dateNow:Date.now()}};
-    },includeDOM);
-    const info=test.info(),observation={label,project:info.project.name,retry:info.retry,browserVersion:page.context().browser()?.version(),...state};
-    const json=JSON.stringify(observation,(_key,value)=>typeof value==='number'&&!Number.isFinite(value)?String(value):value,2);
-    console.info(`[door-water] ${json}`);
-    await info.attach(`door-water-${label}`,{body:json,contentType:'application/json'});
-  } catch(error) {
-    console.warn(`[door-water] ${label}: diagnostic collection failed: ${error instanceof Error?error.message:String(error)}`);
-  }
-}
-
 async function clickPhysicalDoor(page:Page,{touch=false,double=false}={}) {
   const point=await lookAtRoomObject(page,'door');
+  // Stored positions deliberately exclude the small mouse parallax. Move
+  // to the neutral point and let the view settle before recording it.
+  const size=page.viewportSize()!;
+  await page.mouse.move(size.width/2,size.height/2);
+  await page.waitForTimeout(760);
   const before=await pose(page);
   if(touch) {
     await page.touchscreen.tap(point.x,point.y);
@@ -108,12 +77,12 @@ async function clickPhysicalDoor(page:Page,{touch=false,double=false}={}) {
 async function threshold(page:Page) {
   await phase(page,'threshold');
   await expect(root(page)).toHaveAttribute('data-world-travel','false',{timeout:30_000});
-  await expect(panel(page,'threshold')).toHaveCount(1);
-  await expect(stepButton(page)).toBeVisible();
+  await expect(root(page).locator('[data-door-panel]')).toHaveCount(0);
   for(const selector of ['.space-cafe__header','.space-world-hud__roam','.space-world-hud__workspace'])await expect(root(page).locator(selector)).toBeHidden();
   await expect(safeExit(page)).toBeVisible();
   await expect(safeExit(page)).toHaveCSS('color','rgb(255, 248, 232)');
-  await expect(safeExit(page)).toHaveCSS('background-color','rgba(24, 43, 35, 0.85)');
+  await expect(safeExit(page)).toHaveAccessibleName('回到房间');
+  await expect(safeExit(page)).toHaveText('↶');
 }
 
 async function returned(page:Page,before:Record<string,number>) {
@@ -142,65 +111,72 @@ for(const width of [1440,390]) for(const motion of ['no-preference','reduce'] as
     const touch=width===390;
     test.use({viewport:{width,height:touch?844:900},isMobile:touch,hasTouch:touch,reducedMotion:motion});
 
-    test('the real rear door, deliberate step, splash and safe return form one repeatable journey',async({page})=>{
+    test('walk through the physical door, sink and emerge in a playable courtyard',async({page})=>{
       await ready(page);
       await lookAtRoomObject(page,'door');
       await savedScreenshot(page,'closed-rear-door');
       const before=await clickPhysicalDoor(page,{touch,double:true});
       await threshold(page);
-      await expect(panel(page,'submerged')).toHaveCount(0);
-      await recordWaterState(page,'threshold-before-screenshot');
       await savedScreenshot(page,'threshold');
-      await recordWaterState(page,'threshold-after-screenshot');
-      if(width===1440&&motion==='reduce') {
-        const widePose=await pose(page);
-        await page.setViewportSize({width:390,height:844});
-        await expect.poll(async()=>(await pose(page)).z).toBeLessThan(widePose.z-.3);
-        await isReachable(safeExit(page));
-        await page.setViewportSize({width,height:900});
-        await expect.poll(()=>pose(page)).toEqual(widePose);
-      }
-      if(touch) {
-        for(const button of await panel(page,'threshold').getByRole('button').all())await isReachable(button);
-        await isReachable(safeExit(page));
-        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-        await savedScreenshot(page,'390-overlay');
-        await stepButton(page).tap();
-      } else await stepButton(page).click();
-      await phase(page,'submerged');
-      await recordWaterState(page,'submerged-entered');
-      await expect(root(page)).toHaveAttribute('data-world-travel','false');
-      await expect(panel(page,'threshold')).toHaveCount(0);
-      await expect(panel(page,'submerged')).toHaveCount(1);
-      await expect(panel(page,'submerged').getByRole('status')).toContainText('鱼却都看见了');
-      try {
-        await expect(root(page).locator('.space-cafe-door-water')).toHaveCSS('opacity','1');
-      } catch(error) {
-        await recordWaterState(page,'opacity-assertion-failed',true);
-        throw error;
-      }
-      await savedScreenshot(page,'submerged');
-      const recover=panel(page,'submerged').getByRole('button',{name:'回到咖啡馆',exact:true});
-      if(touch) {await isReachable(recover);await recover.tap();} else await recover.click();
+      const initial=await pose(page);
+      if(touch)await safeExit(page).tap();else await safeExit(page).click();
       await returned(page,before);
-      await savedScreenshot(page,'returned');
-
-      // Reopen the actual door after a full run. The desktop path also proves
-      // its focus-revealed object control invokes the same production action.
-      let again:Record<string,number>;
-      if(touch)again=await clickPhysicalDoor(page,{touch});
+      if(touch)await clickPhysicalDoor(page,{touch});
       else {
-        again=await pose(page);
         const control=root(page).locator('.jiangnan-object-controls [data-room-object="door"]');
         await control.focus();await control.press('Enter');
       }
       await threshold(page);
-      if(touch)await safeExit(page).tap();else await safeExit(page).click();
-      await returned(page,again);
-      await expect(root(page).locator('.space-cafe-door')).toHaveCount(0);
+      await expect.poll(()=>pose(page)).toEqual(initial);
+      if(touch){
+        await isReachable(root(page).locator('[data-world-walk="forward"]'));
+        await isReachable(safeExit(page));
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        await page.touchscreen.tap(width/2,500);
+      }else{
+        await page.keyboard.down('ArrowUp');
+        await page.waitForFunction(()=>JSON.parse(document.querySelector<HTMLElement>('[data-bear-workspace]')!.dataset.worldPose!).z>1.5);
+        await page.keyboard.up('ArrowUp');
+        await phase(page,'threshold');
+        const partial=await pose(page);
+        await page.waitForTimeout(220);
+        expect(await pose(page)).toEqual(partial);
+        await page.keyboard.down('w');
+      }
+      if(motion==='no-preference'){
+        await phase(page,'falling');
+        await phase(page,'submerged');
+        await expect(root(page).locator('.space-cafe-door-water')).toHaveCSS('opacity','1');
+        await savedScreenshot(page,'underwater');
+      }
+      await arrived(page,'zen');
+      await page.keyboard.up('w');
+      const courtyard=await pose(page);
+      expect(courtyard.z).toBeCloseTo(3.05);
+      await savedScreenshot(page,'arrived');
+      await page.keyboard.down('d');
+      try{await expect.poll(async()=>(await pose(page)).x).toBeGreaterThan(courtyard.x+.1);}
+      finally{await page.keyboard.up('d');}
     });
   });
 }
+
+test('all six terraces lead to the next room and the last returns to the study',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await ready(page);
+  await root(page).locator('[data-cafe-picker]:visible').first().click();
+  await root(page).locator('button[data-cafe-theme="zen"]').click();
+  await arrived(page,'zen');
+  for(const theme of ['garden','coast','mountain','lake','rain','jiangnan']){
+    await root(page).locator('[data-cafe-picker]:visible').first().click();
+    await root(page).locator('[data-cafe-outside]').click();
+    await expect.poll(async()=>(await pose(page)).z).toBeLessThan(-8);
+    await page.keyboard.down('w');
+    try{await arrived(page,theme);}finally{await page.keyboard.up('w');}
+  }
+  await clickPhysicalDoor(page);await threshold(page);
+  await page.keyboard.press('Escape');await phase(page,'indoor');
+});
 
 test.describe('escape during a moving excursion',()=>{
   test.use({viewport:{width:1440,height:900},isMobile:false,hasTouch:false,reducedMotion:'no-preference'});
@@ -214,7 +190,7 @@ test.describe('escape during a moving excursion',()=>{
         else {
           await threshold(page);
           if(target==='falling'||target==='submerged') {
-            await stepButton(page).click();await phase(page,target);
+            await walk(page);await phase(page,target);
           } else if(target==='returning') {
             await safeExit(page).click();await phase(page,'returning');
           }
@@ -225,15 +201,15 @@ test.describe('escape during a moving excursion',()=>{
     }
   });
 
-  test('resizing and enabling reduced motion during opening keeps the explicit step and return reachable',async({page})=>{
+  test('resizing and enabling reduced motion during opening keeps movement and return reachable',async({page})=>{
     await ready(page);const before=await clickPhysicalDoor(page);await phase(page,'opening');
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({reducedMotion:'reduce'});
     await threshold(page);await expect(root(page)).toHaveAttribute('data-room-door-still','true');
     expect((await pose(page)).z).toBeLessThan(.75);
-    await stepButton(page).click();await phase(page,'submerged');
-    await expect(panel(page,'submerged').getByRole('button',{name:'回到咖啡馆',exact:true})).toBeVisible();
-    await page.keyboard.press('Escape');await returned(page,before);
+    await page.keyboard.down('s');
+    try{await phase(page,'indoor');}finally{await page.keyboard.up('s');}
+    await returned(page,before);
   });
 
   test('a companion shortcut during opening returns from the Mac to the pre-door camera',async({page})=>{
@@ -295,9 +271,11 @@ test.describe('the working Mac survives the excursion',()=>{
     await expect.poll(()=>scroller.evaluate(el=>el.scrollTop)).toBeGreaterThan(200);
     const scrollTop=await scroller.evaluate(el=>el.scrollTop);
     await backToRoom(page);
-    const before=await clickPhysicalDoor(page);await threshold(page);await stepButton(page).click();await phase(page,'submerged');
-    await panel(page,'submerged').getByRole('button',{name:'回到咖啡馆',exact:true}).click();await returned(page,before);
-    await hitRoomObject(page,'computer');await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');
+    await clickPhysicalDoor(page);await threshold(page);
+    await page.keyboard.down('w');
+    try{await arrived(page,'zen');}finally{await page.keyboard.up('w');}
+    await root(page).locator('[data-cafe-enter]:visible').first().click();
+    await expect(root(page)).toHaveAttribute('data-cafe-mode','desktop');
     expect(await editor.evaluate((el,old)=>el===old,originalEditor)).toBe(true);
     await expect(editor).toHaveValue(draft);
     expect(await editor.evaluate((el:HTMLTextAreaElement)=>[el.selectionStart,el.selectionEnd,el.selectionDirection])).toEqual([2,11,'backward']);
@@ -329,12 +307,12 @@ test.describe('stalled renderer presentation',()=>{
       }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-room-door-state']});
     });
     await ready(page);await lookAtRoomObject(page,'door');const before=await clickPhysicalDoor(page,{touch:false});await threshold(page);
-    await stepButton(page).click();await phase(page,'submerged');
+    await walk(page);await phase(page,'submerged');
     await expect(root(page).locator('.space-cafe-door-water')).toHaveCSS('opacity','1');
     const state=await page.evaluate(()=>{const p=(window as any).__stalledRoomFrames;return {paused:p.paused,atPause:p.drawsAtPause,current:p.draws};});
     expect(state.paused).toBe(true);expect(state.current).toBe(state.atPause);
     await page.evaluate(()=>(window as any).__stalledRoomFrames.resume());
-    await panel(page,'submerged').getByRole('button',{name:'回到咖啡馆',exact:true}).click();await returned(page,before);
+    await page.keyboard.press('Escape');await returned(page,before);
     await page.keyboard.press('Control+k');await expect(page.locator('[data-space-search]')).toBeVisible();await page.locator('[data-space-search-close]').click();
     const expand=page.locator('.jiangnan-computer-expand');if(await expand.isVisible())await expand.click();
     await page.locator('[data-mac-menu="file"]').click();await page.locator('[data-mac-panel="file"] [data-open="notes"]').click();

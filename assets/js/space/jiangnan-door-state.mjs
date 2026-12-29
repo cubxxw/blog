@@ -10,8 +10,8 @@ export const JIANGNAN_DOOR = Object.freeze({
   waterY: -.55
 });
 
-// A complete excursion walks this ring exactly once. Escape recovery enters
-// 'returning' from anywhere; a scene switch aborts straight back to 'indoor'.
+// Escape recovers the original position. A successful crossing instead
+// disposes the study or resets the terrace for the next room.
 export const JIANGNAN_DOOR_PHASES = Object.freeze(['indoor', 'approaching', 'opening', 'threshold', 'falling', 'submerged', 'returning', 'indoor']);
 export const JIANGNAN_DOOR_TRANSITIONS = Object.freeze({
   indoor: Object.freeze(['approaching']),
@@ -23,12 +23,10 @@ export const JIANGNAN_DOOR_TRANSITIONS = Object.freeze({
   returning: Object.freeze(['indoor'])
 });
 
-// Deliberate camera targets for the excursion. The water pose sits just above
-// the quiet surface so the warm doorway and the splash rings share the frame.
+// Only the approach is framed. The fall starts at the visitor's own pose.
 const DOOR_POSE_ANCHORS = Object.freeze({
   rear: Object.freeze([[1.06, 1.42, .78], [1.8, 1.24, 2.09], 52]),
-  threshold: Object.freeze([[1.80, 1.34, 1.05], [1.80, 1.20, 3.4], 56]),
-  water: Object.freeze([[1.84, -.30, 3.60], [1.78, .25, 2.16], 60])
+  threshold: Object.freeze([[1.80, 1.34, 1.05], [1.80, 1.20, 3.4], 56])
 });
 export function jiangnanDoorPoses(aspect = 1.6) {
   const safe = Number.isFinite(aspect) && aspect > 0 ? aspect : 1.6;
@@ -101,6 +99,13 @@ export function createJiangnanDoorExcursion({ onPhase = () => {}, still: isStill
       return paused;
     },
     snapshot() { return { phase, token: generation, activeRun, still, paused, disposed }; },
+    // The other rooms already open onto a deck. Its edge skips the door.
+    beginDive() {
+      if (disposed || phase !== 'indoor') return 0;
+      const run = activeRun = ++generation;
+      publish('falling', run);
+      return run;
+    },
     begin() {
       if (disposed || phase !== 'indoor') return 0;
       const run = activeRun = ++generation;
