@@ -1,3 +1,9 @@
+import {buildLanding} from './jiangnan-landing.mjs';
+import {buildTown} from './jiangnan-town.mjs';
+import {withJiangnanSeasons,createSeasonLight} from './jiangnan-seasons.mjs';
+import {buildRiverDrift} from './jiangnan-drift.mjs';
+import {festivalVisit} from './new-year/festival.mjs';
+import {decorateRiver} from './new-year/exterior.mjs';
 import { roomRenderer } from './room-renderer.js';
 import * as THREE from 'three';
 import {movePreservingState} from '../dom-transfer.mjs';
@@ -10,8 +16,9 @@ import {beginRoomPointer,createJiangnanHover,createRoomPicker,createRoomRetreatW
 import {JIANGNAN_ENTRY,JIANGNAN_TARGETS,jiangnanLook,jiangnanWalk,jiangnanDestination,canJiangnanNavigate} from './jiangnan-state.mjs';
 import {createJiangnanTime,watchJiangnanWeather} from './jiangnan-time.mjs';
 import {jiangnanWindowView,clampJiangnanWindowLook,jiangnanWindowRoute} from './jiangnan-window-view.mjs';
-import {mountMagicClock} from './magic-clock.js';
+import {mountSeasonClock} from './season-clock.js';
 import {buildJiangnanRoom,primeBoards} from './jiangnan-room.js';
+import {roomMidnight} from './jiangnan-routine.mjs';
 import {jiangnanArtworkView} from './jiangnan-artwork.mjs';
 import {buildJiangnanExterior} from './jiangnan-exterior.js';
 import {mountRoomAudio} from './room-audio.js';
@@ -33,7 +40,7 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
   let clockReturn=null,standbyClock=null,photos=[];
   let clockStorage;try{clockStorage=localStorage;}catch{}
   const parameters=new URLSearchParams(location.search),previewHour=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&parameters.has('room-hour')?Number(parameters.get('room-hour')):undefined;
-  const roomTime=createJiangnanTime({storage:clockStorage,startHour:previewHour});
+  const roomTime=withJiangnanSeasons(createJiangnanTime({storage:clockStorage,startHour:previewHour}),Number.isFinite(previewHour)?null:clockStorage);
   let disposed=false,mode='roam',quiet=false,frame=0,last=0,environmentTime=0,frames=0,moving=null,drag=null,inspection=null,reflectionDone=false,firstPending=true,resolveFirst,firstTimer;
   let pose={...JIANGNAN_ENTRY},returnPose={...pose},returnInspection=null;const keys=new Set(),touchKeys=new Set();
   const firstFrame=new Promise(resolve=>{resolveFirst=resolve;});
@@ -266,10 +273,10 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
       return jiangnanLook([-2.82+distance,1.78,-.51],[-2.82,portrait ? .50 : .83,-.53],fov);
     }
     if(family==='espresso')return jiangnanLook([-1.4,1.48,-1.55],targets.espresso,portrait?59:45);
-    if(family==='clock')return jiangnanLook([-.60,1.35,-1.65],[.2,3,-20],portrait?65:52);
+    if(family==='clock')return jiangnanLook([-.31,1.55,-1.89],portrait?[-.92,1.42,-20]:[-.15,3.03,-20],portrait?64:49);
     return jiangnanLook([targets.vase[0]-.23,targets.vase[1]+.35,targets.vase[2]+1.38],targets.vase,portrait?54:39);
   }
-  function restoreInspection(){if(!inspection)return Promise.resolve(false);const previous=inspection.pose,wasClock=inspection.kind==='clock',wasWindow=roomView();resetInspection();syncMode('roam');const pending=travel(previous,wasWindow?1000:650);if(wasClock)pending.then(()=>{if(!disposed&&mode==='roam')renderer.domElement.focus({preventScroll:true});});return pending;}
+  function restoreInspection(){if(!inspection)return Promise.resolve(false);const previous=inspection.pose,wasClock=inspection.kind==='clock',wasWindow=roomView();resetInspection();syncMode('roam');const pending=travel(previous,wasWindow?1000:650);if(wasClock)renderer.domElement.focus({preventScroll:true});return pending;}
   function syncRoomTime(){const day=roomTime.at();root.dataset.roomTime=JSON.stringify({...day,rate:10});audio?.setRainLevel(day.rain);magicClock?.update(day);wake();}
   function travelRoomTime(seconds){clockReturn=null;roomTime.travelTo(seconds,{persist:false});syncRoomTime();}
   function returnPresent(){
@@ -723,15 +730,21 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
     if(arriving)presentArrival(stamp);
     if(clockReturn){const progress=Math.min(1,(stamp-clockReturn.at)/1400),eased=progress*progress*(3-2*progress);roomTime.travelTo(clockReturn.from+clockReturn.span*eased+(stamp-clockReturn.at)/1000*10,{persist:false});if(progress===1){roomTime.returnNow();clockReturn=null;}}
     const day=roomTime.at();
-    room.update(environmentTime,day);
-    const windowMoved=roomLights.update(day);
+    const light=exterior.light?.(day,environmentTime,quiet||reduced.matches)??day;
+    room.update(environmentTime,light);
+    const windowMoved=roomLights.update(light);
     const windowKey=roomLights.moon;
     if(room.shadowRefresh?.(windowKey?.castShadow?windowKey.shadow:null)||windowMoved)renderer.shadowMap.needsUpdate=true;
-    exterior.update(environmentTime,{...day,still:quiet||reduced.matches,windowFocus:roomView()});
+    exterior.update(environmentTime,{...light,still:quiet||reduced.matches,windowFocus:roomView()});
+    exterior.drift?.(environmentTime,light);
+    const festive=Boolean(exterior.festival)&&day.month===day.currentMonth;
+    exterior.town?.(environmentTime,light,festive);
+    exterior.landing?.(environmentTime,light,camera.aspect,exterior.vistaMode.startsWith('image'),quiet||reduced.matches);
+    exterior.festival?.(environmentTime,{daylight:light.daylight,celebrate:festive,still:quiet||reduced.matches});
     magicClock?.update(day);
     if(standbyClock?.isConnected&&standbyClock.textContent!==day.label)standbyClock.textContent=day.label;
     root.dataset.roomTime=JSON.stringify({...day,rate:10});resident?.setRoutine(day.catRoutine);
-    const windowButton=objectControls.querySelector('[data-room-object="window"]'),windowText=day.rain>.1?t('看看窗外的雨','Watch the rain'):t('看看窗外的风景','Look out the window');
+    const windowButton=objectControls.querySelector('[data-room-object="window"]'),windowText=day.snow>.1?t('看看窗外的雪','Watch the snow'):day.rain>.1?t('看看窗外的雨','Watch the rain'):t('看看窗外的风景','Look out the window');
     if(windowButton.textContent!==windowText)windowButton.textContent=windowText;
     if(resident){resident.update(delta,{interactionSeconds:elapsed,breathingSeconds:elapsed,ambient:environmentActive,active:environmentActive&&(mode==='roam'||roomView()||inspection?.kind==='clock'),interactive:environmentActive&&mode==='inspect'&&resident.pending});publishResident();}
     if(frames%3===0){
@@ -763,6 +776,7 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
   function visibility(){doorFade.setActive(visible()&&!isBlocked(),{at:performance.now()/1000});excursion.setPaused(!visible());stop();keys.clear();touchKeys.clear();drag=null;recenterHover();if(!visible()){magicClock?.settle();if(clockReturn){clockReturn=null;roomTime.returnNow();syncRoomTime();}}else wake();}
   function dispose(){
     if(disposed)return;disposed=true;clearPointerFeedback();stop();stopWeather?.();magicClock?.dispose();clockReturn=null;excursion.dispose();doorWater=null;doorFade.dispose();doorExit?.remove();doorExit=null;doorReturn=null;cancelTravel();clearTimeout(firstTimer);abort.abort();observer?.disconnect();blockedObserver?.disconnect();hiddenObserver?.disconnect();audio?.dispose();resident?.dispose();
+    delete root.dataset.newYear;
     cssObject?.removeFromParent();for(const [node,anchor] of anchors)if(anchor.isConnected){movePreservingState(anchor.parentNode,node,anchor);anchor.remove();}workspace?.remove();computerExpand?.remove();for(const {button} of caseButtons)button.remove();pbr?.dispose();for(const object of resources)object.dispose?.();for(const map of textures)map.dispose();renderer?.dispose();renderer?.forceContextLoss();host?.remove();settleFirst(false);
     if(outsideButton)outsideButton.textContent=outsideLabel;
     clearScreenBounds();surfaceChanged();
@@ -829,10 +843,27 @@ export function createCafeWorld({root,workspaceScroll,doorWater:surfaceWater,pre
     roomLights=createJiangnanRoomLights({THREE,scene,resources,software});
     photos=JSON.parse(root.querySelector('[data-space-catalog]').textContent).photos||[];
     room=buildJiangnanRoom({scene,pbr,resources,textures,wake,photos,books,records,drawers,zh,shadowSize:budget.shadowSize,isDisposed:()=>disposed,buildDoor:buildJiangnanDoor,createLightRamp:createPracticalLightRamp,isStill:()=>quiet||reduced.matches});Object.assign(targets,room.targets);root.dataset.worldTargets=JSON.stringify(targets);publishObjects(true);
-    magicClock=mountMagicClock({root,zh,getTime:()=>roomTime.at(),onGrab:()=>{clockReturn=null;roomTime.hold();syncRoomTime();},onTravel:travelRoomTime,onCommit:()=>{roomTime.commit();syncRoomTime();},onPresent:returnPresent,onClose:restoreInspection});
+    magicClock=mountSeasonClock({root,zh,getTime:()=>roomTime.at(),onGrab:()=>{clockReturn=null;roomTime.hold();syncRoomTime();},onTravel:travelRoomTime,onSeason:choice=>{
+      clockReturn=null;
+      roomTime.changeSeason(choice);
+      if(Number.isFinite(choice.minutes)){
+        const day=roomTime.at();
+        roomTime.travelTo(roomMidnight(day)+choice.minutes*60);
+      }
+      syncRoomTime();
+    },onCommit:()=>{roomTime.commit();syncRoomTime();},onPresent:returnPresent,onClose:restoreInspection});
     resident=createJiangnanResident({scene,wake,grounding:room.catSupport,onChange:code=>{root.dataset.catState=code;onCat?.(code);wake();}});resident.ready.then(loaded=>{if(disposed)return;publishResident();onCat?.(loaded?'ready':'unavailable');wake();});
     const nightAssets=JSON.parse(root.querySelector('[data-cafe-catalog]').textContent).night,vistaMode=new URLSearchParams(location.search).get('vista')==='geometry'?'geometry':'image';
-    exterior=buildJiangnanExterior({scene,pbr,resources,textures,software,vistaAsset:nightAssets.vista,vistaPreview:nightAssets.vistaPreview,dayVistaAsset:nightAssets.dayVista,continuationAsset:nightAssets.continuation,vistaMode,wake,isDisposed:()=>disposed,onDiagnostic});root.dataset.worldVista=exterior.vistaMode;
+    const town=vistaMode==='image'?buildTown(THREE,textures,software):null;
+    exterior=buildJiangnanExterior({scene,pbr,resources,textures,software,streetTexture:town?.texture,streetLights:town?.lights,vistaAsset:nightAssets.vista,vistaPreview:nightAssets.vistaPreview,dayVistaAsset:nightAssets.dayVista,continuationAsset:nightAssets.continuation,vistaMode,wake,isDisposed:()=>disposed,onDiagnostic});root.dataset.worldVista=exterior.vistaMode;
+    exterior.town=town?.update;
+    if(town)exterior.landing=buildLanding(THREE,exterior.group,resources,textures,software);
+    exterior.light=createSeasonLight();
+    exterior.drift=buildRiverDrift(THREE,exterior.group,resources,software);
+    if(festivalVisit()){
+      root.dataset.newYear='true';
+      exterior.festival=decorateRiver(THREE,exterior.group,resources);
+    }
     if(room.soundTarget){targets.speaker=[...room.soundTarget];root.dataset.worldTargets=JSON.stringify(targets);}
     if(software)room.group.traverse(o=>{if(o.isPointLight)o.castShadow=false;});
     workspace=document.createElement('div');workspace.className='space-spatial-screen jiangnan-workspace';workspace.setAttribute('aria-label','CUBXXW OS');

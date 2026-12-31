@@ -1,11 +1,11 @@
 themes:
   - id: jiangnan
-    name_zh: 江南夜雨
-    name_en: Jiangnan at Night
+    name_zh: 江南四季
+    name_en: Seasons in Jiangnan
     place_zh: 中国 · 江南水乡
     place_en: Jiangnan, China
-    note_zh: 雨落在河上，灯留在桌边。
-    note_en: Rain on the river. A light beside the desk.
+    note_zh: 拨动木摆钟，看看窗外的四季。
+    note_en: Turn the clock to see the seasons by the river.
   - id: coast
     name_zh: 波尔图潮声
     name_en: Porto at High Tide

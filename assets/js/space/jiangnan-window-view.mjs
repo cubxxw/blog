@@ -23,7 +23,10 @@ export function clampJiangnanWindowLook(pose,aspect){
  return {...pose,fov,yaw:clamp(pose.yaw,minYaw,maxYaw),pitch};
 }
 export function jiangnanWindowView(aspect){
- return clampJiangnanWindowLook({...EYE,yaw:-.055,pitch:.105},aspect);
+ // On a phone, put the crown of the bridge just left of centre and
+ // leave the other third for the riverside lights.
+ const portrait=Number.isFinite(aspect)&&aspect>0?clamp((1-aspect)/.5,0,1):0;
+ return clampJiangnanWindowLook({...EYE,yaw:-.055+.154*portrait,pitch:.105},aspect);
 }
 
 // Only window travel needs an aisle route. The same furniture bounds used by

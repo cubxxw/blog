@@ -1,0 +1,11 @@
+{{- /* Match the public index's inclusion policy. No excerpts or article
+       bodies here. Relative links also work under the backup base path. */ -}}
+{{- $titles := slice -}}
+{{- range .Site.RegularPages -}}
+  {{- if and (not .Params.searchHidden) (ne .Layout "archives") (ne .Layout "search") -}}
+    {{- $titles = $titles | append (dict "title" .Title "path" .RelPermalink) -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Pass an inert string to the bootstrap. Allocate the records only
+       when the first query has actually outlasted the fast path. */ -}}
+{{- return ($titles | jsonify | string) -}}

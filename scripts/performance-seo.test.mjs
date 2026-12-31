@@ -79,6 +79,24 @@ test('ordinary articles omit unrelated channel/decorative CSS and column article
   }
 });
 
+test('the reading stylesheet precedes optional fonts and the article metadata graph', () => {
+  for (const lang of ['', '/zh']) {
+    const route = lang + '/ai-agent/posts/agent-eval-from-failures/';
+    const nodes = page(route);
+    const style = nodes.findIndex(n => n.tagName === 'link' && (attribute(n, 'href') || '').includes('/assets/css/stylesheet-'));
+    const graph = nodes.findIndex(n => n.tagName === 'script' && attribute(n, 'type') === 'application/ld+json');
+    assert.ok(style >= 0 && style < graph, route);
+    if (!lang) {
+      const font = nodes.findIndex(n => n.tagName === 'link' && (attribute(n, 'href') || '').includes('/fraunces-'));
+      assert.ok(font > style);
+      assert.equal(attribute(nodes[font], 'media'), '(min-width: 769px)');
+    }
+    const columns = css(lang + '/columns/', false);
+    assert.match(columns, /\.column-masthead\{/);
+    assert.doesNotMatch(columns, /\.archives-hero__title\{|\.sh-lead\{|\.eip-grid\{perspective:1100px/);
+  }
+});
+
 test('first-screen font and cover contracts avoid late swaps and oversized mobile requests', () => {
   for (const route of ['/', '/zh/']) {
     const nodes = page(route);

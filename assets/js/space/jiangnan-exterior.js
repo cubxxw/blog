@@ -3,42 +3,95 @@ import {imageRetryURL} from './image-recovery.mjs';
 import {jiangnanBoat} from './jiangnan-state.mjs';
 import {JIANGNAN_VISTA_WATER_GLSL} from './jiangnan-vista-coverage.mjs';
 
-// Ridge heights measured on the neutral plate (bottom-left texture UVs). The
-// sun can disappear behind the mountains instead of shining through blue mist.
-const RIDGE=[[.30,.79431],[.32,.82277],[.34,.84347],[.36,.84088],[.38,.79043],[.40,.81113],[.42,.84864],[.44,.86158],[.46,.87193],[.48,.83829],[.50,.82018],[.52,.80078],[.54,.82794],[.56,.84088],[.58,.83829],[.60,.82924],[.62,.72574],[.64,.75809],[.66,.77878],[.68,.80207],[.70,.81501],[.72,.81759],[.74,.96119]];
-const RIDGE_GLSL=`float mcRidge(float u){float h=${RIDGE[0][1]};${RIDGE.slice(1).map(([u,h],i)=>`h=mix(h,${h},clamp((u-${RIDGE[i][0]})/${(u-RIDGE[i][0]).toFixed(5)},0.,1.));`).join('')}return h;}`;
 const SOLAR_GLSL=`
 uniform vec3 sunDirection;
 uniform float sunStrength,sunRadius,golden,sunset,dawn,effectTime,lightning,rainfall;
 float mcHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float mcNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mcHash(i),mcHash(i+vec2(1.,0.)),f.x),mix(mcHash(i+vec2(0.,1.)),mcHash(i+vec2(1.)),f.x),f.y);}
 float mcCloud(vec2 uv){vec2 p=uv*vec2(11.,5.8)+vec2(effectTime*.016,effectTime*.0022);float n=mcNoise(p)*.55+mcNoise(p*2.05+vec2(effectTime*.005,-effectTime*.001))*.28+mcNoise(p*4.1)*.17;return smoothstep(.39,.69,n);}
-float mcSkyMask(vec3 photo,vec2 uv){return smoothstep(.64,.88,uv.y)*smoothstep(.24,.55,photo.b)*smoothstep(-.04,.04,photo.b-photo.g);}
-${RIDGE_GLSL}
+// The daylight plate has a narrow high-blue band above the trees. Use
+// the actual silhouette and a soft altitude gate, even for the night lights.
+float mcSkyMask(vec3 photo,vec2 uv){
+ return smoothstep(.742,.808,uv.y)*smoothstep(.681,.855,photo.b)*smoothstep(.005,.08,photo.b-photo.g);
+}
+uniform float blossom,russet,frost,overcast,stars,winter;
+
+// Use the neutral plate to locate foliage even after the lanterns come on.
+// The river and plaster have different light responses from the canopy.
+vec3 mcSeason(vec3 base,vec2 uv,out float snow,out float petals,out float leaf){
+ float green=(base.g-base.b*1.14)/(.036+base.g);
+ float bank=smoothstep(.325,.4,uv.y)*(1.-smoothstep(.67,.79,uv.y));
+ leaf=smoothstep(.06,.34,green)*smoothstep(-.32,.02,(base.g-base.r)/(.04+base.g));
+ float detail=mcNoise(uv*vec2(185.,78.));
+ float clump=mcNoise(uv*vec2(28.,14.));
+ float cluster=smoothstep(.25,.65,clump+.42*(detail-.46));
+ float luma=dot(base,vec3(.27,.6,.13));
+ float light=sqrt(luma);
+ vec3 autumn=mix(vec3(.57,.085,.012),vec3(1.19,.52,.027),smoothstep(.27,.78,clump+detail*.2));
+ vec3 pink=mix(vec3(.78,.20,.31),vec3(1.35,.82,.8),smoothstep(.22,.72,detail*.32+light));
+ float bloomRegion=smoothstep(.404,.485,uv.y)*smoothstep(.055,.105,abs(uv.x-.41))*(1.-smoothstep(.62,.77,uv.x));
+ petals=leaf*bank*bloomRegion*smoothstep(.23,.42,cluster+.28*light)*blossom;
+ vec3 outColor=mix(base,base*vec3(.73,1.10,1.35),leaf);
+ outColor=mix(outColor,autumn*(light*.92+.06),leaf*russet);
+ outColor=mix(outColor,pink*(light+.14),petals);
+ float trees=leaf*smoothstep(.08,.39,light+.16*(detail-.45));
+ float slate=(1.-leaf)*smoothstep(.13,.32,light)*(1.-smoothstep(.33,.61,light));
+ snow=bank*frost*max(trees,slate*.91);
+ outColor=mix(outColor,vec3(.81,.93,1.04)*(.86*luma+.021),max(frost*.77,winter*.68));
+ return mix(outColor,vec3(.79,.89,1.)*(.32+.91*light),snow);
+}
+
+// Fixed on the dome, so stars stay registered to the ridge when looking around.
+vec3 mcStars(vec2 uv){
+ vec2 sky=uv*vec2(1.95,.82);
+ vec2 cell=sky*43.,id=floor(cell);
+ float rnd=mcHash(id),angle=mcHash(id+40.);
+ vec2 p=fract(cell)-.14-.72*vec2(angle,mcHash(id+130.));
+ float dotLight=exp(-dot(p,p)*mix(780.,180.,pow(rnd,8.)));
+ float glow=exp(-dot(p,p)*32.)*.028;
+ float pulse=.81+.19*sin(effectTime*(.68+angle)+rnd*88.);
+ vec3 starlight=mix(vec3(.66,.83,1.),vec3(1.,.91,.7),angle);
+ vec3 result=starlight*pulse*(dotLight+glow)*(.03+.97*pow(rnd,6.));
+ vec2 disk=(sky-vec2(1.011,.763))/.020;
+ float radius=length(disk);
+ float crescent=(1.-smoothstep(.95,1.02,radius))*smoothstep(.93,1.,length(disk-vec2(.47,.34)));
+ result*=smoothstep(1.,2.8,radius);
+ return result+vec3(1.,.89,.64)*crescent*1.08+vec3(.08,.15,.24)*exp(-radius*.53);
+}
+
 vec3 mcEnvironment(vec3 dayPhoto,vec3 nightPhoto,vec3 direction,vec2 uv,float daylight,float skyMask){
- float cloud=mcCloud(uv),horizon=exp(-pow((uv.y-.80)/.22,2.));
- vec3 blue=vec3(.20,.39,.65),amber=vec3(.78,.28,.095),rose=vec3(.60,.34,.39);
- vec3 sky=mix(blue,amber,horizon*sunset*.91);sky=mix(sky,rose,horizon*dawn*.58);
- vec3 cloudLight=mix(vec3(.72,.78,.82),vec3(1.0,.54,.28),sunset*.74);cloudLight=mix(cloudLight,vec3(.88,.64,.53),dawn*.38);
- sky=mix(sky,cloudLight,cloud*(.50+rainfall*.20));
- // Keep the stone, foliage and roofs distinct in the long, low light.
- vec3 lit=dayPhoto*mix(vec3(.92,1.,1.04),vec3(1.34,.77,.42),golden);
+ float skyArea=skyMask;
+ float cloud=mcCloud(uv),horizon=exp(-pow(abs(uv.y-.80)/.22,2.));
+ vec3 blue=mix(vec3(.06,.26,.53),vec3(.44,.72,.99),horizon);
+ vec3 sky=mix(blue,vec3(1.,.34,.091),horizon*sunset);
+ sky=mix(sky,vec3(1.,.54,.44),horizon*dawn*.8);
+ vec3 cloudLight=mix(vec3(.89,.95,.99),vec3(1.,.54,.28),sunset*.74);
+ sky=mix(sky,cloudLight,cloud*.58);
+ sky=mix(sky,vec3(.24,.355,.46)+cloud*.18+frost*.18,overcast);
+ float snow,petals,leaf;
+ vec3 base=mcSeason(dayPhoto,uv,snow,petals,leaf);
+ vec3 lit=base*mix(vec3(.99,1.,1.01),vec3(1.61,.79,.39),golden);
+ lit*=mix(vec3(1.),vec3(.58,.72,.84),overcast);
  float bank=exp(-pow(abs(uv.y-.51)/.24,2.));
  float scatter=bank*(.36+.64*cloud);
- lit+=scatter*mix(vec3(.034,.055,.061),vec3(.28,.095,.027),golden);
- lit=mix(lit,sky,skyMask*.84);
+ lit+=scatter*(.56+overcast)*mix(vec3(.026,.051,.061),vec3(.32,.087,.017),golden);
+ lit=mix(lit,sky,skyArea*.90);
  vec3 storm=mix(vec3(.014,.024,.047),vec3(.055,.071,.11),cloud);
- vec3 night=mix(nightPhoto,storm,skyMask*.72)+skyMask*lightning*vec3(.12,.17,.25);
- // Cool the wet slate, keeping windows and their reflections amber.
+ vec3 night=nightPhoto;
  float lamps=smoothstep(.035,.30,night.r-night.b);
  night*=mix(vec3(.69,.95,.92),vec3(1.32,1.02,.78),lamps);
  night+=vec3(.008,.021,.023)*scatter;
+ night+=vec3(.145,.19,.26)*snow*(1.-lamps)+vec3(.105,.039,.055)*petals;
+ night+=vec3(.081,.022,.003)*leaf*russet;
+ vec3 midnight=vec3(.002,.006,.03)+vec3(.018,.046,.098)*horizon*.60;
+ if(stars>.001&&skyArea>.001)midnight+=mcStars(uv);
+ night=mix(night,mix(storm,midnight,stars),skyArea*.98);
+ night+=skyArea*lightning*vec3(.12,.17,.25);
  vec3 color=mix(night,lit,daylight);
  float alignment=dot(normalize(direction),sunDirection),disk=smoothstep(cos(sunRadius*1.12),cos(sunRadius*.86),alignment);
- float halo=exp(-(1.-alignment)/max(.000001,sunRadius*sunRadius*9.));
+ float halo=exp(-(1.-alignment)/max(.000001,sunRadius*sunRadius*7.));
  vec3 sunColor=mix(vec3(1.65,1.35,.83),vec3(1.7,.49,.11),golden*.87);
- float ridge=mcRidge(uv.x),clear=smoothstep(ridge-.002,ridge+.002,uv.y);
- color+=skyMask*clear*sunStrength*(disk*sunColor*(1.-cloud*.45)+halo*sunColor*.12);
+ color+=skyArea*sunStrength*(disk*sunColor+halo*sunColor*.19);
  return color;
 }`;
 // Only the measured, pure-water band moves. The bridge, trees and banks stay
@@ -55,7 +108,7 @@ float mcLakeGlint(vec2 uv){float crest=sin(uv.y*310.-effectTime*1.65+sin(uv.x*61
 
 // The river, architecture, weather and boat all share the caller's environment
 // clock. There is no independent animation or event lifetime outside the room.
-export function buildJiangnanExterior({scene,pbr,resources,textures,software=false,vistaAsset,vistaPreview=null,dayVistaAsset=null,continuationAsset=null,vistaMode='geometry',boatSeed=(Math.random()*4294967296)>>>0,wake=()=>{},isDisposed=()=>false,onDiagnostic=()=>{}}) {
+export function buildJiangnanExterior({scene,pbr,resources,textures,software=false,streetTexture=null,streetLights=null,vistaAsset,vistaPreview=null,dayVistaAsset=null,continuationAsset=null,vistaMode='geometry',boatSeed=(Math.random()*4294967296)>>>0,wake=()=>{},isDisposed=()=>false,onDiagnostic=()=>{}}) {
   const group=new THREE.Group();group.name='Jiangnan river and far bank';scene.add(group);
   const photographic=Boolean(vistaAsset&&vistaMode==='image');
   let actualVista=photographic?'loading':'geometry',photographicMaterial=null;
@@ -63,7 +116,7 @@ export function buildJiangnanExterior({scene,pbr,resources,textures,software=fal
   const own=value=>{resources.add(value);return value;};
   const geometry=value=>own(value),material=value=>own(value);
   const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-  const solarUniforms={sunDirection:{value:v3(0,.5,-.8).normalize()},sunStrength:{value:0},sunRadius:{value:.012},golden:{value:0},sunset:{value:0},dawn:{value:0},effectTime:{value:0},lightning:{value:0},rainfall:{value:1}};
+  const solarUniforms={winter:{value:0},blossom:{value:0},russet:{value:0},frost:{value:0},overcast:{value:0},stars:{value:0},sunDirection:{value:v3(0,.5,-.8).normalize()},sunStrength:{value:0},sunRadius:{value:.012},golden:{value:0},sunset:{value:0},dawn:{value:0},effectTime:{value:0},lightning:{value:0},rainfall:{value:1}};
   const frac=n=>n-Math.floor(n),hash=n=>frac(Math.sin(n*127.1+311.7)*43758.5453123);
   function standard(color,key,options={}) {
     const result=material(new THREE.MeshStandardMaterial({color,roughness:.9,envMapIntensity:.22,...options}));
@@ -335,9 +388,9 @@ gl_FragColor=vec4(col,alpha);
     // A far spherical matte is an explicit alternative to the geometric town.
     // It has no rectangular edges when approaching the window. The actual room,
     // rain, glass, water motion and boat retain their original 3D depth.
-    const vistaMaterial=material(new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,toneMapped:false,uniforms:{vista:{value:null},dayVista:{value:null},dayReady:{value:0},daylight:{value:0},continuation:{value:null},continuationReady:{value:0},...solarUniforms},
+    const vistaMaterial=material(new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,toneMapped:false,uniforms:{houses:{value:streetLights},street:{value:streetTexture},vista:{value:null},dayVista:{value:null},dayReady:{value:0},daylight:{value:0},continuation:{value:null},continuationReady:{value:0},...solarUniforms},
       vertexShader:'varying vec3 vistaDirection;void main(){vistaDirection=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-      fragmentShader:`uniform sampler2D vista;uniform sampler2D dayVista;uniform float dayReady;uniform float daylight;${waterExtension?'uniform sampler2D continuation;uniform float continuationReady;':''}varying vec3 vistaDirection;
+      fragmentShader:`${streetLights?'uniform float houses[16];':''}${streetTexture?'uniform sampler2D street;':''}uniform sampler2D vista;uniform sampler2D dayVista;uniform float dayReady;uniform float daylight;${waterExtension?'uniform sampler2D continuation;uniform float continuationReady;':''}varying vec3 vistaDirection;
 ${waterExtension?JIANGNAN_VISTA_WATER_GLSL:''}
 ${SOLAR_GLSL}
 ${WATER_PHOTO_GLSL}
@@ -347,13 +400,33 @@ ${WATER_PHOTO_GLSL}
 float jiangnanPhotographicU(vec3 d){if(d.z>0.)d=vec3(-d.x,d.y,-d.z);return .5+(atan(d.x,-d.z)-.03)/1.95;}
 float jiangnanPlateSkyFade(float v){return smoothstep(.995,1.12,v);}
 float jiangnanPlateEdgeFade(float u){return smoothstep(.985,1.10,abs(u-.5)*2.);}
-void main(){vec3 d=normalize(vistaDirection);float u=jiangnanPhotographicU(d);float v=.38+asin(clamp(d.y,-1.0,1.0))/.82;vec2 lakeUV=mcLakeUV(vec2(u,v));gl_FragColor=texture2D(vista,clamp(lakeUV,vec2(.001),vec2(.999)));${waterExtension?'if(continuationReady>.5){vec3 water=jiangnanVistaWaterContinuation(lakeUV);if(water.z>0.)gl_FragColor=mix(gl_FragColor,texture2D(continuation,water.xy),water.z);}':''}gl_FragColor.rgb*=.78;if(dayReady>.5){
+void main(){vec3 d=normalize(vistaDirection);float u=jiangnanPhotographicU(d);float v=.38+asin(clamp(d.y,-1.0,1.0))/.82;vec2 lakeUV=mcLakeUV(vec2(u,v));gl_FragColor=texture2D(vista,clamp(lakeUV,vec2(.001),vec2(.999)));${waterExtension?'if(continuationReady>.5){vec3 water=jiangnanVistaWaterContinuation(lakeUV);if(water.z>0.)gl_FragColor=mix(gl_FragColor,texture2D(continuation,water.xy),water.z);}':''}gl_FragColor.rgb*=.78;
+${streetLights?`
+ // The original night plate contains lit windows. Mask the amber component
+ // of the corresponding facade and its column of reflections together.
+ float groupX=clamp(u*16.-.5,0.,14.999);
+ int reach=int(floor(groupX));
+ float lamp=mix(houses[reach],houses[reach+1],smoothstep(.36,.64,fract(groupX)));
+ float warmth=smoothstep(.012,.13,gl_FragColor.r-gl_FragColor.b);
+ float keep=max(lamp,.025+.62*(1.-smoothstep(.04,.102,abs(u-.41))));
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(.044,.12,.26)+vec3(.004,.008,.021),warmth*(1.-keep));
+`:''}
+if(dayReady>.5){
  // Reflect the pure-water band across its matching edge. Compressing a tiny
  // bottom strip stretched every wave into vertical streaks when looking down.
  vec2 dayUV=clamp(vec2(lakeUV.x,abs(lakeUV.y)),vec2(.001),vec2(.999));vec3 base=texture2D(dayVista,dayUV).rgb;gl_FragColor.rgb=mcEnvironment(base*.90,gl_FragColor.rgb,d,vec2(u,v),daylight,mcSkyMask(base,vec2(u,v)));}gl_FragColor.rgb+=mcLakeGlint(vec2(u,v))*mix(vec3(.26,.38,.48),vec3(.48,.64,.65),daylight);
 // Looking back up from the water reaches beyond this photographic plate.
 // Dissolve its top edge into sky before the dome's pole repeats one row.
-gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.035,.055,.07),vec3(.55,.65,.67),daylight),max(jiangnanPlateSkyFade(v),jiangnanPlateEdgeFade(u)));
+vec3 highSky=mix(mix(vec3(.035,.055,.07),vec3(.003,.008,.031),stars),vec3(.21,.41,.65),daylight);
+if(stars>.001&&v>.995)highSky+=mcStars(vec2(u,v))*stars;
+${streetTexture?`
+ // The live street is a 960 x 208 crop of the 1280 x 488 study, top-left (144,168).
+ vec2 streetUV=(vec2(u,v)*vec2(1280.,488.)-vec2(144.,112.))/vec2(960.,208.);
+ if(all(greaterThan(streetUV,vec2(0.)))&&all(lessThan(streetUV,vec2(1.)))){
+   vec4 town=texture2D(street,streetUV);
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,town.rgb,town.a);
+ }`:''}
+gl_FragColor.rgb=mix(gl_FragColor.rgb,highSky,max(jiangnanPlateSkyFade(v),jiangnanPlateEdgeFade(u)));
 #include <colorspace_fragment>
 }` }));
     const vista=mesh(geometry(new THREE.SphereGeometry(120,80,40)),vistaMaterial,0,1.3,0);vista.visible=false;vista.castShadow=vista.receiveShadow=false;vista.renderOrder=-10;vista.name='photographic environment study';
@@ -522,6 +595,12 @@ void main(){
     const sun=day?.sunDirection||[0,.5,-.8];solarUniforms.sunDirection.value.fromArray(sun).normalize();
     for(const key of ['sunStrength','sunRadius','golden','sunset','dawn'])if(Number.isFinite(day?.[key]))solarUniforms[key].value=day[key];
     solarUniforms.effectTime.value=seconds;
+    solarUniforms.overcast.value=day?.overcast??wet;
+    solarUniforms.stars.value=day?.stars??0;
+    solarUniforms.blossom.value=day?.blossom??0;
+    solarUniforms.russet.value=day?.russet??0;
+    solarUniforms.winter.value=day?.winter??0;
+    solarUniforms.frost.value=day?.snow??0;
     solarUniforms.lightning.value=day?.still?0:wet*(1-light)*Math.pow(Math.max(0,Math.sin(seconds*.083+1.2)),180);
     waterUniforms.reflectionStrength.value=day?.reflectionStrength||0;
     skyMaterial.uniforms.daylight.value=light;waterUniforms.daylight.value=light;waterUniforms.rainfall.value=wet;

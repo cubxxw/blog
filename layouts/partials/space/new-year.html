@@ -1,0 +1,17 @@
+{{- $zh := eq .Lang "zh" -}}
+{{- $module := resources.Get "js/space/new-year/show.mjs" | js.Build (dict "targetPath" "js/jiangnan-new-year.js" "format" "esm" "minify" true) | fingerprint -}}
+{{- $river := resources.Get "images/space-cafe/new-year-river.webp" | fingerprint -}}
+{{- $bear := resources.Get "images/space-cafe/new-year-coffee.webp" | fingerprint -}}
+<button type="button" class="ny-invitation" data-ny-invite aria-haspopup="dialog" aria-controls="jiangnan-new-year">
+  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+    <path d="M14 1v7m0 12v8M1 14h7m12 0h7M5 5l5 5m8 8 3 3M5 23l5-5m8-8 5-5"/>
+    <path d="m14 11 1 2 2 1-2 1-1 2-1-2-2-1 2-1zm11 9 .9 3.9L30 25l-4.1 1.1L25 30l-1-3.9-4-1.1 4-1.1Z" fill="currentColor" stroke="none"/>
+  </svg>
+  <span>{{ if $zh }}迎接新年{{ else }}Welcome the New Year{{ end }}</span>
+</button>
+<dialog class="ny-window" id="jiangnan-new-year" aria-label="{{ if $zh }}江南窗外的新年烟花{{ else }}New Year fireworks in Jiangnan{{ end }}"
+  data-module="{{ $module.RelPermalink }}" data-river="{{ $river.RelPermalink }}" data-bear="{{ $bear.RelPermalink }}" data-wood="{{ "images/space/cafe/materials-v1/wood_table_001-color.jpg" | relURL }}">
+  <button type="button" class="ny-back" data-ny-back autofocus>← {{ if $zh }}回到书房{{ else }}Back to the study{{ end }}</button>
+  <p role="status" data-ny-status></p>
+  <div data-ny-stage></div>
+</dialog>
