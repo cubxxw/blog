@@ -3,7 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../assets/js/vendor/three.module.min.js';
 import { buildTown } from '../assets/js/space/jiangnan-town.mjs';
-import { crossing, study, festival, paving } from '../assets/js/space/jiangnan-street.mjs';
+import {
+  crossing,
+  study,
+  festival,
+  paving,
+  streetVisit,
+  streetHeight,
+} from '../assets/js/space/jiangnan-street.mjs';
 import { gesture } from '../assets/js/space/new-year/quay.mjs';
 import { launchSite } from '../assets/js/space/new-year/sparks.mjs';
 import { fitStage, score, placeCue } from '../assets/js/space/new-year/score.mjs';
@@ -133,4 +140,39 @@ test('the crest sits in the middle half of a portrait window without changing th
     assert.ok(x > 0.25 && x < 0.75, x);
   }
   assert.equal(jiangnanWindowView(1.6).yaw, -0.055);
+});
+
+test('the banks and arch share one route with no mid-street spawn, overlap or gap in footing', () => {
+  for (const plate of [study, festival]) {
+    const left = plate.banks[0][0],
+      right = plate.banks[1][1];
+    for (const [x, y] of plate.arch) assert.equal(streetHeight(plate, x), y);
+    let prev = streetVisit(0, plate),
+      gap = 0,
+      singles = 0,
+      pairs = 0;
+    for (let i = 1; i <= 600 * 24; i++) {
+      const now = streetVisit(i / 24, plate);
+      if (now && !prev) {
+        assert.ok(gap >= 12 * 24);
+        assert.ok(now.x < left - 25 || now.x > right + 25);
+        if (now.companion === null) singles++;
+        else pairs++;
+        gap = 0;
+      }
+      if (now && prev) {
+        assert.equal(prev.companion, now.companion);
+        for (const key of ['x', 'other']) {
+          assert.ok(Math.abs(now[key] - prev[key]) < 0.72);
+          assert.ok(Math.abs(streetHeight(plate, now[key]) - streetHeight(plate, prev[key])) < 0.5);
+        }
+      }
+      if (!now) {
+        if (prev) assert.ok(prev.x < left - 25 || prev.x > right + 25);
+        gap++;
+      }
+      prev = now;
+    }
+    assert.ok(singles >= 3 && pairs >= 2);
+  }
 });

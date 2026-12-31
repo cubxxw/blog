@@ -1,5 +1,6 @@
 import { oval, stroke, glow } from './jiangnan-street.mjs';
-import { person, fill, wash, basket, lamp, chaseLights, playSnow } from './jiangnan-people.mjs';
+import { person, fill, wash, basket, lamp, chaseLights, firefly, playSnow } from './jiangnan-people.mjs';
+import { landingVisit, lane } from './jiangnan-visit.mjs';
 import { townRoutine } from './jiangnan-routine.mjs';
 import { ease, random } from './new-year/score.mjs';
 
@@ -72,18 +73,9 @@ function market(c, t, day) {
   const spring = day.season === 'spring',
     rng = random(634);
   c.save();
-  c.translate(172, -8);
+  c.translate(193, -16);
   const roof = wash(c, 0, -174, 0, -111, '#812826', '#ca4935', '#f6994f');
   for (const x of [11, 151]) stroke(c, '#51302c', 6, x, 2, x, -163);
-  person(c, t, 89, -3, {
-    color: 3,
-    adult: true,
-    scale: 0.77,
-    lean: Math.sin(t * 1.75) * 4,
-    arm: [29, -76 + 6 * Math.sin(2.36 * t)],
-    dir: -1,
-    cold: day.season === 'winter',
-  });
   c.save();
   c.translate(0, -24);
   fill(c, roof, 'M-9 -125L24 -156H146L170 -124L165 -117H-8Z', '#732f23', 1.5);
@@ -123,89 +115,60 @@ function market(c, t, day) {
     oval(c, x, -58 + rng() * 7, 4, 3.9, i % 3 ? '#e77f2e' : '#a7b13b');
   }
   c.restore();
-  person(c, t, 148, 1, {
-    color: 2,
-    adult: true,
-    scale: 0.94,
-    hat: true,
-    arm: [27, -54 + 6 * Math.sin(2.36 * t)],
-    item: 'basket',
-    lean: 4 + 4 * Math.cos(t * 2.36),
-  });
-  const walk = 90 + ((t * 30 + 174) % 399);
-  c.save();
-  c.globalAlpha = ease(90, 135, walk) * (1 - ease(416, 489, walk));
-  person(c, t, walk, 10, {
-    color: 4,
-    dir: 1,
-    scale: 0.84,
-    stride: 0.85,
-    phase: walk / 4.92,
-    arm: [19, -33],
-    item: spring ? 'flowers' : 'basket',
-    cold: day.season === 'winter',
-  });
-  c.restore();
 }
-function home(c, t, wet, cold) {
-  const x = 100 + ((t * 26 + 48) % 342);
+
+// A receding, covered lane hides the entire silhouette, including an open
+// umbrella. The clipping line is behind the post, even when the camera pans.
+function passage(c, night, snow) {
   c.save();
-  c.globalAlpha = ease(100, 135, x) * (1 - ease(396, 442, x));
-  const item = wet ? 'umbrella' : 'lamp';
-  person(c, t, x, -5, {
-    color: 3,
-    stride: 0.75,
-    phase: x / 6.2,
-    adult: true,
-    arm: wet ? [19, -74] : [22, -57],
-    back: [-26, -47],
-    item,
-    cold,
-  });
-  person(c, t, x - 47, -3, { color: 0, stride: 0.8, phase: x / 4.23, arm: [21, -50], cold, scale: 0.98 });
-  c.restore();
-  if (x > 264 || x < 188) {
-    const at = x > 264 ? x - 172 : x + 170;
-    c.save();
-    c.globalAlpha = ease(92, 127, at) * (1 - ease(307, 358, at));
-    person(c, t, at, 7, {
-      color: 2,
-      stride: 0.78,
-      phase: at / 6.5,
-      adult: true,
-      arm: [17, -49],
-      item: 'basket',
-      scale: 0.89,
-      hat: true,
-    });
-    c.restore();
+  c.translate(lane, 0);
+  fill(c, wash(c, 0, 0, 174, 0, '#382927', '#624533', '#3e302b'), 'M0 -139L173 -154V-14L0 12Z');
+  for (let i = 0; i < 6; i++) {
+    const x = 8 + 27 * i,
+      y = -110 - i * 2;
+    c.fillStyle = night > 0.45 ? '#d78b45' : '#947457';
+    c.fillRect(x, y, 22, 58);
+    for (const d of [6, 14]) stroke(c, '#452e24', 2, x + d, y, x + d, y + 58);
+    for (const d of [14, 41]) stroke(c, '#452e24', 2, x, y + d, x + 22, y + d);
+    stroke(c, '#291e1e', 3, x - 3, y - 20, x - 3, 9 - i * 4);
   }
+  stroke(c, '#452821', 12, 0, -138, 0, 9);
+  stroke(c, '#a97142', 2, -4, -137, -4, 8);
+  fill(c, '#282932', 'M-32 -145Q-15 -133 10 -166L171 -181L179 -146L-21 -133Z');
+  stroke(c, snow ? '#f9fbfb' : '#76716a', 3, -31, -145, -15, -142, 175, -155);
+  lamp(c, -17, -135, 0, 0.68);
+  c.restore();
 }
-function angler(c, t, night, wet, cold) {
-  const lift = Math.pow(Math.max(0, Math.cos(t * 0.68)), 5);
-  const tip = -56,
-    top = -99 - lift * 27;
-  stroke(c, '#533527', 2.38, 79, -55, 26, -90 - lift * 8, tip, top);
-  stroke(c, '#cbbd9d', 0.89, tip, top, tip + 6, 63 + Math.sin(t * 3) - lift * 18);
-  oval(c, tip + 6, 62 + Math.sin(t * 3) - lift * 18, 2.4, 4, '#f15b38');
-  person(c, t, 94, 3, {
-    color: 2,
-    adult: true,
-    dir: -1,
-    hat: true,
-    cold,
-    scale: 0.89,
-    lean: 3,
-    arm: [23, -67 - lift * 6],
-    item: wet ? 'umbrella' : null,
-  });
-  if (night > 0.3) lamp(c, 118, -41, t, 0.85);
-  // The same little ginger cat waits for a catch.
-  oval(c, 157, -10, 15, 10, '#cd7939');
-  oval(c, 146, -19, 9, 9, '#ed9950');
-  fill(c, '#ce7334', 'M137 -19L137 -31L144 -26L151 -31L155 -17Z');
-  oval(c, 141, -20, 1.13, 1.4, '#342130');
-  stroke(c, '#dd8541', 5, 168, -9, 180, -13, 182 + Math.sin(t * 2) * 4, -22);
+
+function visitor(c, t, friend, snowHand) {
+  const { x, dir, phase, stride, item, cold, mode, scene, age, profile } = friend;
+  const idle = mode === 'pause';
+  const options = { color: 0, dir, phase, stride, cold, item, profile, lean: profile * (2 + stride * 2) };
+  if (item === 'umbrella') options.arm = [14 * profile, -55];
+  else if (item) options.arm = [22 * profile, -42 + Math.sin(phase) * stride * 3];
+  if (idle) {
+    options.look = 0.08 * Math.sin(t * 1.2);
+    if (scene === 'fireflies') {
+      const [bx, by] = firefly(t - 0.29);
+      options.arm = [Math.min(34, (x - bx) * 0.75), -70 + (by + 90) * 0.32];
+      options.look = -0.21 + (by + 90) * 0.012;
+      options.lean += 4 * Math.sin(t * 1.3);
+    } else if (scene === 'snow' && snowHand) {
+      const pat = (1 + Math.cos(t * 2.3)) / 2;
+      options.arm = age < 1.7 ? snowHand : [26 + pat * 4, -49 - pat * 5];
+      options.lean = age < 1.7 ? 8 : 6 + pat * 3;
+      options.look = 0.3 * (1 - ease(0, 1.6, age));
+    } else if (!item) {
+      options.lean += 3 + 2 * Math.sin(t * 0.83);
+      options.look += 0.2;
+    }
+  }
+  c.save();
+  c.beginPath();
+  c.rect(0, -196, lane, 218);
+  c.clip();
+  person(c, t, x, 3, options);
+  c.restore();
 }
 function streetLamp(c, t, night, snow) {
   stroke(c, '#402a2a', 7, 48, 4, 48, -141);
@@ -249,9 +212,8 @@ export function buildLanding(THREE, group, resources, textures, software) {
   group.add(pier);
   resources.add(geometry);
   resources.add(material);
-  let previous,
-    entered = 0,
-    current = '';
+  const visit = landingVisit();
+  let previous, snowStarted;
   const rng = random(784);
   const tile = document.createElement('canvas');
   tile.width = tile.height = 100;
@@ -268,13 +230,8 @@ export function buildLanding(THREE, group, resources, textures, software) {
     const fit = Math.max(0.66, Math.min(1, aspect * 1.76));
     pier.scale.set(fit, fit, 1);
     pier.position.set(landingLeft(aspect) + (340 - 84) * unit * fit, 0.24 + (196 - 150) * unit * fit, -10.7);
-    const { scene, minute, wet, snow } = townRoutine(day);
-    if (scene !== current) {
-      entered = t;
-      current = scene;
-    }
-    // In the still frame the family is mid-pier and the snowman has his hat.
-    const since = still ? 3 : t - entered;
+    const routine = townRoutine(day);
+    const { scene, minute, wet, snow } = routine;
     const night = 1 - day.daylight;
     const stamp = [
       Math.floor(t * (software ? 12 : 24)),
@@ -288,6 +245,9 @@ export function buildLanding(THREE, group, resources, textures, software) {
     ].join('/');
     if (stamp === previous) return;
     previous = stamp;
+    const friend = visit(t, routine, day.season === 'winter', still);
+    if (!snow) snowStarted = undefined;
+    if (snow && friend?.scene === 'snow' && friend.mode === 'pause') snowStarted ??= t - friend.age;
     c.clearRect(-84, -196, 680, 300);
     c.save();
     c.lineCap = c.lineJoin = 'round';
@@ -297,9 +257,9 @@ export function buildLanding(THREE, group, resources, textures, software) {
     streetLamp(c, t, night, snow);
     c.restore();
     if (scene === 'market') market(c, t, day);
-    if (scene === 'rest' || scene === 'evening') angler(c, t, night, wet, snow || day.season === 'winter');
-    if (scene === 'home') home(c, since, wet, day.season === 'winter');
-    if (scene === 'snow') playSnow(c, t, minute, since);
+    const hand = snowStarted === undefined ? null : playSnow(c, minute, t - snowStarted);
+    if (friend) visitor(c, t, friend, hand);
+    passage(c, night, snow);
 
     reeds(c, t, 364, 17, 1.52, snow);
     reeds(c, t, 37, 13, 0.52, snow);

@@ -1,4 +1,4 @@
-// A family on the near landing. Local origin is the child's front boot.
+// The same red coat on the near landing. Local origin is the child's front boot.
 // The hand, sparkler and each emitted ember sample the same arm motion.
 import { glow, oval, stroke } from '../jiangnan-street.mjs';
 import { random, ease, cycle } from './score.mjs';
@@ -30,7 +30,6 @@ function shape(c, fill, path, edge, line = 1) {
     c.stroke(p);
   }
 }
-const leather = '#160f19';
 const cloth = new WeakMap();
 function weave(c) {
   if (!cloth.has(c)) {
@@ -149,7 +148,7 @@ function landing(c, t, wood, light) {
     oval(c, x, top, 6.79, 2.38, '#c9ced5');
     for (let i = 0; i < 3; i++) stroke(c, '#bb8660', 1.57, x - 6, top + 5 + i * 2.6, x + 6, top + 7 + i * 2.6);
   }
-  oval(c, -70, 0, 98, 6, '#0c0815c9');
+  oval(c, -4, 0, 29, 5, '#0c0815c9');
   for (let i = 0; i < 5; i++) stroke(c, '#271115', 1, -212 + i * 56, 12, -212 + i * 56, 25);
   for (let i = 0; i < 4; i++) stroke(c, '#51342d', 1.8, 32, -20 + i * 3, 46, -14 + i * 3);
   stroke(c, '#351b1a', 5, -202, -132, -163, -132);
@@ -165,102 +164,6 @@ function landing(c, t, wood, light) {
   for (const y of [10, 46]) stroke(c, '#753122', 3, -7, y, 7, y);
   stroke(c, '#cf3020', 4, 0, 54, 0, 64);
   glow(c, 0, 27, 61, 69, '#ff5320', 0.49);
-  c.restore();
-}
-function mother(c, t, lift) {
-  c.save();
-  c.translate(-122, -2);
-  for (const x of [-10, 10]) {
-    stroke(c, '#191521', 13, x, -73, x, -9);
-    shape(c, '#170e14', `M${x - 7} -14h14l9 7q3 5 -1 6h-22Z`, '#634038');
-  }
-  c.translate(0, Math.sin(t * 1.87) * 0.81);
-  const skirt = gradient(c, -29, -80, 29, -80, '#ac5642', '#622432', '#47182b', '#832838', '#db6842');
-  shape(
-    c,
-    skirt,
-    'M-17 -147 Q-10 -156 13 -145 Q24 -131 17 -103 L31 -39 Q12 -30 -32 -40 L-22 -96Z',
-    '#e48447',
-    1.12
-  );
-  shape(c, '#2c142360', 'M-16 -44 L-9 -101 L-7 -44 M17 -40 L9 -107 L25 -42');
-  shape(c, null, 'M-28 -48Q0 -42 29 -48', '#d18656', 1.4);
-  for (let i = 0; i < 9; i++) oval(c, -24 + i * 6, -43 + Math.sin(i * 0.41) * 3, 1, 1.16, '#ffc179');
-  shape(c, skirt, 'M11 -143Q23 -143 23 -122L33 -104L23 -98Q4 -114 6 -128Z', '#f89755', 1.24);
-  stroke(c, '#e39a57', 10, 29, -104, 34, -100);
-  oval(c, 37, -99, 5.3, 5.21, '#ffbf72');
-  c.save();
-  c.translate(0, -157);
-  c.rotate(0.18 * Math.sin(t * 1.38) - 0.22 * lift);
-  shape(c, '#f7ad69', 'M3 -24 Q16 -22 15 -11L19 -6L16 -4Q16 4 8 4L8 10H-9L-12 -10Z');
-  oval(c, -4, -15, 17, 20, leather);
-  oval(c, -15, -31, 11.24, 10.87, leather);
-  shape(c, null, 'M-26 -32 Q-25 -45 -10 -40M-7 -34Q11 -39 15 -17 Q12 -19 9 -22', '#fbb16b', 1.68);
-  oval(c, 13, -9, 1.17, 1.46, '#401924');
-  for (let i = 0; i < 4; i++) shape(c, null, `M-18 ${-21 + i * 2}Q-4 -30 9 -18`, '#82453869', 0.74);
-  stroke(c, '#de8847', 1.89, -23, -26, -5, -31);
-  oval(c, -23, -26, 3.51, 3.51, '#df3421');
-  oval(c, 7, -6, 2.32, 3.58, '#d37c4e');
-  stroke(c, '#ffc579', 1.1, 8, -4, 8, 1);
-  oval(c, 8, 2, 1.56, 1.56, '#ffdc99');
-  c.restore();
-  const tail = 6 * Math.sin(t * 1.89);
-  shape(
-    c,
-    gradient(c, -39, 0, -21, 0, '#915134', '#c27538', '#fcad56'),
-    `M-12 -150 Q-30 -133 -43 ${-101 + tail}L-31 ${-96 + tail} Q-22 -117 -5 -141Z`
-  );
-  for (let i = 0; i < 5; i++)
-    stroke(c, '#d68b44', 1.22, -42 + i * 2.45, -101 + tail + i, -46 + i * 2.45, -94 + tail + i);
-  shape(
-    c,
-    gradient(c, -22, 0, 20, 0, '#d88a45', '#ffdca0', '#edab59'),
-    'M-20 -157Q-8 -151 15 -155Q23 -151 16 -140 Q-14 -137 -21 -148Z'
-  );
-  shape(c, null, 'M-17 -151Q-5 -144 14 -149', '#ac5739', 1.78);
-  c.restore();
-}
-function father(c, t, lift) {
-  c.save();
-  c.translate(-58, 0);
-  const jacket = gradient(c, -36, 0, 20, 0, '#684036', '#242330', '#151a2d', '#26364a', '#846048');
-  const lean = lift * 4 + Math.cos(t * 1.61);
-  shape(
-    c,
-    '#181528',
-    'M-28 -49 L17 -53 Q37 -56 31 -38L25 -13L35 -6Q39 0 14 0L14 -30 L-12 -9 L-50 -3Q-57 -3 -52 -12L-25 -22Z',
-    '#754236',
-    1.19
-  );
-  stroke(c, '#48404a', 2, 13, -5, 37, -5);
-  stroke(c, '#664946', 3, -28, -25, -7, -36, 23, -42);
-  c.save();
-  c.translate(-lean * 0.57, lean);
-  shape(
-    c,
-    jacket,
-    'M-32 -40 Q-39 -78 -13 -101Q-5 -110 15 -100Q29 -91 13 -60L20 -47Q-1 -35 -32 -40Z',
-    '#c87843',
-    1.61
-  );
-  for (let i = 0; i < 3; i++) shape(c, null, `M-31 ${-51 - i * 10}q20 4 42 -1`, '#080e1c65', 2.39);
-  c.save();
-  c.translate(6, -109);
-  c.rotate(0.32 * Math.sin(t * 1.23) - 0.4 * lift);
-  shape(c, '#de894b', 'M-13 -25H13L15 -15L19 -9L16 -8Q16 2 7 2L7 12 H-14Z');
-  shape(c, leather, 'M-18 -2Q-27 -33 -5 -34 Q16 -36 19 -21L11 -23L6 -13L5 -6L-1 -1Z');
-  shape(c, null, 'M-20 -20 Q-16 -41 8 -32L5 -35Q14 -33 19 -21L12 -24', '#eea460', 1.83);
-  oval(c, 12, -13, 1.23, 1.29, '#281024');
-  stroke(c, '#ac432b', 1.05, 11, -5, 14, -4);
-  for (let i = 0; i < 4; i++) shape(c, null, `M-18 ${-15 - i * 2}Q-6 -36 7 -27`, '#8845346b', 0.86);
-  oval(c, 4, -10, 2.96, 4.59, '#bb633d');
-  c.restore();
-  shape(c, '#962827', 'M-16 -111Q-4 -102 20 -107L20 -96Q-12 -91 -19 -104Z', '#f66431', 1.32);
-  shape(c, null, 'M-12 -104Q-7 -97 19 -101', '#ee7833', 1.45);
-  shape(c, jacket, 'M3 -90 Q17 -91 23 -70Q28 -63 41 -64L42 -53 Q14 -45 5 -64 Q-5 -76 3 -90Z', '#ab7047', 1.51);
-  stroke(c, '#e79850', 2.23, 35, -64, 34, -53);
-  oval(c, 43, -59, 6.37, 5.64, '#f7ac5e');
-  c.restore();
   c.restore();
 }
 function child(c, t, pose) {
@@ -330,8 +233,6 @@ export function paintQuay(c, stage, wood, t, light, top) {
   c.fillRect(-277, -284, 416, 412);
   landing(c, t, wood, light);
   const pose = gesture(t);
-  mother(c, t, pose.lift);
-  father(c, t, pose.lift);
   child(c, t, pose);
   glow(c, -36, -126, 136, 116, light.color, light.brightness * 0.26);
   c.restore();

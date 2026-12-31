@@ -1,5 +1,5 @@
 // Local coordinates start at the feet, +x is the direction of travel.
-// The same two coats follow the children through the year.
+// The red coat identifies the same visitor through the seasons.
 import { oval, stroke, glow } from './jiangnan-street.mjs';
 import { ease } from './new-year/score.mjs';
 
@@ -78,6 +78,7 @@ export function person(c, t, x, y, options = {}) {
   const {
     color = 0,
     dir = 1,
+    profile = 1,
     scale = 1,
     adult = false,
     cold = false,
@@ -107,7 +108,10 @@ export function person(c, t, x, y, options = {}) {
   c.lineCap = c.lineJoin = 'round';
   oval(c, 0, 1, 21 + stride * 6, 3.3, '#100d2554');
   for (const side of [-1, 1]) {
-    const dx = side * ((1 - stride) * 7 + stride * Math.sin(phase) * (adult ? 21 : 16));
+    // Linear contact travel cancels the forward motion of the planted foot.
+    const swing = side * Math.sin(phase);
+    const contact = (30 * Math.asin(swing)) / Math.PI;
+    const dx = side * (1 - stride) * 7 + stride * (side * Math.cos(phase) > 0 ? 15 * swing : contact);
     const up = stride * Math.max(0, side * Math.cos(phase));
     const toe = -4 - up * 9;
     stroke(
@@ -148,13 +152,24 @@ export function person(c, t, x, y, options = {}) {
   c.translate(rx, face);
   c.rotate(look);
   const hair = wash(c, -16, -13, 5, 8, '#674034', '#30212a', '#190f20');
-  oval(c, 4, -1, 13.4, 15.9, skin);
-  oval(c, 16, -0.5, 2.4, 2.5, '#f7b67e');
-  oval(c, 12, -2, 1.54, 2.17, '#282031');
-  oval(c, 10, 4, 3.3, 2.2, '#e98266');
-  stroke(c, '#ab4b41', 1.18, 13, 7, 15, 6);
-  fill(c, hair, 'M-12 13Q-21 -10 -9 -17Q11 -27 19 -8L9 -9L7 -5L4 -7L2 5Q-1 12 -12 13');
-  oval(c, 2, 2, 3.2, 4.5, skin);
+  if (profile < 0.55) {
+    oval(c, 0, -3, 17, 17.5, hair);
+    oval(c, 0, 1, 14.5, 14, skin);
+    for (const side of [-1, 1]) {
+      oval(c, side * 6 + profile * 3, 0, 1.45, 2, '#282031');
+      oval(c, side * 9, 5, 3, 2, '#e98266');
+    }
+    stroke(c, '#ab4b41', 1.2, -2, 7, 0, 8, 2, 7);
+    fill(c, hair, 'M-16 -2Q-13 -28 13 -14L16 -4L6 -9L2 -6L0 -9Z');
+  } else {
+    oval(c, 4, -1, 13.4, 15.9, skin);
+    oval(c, 16, -0.5, 2.4, 2.5, '#f7b67e');
+    oval(c, 12, -2, 1.54, 2.17, '#282031');
+    oval(c, 10, 4, 3.3, 2.2, '#e98266');
+    stroke(c, '#ab4b41', 1.18, 13, 7, 15, 6);
+    fill(c, hair, 'M-12 13Q-21 -10 -9 -17Q11 -27 19 -8L9 -9L7 -5L4 -7L2 5Q-1 12 -12 13');
+    oval(c, 2, 2, 3.2, 4.5, skin);
+  }
   if (cold) {
     const cap = wash(c, -18, 0, 14, 0, dye[1], dye[3], '#ffdc94');
     fill(c, cap, 'M-18 -5Q-18 -26 -2 -26Q14 -26 18 -9L18 -5Z');
@@ -164,7 +179,7 @@ export function person(c, t, x, y, options = {}) {
   } else if (hat) {
     fill(c, '#c7964f', 'M-28 -10L-3 -28L30 -10Q4 -4 -28 -10Z', '#ffda8a', 1.5);
     for (let i = -3; i < 4; i++) stroke(c, '#7342296e', 0.9, -3, -27, 8 * i, -10);
-  } else if (color === 0 || color === 3 || color === 4) {
+  } else if (profile >= 0.55 && (color === 0 || color === 3 || color === 4)) {
     oval(c, -12, -15, 8.96, 9, hair);
     stroke(c, dye[3], 2.8, -16, -8, -7, -14);
     if (!adult) oval(c, -18, -10, 3, 3, '#ff6e39');
@@ -186,37 +201,12 @@ export function person(c, t, x, y, options = {}) {
   c.restore();
 }
 
-// The bright insect leads. Children follow different delayed samples of its
-// path, braking at the turn before reaching up to it.
-export function chase(t) {
-  const position = (s) => 170 + 65 * Math.sin(0.93 * s);
-  return {
-    bug: [position(t), -117 + 11 * Math.cos(1.86 * t) - 7 * Math.sin(t * 3.9)],
-    red: position(t - 0.39) - 44,
-    blue: position(t - 1.04) + 48,
-  };
+// The nearest light dips toward the child's palm, then floats up again.
+export function firefly(t) {
+  return [115 + 16 * Math.sin(t * 1.3), -90 - 22 * Math.cos(t * 1.3)];
 }
 export function chaseLights(c, t) {
-  const { bug, red, blue } = chase(t);
-  for (const [x, index] of [
-    [blue, 1],
-    [red, 0],
-  ]) {
-    const dir = bug[0] > x ? 1 : -1;
-    const angle = 0.93 * (t - (index ? 1.04 : 0.39));
-    const run = Math.abs(Math.cos(angle));
-    person(c, t, x, index ? -11 : 5, {
-      color: index,
-      dir,
-      scale: index ? 0.86 : 0.95,
-      stride: run,
-      phase: x / 4.3,
-      look: -0.33,
-      lean: 6 + 3 * run,
-      arm: [27, -72 + 8 * Math.sin(angle)],
-      back: [-18, -46],
-    });
-  }
+  const bug = firefly(t);
   for (let i = 0; i < 30; i++) {
     const x = i ? 157 + 148 * Math.cos(i * 1.78 + 0.28 * t) + 16 * Math.sin(i + t * 1.2) : bug[0];
     const y = i ? -91 + 58 * Math.sin(i * 2.67 + t * 0.62) + 10 * Math.cos(i + 2 * t) : bug[1];
@@ -226,16 +216,6 @@ export function chaseLights(c, t) {
   }
 }
 
-export function snowGame(t) {
-  const n = Math.floor(t / 2.72),
-    side = n % 2 === 0 ? 1 : -1;
-  const age = t - 2.72 * n,
-    u = (age - 0.82) / 0.74;
-  const x = side > 0 ? 164 : 304;
-  const flight = u >= 0 && u <= 1 ? [x + side * (32 + 93 * u), -71 + 18 * u - 161 * u * (1 - u)] : null;
-  return { side, age, x, flight };
-}
-
 function snowBall(c, x, y, r) {
   oval(c, x, y, r, r, wash(c, x - r, y - r, x + r * 0.5, y + r, '#fffffc', '#f4f8ff', '#9cbdd6'));
 }
@@ -243,16 +223,13 @@ export function snowBuild(elapsed) {
   const lift = ease(0.43, 1.39, elapsed),
     settle = ease(1.39, 1.7, elapsed);
   return {
-    x: 69 + 26 * lift,
+    x: 121 - 26 * lift,
     y: -17 - 48 * lift + 7 * settle,
     details: ease(1.54, 1.98, elapsed),
     hat: ease(1.98, 2.4, elapsed),
   };
 }
-export function playSnow(c, t, minute, elapsed) {
-  const { age, side, flight } = snowGame(t);
-  // A smaller child rolls a second ball up to the snowman and pats it down.
-  const pack = 0.5 + 0.5 * Math.cos(t * 1.54);
+export function playSnow(c, minute, elapsed) {
   const head = snowBuild(elapsed);
   const size = 0.58 + 0.42 * ease(465, 545, minute);
   c.save();
@@ -278,47 +255,5 @@ export function playSnow(c, t, minute, elapsed) {
   stroke(c, '#b13432', 4, -18, -72, 18, -72);
   c.restore();
   c.restore();
-  const bx = 52 + pack * 8;
-  const pat = 0.5 + 0.5 * Math.cos(t * 3.08);
-  const packed = pat * pat;
-  // Lift handfuls of snow from the ground and pack them onto the body.
-  const hand = [31 + packed * 3, -26 - 26 * packed];
-  const reach = 1 - ease(1.4, 2.1, elapsed);
-  hand[0] = hand[0] * (1 - reach) + ((head.x - 10 - bx) / 0.76) * reach;
-  hand[1] = hand[1] * (1 - reach) + (((head.y + 5) * size) / 0.76) * reach;
-  person(c, t, bx, 4, { color: 3, cold: true, scale: 0.76, lean: 11, arm: hand, look: 0.4 - 0.51 * packed });
-  if (elapsed >= 2.1 && pat < 0.97)
-    snowBall(c, bx + hand[0] * 0.76, 4 + hand[1] * 0.76, 7 * (1 - packed * 0.7));
-  for (const dir of [1, -1]) {
-    const thrower = dir === side;
-    const duck = thrower ? 1 - ease(0.19, 0.7, age) : ease(1.14, 1.5, age) * (1 - ease(1.6, 2, age));
-    const swing = ease(0.55, 0.82, age),
-      lower = ease(0.86, 1.44, age);
-    const arm = thrower
-      ? [(-15 + 47 * swing) * (1 - lower) + 9 * lower, -80 + switchHeight(duck, swing, lower)]
-      : [17, -47];
-    const x = dir === 1 ? 164 : 304;
-    c.save();
-    c.translate(x, 0);
-    c.scale(dir, 1 - 0.27 * duck);
-    person(c, t, 0, 0, { color: dir === 1 ? 0 : 1, cold: true, lean: duck * 8, look: 0.4 * duck, arm });
-    if (thrower && age < 0.82) snowBall(c, ...arm, 5.92);
-    c.restore();
-  }
-  if (flight) snowBall(c, ...flight, 5.78);
-  const splash = age - 1.56;
-  if (splash >= 0 && splash < 0.46) {
-    const dest = side > 0 ? 289 : 179;
-    for (let i = 0; i < 16; i++)
-      snowBall(
-        c,
-        dest + Math.sin(i * 43) * splash * 63,
-        -53 - 104 * splash * Math.cos(i * 6.35) + 282 * splash * splash,
-        3.6 * (1 - splash / 0.46)
-      );
-  }
-}
-
-function switchHeight(duck, swing, lower) {
-  return 62 * duck + 9 * swing + 28 * lower;
+  return [135 - (95 + (head.x - 95) * size + 9), head.y * size + 5];
 }

@@ -292,36 +292,52 @@ export function crossing(t, left, right, [offset, speed, dye, companion, height]
   return { dir, x, other: x + dir * separation, dye, companion, height, pace: Math.abs(speed) };
 }
 
-const bridgeTraffic = [
-  [0.285, 10.9, 1, 'child', 24],
-  [0.553, -12.2, 0, null, 22],
-  [0.863, 13.1, 3, 2, 23],
-  [0.964, -10, 4, 'child', 23],
-  [0.47, 8.31, 5, 1, 25],
-  [0.234, -13.5, 2, null, 21],
+// One continuous route across the whole panorama. The short ramps join
+// the measured bank heights to the arch instead of spawning at its ends.
+export function streetHeight({ arch, banks }, x) {
+  const [[left, , start], [, right, , end]] = banks;
+  const [a, y] = arch[0],
+    [b, z] = arch.at(-1);
+  if (x < a) return start + (y - start) * clamp((x - left) / (a - left));
+  if (x > b) return end + (z - end) * clamp((right - x) / (right - b));
+  return paving(arch, x);
+}
+
+// Speed, coat, companion, height, quiet seconds before the next visit.
+// A change of weather or bedtime won't erase an ongoing crossing.
+const visitors = [
+  [15, 1, null, 20, 13],
+  [-13, 3, 'child', 21, 24],
+  [-17, 2, null, 19, 16],
+  [14, 4, 1, 20, 21],
+  [-16, 5, null, 20, 19],
 ];
-const leftTraffic = [
-  [0.3, 9, 3, 0, 24],
-  [0.29, -12, 1, 'child', 25],
-  [0.68, 10, 2, null, 21],
-];
-const rightTraffic = [
-  [0.88, -10, 5, 'child', 25],
-  [0.41, 13.8, 1, null, 25],
-  [0.37, -15, 3, 2, 23],
-  [0.15, 11, 4, 0, 21],
-  [0.72, 11, 0, 'child', 26],
-];
+export function streetVisit(t, plate) {
+  const left = plate.banks[0][0],
+    right = plate.banks[1][1];
+  const distance = right - left + 64;
+  const period = visitors.reduce((sum, [speed, , , , gap]) => sum + distance / Math.abs(speed) + gap, 0);
+  // Start with one traveller on the approach to the crest.
+  let age = (t + (plate.arch[2][0] - left + 32) / visitors[0][0]) % period;
+  for (const [speed, dye, companion, height, gap] of visitors) {
+    const duration = distance / Math.abs(speed);
+    if (age < duration) {
+      const party = crossing(age, left, right, [0, speed, dye, companion, height]);
+      return { ...party, age };
+    }
+    if (age < duration + gap) return null;
+    age -= duration + gap;
+  }
+  return null;
+}
 
 export function paintStreet(
   c,
   t,
   plate,
-  { daylight = 0, hour = 20, rain = 0, winter = 1, celebrate = true, routine, lights } = {}
+  { daylight = 0, rain = 0, winter = 1, celebrate = true, lights, party = streetVisit(t, plate) } = {}
 ) {
   const night = 1 - ease(0.05, 0.73, daylight);
-  const rush = routine?.scene === 'market' || routine?.scene === 'home';
-  const busy = celebrate || (routine ? routine.scene !== 'sleep' : hour > 6 && hour < 23);
   const { arch, banks, water, lamps } = plate;
   c.save();
   if (lights) {
@@ -364,36 +380,42 @@ export function paintStreet(
       }
     });
   }
-  function street(plan, left, right, ground, count) {
-    for (let i = 0; i < count; i++) {
-      const { x, other, dir, dye, companion, height, pace } = crossing(t, left, right, plan[i]);
-      const child = companion === 'child',
-        y = ground(x),
-        otherY = ground(other);
-      const hand = child ? [(x + other) / 2, (y + otherY) * 0.5 - height * 0.4] : null;
-      function draw(at, foot, h, color, kid, lamp) {
-        const fade = ease(left, left + 13, at) * (1 - ease(right - 13, right, at));
-        if (!fade) return;
-        c.save();
-        c.globalAlpha = fade * (0.94 - 0.1 * night);
-        walker(c, t, at, foot, h, dir, color, pace, {
-          child: kid,
-          hand,
-          umbrella: !kid && rain > 0.5,
-          lamp: lamp && night > 0.24,
-          night,
-          wintry: winter > 0.46,
-        });
-        c.restore();
-      }
-      draw(x, y, height, dye, false, companion === null && i % 2 === 1);
-      if (companion !== null)
-        draw(other, otherY, height * (child ? 0.65 : 0.91), child ? 0 : companion, child, child);
-    }
-  }
   const a = arch[0][0],
     b = arch.at(-1)[0];
-  street(bridgeTraffic, a, b, (x) => paving(arch, x), busy ? (celebrate || rush ? 6 : 3) : 1);
+  if (party) {
+    const { x, other, dir, dye, companion, height, pace, age } = party;
+    const child = companion === 'child';
+    const y = streetHeight(plate, x),
+      otherY = streetHeight(plate, other);
+    const hand = child ? [(x + other) / 2, (y + otherY) / 2 - height * 0.4] : null;
+    // A shared bank mask lets a hand-held pair straddle either end of
+    // the bridge without clipping an arm or drawing a second copy.
+    const left = banks[0][0],
+      right = banks[1][1];
+    c.save();
+    c.beginPath();
+    c.moveTo(left, water - 165);
+    c.lineTo(right, water - 165);
+    for (const [px, py] of plate.edge[1].slice().reverse()) if (px > b) c.lineTo(px, py);
+    for (const [px, py] of arch.slice().reverse()) c.lineTo(px, py + 2);
+    for (const [px, py] of plate.edge[0].slice().reverse()) if (px < a) c.lineTo(px, py);
+    c.closePath();
+    c.clip();
+    c.globalAlpha = 0.87 - 0.1 * night;
+    const draw = (at, foot, h, color, kid, lamp) =>
+      walker(c, age, at, foot, h, dir, color, pace, {
+        child: kid,
+        hand,
+        umbrella: !kid && rain > 0.5,
+        lamp: lamp && night > 0.24,
+        night,
+        wintry: winter > 0.46,
+      });
+    draw(x, y, height, dye, false, companion === null);
+    if (companion !== null)
+      draw(other, otherY, height * (child ? 0.65 : 0.91), child ? 0 : companion, child, child);
+    c.restore();
+  }
   // Foreground rail occludes the hems on both sides of the crest.
   const rail = arch.flatMap(([x, y]) => [x, y - 6.6]);
   c.lineJoin = 'round';
@@ -405,23 +427,5 @@ export function paintStreet(
     stroke(c, '#292433', 1.88, x, y - 8.3, x, y);
     if (celebrate && i % 3 === 0) lantern(c, x, y - 5.3, 2.38, night);
   }
-  banks.forEach(([left, right, y0, y1], i) => {
-    const plan = i ? rightTraffic : leftTraffic;
-    c.save();
-    c.beginPath();
-    c.moveTo(left, y0 - 60);
-    c.lineTo(right, y1 - 60);
-    for (let j = plate.edge[i].length - 1; j >= 0; j--) c.lineTo(...plate.edge[i][j]);
-    c.closePath();
-    c.clip();
-    street(
-      plan,
-      left,
-      right,
-      (x) => y0 + ((x - left) * (y1 - y0)) / (right - left),
-      busy ? (celebrate || rush ? plan.length : 2) : 0
-    );
-    c.restore();
-  });
   c.restore();
 }

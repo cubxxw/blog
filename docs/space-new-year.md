@@ -16,13 +16,13 @@
 
 拉帘参考了 [Three.js 布料的约束求解](https://github.com/mrdoob/three.js/blob/r126/examples/webgl_animation_cloth.html) 和 [PixiJS 的平面网格](https://github.com/pixijs/pixijs/blob/dev/src/scene/mesh-plane/MeshPlane.ts)。近景只要表现帘顶先动、帘脚稍后跟上，按高度逐行绘制褶皱和金线就够了。烟花参考 [Fireworks JS](https://github.com/crashmax-dev/fireworks-js) 的阻力和余迹。这里从同一份[时间表](../assets/js/space/new-year/score.mjs)计算火星、倒影和受光，便于暂停和逐帧导出。没有新增运行时依赖。
 
-## 桥上的行人和岸边的一家人
+## 桥上的行人和岸边的小朋友
 
-两幅窗景里的石桥高度不同。[行人](../assets/js/space/jiangnan-street.mjs)沿各自的桥面走。孩子和家长牵着手过桥，孩子步子短，要多迈几步。下雨时能看见伞，天冷了会围围巾。平常的深夜行人渐少，过年时两岸还亮着灯。
+两幅窗景里的石桥高度不同。每次只来一名路人或一对同行者，走完两岸和石桥才离开。[行人](../assets/js/space/jiangnan-street.mjs)沿各自的桥面走。孩子和家长牵着手过桥，孩子步子短，要多迈几步。下雨时能看见伞，天冷了会围围巾。平常的深夜行人渐少，过年时两岸还亮着灯。
 
 [书房](../assets/js/space/jiangnan-town.mjs)把整条街画在一张透明贴图上，放到原来全景图的对应位置。相机转动时，脚下的路、挡住衣摆的栏杆和行人一起移动。对照过 Three.js 的 [InstancedMesh](https://threejs.org/docs/pages/InstancedMesh.html) 和 [AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html)。前者适合重复的立体零件，外窗沿的小熊沿用这个办法。后者适合有独立动作片段的模型。桥上的人只有几十像素高，共用一张贴图就可以借用原来的全景着色器。切到简化的几何场景时，桥面不同，行人也随之隐藏。
 
-拉开红帘，近岸的[木台](../assets/js/space/new-year/quay.mjs)上能看见爸爸蹲下身陪孩子玩仙女棒。烟花在对岸亮起来，孩子也抬起手。火星离开棒尖后继续下落。要改抬手时机，可以对照[烟花时间表](../assets/js/space/new-year/score.mjs)看第一朵金柳、爱心和最后一次齐放。横屏能看到更多院落，竖屏从还在画面里的巷口挑选[起点](../assets/js/space/new-year/sparks.mjs)。
+拉开红帘，近岸的[木台](../assets/js/space/new-year/quay.mjs)上能看见穿红衣的小朋友在玩仙女棒。烟花在对岸亮起来，孩子也抬起手。火星离开棒尖后继续下落。要改抬手时机，可以对照[烟花时间表](../assets/js/space/new-year/score.mjs)看第一朵金柳、爱心和最后一次齐放。横屏能看到更多院落，竖屏从还在画面里的巷口挑选[起点](../assets/js/space/new-year/sparks.mjs)。
 
 ## 验证
 
