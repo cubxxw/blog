@@ -80,11 +80,11 @@ export function createJiangnanRoomLights({ THREE, scene, resources, software = f
   const dayFill = new THREE.Color('#d3e6f0'), daySun = new THREE.Color('#fff1d1'), lowSun = new THREE.Color('#ffa253');
   const nightDirection = new THREE.Vector3(-.32, .48, -1).normalize();
   const direction = new THREE.Vector3(), previous = new THREE.Vector3();
-  return { diffuse, moon, windowFill, bounce, update({ daylight = 0, golden = 0, sunStrength = 0, sunDirection }){
-    diffuse.intensity = .66 + daylight * 1.25;
+  return { diffuse, moon, windowFill, bounce, update({ daylight = 0, golden = 0, sunStrength = 0, sunDirection, overcast = 0, snow = 0 }){
+    diffuse.intensity = .66 + daylight * (1.25 - overcast * .35) + snow * .20;
     diffuse.color.set('#94baca').lerp(dayFill, daylight);
     moon.color.set('#8bc4e4').lerp(daySun, daylight).lerp(lowSun, golden * .93);
-    moon.intensity = software ? .72 + daylight * 1.75 : 1.55 + sunStrength * (4.7 + 2.2 * golden);
+    moon.intensity = software ? .72 + daylight * (1.75 - overcast) : 1.55 - overcast * .45 + sunStrength * (4.7 + 2.2 * golden);
     windowFill.intensity = .42 + daylight * .38;
     bounce.intensity = 4.6 - daylight * 2.45;
 

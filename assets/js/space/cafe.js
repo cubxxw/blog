@@ -1,5 +1,6 @@
 import {paintUnderwater} from './underwater.js';
 import { mountDeskJournal } from './desk-journal.js';
+import {bindNewYear} from './new-year/entry.mjs';
 import { cafeTheme, cafeEntryMode } from './cafe.mjs';
 import { mountOnboarding } from './onboarding.js';
 import {coffeePreferences,mountRoomInspection} from './room-inspection.js';
@@ -18,6 +19,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   const journal=mountDeskJournal(root,abort.signal);
   const diagnostics=createRoomDiagnostics(root);let startupController,attempt=0;
   let theme='jiangnan',savedMode,mode,desiredMode,world,failed=false,trigger,revision=0,quiet=false,inspectTrigger,catCode='loading',catTravel=false;
+  const newYear=bindNewYear(root,{zh,quiet:()=>quiet,signal:abort.signal});
   const inspectPanel=root.querySelector('[data-cafe-inspect-panel]');
   const coffeeCaption=inspectPanel.querySelector('[data-cafe-inspect-coffee]');
   // The small paper collection and its keyboard controls share public catalog IDs.
@@ -108,6 +110,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   // expose an empty canvas. The room owns the descent up to full coverage.
   function cancelRoom(){
     clearPassage();
+    newYear?.end();
     ++attempt;startupController?.abort();startupController=null;initializing=false;
     world?.dispose();world=null;catTravel=false;root.dataset.computerView='expanded';
     for(const key of ['worldReady','worldMode','worldTravel','worldLoading'])delete root.dataset[key];
@@ -426,5 +429,5 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     }
   },{signal:abort.signal});
   window.addEventListener('pagehide',event=>{if(!event.persisted){disposed=true;abort.abort();boot.dispose();roomInspection.dispose();listeningPages.dispose();cancelRoom();}},{signal:abort.signal});
-  return {get ready(){return ready;},get active(){return mode==='cafe';},get modalOpen(){return Boolean(root.dataset.waterPassage)||dialog.open||boot.active||journal.active;},get mode(){return mode;},get spatial(){return Boolean(world);},enterDesktop,visit,openPicker,escape(){if(world?.mode==='inspect')restoreInspect();else if(world?.mode==='roam')world.start();}};
+  return {get ready(){return ready;},get active(){return mode==='cafe';},get modalOpen(){return Boolean(root.dataset.waterPassage)||dialog.open||boot.active||journal.active||Boolean(newYear?.open);},get mode(){return mode;},get spatial(){return Boolean(world);},enterDesktop,visit,openPicker,escape(){if(world?.mode==='inspect')restoreInspect();else if(world?.mode==='roam')world.start();}};
 }

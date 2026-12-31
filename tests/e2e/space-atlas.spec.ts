@@ -28,7 +28,7 @@ test('Space navigation opens the shelf, paper journal and real computer in place
   await expect(room).toHaveAttribute('data-boot-state','complete',{timeout:30_000});
   await expect(room).toHaveAttribute('data-world-travel','false');
   await expect(page.locator('.space-cafe__brand')).toHaveAttribute('href',prefix);
-  await expect(bar.locator('[data-room-name]')).toHaveText(isMobile?'Jiangnan at Night':'江南夜雨');
+  await expect(bar.locator('[data-room-name]')).toHaveText(isMobile?'Seasons in Jiangnan':'江南四季');
   for(const control of await bar.locator('button').all()){
     expect(await control.evaluate(el=>{
       const r=el.getBoundingClientRect();

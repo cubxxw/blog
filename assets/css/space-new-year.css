@@ -1,0 +1,179 @@
+/* This invitation only belongs in Jiangnan. A dialog lets the workspace
+   retain its camera, scroll and open windows while the show is playing. */
+.space > .ny-invitation {
+  display: none;
+}
+.space[data-world-renderer='jiangnan'][data-cafe-mode='cafe'][data-boot-state='complete']:is(
+    [data-new-year='true'][data-world-mode='roam'],
+    [data-world-inspect='window']
+  ):not([data-world-travel='true'], [data-room-page-open='true'], [data-world-failed='true'])
+  > .ny-invitation {
+  display: inline-flex;
+}
+.space button.ny-invitation,
+.ny-window button.ny-invitation {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(5vh, 26px, env(safe-area-inset-bottom)) + 88px);
+  transform: translateX(-50%);
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 102;
+  min-height: 48px;
+  padding: 0 23px;
+  white-space: nowrap;
+  border-radius: 30px;
+  font:
+    550 16px/1.35 'Songti SC',
+    'STSong',
+    Georgia,
+    serif;
+  letter-spacing: 0.105em;
+  color: #ffebc0;
+  border: 1px solid #ffc278c9;
+  background: linear-gradient(160deg, #b03622, #8c1819 56%, #641115);
+  box-shadow:
+    0 3px 18px #18000961,
+    inset 0 0 0 3px #87191b,
+    inset 0 0 0 4px #ffbf6e5e;
+  text-shadow: 0 1px 4px #420609;
+}
+.ny-invitation svg {
+  color: #ffd180;
+}
+.ny-window,
+.space dialog.ny-window {
+  margin: 0;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #130814;
+  color: #ffefcf;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font:
+    500 16px/1.4 system-ui,
+    sans-serif;
+  color-scheme: dark;
+}
+.ny-window::backdrop {
+  background: #100207;
+}
+.ny-window [data-ny-status] {
+  position: absolute;
+  inset: 43% 0 auto;
+  text-align: center;
+  padding: 16px;
+}
+.ny-window [data-ny-stage],
+.ny-window canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ny-window canvas {
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.ny-window [data-curtains='closed'] canvas {
+  cursor: pointer;
+}
+.ny-window button,
+.ny-window .ny-tools {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ny-window button:not([hidden]) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ny-window [hidden] {
+  display: none !important;
+}
+.ny-window button:not(.ny-invitation) {
+  color: #fff2d6;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 8px;
+  font:
+    500 clamp(14px, 1.13vw, 19px) / 1.4 system-ui,
+    sans-serif;
+  letter-spacing: 0.07em;
+  text-shadow:
+    0 1px 5px #04040b,
+    0 0 10px #03020d;
+}
+.ny-window .ny-back,
+.ny-window .ny-tools {
+  position: absolute;
+  z-index: 2;
+  top: max(2vh, env(safe-area-inset-top), 8px);
+}
+.ny-window .ny-back {
+  left: max(3vw, env(safe-area-inset-left), 15px);
+}
+.ny-window .ny-tools {
+  right: max(2.4vw, env(safe-area-inset-right), 9px);
+  gap: 0.25vw;
+}
+.ny-window .ny-tools svg,
+.ny-window .ny-launch svg {
+  filter: drop-shadow(0 1px 3px #100315);
+}
+.ny-window .ny-launch {
+  position: absolute;
+  bottom: max(0.8vh, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.ny-window button.ny-invitation {
+  bottom: 16%;
+  display: inline-flex;
+}
+.ny-window button:focus-visible,
+.space .ny-invitation:focus-visible {
+  outline: 2px solid #fff5c1;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .ny-window button:not(.ny-invitation):hover {
+    color: white;
+    text-shadow: 0 0 12px #ffcf91;
+  }
+  .space button.ny-invitation:hover,
+  .ny-window button.ny-invitation:hover {
+    filter: brightness(1.15);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .ny-window .ny-launch {
+    left: max(26%, 86px);
+    bottom: max(0.5vh, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 560px) {
+  .ny-window .ny-tools,
+  .ny-window .ny-back {
+    top: env(safe-area-inset-top, 0px);
+  }
+  .ny-window .ny-launch {
+    left: 29%;
+    bottom: 0;
+  }
+  .space button.ny-invitation {
+    bottom: 15px;
+  }
+}
