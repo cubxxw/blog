@@ -85,6 +85,7 @@
 
   function showLocalStatus(kind) {
     const failed = kind === 'error' || kind === 'timeout';
+    palette.dispatchEvent(new CustomEvent('search:titles', {detail: failed || kind === 'loading'}));
     if (!failed && kind !== 'loading') emptyMsg.style.removeProperty('min-height');
     if (resultSummary) resultSummary.hidden = !['results','empty'].includes(kind);
     const message = {loading:labels.indexLoading, searching:labels.searching, empty:labels.noResults, error:labels.indexError, timeout:labels.indexTimeout}[kind];
@@ -190,10 +191,11 @@
     // Focus synchronously — a Cmd+K palette is a 100+/day action and must have
     // zero added latency. If the browser drops focus mid-animation, retry once
     // on the next frame (a single rAF, never a timer).
-    if (input) {
+    const shortcutFocused = () => document.activeElement?.closest?.('#search-title-shortcuts');
+    if (input && !shortcutFocused()) {
       input.focus();
       if (document.activeElement !== input) {
-        requestAnimationFrame(() => input.focus());
+        requestAnimationFrame(() => { if (isOpen && !shortcutFocused()) input.focus(); });
       }
     }
     // Lazy load search data
@@ -401,6 +403,12 @@
   }
 
   // AI Integration
+  function setLocalQuery(value) {
+    if (!input || input.value === value) return;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  }
+
   async function askAI(query, isFollowUp = false) {
     if (!aiEnabled || isAiThinking || !query.trim()) return;
 
@@ -602,7 +610,7 @@
       retryBtn.textContent = labels.retry;
       retryBtn.addEventListener('click', () => {
         if (lastAiQuery) {
-          input.value = lastAiQuery;
+          setLocalQuery(lastAiQuery);
           askAI(lastAiQuery);
         }
       });
@@ -948,7 +956,7 @@
     cancelAI();
     aiContent.removeAttribute('aria-busy');
     aiContent.textContent = isZh ? '已停止生成，可以修改问题后重试。' : 'Generation stopped. Edit your question to try again.';
-    if (input) {input.value = question; input.focus();}
+    if (input) {setLocalQuery(question); input.focus();}
     updateAiTrigger();
   });
   window.addEventListener('pagehide', () => {
@@ -966,7 +974,7 @@
   document.querySelectorAll('.search-palette__ai-suggestion').forEach(btn => {
     btn.addEventListener('click', () => {
       const q = btn.dataset.q;
-      input.value = q;
+      setLocalQuery(q);
       askAI(q);
       const suggestions = document.getElementById('search-ai-suggestions');
       if (suggestions) suggestions.style.display = 'none';
