@@ -32,6 +32,22 @@ async function point(page:Page,kind:string){
     return {x,y,clear:document.elementFromPoint(x,y)?.matches('.space-world__canvas')};
   },kind);
 }
+// A portrait seat shows only the centre of the terrace. Turn toward
+// off-screen objects before checking their actual canvas hit targets.
+async function faceObject(page:Page,kind:string){
+  const {width,height}=page.viewportSize()!;
+  if(width>=height)return;
+  const {x}=await point(page,kind);
+  if(x>=0&&x<width)return;
+  const pose=JSON.parse((await room(page).getAttribute('data-world-pose'))!);
+  const focal=height/(2*Math.tan(pose.fov*Math.PI/360));
+  const dx=Math.atan((x-width/2)/focal)/.0035;
+  const start=dx>0?32:width-32;
+  await page.mouse.move(start,height*.42);
+  await page.mouse.down();
+  await page.mouse.move(start+dx,height*.42,{steps:5});
+  await page.mouse.up();
+}
 async function hit(page:Page,kind:string){
   const p=await point(page,kind);
   expect(p.clear,kind).toBe(true);
@@ -50,11 +66,12 @@ test('both physical clocks change the light, restore the seat and remember indep
   page.on('pageerror',e=>errors.push(e.message));
   for(const [id,hour] of [['coast',22],['mountain',12]] as const){
     if(id==='mountain')await choose(page,id);
+    await faceObject(page,'clock');
     const seat=await room(page).getAttribute('data-world-pose');
     await hit(page,'clock');
     await expect(page.locator('[data-clock-dial]')).toBeFocused();
     await expect(room(page)).toHaveAttribute('data-world-inspect','clock');
-    const clip={x:440,y:170,width:220,height:160};
+    const clip={x:Math.min(440,page.viewportSize()!.width-220),y:170,width:220,height:160};
     const before=await page.screenshot({clip});
     await page.keyboard.press('Home');
     await timeAt(page,0);
@@ -90,6 +107,7 @@ test('the two stereos play only on request, respond to their real knobs and rele
   await expect(control(page,'speaker')).toBeFocused();
   for(const id of ['coast','mountain']){
     if(id==='mountain')await choose(page,id);
+    await faceObject(page,'speaker');
     await hit(page,'speaker');
     await expect(room(page)).toHaveAttribute('data-world-inspect','speaker');
     await expect(room(page)).toHaveAttribute('data-room-sound','playing',{timeout:20_000});
