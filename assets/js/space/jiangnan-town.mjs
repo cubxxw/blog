@@ -1,5 +1,5 @@
 import { householdLights, townRoutine } from './jiangnan-routine.mjs';
-import { paintStreet, study } from './jiangnan-street.mjs';
+import { paintStreet, study, streetVisit } from './jiangnan-street.mjs';
 
 // One small strip inside the existing panorama shader. Using its actual UV
 // also puts walkers behind the glass, boat and snow in a moving camera.
@@ -18,6 +18,10 @@ export function buildTown(THREE, textures, software, canvas = document.createEle
   const lights = new Float32Array(16);
   let lastFrame = -1,
     lastLight = '';
+  let lastTime,
+    elapsed = 0,
+    admitted = false,
+    lastAge = Infinity;
   function update(time, day, celebrate) {
     const routine = townRoutine(day);
     householdLights(routine, celebrate, lights);
@@ -34,7 +38,12 @@ export function buildTown(THREE, textures, software, canvas = document.createEle
     lastFrame = frame;
     lastLight = light;
     c.clearRect(144, 168, 960, 208);
-    paintStreet(c, time, study, { ...day, celebrate, routine, lights });
+    elapsed += Math.max(0, Math.min(time - (lastTime ?? time), 0.2));
+    lastTime = time;
+    const party = streetVisit(elapsed, study);
+    if (party && party.age < lastAge) admitted = routine.scene !== 'sleep' || celebrate;
+    lastAge = party?.age ?? Infinity;
+    paintStreet(c, time, study, { ...day, celebrate, lights, party: admitted ? party : null });
     texture.needsUpdate = true;
   }
   return { texture, lights, update };

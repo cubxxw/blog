@@ -28,8 +28,8 @@ export async function mountShow(stage, urls, { zh, quiet = false, signal, startC
   canvas.setAttribute(
     'aria-label',
     t(
-      '桥上有人提灯过河，岸边一家人陪孩子玩仙女棒。小熊守着热咖啡，看两岸的烟花。',
-      'Lanterns cross a stone bridge. A child waves a sparkler with their parents while a bear watches the fireworks beside a steaming cup of coffee.'
+      '红衣小朋友在岸边挥着仙女棒。小熊守着热咖啡，看两岸的烟花。',
+      'A child in red waves a sparkler while a bear watches the fireworks beside a steaming cup of coffee.'
     )
   );
   const scene = createWindow(canvas, images, zh);
