@@ -112,3 +112,26 @@ test('riverside life follows the dial backwards, weather and the localised folde
   await expect(clock).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test('the festival window releases its canvas and returns focus to the study', async ({ page, isMobile }) => {
+  test.setTimeout(90000);
+  await page.clock.setFixedTime(new Date('2027-01-01T00:15:00+08:00'));
+  await page.addInitScript(() => {
+    localStorage.setItem('space:cafe:theme:v2', 'jiangnan');
+    localStorage.setItem('space:cafe:onboarding:v1', 'seen');
+    localStorage.setItem('space:cafe:music-enabled:v1', 'no');
+  });
+  await page.goto(isMobile ? '/space/' : '/zh/space/', { waitUntil: 'domcontentloaded' });
+  const invite = page.locator('[data-ny-invite]');
+  const stage = page.locator('[data-ny-stage]');
+  await invite.click({ timeout: 45000 });
+  await expect(stage.locator('canvas')).toBeVisible({ timeout: 15000 });
+  await stage.locator('.ny-launch').click();
+  await stage.locator('.ny-tools button').first().click();
+  await expect(stage).toHaveAttribute('data-curtains', 'closed');
+  await stage.locator('.ny-invitation').click();
+  await expect(stage).toHaveAttribute('data-curtains', 'open');
+  await page.keyboard.press('Escape');
+  await expect(stage.locator('canvas')).toHaveCount(0);
+  await expect(invite).toBeFocused();
+});

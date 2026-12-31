@@ -351,7 +351,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
     if(ownsFocus&&world.mode==='inspect'&&kind!=='clock'){if(kind==='reading-seat'||kind==='window')root.querySelector('.space-world__canvas').focus({preventScroll:true});else if(root.dataset.worldRenderer==='jiangnan'||kind==='speaker')roomInspection.focus();else root.querySelector('[data-cafe-inspect-exit]').focus({preventScroll:true});}return pending;
   }
   async function restoreInspect(){
-    if(!world||world.mode!=='inspect')return false;++revision;const source=inspectTrigger,ownsFocus=inspectPanel.contains(document.activeElement)||roomInspection.contains(document.activeElement)||document.activeElement?.closest('.magic-clock');inspectTrigger=null;const pending=world.restoreInspection();
+    if(!world||world.mode!=='inspect')return false;++revision;const source=inspectTrigger,ownsFocus=inspectPanel.contains(document.activeElement)||roomInspection.contains(document.activeElement)||document.activeElement?.closest('[data-magic-clock]');inspectTrigger=null;const pending=world.restoreInspection();
     if(ownsFocus){const target=source?.isConnected&&source.getClientRects().length&&!source.closest('[inert]')?source:root.querySelector('.space-world__canvas');target?.focus({preventScroll:true});}return pending;
   }
   async function enterDesktop(focus=false,{waitForFrame=false}={}){
@@ -384,6 +384,7 @@ export function mountCafe({root,route,navigation,localeResume,execute,notify,onE
   }
   root.addEventListener('click',async event=>{
     const target=event.target;
+    const season=target.closest('[data-season-visit]');if(season)inspect('clock',season);
     const detail=target.closest('[data-cafe-inspect]');if(detail)inspect(detail.dataset.cafeInspect,detail);
     const catAction=target.closest('[data-cafe-cat-action]');if(catAction&&catAction.getAttribute('aria-disabled')!=='true')world?.interactCat(catAction.dataset.cafeCatAction);
     if(target.closest('[data-cafe-inspect-exit],[data-room-coffee-back],[data-room-player-close],[data-drawer-close]'))restoreInspect();
