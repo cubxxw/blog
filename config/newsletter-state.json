@@ -1603,6 +1603,11 @@
       "at": "2027-01-02T07:55:04.962Z",
       "id": "em_12gjm7fgw58208kvsskhj4dm15",
       "mode": "draft"
+    },
+    "https://cubxxw.com/zh/ai-agent/posts/mem-and-tormie/": {
+      "at": "2027-01-02T15:43:29.653Z",
+      "id": "em_0ejdkgtw1e8v8sk5eqkk6p70jz",
+      "mode": "draft"
     }
   },
   "schema": "newsletter-state/2",
@@ -5094,10 +5099,12 @@
     "[\"zh\",\"https://cubxxw.com/zh/ai-agent/posts/mem-and-tormie/\"]": {
       "language": "zh",
       "url": "https://cubxxw.com/zh/ai-agent/posts/mem-and-tormie/",
-      "status": "pending",
+      "status": "completed",
       "attemptId": "d97a1435-30e2-465f-bfa0-cb7f75518113",
       "at": "2027-01-02T15:43:29.653Z",
-      "mode": "draft"
+      "mode": "draft",
+      "providerId": "em_0ejdkgtw1e8v8sk5eqkk6p70jz",
+      "completedAt": "2027-01-02T15:43:29.653Z"
     }
   }
 }
