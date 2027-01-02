@@ -1593,6 +1593,11 @@
       "at": "2026-12-28T16:14:26.234Z",
       "id": "em_7gs73sscpk8v89qxpmp9mxdba1",
       "mode": "draft"
+    },
+    "https://cubxxw.com/zh/growth/posts/2026-12-thought-notes/": {
+      "at": "2027-01-02T07:55:04.962Z",
+      "id": "em_1at52nws0p9ddtnpyw246m8weg",
+      "mode": "draft"
     }
   },
   "schema": "newsletter-state/2",
@@ -5064,10 +5069,12 @@
     "[\"zh\",\"https://cubxxw.com/zh/growth/posts/2026-12-thought-notes/\"]": {
       "language": "zh",
       "url": "https://cubxxw.com/zh/growth/posts/2026-12-thought-notes/",
-      "status": "pending",
+      "status": "completed",
       "attemptId": "8b753dc0-0cf2-4925-8a4d-1faa018c4d29",
       "at": "2027-01-02T07:55:04.962Z",
-      "mode": "draft"
+      "mode": "draft",
+      "providerId": "em_1at52nws0p9ddtnpyw246m8weg",
+      "completedAt": "2027-01-02T07:55:04.962Z"
     }
   }
 }
