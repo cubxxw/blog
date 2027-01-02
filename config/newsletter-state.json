@@ -5060,6 +5060,14 @@
       "mode": "draft",
       "providerId": "em_7gs73sscpk8v89qxpmp9mxdba1",
       "completedAt": "2026-12-28T16:14:26.234Z"
+    },
+    "[\"zh\",\"https://cubxxw.com/zh/growth/posts/2026-12-thought-notes/\"]": {
+      "language": "zh",
+      "url": "https://cubxxw.com/zh/growth/posts/2026-12-thought-notes/",
+      "status": "pending",
+      "attemptId": "8b753dc0-0cf2-4925-8a4d-1faa018c4d29",
+      "at": "2027-01-02T07:55:04.962Z",
+      "mode": "draft"
     }
   }
 }
