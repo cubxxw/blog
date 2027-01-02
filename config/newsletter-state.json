@@ -5075,6 +5075,14 @@
       "mode": "draft",
       "providerId": "em_1at52nws0p9ddtnpyw246m8weg",
       "completedAt": "2027-01-02T07:55:04.962Z"
+    },
+    "[\"en\",\"https://cubxxw.com/growth/posts/2026-12-thought-notes/\"]": {
+      "language": "en",
+      "url": "https://cubxxw.com/growth/posts/2026-12-thought-notes/",
+      "status": "pending",
+      "attemptId": "d14d82d8-09e5-4f61-baaf-91f2bee7d3f5",
+      "at": "2027-01-02T07:55:04.962Z",
+      "mode": "draft"
     }
   }
 }
