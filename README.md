@@ -94,14 +94,14 @@
 下面只保留最近发布的 8 篇中文文章，由 GitHub Actions 从博客 RSS 自动更新。这个列表会变化，仓库也会继续生长。
 
 <!-- BLOG-POST-LIST:START -->
+- [融资约两亿的 AI 笔记 Mem 要关了，我被自己的一条旧笔记打了脸](https://cubxxw.com/zh/ai-agent/posts/mem-and-tormie/)
+- [2026年12月思考笔记](https://cubxxw.com/zh/growth/posts/2026-12-thought-notes/)
 - [用了 Claude Code 和 Codex 之后，我开始想念微信](https://cubxxw.com/zh/ai-agent/posts/claude-code-codex-wechat/)
 - [2026 年度总结：山顶与湖面](https://cubxxw.com/zh/growth/posts/2026-annual-review/)
+- [2026年11月思考笔记](https://cubxxw.com/zh/growth/posts/2026-11-thought-notes/)
 - [Muse Personal Agent 架构拆解：Memory、Goal、Subagent 与调度](https://cubxxw.com/zh/ai-agent/posts/muse-personal-agent-architecture/)
 - [Agent 评测怎么做：从一次『没人要求』的退款说起](https://cubxxw.com/zh/ai-agent/posts/agent-eval-from-failures/)
 - [模型越来越聪明，然后呢？](https://cubxxw.com/zh/ai-agent/posts/ai-models-what-comes-next/)
-- [2026年10月思考笔记：在快反馈里练习慢下来](https://cubxxw.com/zh/growth/posts/2026-10-thought-notes/)
-- [Tana 产品拆解：一条任务怎样从笔记走到会议中的工作](https://cubxxw.com/zh/ai-agent/posts/tana-from-notes-to-meeting-work/)
-- [Doneas 产品拆解：一周计划怎样变成每天的承诺](https://cubxxw.com/zh/ai-agent/posts/doneas-weekly-commitments/)
 <!-- BLOG-POST-LIST:END -->
 
 ## 一套公开运行的内容系统
