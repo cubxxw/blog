@@ -1,8 +1,8 @@
 ---
-title: '2026年5月思考笔记：在边缘上，用行动认出自己'
+title: '2026年5月思考笔记'
 ShowRssButtonInSectionTermList: true
 date: 2026-05-31T23:59:59+08:00
-showtoc: true
+showtoc: false
 weight: 1
 tocopen: false
 type: posts
@@ -27,12 +27,15 @@ tldr:
 maturity: budding
 ---
 
+*在边缘上，用行动认出自己*
+
+> 记录时间 2026-05-04
+
 ## 本月导航
 
-**先读长文**：本篇正文 8 节。
+**1 条笔记 · 1 个主题** · [全部月份](/zh/tags/monthly-notes/)
 
-**本月 1 条原始记录，按 1 个大方向归档：**
-
+- [长文后的笔记附录](#附录本月原始记录)
 - [日常与其他](#日常与其他) · 1 条
 
 ---

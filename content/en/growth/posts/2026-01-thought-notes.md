@@ -26,31 +26,27 @@ tldr:
 maturity: budding
 ---
 
-# 2026 January Thought Notes
-
-> **380 notes this month** | recorded from 2026-01-01 to 2026-01-31
->
-> **Themes**: AI and Agent Systems 89 · Reading, Ideas and History 77 · Daily Notes and Everything Else 68 · Business, Investing and Career 46 · Self-Knowledge and Psychology 42 · Product, Engineering and Open Source 23 · Travel, Places and Cities 14 · Body, Health and Daily Life 12 · Content, Craft and Recording 9
+> Recorded 2026-01-01 — 2026-01-31
 >
 > The retained records from the month are kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**Selected**: [Selected Notes of the Month](#selected-notes-of-the-month) · 4 entries
+**380 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-**380 records this month, filed under 9 themes:**
-
-- [AI and Agent Systems](#1-ai-and-agent-systems) · 89
-- [Reading, Ideas and History](#2-reading-ideas-and-history) · 77
-- [Daily Notes and Everything Else](#3-daily-notes-and-everything-else) · 68
-- [Business, Investing and Career](#4-business-investing-and-career) · 46
-- [Self-Knowledge and Psychology](#5-self-knowledge-and-psychology) · 42
-- [Product, Engineering and Open Source](#6-product-engineering-and-open-source) · 23
-- [Travel, Places and Cities](#7-travel-places-and-cities) · 14
-- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 12
-- [Content, Craft and Recording](#9-content-craft-and-recording) · 9
+- [Selected Notes of the Month](#selected-notes-of-the-month) · 4 notes
+- [AI and Agent Systems](#1-ai-and-agent-systems) · 89 notes
+- [Reading, Ideas and History](#2-reading-ideas-and-history) · 77 notes
+- [Daily Notes and Everything Else](#3-daily-notes-and-everything-else) · 68 notes
+- [Business, Investing and Career](#4-business-investing-and-career) · 46 notes
+- [Self-Knowledge and Psychology](#5-self-knowledge-and-psychology) · 42 notes
+- [Product, Engineering and Open Source](#6-product-engineering-and-open-source) · 23 notes
+- [Travel, Places and Cities](#7-travel-places-and-cities) · 14 notes
+- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 12 notes
+- [Content, Craft and Recording](#9-content-craft-and-recording) · 9 notes
 
 ---
+
 ## Selected Notes of the Month
 
 ### A-Share Industry Rotation: "Three-Times" Rule
@@ -155,7 +151,7 @@ So from the perspective of "can existence continue": sadness is an iterable stat
 
 ## 1. AI and Agent Systems
 
-*89 entries*
+*89 notes*
 
 <!--memo:214a7ea4da9e-->
 ### Manus roundtable: the value of AI's certainty
@@ -2023,7 +2019,7 @@ So technology's influence on this system is now very large — before it might h
 
 ## 2. Reading, Ideas and History
 
-*77 entries*
+*77 notes*
 
 <!--memo:4906d37573d5-->
 ### China's cultural heritage and its representative cities
@@ -3709,7 +3705,7 @@ From "a specialist with a lopsided profile" to "an all-rounder": gene expression
 
 ## 3. Daily Notes and Everything Else
 
-*68 entries*
+*68 notes*
 
 <!--memo:bcb08cd0a9a6-->
 ### The essence of learning is changing yourself
@@ -4628,7 +4624,7 @@ Wow, the afterglow of Chiang Mai is really strong
 
 ## 4. Business, Investing and Career
 
-*46 entries*
+*46 notes*
 
 <!--memo:2b906979cbe0-->
 ### A-shares sector rotation and the "three strikes" rule
@@ -5606,7 +5602,7 @@ The Hang Seng China Enterprises Index Fund tracks the Hang Seng China Enterprise
 
 ## 5. Self-Knowledge and Psychology
 
-*42 entries*
+*42 notes*
 
 <!--memo:e491994fadbd-->
 ### Traveling the world is losing its appeal, and a growth reflection
@@ -6482,7 +6478,7 @@ I really miss the time I camped on Phuket. Occasionally I dig those photos out a
 
 ## 6. Product, Engineering and Open Source
 
-*23 entries*
+*23 notes*
 
 <!--memo:5352ddc21b42-->
 ### Designing systems and verifying order
@@ -6848,7 +6844,7 @@ And one that helps AI learning
 
 ## 7. Travel, Places and Cities
 
-*14 entries*
+*14 notes*
 
 <!--memo:bc045c968265-->
 ### Volatile sulfur compounds and the addiction mechanism
@@ -7138,7 +7134,7 @@ Once people have faith, something to place hope in, and expectations, a lantern 
 
 ## 8. Body, Health and Daily Life
 
-*12 entries*
+*12 notes*
 
 <!--memo:9f98bb00aeae-->
 ### The three elements of pajamas and sleep quality management
@@ -7418,7 +7414,7 @@ It doesn't look flashy, but it's stable
 
 ## 9. Content, Craft and Recording
 
-*9 entries*
+*9 notes*
 
 <!--memo:cbedc46ccaf0-->
 ### Three keys to conversation: sensory contact, guessing to draw out, prior thinking

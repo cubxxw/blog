@@ -1,5 +1,5 @@
 ---
-title: 'October 2025 Thought Notes: Ideas and History, Daily Life, Self-Knowledge'
+title: 'October 2025 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2025-10-31T23:59:59+08:00
 showtoc: false
@@ -18,7 +18,7 @@ tags:
   - Personal Growth
   - Psychology
 description: >
-  A complete record of October 2025: 441 notes across 9 themes, led by reading, ideas and history (94), daily notes (83), self-knowledge and psychology (82), AI and agent systems (60), content and craft (46) and product, engineering and open source (38). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.
+  These 441 notes from October 2025 cover reading, daily life and AI agents. I kept asking how much of my perfectionism came from a fear of getting feedback.
 tldr:
   - "Perfectionism covers a fear of feedback; trying early, iterating fast and getting real feedback is the shortest path that works."
   - "Facing yourself costs more than self-deception but is the only thing that changes anything — bookkeeping and embodied memory are both mirrors."
@@ -26,32 +26,29 @@ tldr:
 maturity: budding
 ---
 
-# 2025 October Thought Notes
-
-> **441 notes this month** | recorded from 2025-10-02 to 2025-10-31
->
-> **Themes**: Reading, Ideas and History 94 · Daily Notes and Everything Else 83 · Self-Knowledge and Psychology 82 · AI and Agent Systems 60 · Content, Craft and Recording 46 · Product, Engineering and Open Source 38 · Travel, Places and Cities 18 · Business, Investing and Career 10 · Body, Health and Daily Life 10
+> Recorded 2025-10-01 — 2025-10-31
 >
 > Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**441 records this month, filed under 9 themes:**
+**441 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-- [Reading, Ideas and History](#1-reading-ideas-and-history) · 94
-- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 83
-- [Self-Knowledge and Psychology](#3-self-knowledge-and-psychology) · 82
-- [AI and Agent Systems](#4-ai-and-agent-systems) · 60
-- [Content, Craft and Recording](#5-content-craft-and-recording) · 46
-- [Product, Engineering and Open Source](#6-product-engineering-and-open-source) · 38
-- [Travel, Places and Cities](#7-travel-places-and-cities) · 18
-- [Business, Investing and Career](#8-business-investing-and-career) · 10
-- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 10
+- [Reading, Ideas and History](#1-reading-ideas-and-history) · 94 notes
+- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 83 notes
+- [Self-Knowledge and Psychology](#3-self-knowledge-and-psychology) · 82 notes
+- [AI and Agent Systems](#4-ai-and-agent-systems) · 60 notes
+- [Content, Craft and Recording](#5-content-craft-and-recording) · 46 notes
+- [Product, Engineering and Open Source](#6-product-engineering-and-open-source) · 38 notes
+- [Travel, Places and Cities](#7-travel-places-and-cities) · 18 notes
+- [Business, Investing and Career](#8-business-investing-and-career) · 10 notes
+- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 10 notes
 
 ---
+
 ## 1. Reading, Ideas and History
 
-*94 entries*
+*94 notes*
 
 <!--memo:6f175b60258a-->
 ### Pair and ferrying others across
@@ -2037,7 +2034,7 @@ And "illiberal democracy" is the product of separating the two: elections exist,
 
 ## 2. Daily Notes and Everything Else
 
-*83 entries*
+*83 notes*
 
 <!--memo:2b2cbed67907-->
 ### Ningbo's world-class port really is an unshakeable productive force
@@ -3103,7 +3100,7 @@ Appropriately increase your exposure to the factors that raise your interest
 
 ## 3. Self-Knowledge and Psychology
 
-*82 entries*
+*82 notes*
 
 <!--memo:fc7c2614466b-->
 ### From knowing to awakening
@@ -5269,7 +5266,7 @@ An insensitive person's brain may be protecting itself, avoiding information ove
 
 ## 4. AI and Agent Systems
 
-*60 entries*
+*60 notes*
 
 <!--memo:038f561ebede-->
 ### Some reflections on flomo's roam
@@ -6327,7 +6324,7 @@ AI's greatest strength lies in coordination, not creation
 
 ## 5. Content, Craft and Recording
 
-*46 entries*
+*46 notes*
 
 <!--memo:6df7d55ccf61-->
 ### The K visa
@@ -7119,7 +7116,7 @@ We live in an "age of excessive information", but what we truly lack is "semioti
 
 ## 6. Product, Engineering and Open Source
 
-*38 entries*
+*38 notes*
 
 <!--memo:28a96b17557e-->
 ### With grok too I feel there are follow-up question recommendations
@@ -7866,7 +7863,7 @@ Is the social group precise
 
 ## 7. Travel, Places and Cities
 
-*18 entries*
+*18 notes*
 
 <!--memo:2695b5d7a4bf-->
 ### The shifting trend of Hong Kong's port
@@ -8364,7 +8361,7 @@ In the US, high-income households make up a relatively large share of Pinterest 
 
 ## 8. Business, Investing and Career
 
-*10 entries*
+*10 notes*
 
 <!--memo:df2f350db5e8-->
 ### Shanghai's sea
@@ -8622,7 +8619,7 @@ Several taxi drivers shared that people around them also go to Pang Dong Lai oft
 
 ## 9. Body, Health and Daily Life
 
-*10 entries*
+*10 notes*
 
 <!--memo:73d0e0f4311c-->
 ### Sugar supplementation during exercise

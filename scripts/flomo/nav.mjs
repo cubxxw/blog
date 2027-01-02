@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { noteCount, summary } from './series.mjs';
+
 /**
  * 月度笔记开头的「大类导航」，中英文共用一套锚点规则。
  *
@@ -90,43 +92,18 @@ export const headingAnchor = (line) => {
   return [text, anchorOf(text)];
 };
 
-/**
- * zh 侧导航。
- * @param {{counts: Array<{name: string, heading: string, count: number}>, total: number, extras?: Array<{label: string, heading: string, count?: number}>}} spec
- */
-export function renderZhNav({ counts, total, extras = [], essaySections = 0 }) {
-  const lines = ['## 本月导航', ''];
-  if (essaySections) {
-    lines.push(`**先读长文**：本篇正文 ${essaySections} 节。`, '');
+// Keep topic links independent of heading numbering so older anchors stay valid.
+function renderNav(lang, { counts, total, extras = [] }) {
+  const zh = lang === 'zh';
+  const lines = [zh ? '## 本月导航' : '## Quick Navigation', '', summary(lang, total, counts.length), ''];
+  for (const item of [...extras, ...counts]) {
+    const count = zh ? `${item.count} 条` : noteCount(item.count);
+    const suffix = item.count ? ` · ${count}` : '';
+    lines.push(`- [${item.label ?? item.name}](#${anchorOf(item.heading)})${suffix}`);
   }
-  if (extras.length) {
-    lines.push(
-      `**精选**：${extras.map((e) => `[${e.label}](#${anchorOf(e.heading)})${e.count ? ` · ${e.count} 条` : ''}`).join(' · ')}`,
-      '',
-    );
-  }
-  const noun = essaySections ? '原始记录' : '记录';
-  lines.push(`**本月 ${total} 条${noun}，按 ${counts.length} 个大方向归档：**`, '');
-  for (const c of counts) lines.push(`- [${c.name}](#${anchorOf(c.heading)}) · ${c.count} 条`);
   lines.push('', '---', '');
   return lines.join('\n');
 }
 
-/** en 侧导航，结构跟中文一一对应。 */
-export function renderEnNav({ counts, total, extras = [], essaySections = 0 }) {
-  const lines = ['## Quick Navigation', ''];
-  if (essaySections) {
-    lines.push(`**Start with the long read**: ${essaySections} sections in the body above.`, '');
-  }
-  if (extras.length) {
-    lines.push(
-      `**Selected**: ${extras.map((e) => `[${e.label}](#${anchorOf(e.heading)})${e.count ? ` · ${e.count} entries` : ''}`).join(' · ')}`,
-      '',
-    );
-  }
-  const noun = essaySections ? 'archived notes' : 'records';
-  lines.push(`**${total} ${noun} this month, filed under ${counts.length} themes:**`, '');
-  for (const c of counts) lines.push(`- [${c.name}](#${anchorOf(c.heading)}) · ${c.count}`);
-  lines.push('', '---', '');
-  return lines.join('\n');
-}
+export const renderZhNav = spec => renderNav('zh', spec);
+export const renderEnNav = spec => renderNav('en', spec);

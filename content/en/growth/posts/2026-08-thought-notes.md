@@ -1,5 +1,5 @@
 ---
-title: 'August 2026 Thought Notes: Agent Harness, Product and Self-Knowledge'
+title: 'August 2026 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2026-08-31T23:59:59+08:00
 showtoc: false
@@ -26,31 +26,28 @@ tldr:
 maturity: budding
 ---
 
-# 2026 August Thought Notes
-
-> **459 notes this month** | recorded from 2026-08-04 to 2026-08-31
->
-> **Themes**: AI and Agent Systems 210 · Daily Notes and Everything Else 110 · Product, Engineering and Open Source 91 · Self-Knowledge and Psychology 26 · Business, Investing and Career 9 · Content, Craft and Recording 6 · Reading, Ideas and History 4 · Travel, Places and Cities 3
+> Recorded 2026-08-04 — 2026-08-31
 >
 > The notes suitable for public sharing are kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**459 records this month, filed under 8 themes:**
+**459 notes · 8 themes** · [All months](/tags/monthly-notes/)
 
-- [AI and Agent Systems](#1-ai-and-agent-systems) · 210
-- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 110
-- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 91
-- [Self-Knowledge and Psychology](#4-self-knowledge-and-psychology) · 26
-- [Business, Investing and Career](#5-business-investing-and-career) · 9
-- [Content, Craft and Recording](#6-content-craft-and-recording) · 6
-- [Reading, Ideas and History](#7-reading-ideas-and-history) · 4
-- [Travel, Places and Cities](#8-travel-places-and-cities) · 3
+- [AI and Agent Systems](#1-ai-and-agent-systems) · 210 notes
+- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 110 notes
+- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 91 notes
+- [Self-Knowledge and Psychology](#4-self-knowledge-and-psychology) · 26 notes
+- [Business, Investing and Career](#5-business-investing-and-career) · 9 notes
+- [Content, Craft and Recording](#6-content-craft-and-recording) · 6 notes
+- [Reading, Ideas and History](#7-reading-ideas-and-history) · 4 notes
+- [Travel, Places and Cities](#8-travel-places-and-cities) · 3 notes
 
 ---
+
 ## 1. AI and Agent Systems
 
-*210 entries*
+*210 notes*
 
 <!--memo:b2915a1f5290-->
 ### What was the original requirement:
@@ -3338,7 +3335,7 @@ I feel this process is also a kind of enjoy.
 
 ## 2. Daily Notes and Everything Else
 
-*110 entries*
+*110 notes*
 
 <!--memo:1c5ebba5b32b-->
 ### Screenshot privacy, retention, and user trust
@@ -4640,7 +4637,7 @@ many people's first reaction is: something must be wrong with the model?
 
 ## 3. Product, Engineering and Open Source
 
-*91 entries*
+*91 notes*
 
 <!--memo:e2e3022c0cec-->
 ### Pick only one direction and run it for 90 days straight
@@ -6047,7 +6044,7 @@ Human annotation → LLM automatic review (flagging suspicious items) → humans
 
 ## 4. Self-Knowledge and Psychology
 
-*26 entries*
+*26 notes*
 
 <!--memo:28bac00ff569-->
 ### A little less cognition
@@ -6460,7 +6457,7 @@ Even when information is vague, the system could first generate a suggested 2Mee
 
 ## 5. Business, Investing and Career
 
-*9 entries*
+*9 notes*
 
 <!--memo:a27ebcc04159-->
 ### Wanted to try a real, quantifiable scenario
@@ -6578,7 +6575,7 @@ Behaviors that aren't offline and have no schedule won't be generated, like "let
 
 ## 6. Content, Craft and Recording
 
-*6 entries*
+*6 notes*
 
 <!--memo:cbbefd975908-->
 ### Yes, and this is exactly the key to solving the other people. But
@@ -6688,7 +6685,7 @@ And 2Meet is the person, the city, and why you want to meet / Notes
 
 ## 7. Reading, Ideas and History
 
-*4 entries*
+*4 notes*
 
 <!--memo:d03cc9061dd1-->
 ### You could try this method, it might be very effective
@@ -6730,7 +6727,7 @@ And what the Musk system wants is exactly to conscript a person's entire time in
 
 ## 8. Travel, Places and Cities
 
-*3 entries*
+*3 notes*
 
 <!--memo:c61167752f9c-->
 ### Worrying about escape routes after seeing disaster footage

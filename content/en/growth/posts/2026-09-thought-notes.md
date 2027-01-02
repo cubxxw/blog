@@ -1,5 +1,5 @@
 ---
-title: 'September 2026 Thought Notes: AI and Agent Systems, Daily Notes, Engineering and Open Source'
+title: 'September 2026 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2026-09-30T23:59:59+08:00
 showtoc: false
@@ -26,33 +26,29 @@ tldr:
 maturity: budding
 ---
 
-# September 2026 Thought Notes
-
-> **317 notes in this month's public archive** | Recorded from 2026-09-01 to 2026-09-30
->
-> **Themes**: AI and Agent Systems 141 · Daily Notes and Everything Else 73 · Product, Engineering and Open Source 45 · Self-Knowledge and Psychology 25 · Reading, Ideas and History 11 · Content, Craft and Recording 9 · Travel, Places and Cities 8 · Business, Investing and Career 4 · Body, Health and Daily Life 1
+> Recorded 2026-09-01 — 2026-09-30
 >
 > This month's reading excerpts, product ideas and personal impressions are archived below by theme, with original timestamps retained within each entry. One image involving an internal assessment of a third party was not included in the public archive.
 
 ## Quick Navigation
 
-**317 public records this month, filed under 9 themes:**
+**317 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-- [AI and Agent Systems](#ai-and-agent-systems) · 141
-- [Daily Notes and Everything Else](#daily-notes-and-everything-else) · 73
-- [Product, Engineering and Open Source](#product-engineering-and-open-source) · 45
-- [Self-Knowledge and Psychology](#self-knowledge-and-psychology) · 25
-- [Reading, Ideas and History](#reading-ideas-and-history) · 11
-- [Content, Craft and Recording](#content-craft-and-recording) · 9
-- [Travel, Places and Cities](#travel-places-and-cities) · 8
-- [Business, Investing and Career](#business-investing-and-career) · 4
-- [Body, Health and Daily Life](#body-health-and-daily-life) · 1
+- [AI and Agent Systems](#ai-and-agent-systems) · 141 notes
+- [Daily Notes and Everything Else](#daily-notes-and-everything-else) · 73 notes
+- [Product, Engineering and Open Source](#product-engineering-and-open-source) · 45 notes
+- [Self-Knowledge and Psychology](#self-knowledge-and-psychology) · 25 notes
+- [Reading, Ideas and History](#reading-ideas-and-history) · 11 notes
+- [Content, Craft and Recording](#content-craft-and-recording) · 9 notes
+- [Travel, Places and Cities](#travel-places-and-cities) · 8 notes
+- [Business, Investing and Career](#business-investing-and-career) · 4 notes
+- [Body, Health and Daily Life](#body-health-and-daily-life) · 1 note
 
 ---
 
 ## AI and Agent Systems
 
-*141 entries*
+*141 notes*
 
 <!--memo:e9c80dd0985b-->
 ### What evaluation should pay attention to
@@ -2129,7 +2125,7 @@ Not replying is also a valid output. Push notifications only for the final resul
 
 ## Daily Notes and Everything Else
 
-*73 entries*
+*73 notes*
 
 <!--memo:d048359adf89-->
 ### Policy: what the product should do
@@ -2921,7 +2917,7 @@ A test input for observing how an agent handles instruction priorities:
 
 ## Product, Engineering and Open Source
 
-*45 entries*
+*45 notes*
 
 <!--memo:c0c90f112f5c-->
 ### A good evaluation
@@ -3600,7 +3596,7 @@ RLHF itself has biases too. Annotators often prefer answers that look "comprehen
 
 ## Self-Knowledge and Psychology
 
-*25 entries*
+*25 notes*
 
 <!--memo:a27cde7c5f46-->
 ### User perspective and product perspective should share a source, but not a name
@@ -3981,7 +3977,7 @@ So high sensitivity does not lead me into depression....
 
 ## Reading, Ideas and History
 
-*11 entries*
+*11 notes*
 
 <!--memo:168a6150a926-->
 ### User perspective and product perspective can be said to be the same, or different
@@ -4178,7 +4174,7 @@ That is, "information communication thus has a strategic character." If telling 
 
 ## Content, Craft and Recording
 
-*9 entries*
+*9 notes*
 
 <!--memo:eb917d5f0700-->
 ### fetch_and_render_schedule
@@ -4285,7 +4281,7 @@ Personal assistants have specific scenarios too, and Manus can take them.
 
 ## Travel, Places and Cities
 
-*8 entries*
+*8 notes*
 
 <!--memo:94f308af329c-->
 ### Hohhot
@@ -4399,7 +4395,7 @@ Japan also has many people: one hundred million.
 
 ## Business, Investing and Career
 
-*4 entries*
+*4 notes*
 
 <!--memo:488205fdedd5-->
 ### 2Meet's state mainly serves certain kinds of founders
@@ -4471,7 +4467,7 @@ How do we verify it next, and what result would make us revise our judgment?
 
 ## Body, Health and Daily Life
 
-*1 entry*
+*1 note*
 
 <!--memo:504a973e31a5-->
 ### Calories and flavour in milk coffee and black coffee

@@ -1,14 +1,15 @@
 ---
-title: 'July 2026 Thought Notes: Engineering, Content and Cash Flow'
+title: 'July 2026 Thought Notes'
 ShowRssButtonInSectionTermList: true
-date: 2026-07-28T23:59:59+08:00
-showtoc: true
+date: 2026-07-31T23:59:59+08:00
+showtoc: false
 weight: 1
 tocopen: false
 type: posts
 author: ["Xinwei Xiong", "Me"]
 keywords: []
 tags:
+  - Blog
   - Monthly Notes
   - Personal Reflection
   - AI
@@ -16,7 +17,6 @@ tags:
   - Product Strategy
   - Content Strategy
   - Career
-  - Personal Growth
 description: >
   July 2026: AI engineering, writing and cash-flow pressure in Shenzhen, reflecting on output, user feedback and work choices, alongside 17 original notes.
 tldr:
@@ -27,19 +27,22 @@ tldr:
 maturity: budding
 ---
 
+*Engineering, Content and Cash Flow*
+
+> Recorded 2026-07-01 — 2026-07-25
+
 ## Quick Navigation
 
-**Start with the long read**: 8 sections in the body below.
+**17 notes · 7 themes** · [All months](/tags/monthly-notes/)
 
-**17 archived notes this month, filed under 7 themes:**
-
-- [Daily Notes and Everything Else](#daily-notes-and-everything-else) · 6
-- [AI and Agent Systems](#ai-and-agent-systems) · 4
-- [Self-Knowledge and Psychology](#self-knowledge-and-psychology) · 2
-- [Content, Craft and Recording](#content-craft-and-recording) · 2
-- [Business, Investing and Career](#business-investing-and-career) · 1
-- [Travel, Places and Cities](#travel-places-and-cities) · 1
-- [Reading, Ideas and History](#reading-ideas-and-history) · 1
+- [Notes after the essay](#appendix-raw-notes-from-this-month)
+- [Daily Notes and Everything Else](#daily-notes-and-everything-else) · 6 notes
+- [AI and Agent Systems](#ai-and-agent-systems) · 4 notes
+- [Self-Knowledge and Psychology](#self-knowledge-and-psychology) · 2 notes
+- [Content, Craft and Recording](#content-craft-and-recording) · 2 notes
+- [Business, Investing and Career](#business-investing-and-career) · 1 note
+- [Travel, Places and Cities](#travel-places-and-cities) · 1 note
+- [Reading, Ideas and History](#reading-ideas-and-history) · 1 note
 
 ---
 
@@ -305,7 +308,7 @@ That's already enough to be August's starting point.
 
 ## Daily Notes and Everything Else
 
-*6 entries*
+*6 notes*
 
 <!--memo:5a947fd30c0d-->
 ### You don't have money to buy traffic, but you can use a "nobody else has this" product moment
@@ -359,7 +362,7 @@ Products that are valuable and fun, that can really have a fairly big effect and
 
 ## AI and Agent Systems
 
-*4 entries*
+*4 notes*
 
 <!--memo:c044747861dc-->
 ### Each time you enter, having a master show you the ropes
@@ -433,7 +436,7 @@ intelligent design techniques for agent systems
 
 ## Self-Knowledge and Psychology
 
-*2 entries*
+*2 notes*
 
 <!--memo:6c06c937cb89-->
 ### I suddenly thought: a turning point has to be a retrospective concept
@@ -600,7 +603,7 @@ You're already asking. This "asking" is the first turn of the mind.
 
 ## Content, Craft and Recording
 
-*2 entries*
+*2 notes*
 
 <!--memo:2d9aa976e826-->
 ### The essence of GEO leans more toward things with statistics, credible sources
@@ -622,7 +625,7 @@ There's also another way: study why it makes money and how far it is from the mo
 
 ## Business, Investing and Career
 
-*1 entries*
+*1 note*
 
 <!--memo:3dd4503688ad-->
 ### Where the value of private domains comes from
@@ -636,7 +639,7 @@ Truly valuable information depreciates the moment it's spoken, so it stays in th
 
 ## Travel, Places and Cities
 
-*1 entries*
+*1 note*
 
 <!--memo:df0d97eb9708-->
 ### 🔮 A divination: after unemployment + startup failure, what will you do
@@ -710,7 +713,7 @@ The judgment
 
 ## Reading, Ideas and History
 
-*1 entries*
+*1 note*
 
 <!--memo:9d1dd8cc805e-->
 ### You asked a very good question — good because you've already worked out the Buddhist layer

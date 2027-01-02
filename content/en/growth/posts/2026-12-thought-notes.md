@@ -1,5 +1,5 @@
 ---
-title: '2026 Year in Review (December)'
+title: 'December 2026 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2026-12-31T23:59:59+08:00
 showtoc: false
@@ -9,6 +9,7 @@ type: posts
 author: ["Xinwei Xiong", "Me"]
 keywords: []
 tags:
+  - Blog
   - Monthly Notes
   - Personal Reflection
   - Personal Growth
@@ -55,9 +56,13 @@ Someone has told you several times they don’t need long johns. The weather tur
 
 Do you buy them anyway?
 
+> Recorded 2026-12-03 — 2026-12-31
+>
+> I picked 57 notes from Tormie and grouped them by theme. Each timestamp marks when I wrote the note. Some of the trips were years earlier. I’ve trimmed the text and voice transcripts.
+
 ## Quick Navigation
 
-I picked 57 notes from Tormie and grouped them by theme. Each timestamp marks when I wrote the note. Some of the trips were years earlier. I’ve trimmed the text and voice transcripts.
+**57 notes · 5 themes** · [All months](/tags/monthly-notes/)
 
 - [Five minutes is too long to wait](#five-minutes-is-too-long-to-wait) · 9 notes
 - [One star](#one-star) · 12 notes

@@ -1,8 +1,8 @@
 ---
-title: '2026 May Thought Notes: On the Edge, I Recognize Myself Through Action'
+title: 'May 2026 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2026-05-31T23:59:59+08:00
-showtoc: true
+showtoc: false
 weight: 1
 tocopen: false
 type: posts
@@ -27,13 +27,16 @@ tldr:
 maturity: budding
 ---
 
+*On the Edge, I Recognize Myself Through Action*
+
+> Recorded 2026-05-04
+
 ## Quick Navigation
 
-**Start with the long read**: 8 sections in the body below.
+**1 note · 1 theme** · [All months](/tags/monthly-notes/)
 
-**1 archived note this month, filed under 1 theme:**
-
-- [Daily Notes and Everything Else](#daily-notes-and-everything-else) · 1
+- [Notes after the essay](#appendix-raw-notes-from-this-month)
+- [Daily Notes and Everything Else](#daily-notes-and-everything-else) · 1 note
 
 ---
 
@@ -261,7 +264,7 @@ In June I am still disoriented, still slack, still worrying about money, still r
 
 ## Daily Notes and Everything Else
 
-*1 entries*
+*1 note*
 
 <!--memo:27e599466581-->
 ### Sis said she only fell in love with our group of friends today hahaha, but we're about to part ways

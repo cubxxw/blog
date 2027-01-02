@@ -1,5 +1,5 @@
 ---
-title: 'June 2025 Thought Notes: Self-Knowledge, Daily Life, Engineering'
+title: 'June 2025 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2025-06-30T23:59:59+08:00
 showtoc: false
@@ -18,7 +18,7 @@ tags:
   - Product Strategy
   - Open Source
 description: >
-  A complete record of June 2025: 181 notes across 9 themes, led by self-knowledge and psychology (55), daily notes (34), product, engineering and open source (27), AI and agent systems (19), reading and ideas (17) and content and craft (15). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.
+  My 181 notes from June 2025 include thoughts on saying no without explaining why, the value of a personal timeline in the age of AI, and work on open source.
 tldr:
   - "Refusal needs no explanation, simple beats clever, and experience beats opinion — your own timeline is the one asset AI cannot replace."
   - "Extreme reason turns into intuition and extreme feeling turns into clarity; both end up at the same place, the nature of the thing."
@@ -26,32 +26,29 @@ tldr:
 maturity: budding
 ---
 
-# 2025 June Thought Notes
-
-> **181 notes this month** | recorded from 2025-06-02 to 2025-06-15
->
-> **Themes**: Self-Knowledge and Psychology 55 · Daily Notes and Everything Else 34 · Product, Engineering and Open Source 27 · AI and Agent Systems 19 · Reading, Ideas and History 17 · Content, Craft and Recording 15 · Travel, Places and Cities 6 · Body, Health and Daily Life 6 · Business, Investing and Career 2
+> Recorded 2025-06-02 — 2025-06-30
 >
 > Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**181 records this month, filed under 9 themes:**
+**181 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 55
-- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 34
-- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 27
-- [AI and Agent Systems](#4-ai-and-agent-systems) · 19
-- [Reading, Ideas and History](#5-reading-ideas-and-history) · 17
-- [Content, Craft and Recording](#6-content-craft-and-recording) · 15
-- [Travel, Places and Cities](#7-travel-places-and-cities) · 6
-- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 6
-- [Business, Investing and Career](#9-business-investing-and-career) · 2
+- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 55 notes
+- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 34 notes
+- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 27 notes
+- [AI and Agent Systems](#4-ai-and-agent-systems) · 19 notes
+- [Reading, Ideas and History](#5-reading-ideas-and-history) · 17 notes
+- [Content, Craft and Recording](#6-content-craft-and-recording) · 15 notes
+- [Travel, Places and Cities](#7-travel-places-and-cities) · 6 notes
+- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 6 notes
+- [Business, Investing and Career](#9-business-investing-and-career) · 2 notes
 
 ---
+
 ## 1. Self-Knowledge and Psychology
 
-*55 entries*
+*55 notes*
 
 <!--memo:9de6cbcd5c5d-->
 ### Went to a Korean fried chicken place and found it full of Chinese people
@@ -1382,7 +1379,7 @@ Parents who need care, children who need providing for, mortgages that need payi
 
 ## 2. Daily Notes and Everything Else
 
-*34 entries*
+*34 notes*
 
 <!--memo:e82aea420b85-->
 ### Some new thoughts on discrimination
@@ -1790,7 +1787,7 @@ So Notion's focus is the data, and a view is just a kind of consumption carrier
 
 ## 3. Product, Engineering and Open Source
 
-*27 entries*
+*27 notes*
 
 <!--memo:6cbda27cf3d3-->
 ### Some insights from the Lingowhale product
@@ -2406,7 +2403,7 @@ It may take another fifteen years for long-term commercialization.
 
 ## 4. AI and Agent Systems
 
-*19 entries*
+*19 notes*
 
 <!--memo:cef0fb75541b-->
 ### The philosophy of prompt design
@@ -2754,7 +2751,7 @@ So does a feed product need to create certainty? Does life need certainty? No an
 
 ## 5. Reading, Ideas and History
 
-*17 entries*
+*17 notes*
 
 <!--memo:3014daa648ea-->
 ### What I felt of Korean Wave culture is a bit different
@@ -3085,7 +3082,7 @@ It also seems to be an extreme self-confidence in one's own aesthetic, plus a be
 
 ## 6. Content, Craft and Recording
 
-*15 entries*
+*15 notes*
 
 <!--memo:49e3c4e95aa9-->
 ### Paying for self-continuation
@@ -3498,7 +3495,7 @@ So some cards must be based on or structured around the previous card; if they l
 
 ## 7. Travel, Places and Cities
 
-*6 entries*
+*6 notes*
 
 <!--memo:fb5e94fffde8-->
 ### The sense of realness while hiking
@@ -3632,7 +3629,7 @@ The island of Java is an important coffee-producing region in the world, and "Ja
 
 ## 8. Body, Health and Daily Life
 
-*6 entries*
+*6 notes*
 
 <!--memo:69c5d94274ca-->
 ### Health guide
@@ -3738,7 +3735,7 @@ It looks really dopey.
 
 ## 9. Business, Investing and Career
 
-*2 entries*
+*2 notes*
 
 <!--memo:382824efc317-->
 ### JK says, "Our greatest misfortune today is having a DJI on our track"

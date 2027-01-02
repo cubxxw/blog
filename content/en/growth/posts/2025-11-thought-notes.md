@@ -1,5 +1,5 @@
 ---
-title: 'November 2025 Thought Notes: Ideas and History, Daily Life, Cities'
+title: 'November 2025 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2025-11-30T23:59:59+08:00
 showtoc: false
@@ -18,7 +18,7 @@ tags:
   - Travel
   - Exploration
 description: >
-  A complete record of November 2025: 309 notes across 9 themes, led by reading, ideas and history (63), daily notes (59), travel and cities (48), self-knowledge and psychology (41), product, engineering and open source (32) and AI and agent systems (32). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.
+  In 309 notes from November 2025, I wrote about travel, reading, history and the assumptions I make about people when I have only a few pieces of their story.
 tldr:
   - "The brain fills gaps when information is incomplete, and that filling is where most bias comes from."
   - "Culture and ideology work like a fast-evolving shell over biology; what gets selected now is the ability to rewrite that shell."
@@ -26,32 +26,29 @@ tldr:
 maturity: budding
 ---
 
-# 2025 November Thought Notes
-
-> **309 notes this month** | recorded from 2025-11-03 to 2025-11-26
->
-> **Themes**: Reading, Ideas and History 63 · Daily Notes and Everything Else 59 · Travel, Places and Cities 48 · Self-Knowledge and Psychology 41 · Product, Engineering and Open Source 32 · AI and Agent Systems 32 · Content, Craft and Recording 12 · Business, Investing and Career 12 · Body, Health and Daily Life 10
+> Recorded 2025-11-02 — 2025-11-30
 >
 > Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**309 records this month, filed under 9 themes:**
+**309 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-- [Reading, Ideas and History](#1-reading-ideas-and-history) · 63
-- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 59
-- [Travel, Places and Cities](#3-travel-places-and-cities) · 48
-- [Self-Knowledge and Psychology](#4-self-knowledge-and-psychology) · 41
-- [Product, Engineering and Open Source](#5-product-engineering-and-open-source) · 32
-- [AI and Agent Systems](#6-ai-and-agent-systems) · 32
-- [Content, Craft and Recording](#7-content-craft-and-recording) · 12
-- [Business, Investing and Career](#8-business-investing-and-career) · 12
-- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 10
+- [Reading, Ideas and History](#1-reading-ideas-and-history) · 63 notes
+- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 59 notes
+- [Travel, Places and Cities](#3-travel-places-and-cities) · 48 notes
+- [Self-Knowledge and Psychology](#4-self-knowledge-and-psychology) · 41 notes
+- [Product, Engineering and Open Source](#5-product-engineering-and-open-source) · 32 notes
+- [AI and Agent Systems](#6-ai-and-agent-systems) · 32 notes
+- [Content, Craft and Recording](#7-content-craft-and-recording) · 12 notes
+- [Business, Investing and Career](#8-business-investing-and-career) · 12 notes
+- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 10 notes
 
 ---
+
 ## 1. Reading, Ideas and History
 
-*63 entries*
+*63 notes*
 
 <!--memo:d501e942d10b-->
 ### Murakami's essay "Abandoning a Cat: What I Talk About When I Talk About My Father"
@@ -1723,7 +1720,7 @@ From where I stand .... with a territory this vast, yet everywhere the same stan
 
 ## 2. Daily Notes and Everything Else
 
-*59 entries*
+*59 notes*
 
 <!--memo:6438b0b39d6e-->
 ### About the Maasai
@@ -2606,7 +2603,7 @@ You hand your life's rhythm over to the mountains, the trees, the fog, the stone
 
 ## 3. Travel, Places and Cities
 
-*48 entries*
+*48 notes*
 
 <!--memo:f86d8b48ac26-->
 ### Mochou Lake
@@ -3626,7 +3623,7 @@ History isn't designed, it's accumulated step by step by people.
 
 ## 4. Self-Knowledge and Psychology
 
-*41 entries*
+*41 notes*
 
 <!--memo:b5d8b661d376-->
 ### Psychological filling mechanism
@@ -4566,7 +4563,7 @@ With insufficient physical energy, reason and the emotion regulator are as weak 
 
 ## 5. Product, Engineering and Open Source
 
-*32 entries*
+*32 notes*
 
 <!--memo:87cf01baeeb2-->
 ### I'm more like a creator
@@ -5241,7 +5238,7 @@ What you browse is the storyline they accumulated stroke by stroke, recorded bit
 
 ## 6. AI and Agent Systems
 
-*32 entries*
+*32 notes*
 
 <!--memo:a797d5c89f9e-->
 ### The misleading caused by Node.js's caching mechanism
@@ -5876,7 +5873,7 @@ A personal art gallery, storing personal creativity of the post-AI era
 
 ## 7. Content, Craft and Recording
 
-*12 entries*
+*12 notes*
 
 <!--memo:638b39e63f59-->
 ### Labeling
@@ -6084,7 +6081,7 @@ The purpose of art films and literary fiction has never been to provide clarity 
 
 ## 8. Business, Investing and Career
 
-*12 entries*
+*12 notes*
 
 <!--memo:7b2e4b53e9d4-->
 ### For some basic user personas
@@ -6390,7 +6387,7 @@ What it shapes for founders is also a new way of thinking
 
 ## 9. Body, Health and Daily Life
 
-*10 entries*
+*10 notes*
 
 <!--memo:7a0b7012173e-->
 ### Endorphins and dopamine

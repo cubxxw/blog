@@ -1,5 +1,5 @@
 ---
-title: 'August 2025 Thought Notes: Self-Knowledge, Daily Life, AI and Agent Systems'
+title: 'August 2025 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2025-08-31T23:59:59+08:00
 showtoc: false
@@ -18,7 +18,7 @@ tags:
   - AI
   - Agent
 description: >
-  A complete record of August 2025: 332 notes across 9 themes, led by self-knowledge and psychology (94), daily notes (74), AI and agent systems (47), reading and ideas (43), travel and cities (25) and business and career (17). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.
+  My 332 notes from August 2025 follow a month of reading about Buddhism, Daoism and Confucianism, with everyday observations and experiments with AI agents.
 tldr:
   - "Buddhism, Daoism and Confucianism read like one modern operating system: dependent origination, no-self, and knowing the good."
   - "The core of knowing-and-doing is 致良知 — letting the inner light become outward action instead of being blocked by cognition, fear or circumstance."
@@ -26,32 +26,29 @@ tldr:
 maturity: budding
 ---
 
-# 2025 August Thought Notes
-
-> **332 notes this month** | recorded from 2025-08-01 to 2025-08-30
->
-> **Themes**: Self-Knowledge and Psychology 94 · Daily Notes and Everything Else 74 · AI and Agent Systems 47 · Reading, Ideas and History 43 · Travel, Places and Cities 25 · Business, Investing and Career 17 · Product, Engineering and Open Source 16 · Content, Craft and Recording 9 · Body, Health and Daily Life 7
+> Recorded 2025-08-01 — 2025-08-31
 >
 > Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**332 records this month, filed under 9 themes:**
+**332 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 94
-- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 74
-- [AI and Agent Systems](#3-ai-and-agent-systems) · 47
-- [Reading, Ideas and History](#4-reading-ideas-and-history) · 43
-- [Travel, Places and Cities](#5-travel-places-and-cities) · 25
-- [Business, Investing and Career](#6-business-investing-and-career) · 17
-- [Product, Engineering and Open Source](#7-product-engineering-and-open-source) · 16
-- [Content, Craft and Recording](#8-content-craft-and-recording) · 9
-- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 7
+- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 94 notes
+- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 74 notes
+- [AI and Agent Systems](#3-ai-and-agent-systems) · 47 notes
+- [Reading, Ideas and History](#4-reading-ideas-and-history) · 43 notes
+- [Travel, Places and Cities](#5-travel-places-and-cities) · 25 notes
+- [Business, Investing and Career](#6-business-investing-and-career) · 17 notes
+- [Product, Engineering and Open Source](#7-product-engineering-and-open-source) · 16 notes
+- [Content, Craft and Recording](#8-content-craft-and-recording) · 9 notes
+- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 7 notes
 
 ---
+
 ## 1. Self-Knowledge and Psychology
 
-*94 entries*
+*94 notes*
 
 <!--memo:222272134780-->
 ### Thoughts on Nanjing Photo Studio
@@ -2221,7 +2218,7 @@ But in travel you have to bear your emotions, you have to face yourself, constan
 
 ## 2. Daily Notes and Everything Else
 
-*74 entries*
+*74 notes*
 
 <!--memo:e80b24dd44ea-->
 ### How important the quality of relationships is
@@ -3195,7 +3192,7 @@ Not necessarily a genius with language, but usually possessing the minimum requi
 
 ## 3. AI and Agent Systems
 
-*47 entries*
+*47 notes*
 
 <!--memo:0ecc9b338524-->
 ### Some reflections, reflections from practice
@@ -3951,7 +3948,7 @@ Unimportant: no need to read it.
 
 ## 4. Reading, Ideas and History
 
-*43 entries*
+*43 notes*
 
 <!--memo:846f740c952f-->
 ### The foundation of reinforcement learning is probability theory: the Markov Decision Process (MDP)
@@ -4857,7 +4854,7 @@ Kant is actually also a concept aggregate, because 'Kant' corresponds to a serie
 
 ## 5. Travel, Places and Cities
 
-*25 entries*
+*25 notes*
 
 <!--memo:6404ad2ab180-->
 ### Why Sơn Tùng M-TP is the most popular in Vietnam
@@ -5353,7 +5350,7 @@ So reclining Buddha statues usually depict Shakyamuni entering parinirvana (Pari
 
 ## 6. Business, Investing and Career
 
-*17 entries*
+*17 notes*
 
 <!--memo:2d427dbdf165-->
 ### Buffett is a pure capitalist whose entire career is tireless
@@ -5675,7 +5672,7 @@ Attaining the Dao is hard for all of them, and it has to do with an individual's
 
 ## 7. Product, Engineering and Open Source
 
-*16 entries*
+*16 notes*
 
 <!--memo:acea04d93e05-->
 ### On how to fix an unresponsive page
@@ -5949,7 +5946,7 @@ Testing this part is also fairly clear: make sure the LLM's output meets the pro
 
 ## 8. Content, Craft and Recording
 
-*9 entries*
+*9 notes*
 
 <!--memo:12ed87f7b034-->
 ### What kind of product do users actually need
@@ -6111,7 +6108,7 @@ In this process, understanding this relationship and aligning it matters; if the
 
 ## 9. Body, Health and Daily Life
 
-*7 entries*
+*7 notes*
 
 <!--memo:3c9761a9c5e0-->
 ### Sunscreen is extremely, extremely important

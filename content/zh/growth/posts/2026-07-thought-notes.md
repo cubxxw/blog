@@ -1,12 +1,15 @@
 ---
-title: '2026年7月的一些思考笔记：工程、内容与现金流'
-date: 2026-08-01T02:30:00+08:00
-showtoc: true
+title: '2026年7月思考笔记'
+ShowRssButtonInSectionTermList: true
+date: 2026-07-31T23:59:59+08:00
+showtoc: false
+weight: 1
 tocopen: false
 type: posts
 author: ["Xinwei Xiong", "Me"]
 keywords: []
 tags:
+  - Blog
   - Monthly Notes
   - Personal Reflection
   - AI
@@ -14,7 +17,6 @@ tags:
   - Product Strategy
   - Content Strategy
   - Career
-  - Personal Growth
 description: >
   七月在深圳生活，也在广东其他城市停留。一边是密集的文章、GitHub 活动与 AI 工程实践，一边是工具成本和现金流压力。这篇长文与 17 条原始记录，回看产能、用户反馈和收入之间的距离，也比较工作、跨境与长期产品的取舍。保留当时的探索和时间线，修正明显错字及概念错误，区分个人经历与保存的 AI 分析，隐去私人信息。
 tldr:
@@ -29,12 +31,15 @@ cover:
   alt: "2026年7月的一些思考笔记：工程、内容与现金流"
 ---
 
+*工程、内容与现金流*
+
+> 记录时间 2026-07-01 — 2026-07-25
+
 ## 本月导航
 
-**先读长文**：本篇正文 8 节。
+**17 条笔记 · 7 个主题** · [全部月份](/zh/tags/monthly-notes/)
 
-**本月 17 条原始记录，按 7 个大方向归档：**
-
+- [长文后的笔记附录](#附录本月原始记录)
 - [日常与其他](#日常与其他) · 6 条
 - [AI 与 Agent 系统](#ai-与-agent-系统) · 4 条
 - [自我认知与心理](#自我认知与心理) · 2 条

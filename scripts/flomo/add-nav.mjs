@@ -11,7 +11,7 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { renderZhNav, renderEnNav, enSectionName, anchorOf } from './nav.mjs';
+import { renderZhNav, renderEnNav } from './nav.mjs';
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '../..');
 const WRITE = process.argv.includes('--write');
@@ -35,17 +35,25 @@ function appendixSections(body) {
     if (!m) continue;
     let count = 0;
     for (let j = i + 1; j < lines.length && !/^##\s/.test(lines[j]); j += 1) {
-      if (/^###\s/.test(lines[j])) count += 1;
+      if (/^<!--memo:/.test(lines[j])) count += 1;
     }
-    out.push({ heading: m[1].trim(), count });
+    if (count) out.push({ name: m[1].trim(), heading: m[1].trim(), count });
   }
   return out;
 }
 
-const stripNav = (body) =>
-  body
-    .replace(/^#{1,2}\s*(本月导航|Quick Navigation)\n[\s\S]*?\n---\n\n?/m, '')
-    .replace(/^\n+/, '\n');
+function withNav(body, zh) {
+  const counts = appendixSections(body);
+  const heading = body.match(/^## ((?:附录：|Appendix:).+)$/m)?.[1];
+  if (!heading || !counts.length) throw new Error('Missing appendix or memo markers');
+  const nav = (zh ? renderZhNav : renderEnNav)({
+    counts,
+    total: counts.reduce((n, item) => n + item.count, 0),
+    extras: [{ label: zh ? '长文后的笔记附录' : 'Notes after the essay', heading }],
+  });
+  const previous = /^## (?:本月导航|Quick Navigation)\n[\s\S]*?\n---\n/m;
+  return previous.test(body) ? body.replace(previous, () => nav) : `\n${nav}\n${body.trimStart()}`;
+}
 
 let touched = 0;
 for (const month of MONTHS) {
@@ -56,40 +64,12 @@ for (const month of MONTHS) {
   const [zhFront, zhBodyRaw] = splitFront(readFileSync(zhPath, 'utf8'));
   const [enFront, enBodyRaw] = splitFront(readFileSync(enPath, 'utf8'));
 
-  const sections = appendixSections(zhBodyRaw);
-  if (!sections.length) {
-    console.log(`${month}: no appendix sections found, skipped`);
-    continue;
+  for (const [file, front, body, zh] of [[zhPath, zhFront, zhBodyRaw, true], [enPath, enFront, enBodyRaw, false]]) {
+    const next = front.replace(/^showtoc:.*$/m, 'showtoc: false') + withNav(body, zh);
+    if (next === front + body) continue;
+    console.log(file);
+    if (WRITE) writeFileSync(file, next);
+    touched += 1;
   }
-  const essaySections = (zhBodyRaw.split(/^##\s*(?:附录：)/m)[0].match(/^##\s/gm) ?? []).length;
-
-  const zhNav = renderZhNav({
-    counts: sections.map((s) => ({ name: s.heading, heading: s.heading, count: s.count })),
-    total: sections.reduce((a, s) => a + s.count, 0),
-    essaySections,
-  });
-  const enSections = sections.map((s) => ({ name: enSectionName(s.heading), heading: enSectionName(s.heading), count: s.count }));
-  const enNav = renderEnNav({
-    counts: enSections,
-    total: sections.reduce((a, s) => a + s.count, 0),
-    essaySections,
-  });
-
-  const zhBody = `\n${zhNav}\n${stripNav(zhBodyRaw).replace(/^\n+/, '')}`;
-  const enBody = `\n${enNav}\n${stripNav(enBodyRaw).replace(/^\n+/, '')}`;
-
-  // 长文月份目录只有十几项，留着但默认收起：读者先看到大类导航
-  const relaxToc = (front) =>
-    front
-      .replace(/^showtoc:.*$/m, 'showtoc: true')
-      .replace(/^tocopen:.*$/m, 'tocopen: false');
-
-  console.log(`${month}: zh nav with ${sections.length} categories, essay sections=${essaySections}`);
-  if (WRITE) {
-    writeFileSync(zhPath, relaxToc(zhFront) + zhBody);
-    writeFileSync(enPath, relaxToc(enFront) + enBody);
-  }
-  touched += 1;
 }
-console.log(`\n${WRITE ? 'applied' : 'dry-run'}: ${touched} month(s)`);
-void anchorOf;
+console.log(`${WRITE ? 'applied' : 'dry-run'}: ${touched} file(s)`);

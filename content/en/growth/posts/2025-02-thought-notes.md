@@ -1,5 +1,5 @@
 ---
-title: 'February 2025 Thought Notes: AI and Agent Systems, Self-Knowledge, Engineering'
+title: 'February 2025 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2025-02-28T23:59:59+08:00
 showtoc: false
@@ -18,7 +18,7 @@ tags:
   - Personal Growth
   - Psychology
 description: >
-  A complete record of February 2025: 40 notes filed under 8 themes, led by AI and agent systems (11), self-knowledge and psychology (9), product, engineering and open source (8), plus business, reading and travel. Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.
+  My 40 notes from February 2025 cover AI agents, open source and a question about note-taking itself. How does the structure of a card shape what I write down?
 tldr:
   - "Note-taking is a tool that shapes the person using it: the structure of the card decides what gets remembered."
   - "The month opens with tooling and method — flomo, DeepSeek, agent design — and closes with notes about character."
@@ -26,31 +26,28 @@ tldr:
 maturity: budding
 ---
 
-# 2025 February Thought Notes
-
-> **40 notes this month** | recorded from 2025-02-18 to 2025-02-27
->
-> **Themes**: AI and Agent Systems 11 · Self-Knowledge and Psychology 9 · Product, Engineering and Open Source 8 · Daily Notes and Everything Else 4 · Business, Investing and Career 3 · Reading, Ideas and History 2 · Travel, Places and Cities 2 · Body, Health and Daily Life 1
+> Recorded 2025-02-17 — 2025-02-28
 >
 > Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**40 records this month, filed under 8 themes:**
+**40 notes · 8 themes** · [All months](/tags/monthly-notes/)
 
-- [AI and Agent Systems](#1-ai-and-agent-systems) · 11
-- [Self-Knowledge and Psychology](#2-self-knowledge-and-psychology) · 9
-- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 8
-- [Daily Notes and Everything Else](#4-daily-notes-and-everything-else) · 4
-- [Business, Investing and Career](#5-business-investing-and-career) · 3
-- [Reading, Ideas and History](#6-reading-ideas-and-history) · 2
-- [Travel, Places and Cities](#7-travel-places-and-cities) · 2
-- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 1
+- [AI and Agent Systems](#1-ai-and-agent-systems) · 11 notes
+- [Self-Knowledge and Psychology](#2-self-knowledge-and-psychology) · 9 notes
+- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 8 notes
+- [Daily Notes and Everything Else](#4-daily-notes-and-everything-else) · 4 notes
+- [Business, Investing and Career](#5-business-investing-and-career) · 3 notes
+- [Reading, Ideas and History](#6-reading-ideas-and-history) · 2 notes
+- [Travel, Places and Cities](#7-travel-places-and-cities) · 2 notes
+- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 1 note
 
 ---
+
 ## 1. AI and Agent Systems
 
-*11 entries*
+*11 notes*
 
 <!--memo:92944721cbf3-->
 ### Some thoughts on today's note-taking apps
@@ -350,7 +347,7 @@ By comparison, there are also some scarce qualities, such as the ability to lear
 
 ## 2. Self-Knowledge and Psychology
 
-*9 entries*
+*9 notes*
 
 <!--memo:cbc1a4a961fa-->
 ### What unique beauty does imperfection bring us
@@ -524,7 +521,7 @@ In fact it transforms the relationship between people into a relationship betwee
 
 ## 3. Product, Engineering and Open Source
 
-*8 entries*
+*8 notes*
 
 <!--memo:d4e550997d5f-->
 ### How to do knowledge classification well
@@ -738,7 +735,7 @@ Action stage: if problems were found during checking, this is the time to fix an
 
 ## 4. Daily Notes and Everything Else
 
-*4 entries*
+*4 notes*
 
 <!--memo:38a517afe9c0-->
 ### What questions do I think about when reading biographies
@@ -802,7 +799,7 @@ When talking with your loved ones, the most important thing is to talk with your
 
 ## 5. Business, Investing and Career
 
-*3 entries*
+*3 notes*
 
 <!--memo:13c4686e86b9-->
 ### Why the wealth gap in the US is so large
@@ -868,7 +865,7 @@ The above is internal motivation, arising from within the individual. Besides th
 
 ## 6. Reading, Ideas and History
 
-*2 entries*
+*2 notes*
 
 <!--memo:3d5611a66218-->
 ### What will the symposium of private entrepreneurs bring
@@ -914,7 +911,7 @@ When is result-orientation very useful? Actually there's a lot of news, but the 
 
 ## 7. Travel, Places and Cities
 
-*2 entries*
+*2 notes*
 
 <!--memo:e232853e6d91-->
 ### ACT: my first high-altitude trek
@@ -952,7 +949,7 @@ Afterwards I went back to eat a few more times, and it seemed they'd found a tri
 
 ## 8. Body, Health and Daily Life
 
-*1 entries*
+*1 note*
 
 <!--memo:b4497573f1e1-->
 ### Cognitive dissonance

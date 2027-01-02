@@ -1,5 +1,5 @@
 ---
-title: 'September 2025 Thought Notes: Self-Knowledge, Ideas and History, Cities'
+title: 'September 2025 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2025-09-30T23:59:59+08:00
 showtoc: false
@@ -18,7 +18,7 @@ tags:
   - Philosophy
   - Buddhism
 description: >
-  A complete record of September 2025: 287 notes across 9 themes, led by self-knowledge and psychology (83), reading, ideas and history (66), travel and cities (30), business and career (27), AI and agent systems (21) and daily notes (21). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.
+  In 287 notes from September 2025, I wondered how our judgment can keep up with technology. I also wrote about history, cities and the books I was reading.
 tldr:
   - "Inner cultivation is far behind technical progress, and that gap is what makes fast change hard to hold."
   - "Conflict, difficulty and pain are the openings where self-examination happens, usually driven by something unresolved about people."
@@ -26,32 +26,29 @@ tldr:
 maturity: budding
 ---
 
-# 2025 September Thought Notes
-
-> **287 notes this month** | recorded from 2025-09-01 to 2025-09-17
->
-> **Themes**: Self-Knowledge and Psychology 83 · Reading, Ideas and History 66 · Travel, Places and Cities 30 · Business, Investing and Career 27 · AI and Agent Systems 21 · Daily Notes and Everything Else 21 · Product, Engineering and Open Source 17 · Content, Craft and Recording 14 · Body, Health and Daily Life 8
+> Recorded 2025-09-01 — 2025-09-30
 >
 > Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**287 records this month, filed under 9 themes:**
+**287 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 83
-- [Reading, Ideas and History](#2-reading-ideas-and-history) · 66
-- [Travel, Places and Cities](#3-travel-places-and-cities) · 30
-- [Business, Investing and Career](#4-business-investing-and-career) · 27
-- [AI and Agent Systems](#5-ai-and-agent-systems) · 21
-- [Daily Notes and Everything Else](#6-daily-notes-and-everything-else) · 21
-- [Product, Engineering and Open Source](#7-product-engineering-and-open-source) · 17
-- [Content, Craft and Recording](#8-content-craft-and-recording) · 14
-- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 8
+- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 83 notes
+- [Reading, Ideas and History](#2-reading-ideas-and-history) · 66 notes
+- [Travel, Places and Cities](#3-travel-places-and-cities) · 30 notes
+- [Business, Investing and Career](#4-business-investing-and-career) · 27 notes
+- [AI and Agent Systems](#5-ai-and-agent-systems) · 21 notes
+- [Daily Notes and Everything Else](#6-daily-notes-and-everything-else) · 21 notes
+- [Product, Engineering and Open Source](#7-product-engineering-and-open-source) · 17 notes
+- [Content, Craft and Recording](#8-content-craft-and-recording) · 14 notes
+- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 8 notes
 
 ---
+
 ## 1. Self-Knowledge and Psychology
 
-*83 entries*
+*83 notes*
 
 <!--memo:aef8dfee6493-->
 ### A scary thought: AI is developing so fast — can this generation keep up
@@ -1683,7 +1680,7 @@ Appreciation is simple: a good work can trigger empathy and thought.
 
 ## 2. Reading, Ideas and History
 
-*66 entries*
+*66 notes*
 
 <!--memo:70999703eaca-->
 ### If the essence of Darwinian evolution is survival of the fittest
@@ -2957,7 +2954,7 @@ By comparison, Buddhism permeated commoners' lives. Buddhism provided a more com
 
 ## 3. Travel, Places and Cities
 
-*30 entries*
+*30 notes*
 
 <!--memo:ebef6d18f069-->
 ### The feel of Hanoi
@@ -3513,7 +3510,7 @@ And the surge is the most obvious, with hourly income the highest nationwide.
 
 ## 4. Business, Investing and Career
 
-*27 entries*
+*27 notes*
 
 <!--memo:636370d69ce9-->
 ### The KOTO restaurant in Hanoi
@@ -3963,7 +3960,7 @@ In the industrial age, a person's value showed largely in the "doing" stage (phy
 
 ## 5. AI and Agent Systems
 
-*21 entries*
+*21 notes*
 
 <!--memo:1232edbfd93d-->
 ### The philosophy behind flomo's new tag design
@@ -4295,7 +4292,7 @@ Then you explore it deeply...
 
 ## 6. Daily Notes and Everything Else
 
-*21 entries*
+*21 notes*
 
 <!--memo:dce5b55882ca-->
 ### Our relationship to all things in the world is only of three kinds
@@ -4551,7 +4548,7 @@ Find the underlying driving force amid a constantly changing environment
 
 ## 7. Product, Engineering and Open Source
 
-*17 entries*
+*17 notes*
 
 <!--memo:ead0f088f114-->
 ### Passing by a local supermarket, an old woman was about to go in, but the door was heavy
@@ -4825,7 +4822,7 @@ Drawing on others is usually building on predecessors' design thinking — stand
 
 ## 8. Content, Craft and Recording
 
-*14 entries*
+*14 notes*
 
 <!--memo:dc89f845eb32-->
 ### Concept, theory and idea
@@ -5051,7 +5048,7 @@ This process seems to break through the original composition.
 
 ## 9. Body, Health and Daily Life
 
-*8 entries*
+*8 notes*
 
 <!--memo:92a8173fe174-->
 ### CBT-i stands for Cognitive

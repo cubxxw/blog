@@ -20,7 +20,7 @@ tags:
   - Travel
   - Exploration
 description: >
-  December 2025 deep thought notes with 374 entries documenting pilgrimage experiences, Zen philosophy, and self-discovery journeys.
+  In 374 notes from December 2025, I wrote about Zen, pilgrimage and how the stones of the Kumano Kodo, worn smooth by footsteps, changed the way I saw history.
 tldr:
   - "History accumulates through everyday action rather than grand design, visible in ancient stone paths worn smooth by centuries of pilgrims."
   - "Japanese culture exemplifies translating abstract ideals into meticulous practices, from public order to craftsmanship becoming second nature through systems."
@@ -28,31 +28,27 @@ tldr:
 maturity: budding
 ---
 
-# 2025 December Thought Notes
-
-> **374 notes this month** | recorded from 2025-12-01 to 2025-12-31
->
-> **Themes**: Reading, Ideas and History 93 · Travel, Places and Cities 55 · Product, Engineering and Open Source 51 · AI and Agent Systems 48 · Daily Notes and Everything Else 47 · Self-Knowledge and Psychology 31 · Business, Investing and Career 25 · Body, Health and Daily Life 17 · Content, Craft and Recording 7
+> Recorded 2025-12-01 — 2025-12-31
 >
 > Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**Selected**: [Selected Notes of the Month](#selected-notes-of-the-month) · 4 entries
+**374 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-**374 records this month, filed under 9 themes:**
-
-- [Reading, Ideas and History](#1-reading-ideas-and-history) · 93
-- [Travel, Places and Cities](#2-travel-places-and-cities) · 55
-- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 51
-- [AI and Agent Systems](#4-ai-and-agent-systems) · 48
-- [Daily Notes and Everything Else](#5-daily-notes-and-everything-else) · 47
-- [Self-Knowledge and Psychology](#6-self-knowledge-and-psychology) · 31
-- [Business, Investing and Career](#7-business-investing-and-career) · 25
-- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 17
-- [Content, Craft and Recording](#9-content-craft-and-recording) · 7
+- [Selected Notes of the Month](#selected-notes-of-the-month) · 4 notes
+- [Reading, Ideas and History](#1-reading-ideas-and-history) · 93 notes
+- [Travel, Places and Cities](#2-travel-places-and-cities) · 55 notes
+- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 51 notes
+- [AI and Agent Systems](#4-ai-and-agent-systems) · 48 notes
+- [Daily Notes and Everything Else](#5-daily-notes-and-everything-else) · 47 notes
+- [Self-Knowledge and Psychology](#6-self-knowledge-and-psychology) · 31 notes
+- [Business, Investing and Career](#7-business-investing-and-career) · 25 notes
+- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 17 notes
+- [Content, Craft and Recording](#9-content-craft-and-recording) · 7 notes
 
 ---
+
 ## Selected Notes of the Month
 
 ### Kumano Kodo: History Accumulated Step by Step
@@ -125,7 +121,7 @@ True spiritual practice must return to one's own heart.
 
 ## 1. Reading, Ideas and History
 
-*93 entries*
+*93 notes*
 
 <!--memo:4a72779117e6-->
 ### Language's underlying grammar solves common problems
@@ -2618,7 +2614,7 @@ The body's ledger, the concrete embodiment of emotion, isn't kept in the cerebra
 
 ## 2. Travel, Places and Cities
 
-*55 entries*
+*55 notes*
 
 <!--memo:72cfa0a09d57-->
 ### The historical accumulation of the Kumano Kodo
@@ -4024,7 +4020,7 @@ It feels like a probe, a display of control
 
 ## 3. Product, Engineering and Open Source
 
-*51 entries*
+*51 notes*
 
 <!--memo:f6f58244e06a-->
 ### Photos as records and storage for curiosity
@@ -5420,7 +5416,7 @@ State memory is who was best last time, and whether a switch is needed
 
 ## 4. AI and Agent Systems
 
-*48 entries*
+*48 notes*
 
 <!--memo:450c7b60aab4-->
 ### AI is a mirror reflecting humanity's unique value
@@ -6458,7 +6454,7 @@ I'm wondering, behind this whole thing, at which step might I go wrong? What am 
 
 ## 5. Daily Notes and Everything Else
 
-*47 entries*
+*47 notes*
 
 <!--memo:99642c8abb59-->
 ### When a country has problems, the individual should sacrifice himself
@@ -7058,7 +7054,7 @@ and not anything else
 
 ## 6. Self-Knowledge and Psychology
 
-*31 entries*
+*31 notes*
 
 <!--memo:f251d5645ea9-->
 ### Wang Yangming's thought deeply influenced Japanese samurai
@@ -7914,7 +7910,7 @@ One core engine of modern civilization is turning "more complex things" into "go
 
 ## 7. Business, Investing and Career
 
-*25 entries*
+*25 notes*
 
 <!--memo:4745b95a889d-->
 ### The dividend of power is making others bleed
@@ -8562,7 +8558,7 @@ This is a constraint, and you have to work backward from this constraint to figu
 
 ## 8. Body, Health and Daily Life
 
-*17 entries*
+*17 notes*
 
 <!--memo:d6aaea7f7431-->
 ### A good photographer is essentially a good observer
@@ -8994,7 +8990,7 @@ We don't have to feel pessimistic about culture because short drama is popular. 
 
 ## 9. Content, Craft and Recording
 
-*7 entries*
+*7 notes*
 
 <!--memo:5c0c9884e651-->
 ### Extending the story behind the fridge-magnet QR code

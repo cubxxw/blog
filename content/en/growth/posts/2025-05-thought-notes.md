@@ -1,5 +1,5 @@
 ---
-title: 'May 2025 Thought Notes: Self-Knowledge, Engineering, AI and Agent Systems'
+title: 'May 2025 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2025-05-31T23:59:59+08:00
 showtoc: false
@@ -18,7 +18,7 @@ tags:
   - Product Strategy
   - Open Source
 description: >
-  A complete record of May 2025: 84 notes across 8 themes, led by self-knowledge and psychology (29), product, engineering and open source (19) and AI and agent systems (10). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.
+  In 84 notes from May 2025, I looked at what independent developers can build when AI simplifies backend work, with reflections on travel and self-knowledge.
 tldr:
   - "The backend keeps collapsing into commodity capabilities; the front end is where value reaches users, so independent builders integrate instead of rebuilding."
   - "Suffering comes from the judgement we put on events, not the events; meta-awareness of your own thinking is where freedom starts."
@@ -26,31 +26,28 @@ tldr:
 maturity: budding
 ---
 
-# 2025 May Thought Notes
-
-> **84 notes this month** | recorded from 2025-05-03 to 2025-05-25
->
-> **Themes**: Self-Knowledge and Psychology 29 · Product, Engineering and Open Source 19 · AI and Agent Systems 10 · Reading, Ideas and History 9 · Travel, Places and Cities 6 · Daily Notes and Everything Else 5 · Business, Investing and Career 5 · Body, Health and Daily Life 1
+> Recorded 2025-05-01 — 2025-05-31
 >
 > Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**84 records this month, filed under 8 themes:**
+**84 notes · 8 themes** · [All months](/tags/monthly-notes/)
 
-- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 29
-- [Product, Engineering and Open Source](#2-product-engineering-and-open-source) · 19
-- [AI and Agent Systems](#3-ai-and-agent-systems) · 10
-- [Reading, Ideas and History](#4-reading-ideas-and-history) · 9
-- [Travel, Places and Cities](#5-travel-places-and-cities) · 6
-- [Daily Notes and Everything Else](#6-daily-notes-and-everything-else) · 5
-- [Business, Investing and Career](#7-business-investing-and-career) · 5
-- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 1
+- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 29 notes
+- [Product, Engineering and Open Source](#2-product-engineering-and-open-source) · 19 notes
+- [AI and Agent Systems](#3-ai-and-agent-systems) · 10 notes
+- [Reading, Ideas and History](#4-reading-ideas-and-history) · 9 notes
+- [Travel, Places and Cities](#5-travel-places-and-cities) · 6 notes
+- [Daily Notes and Everything Else](#6-daily-notes-and-everything-else) · 5 notes
+- [Business, Investing and Career](#7-business-investing-and-career) · 5 notes
+- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 1 note
 
 ---
+
 ## 1. Self-Knowledge and Psychology
 
-*29 entries*
+*29 notes*
 
 <!--memo:8b76a965f387-->
 ### Rather endure suffering than leave the comfort zone that makes you suffer
@@ -686,7 +683,7 @@ Same as with intimate relationships: get to know the cat more, get to know my re
 
 ## 2. Product, Engineering and Open Source
 
-*19 entries*
+*19 notes*
 
 <!--memo:11030d5b5f3b-->
 ### Independent development in the AI era: the front end is the main battlefield
@@ -1096,7 +1093,7 @@ How do we make cognitive growth as responsive as social interaction?
 
 ## 3. AI and Agent Systems
 
-*10 entries*
+*10 notes*
 
 <!--memo:ba7cecec9667-->
 ### However good the tech, if it can't do it in a convenient, effective way
@@ -1270,7 +1267,7 @@ Judging whether a person is a "write" comes down to whether they have an origina
 
 ## 4. Reading, Ideas and History
 
-*9 entries*
+*9 notes*
 
 <!--memo:93f6b836ef21-->
 ### Thoughts on the evolution of reform and opening up
@@ -1420,7 +1417,7 @@ Good food is universal. Truly delicious things, most people understand after one
 
 ## 5. Travel, Places and Cities
 
-*6 entries*
+*6 notes*
 
 <!--memo:d10a0e142adc-->
 ### When you plan a trip, what do you pay more attention to
@@ -1544,7 +1541,7 @@ Without action, only feeling, it's "experience"; with action, it becomes "growth
 
 ## 6. Daily Notes and Everything Else
 
-*5 entries*
+*5 notes*
 
 <!--memo:12ef560f6311-->
 ### Does LingoWhale do its mapping through the attention mechanism
@@ -1604,7 +1601,7 @@ She believes that as long as she keeps worrying without pause, she can avoid the
 
 ## 7. Business, Investing and Career
 
-*5 entries*
+*5 notes*
 
 <!--memo:c7c2fc03b9ec-->
 ### Shifting the scaling law curve to the left
@@ -1692,7 +1689,7 @@ As the system matures, the room for small businesses and freelancers to "hide" f
 
 ## 8. Body, Health and Daily Life
 
-*1 entries*
+*1 note*
 
 <!--memo:8a6b89edcdd2-->
 ### Just tipsy, close to drunk

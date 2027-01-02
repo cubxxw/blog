@@ -1,5 +1,5 @@
 ---
-title: 'October 2026 Notes: Learning to Slow Down Amid Fast Feedback'
+title: 'October 2026 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2026-10-31T23:59:59+08:00
 showtoc: false
@@ -26,35 +26,35 @@ tldr:
 maturity: budding
 ---
 
-# October 2026 Notes
+*Learning to Slow Down Amid Fast Feedback*
 
 Fast-forwarding through shows, putting books down after a few pages, losing interest when a product reaches the tedious parts. In the second half of October, I began to notice how accustomed I had become to fast feedback.
 
 AI can deliver a result in seconds; moving to another city brings a fresh view. But some things still need to be lived through slowly. This month's notes keep returning to attention, lived experience, and how to stay with something over time.
 
-> **223 public notes this month** | Recorded: 2026-10-01 — 2026-10-30
+> Recorded 2026-10-01 — 2026-10-30
 >
 > Organized by theme, with the original timestamps retained. Obvious typos and missing context have been corrected, and private or sensitive material omitted. Judgments from different dates remain in their own context.
 
 ## Quick Navigation
 
-**223 notes across 9 themes:**
+**223 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-- [Self-Knowledge and Psychology](#self-knowledge-and-psychology) · 54 entries
-- [AI and Agent Systems](#ai-and-agent-systems) · 46 entries
-- [Reading, Ideas and History](#reading-ideas-and-history) · 42 entries
-- [Product, Engineering and Open Source](#product-engineering-and-open-source) · 36 entries
-- [Content, Craft and Recording](#content-craft-and-recording) · 12 entries
-- [Business, Investing and Career](#business-investing-and-career) · 12 entries
-- [Travel, Places and Cities](#travel-places-and-cities) · 9 entries
-- [Daily Notes and Everything Else](#daily-notes-and-everything-else) · 8 entries
-- [Body, Health and Daily Life](#body-health-and-daily-life) · 4 entries
+- [Self-Knowledge and Psychology](#self-knowledge-and-psychology) · 54 notes
+- [AI and Agent Systems](#ai-and-agent-systems) · 46 notes
+- [Reading, Ideas and History](#reading-ideas-and-history) · 42 notes
+- [Product, Engineering and Open Source](#product-engineering-and-open-source) · 36 notes
+- [Content, Craft and Recording](#content-craft-and-recording) · 12 notes
+- [Business, Investing and Career](#business-investing-and-career) · 12 notes
+- [Travel, Places and Cities](#travel-places-and-cities) · 9 notes
+- [Daily Notes and Everything Else](#daily-notes-and-everything-else) · 8 notes
+- [Body, Health and Daily Life](#body-health-and-daily-life) · 4 notes
 
 ---
 
 ## Self-Knowledge and Psychology
 
-*54 entries*
+*54 notes*
 
 <!--memo:9ffeeb28d873-->
 ### A friend who really likes asking about other people
@@ -760,7 +760,7 @@ Most of the time, people are performing
 
 ## AI and Agent Systems
 
-*46 entries*
+*46 notes*
 
 <!--memo:a688e8759a3c-->
 ### Define success criteria for AI product testing first
@@ -1493,7 +1493,7 @@ Preserving history and presenting the current understanding are different things
 
 ## Reading, Ideas and History
 
-*42 entries*
+*42 notes*
 
 <!--memo:d583d31b4ad7-->
 ### I cried throughout A-ma's Love Letters (A-ma de Qingshu)
@@ -2073,7 +2073,7 @@ So it seems our generation must start finding new meaning again
 
 ## Product, Engineering and Open Source
 
-*36 entries*
+*36 notes*
 
 <!--memo:4bf18b60b04c-->
 ### Use design to align taste
@@ -2715,7 +2715,7 @@ A 15-minute call each weekday: a regular short meeting with about five other bui
 
 ## Content, Craft and Recording
 
-*12 entries*
+*12 notes*
 
 <!--memo:c3db57f697df-->
 ### Rather than simply visiting a place, observe and analyze it deeply
@@ -2851,7 +2851,7 @@ How can I put “answer more precisely, say less that is unnecessary, and save a
 
 ## Business, Investing and Career
 
-*12 entries*
+*12 notes*
 
 <!--memo:d2518b001f9e-->
 ### Ability, position and sunk costs
@@ -2998,7 +2998,7 @@ Even in the AI era, many businesses put old wine in new bottles. If I want to ma
 
 ## Travel, Places and Cities
 
-*9 entries*
+*9 notes*
 
 <!--memo:c34abe586997-->
 ### The risks of going overseas differ across periods
@@ -3095,7 +3095,7 @@ If I build it, I want it to be a personal companion app for traveling—a compan
 
 ## Daily Notes and Everything Else
 
-*8 entries*
+*8 notes*
 
 <!--memo:7384da07e8f4-->
 ### Group chats are a form of categorization
@@ -3187,7 +3187,7 @@ Talking with Dot while I work.
 
 ## Body, Health and Daily Life
 
-*4 entries*
+*4 notes*
 
 <!--memo:11f5251175f4-->
 ### A brightly lit city makes me think about darkness

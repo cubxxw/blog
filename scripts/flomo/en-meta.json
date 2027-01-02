@@ -1,8 +1,7 @@
 {
   "_comment": "英文版 front matter 的人工翻译。中文由脚本生成，英文在这里逐月给出，保证 description/tldr 不是机翻腔。",
   "2025-02": {
-    "title": "February 2025 Thought Notes: AI and Agent Systems, Self-Knowledge, Engineering",
-    "description": "A complete record of February 2025: 40 notes filed under 8 themes, led by AI and agent systems (11), self-knowledge and psychology (9), product, engineering and open source (8), plus business, reading and travel. Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
+    "description": "My 40 notes from February 2025 cover AI agents, open source and a question about note-taking itself. How does the structure of a card shape what I write down?",
     "tldr": [
       "Note-taking is a tool that shapes the person using it: the structure of the card decides what gets remembered.",
       "The month opens with tooling and method — flomo, DeepSeek, agent design — and closes with notes about character.",
@@ -10,8 +9,7 @@
     ]
   },
   "2025-03": {
-    "title": "March 2025 Thought Notes: AI and Agent Systems, Self-Knowledge, Engineering",
-    "description": "A complete record of March 2025: 52 notes across 7 themes, led by AI and agent systems (21), self-knowledge and psychology (15) and product, engineering and open source (8). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
+    "description": "In 52 notes from March 2025, I followed AI agents from chat to action, explored distillation and reinforcement learning, and wrote about honest conversations.",
     "tldr": [
       "Distillation plus reinforcement learning showed up again and again in March, from inference and code review to multimodal applications.",
       "AI agents moved from chat to actually acting, with MCP and similar protocols doing the coordination work.",
@@ -19,8 +17,7 @@
     ]
   },
   "2025-04": {
-    "title": "April 2025 Thought Notes: Self-Knowledge, AI and Agent Systems, Engineering",
-    "description": "A complete record of April 2025: 113 notes across 8 themes, led by self-knowledge and psychology (30), AI and agent systems (30) and product, engineering and open source (26). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
+    "description": "These 113 notes from April 2025 follow the ways emotion and reason influence each other, alongside experiments with AI agents and work on open source software.",
     "tldr": [
       "Feeling drives reason and then returns to feeling; the point of the loop is deeper self-knowledge, not a tidier argument.",
       "In the AI era the engineering skill shifts from writing code to reading code, and design has to be optimised for AI to operate.",
@@ -28,8 +25,7 @@
     ]
   },
   "2025-05": {
-    "title": "May 2025 Thought Notes: Self-Knowledge, Engineering, AI and Agent Systems",
-    "description": "A complete record of May 2025: 84 notes across 8 themes, led by self-knowledge and psychology (29), product, engineering and open source (19) and AI and agent systems (10). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
+    "description": "In 84 notes from May 2025, I looked at what independent developers can build when AI simplifies backend work, with reflections on travel and self-knowledge.",
     "tldr": [
       "The backend keeps collapsing into commodity capabilities; the front end is where value reaches users, so independent builders integrate instead of rebuilding.",
       "Suffering comes from the judgement we put on events, not the events; meta-awareness of your own thinking is where freedom starts.",
@@ -37,8 +33,7 @@
     ]
   },
   "2025-06": {
-    "title": "June 2025 Thought Notes: Self-Knowledge, Daily Life, Engineering",
-    "description": "A complete record of June 2025: 181 notes across 9 themes, led by self-knowledge and psychology (55), daily notes (34), product, engineering and open source (27), AI and agent systems (19), reading and ideas (17) and content and craft (15). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
+    "description": "My 181 notes from June 2025 include thoughts on saying no without explaining why, the value of a personal timeline in the age of AI, and work on open source.",
     "tldr": [
       "Refusal needs no explanation, simple beats clever, and experience beats opinion — your own timeline is the one asset AI cannot replace.",
       "Extreme reason turns into intuition and extreme feeling turns into clarity; both end up at the same place, the nature of the thing.",
@@ -46,8 +41,7 @@
     ]
   },
   "2025-07": {
-    "title": "July 2025 Thought Notes: Self-Knowledge, Daily Life, Engineering",
-    "description": "A complete record of July 2025: 226 notes across 9 themes, led by self-knowledge and psychology (51), daily notes (47), product, engineering and open source (30), travel and cities (30), AI and agent systems (23) and reading and ideas (18). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
+    "description": "In 226 notes from July 2025, I kept coming back to how hard it is to fit history and culture into two neat sides. I also wrote about travel and engineering.",
     "tldr": [
       "Real and complicated beats a clean binary, and that shows up in how I read history, culture and other people.",
       "Living in Japan and Vietnam made it clear that aesthetics and social trust come from deep structure, not from surface detail.",
@@ -55,8 +49,7 @@
     ]
   },
   "2025-08": {
-    "title": "August 2025 Thought Notes: Self-Knowledge, Daily Life, AI and Agent Systems",
-    "description": "A complete record of August 2025: 332 notes across 9 themes, led by self-knowledge and psychology (94), daily notes (74), AI and agent systems (47), reading and ideas (43), travel and cities (25) and business and career (17). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
+    "description": "My 332 notes from August 2025 follow a month of reading about Buddhism, Daoism and Confucianism, with everyday observations and experiments with AI agents.",
     "tldr": [
       "Buddhism, Daoism and Confucianism read like one modern operating system: dependent origination, no-self, and knowing the good.",
       "The core of knowing-and-doing is 致良知 — letting the inner light become outward action instead of being blocked by cognition, fear or circumstance.",
@@ -64,8 +57,7 @@
     ]
   },
   "2025-09": {
-    "title": "September 2025 Thought Notes: Self-Knowledge, Ideas and History, Cities",
-    "description": "A complete record of September 2025: 287 notes across 9 themes, led by self-knowledge and psychology (83), reading, ideas and history (66), travel and cities (30), business and career (27), AI and agent systems (21) and daily notes (21). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
+    "description": "In 287 notes from September 2025, I wondered how our judgment can keep up with technology. I also wrote about history, cities and the books I was reading.",
     "tldr": [
       "Inner cultivation is far behind technical progress, and that gap is what makes fast change hard to hold.",
       "Conflict, difficulty and pain are the openings where self-examination happens, usually driven by something unresolved about people.",
@@ -73,8 +65,7 @@
     ]
   },
   "2025-10": {
-    "title": "October 2025 Thought Notes: Ideas and History, Daily Life, Self-Knowledge",
-    "description": "A complete record of October 2025: 441 notes across 9 themes, led by reading, ideas and history (94), daily notes (83), self-knowledge and psychology (82), AI and agent systems (60), content and craft (46) and product, engineering and open source (38). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
+    "description": "These 441 notes from October 2025 cover reading, daily life and AI agents. I kept asking how much of my perfectionism came from a fear of getting feedback.",
     "tldr": [
       "Perfectionism covers a fear of feedback; trying early, iterating fast and getting real feedback is the shortest path that works.",
       "Facing yourself costs more than self-deception but is the only thing that changes anything — bookkeeping and embodied memory are both mirrors.",
@@ -82,8 +73,7 @@
     ]
   },
   "2025-11": {
-    "title": "November 2025 Thought Notes: Ideas and History, Daily Life, Cities",
-    "description": "A complete record of November 2025: 309 notes across 9 themes, led by reading, ideas and history (63), daily notes (59), travel and cities (48), self-knowledge and psychology (41), product, engineering and open source (32) and AI and agent systems (32). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
+    "description": "In 309 notes from November 2025, I wrote about travel, reading, history and the assumptions I make about people when I have only a few pieces of their story.",
     "tldr": [
       "The brain fills gaps when information is incomplete, and that filling is where most bias comes from.",
       "Culture and ideology work like a fast-evolving shell over biology; what gets selected now is the ability to rewrite that shell.",
@@ -91,7 +81,6 @@
     ]
   },
   "2026-03": {
-    "title": "March 2026 Thought Notes: Money, Genocide Memory, Southeast Asia",
     "description": "A complete record of March 2026: 467 notes across 9 themes, led by Cambodia and Southeast Asia, money and the museum of the Khmer Rouge period, AI and agent systems, and product work. Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
     "tldr": [
       "Money in Cambodia is a lens for reading the state itself: dollarisation bought stability at the price of policy sovereignty.",
@@ -100,7 +89,6 @@
     ]
   },
   "2026-04": {
-    "title": "April 2026 Thought Notes: Living in Laos, Borders, AI and Agents",
     "description": "A complete record of April 2026: 224 notes across 9 themes, led by travel through Laos and Cambodia, border and customs experience, AI and agent systems, and product and knowledge-tooling notes. Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
     "tldr": [
       "The order of first contact shapes the impression of a country, and customs is usually the first contact.",
@@ -109,14 +97,12 @@
     ]
   },
   "2026-05": {
-    "title": "May 2026 Thought Notes: One Note on Parting",
     "description": "May 2026 left a single note: the quiet agency of someone who finally says out loud that they are about to leave, and what parting actually requires from the person who stays.",
     "tldr": [
       "Parting is not a formality; it is the last thing you owe the time you had together."
     ]
   },
   "2026-06": {
-    "title": "June 2026 Thought Notes: Learning to See the Push Before the Reason",
     "description": "A complete record of June 2026: 34 raw notes behind the June essay. The month was spent unpicking avoidant attachment, love as three separate systems, and how the same avoidance lives in the work — the bottleneck was never technical execution, it was distribution and validation.",
     "tldr": [
       "The push comes first and the reason second; the amygdala is fighting a war that ended when I was three.",
@@ -125,7 +111,6 @@
     ]
   },
   "2026-07": {
-    "title": "July 2026 Thought Notes: Engineering, Content and Cash Flow",
     "description": "A complete record of July 2026: a long essay on engineering loops, content and cash flow, plus the 17 raw notes behind it. 55 Chinese articles shipped, a dense GitHub month, roughly three thousand RMB a month of AI and infrastructure cost, and a cash-flow problem that no productivity metric can settle.",
     "tldr": [
       "AI pushed engineering and content throughput very high, but output only proves execution happened; it does not replace users, revenue or retention.",
@@ -135,7 +120,6 @@
     ]
   },
   "2026-08": {
-    "title": "August 2026 Thought Notes: Agent Harness, Product and Self-Knowledge",
     "description": "A complete record of August 2026: 484 notes across 9 themes, led by AI and agent systems (212), product, engineering and open source (96), self-knowledge and psychology (36) and business and career (9). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.",
     "tldr": [
       "August was mostly spent building agent harnesses: permissions, evaluation, memory and the boring plumbing that decides whether an agent is usable.",
@@ -144,7 +128,6 @@
     ]
   },
   "2026-09": {
-    "title": "September 2026 Thought Notes: AI and Agent Systems, Daily Notes, Engineering and Open Source",
     "description": "September 2026: 326 notes across nine themes, from AI agents and product engineering to reading, films and self-observation, with original timestamps preserved.",
     "tldr": [
       "The public September 2026 archive contains 326 records, mainly on AI and Agent systems, alongside daily notes and reflections on products and engineering.",
@@ -153,7 +136,6 @@
     ]
   },
   "2026-10": {
-    "title": "October 2026 Thought Notes: Daily Life, AI and Agent Systems, Engineering and Open Source",
     "description": "October 2026 thought notes: 68 public entries across 8 themes as of October 8, on AI agents, product design, personal work, reading, films and everyday life.",
     "tldr": [
       "As of October 8, 2026, the public archive contains 68 records, mostly everyday reflections, alongside notes on AI and agent systems and product engineering practice.",

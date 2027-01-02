@@ -29,31 +29,27 @@ tldr:
 maturity: budding
 ---
 
-# 2026 February Thought Notes
-
-> **335 notes this month** | recorded from 2026-02-01 to 2026-02-28
->
-> **Themes**: Reading, Ideas and History 70 · Daily Notes and Everything Else 62 · AI and Agent Systems 63 · Self-Knowledge and Psychology 59 · Travel, Places and Cities 33 · Business, Investing and Career 17 · Content, Craft and Recording 14 · Product, Engineering and Open Source 13 · Body, Health and Daily Life 4
+> Recorded 2026-02-01 — 2026-02-28
 >
 > These are the records retained for public reading, filed by theme with their original timestamps. Technical specifications, prices, and judgments refer to the time of recording; unverified reading notes and AI analyses retain their own qualifications.
 
 ## Quick Navigation
 
-**Selected**: [Selected Notes of the Month](#selected-notes-of-the-month) · 5 entries
+**335 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-**335 records this month, filed under 9 themes:**
-
-- [Reading, Ideas and History](#1-reading-ideas-and-history) · 70
-- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 62
-- [AI and Agent Systems](#3-ai-and-agent-systems) · 63
-- [Self-Knowledge and Psychology](#4-self-knowledge-and-psychology) · 59
-- [Travel, Places and Cities](#5-travel-places-and-cities) · 33
-- [Business, Investing and Career](#6-business-investing-and-career) · 17
-- [Content, Craft and Recording](#7-content-craft-and-recording) · 14
-- [Product, Engineering and Open Source](#8-product-engineering-and-open-source) · 13
-- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 4
+- [Selected Notes of the Month](#selected-notes-of-the-month) · 5 notes
+- [Reading, Ideas and History](#1-reading-ideas-and-history) · 70 notes
+- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 62 notes
+- [AI and Agent Systems](#3-ai-and-agent-systems) · 63 notes
+- [Self-Knowledge and Psychology](#4-self-knowledge-and-psychology) · 59 notes
+- [Travel, Places and Cities](#5-travel-places-and-cities) · 33 notes
+- [Business, Investing and Career](#6-business-investing-and-career) · 17 notes
+- [Content, Craft and Recording](#7-content-craft-and-recording) · 14 notes
+- [Product, Engineering and Open Source](#8-product-engineering-and-open-source) · 13 notes
+- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 4 notes
 
 ---
+
 ## Selected Notes of the Month
 
 ### Desire & Resources: The Dilemma of Wildlife Protection
@@ -136,7 +132,7 @@ Accepting one's own imperfection is the beginning of growth.
 
 ## 1. Reading, Ideas and History
 
-*70 entries*
+*70 notes*
 
 <!--memo:15f51741fbbb-->
 ### 6. The Mona Lisa: Light, Shadow, and Composition
@@ -1607,7 +1603,7 @@ Suffering comes from the mismatch between reality and expectation, desire, or va
 
 ## 2. Daily Notes and Everything Else
 
-*62 entries*
+*62 notes*
 
 <!--memo:c7a98dce6b11-->
 ### Stumbling on a morning-tea shop in Chiang Mai
@@ -2446,7 +2442,7 @@ What Lobster embeds a lot of the time is a scene
 
 ## 3. AI and Agent Systems
 
-*63 entries*
+*63 notes*
 
 <!--memo:2d76514fdf2b-->
 ### 29. Investment Opportunities in Models and Super-Apps
@@ -3636,7 +3632,7 @@ Basically all current interactive forms and interaction shapes are also just rep
 
 ## 4. Self-Knowledge and Psychology
 
-*59 entries*
+*59 notes*
 
 <!--memo:da168a639e50-->
 ### Production is a black box, consumption is a white box
@@ -4764,7 +4760,7 @@ People turn into different species in different structures and different environ
 
 ## 5. Travel, Places and Cities
 
-*33 entries*
+*33 notes*
 
 <!--memo:d16ab28cd90e-->
 ### Human warmth and distance in Japanese service
@@ -5450,7 +5446,7 @@ Of course the core issue is that every city is competing for users, and the prem
 
 ## 6. Business, Investing and Career
 
-*17 entries*
+*17 notes*
 
 <!--memo:16087964e78c-->
 ### Desire and resources: the hard problem of protecting wild ecosystems
@@ -5756,7 +5752,7 @@ A vendor’s Claw product may use a managed cloud environment, but its architect
 
 ## 7. Content, Craft and Recording
 
-*14 entries*
+*14 notes*
 
 <!--memo:e98309d238d8-->
 ### 7. Narrative as a Compass for Playful Living
@@ -5942,7 +5938,7 @@ From the angle of human cognition, it basically comes down to the efficiency of 
 
 ## 8. Product, Engineering and Open Source
 
-*13 entries*
+*13 notes*
 
 <!--memo:a8d904f9eed4-->
 ### Scaffolding cements thinking and suppresses foundational innovation
@@ -6130,7 +6126,7 @@ So what we're actually scrolling is not content, but a mechanism
 
 ## 9. Body, Health and Daily Life
 
-*4 entries*
+*4 notes*
 
 <!--memo:eaab71a9b10a-->
 ### 5. Combining Caffeine With a Short Nap

@@ -1,14 +1,15 @@
 ---
-title: '2026年6月思考笔记：推开的动作，先于推开的理由'
+title: '2026年6月思考笔记'
 ShowRssButtonInSectionTermList: true
 date: 2026-06-30T23:59:59+08:00
-showtoc: true
+showtoc: false
 weight: 1
 tocopen: false
 type: posts
 author: ["Xinwei Xiong", "Me"]
 keywords: ["回避型依恋", "杏仁核", "爱情", "依恋", "Agent", "Manus", "分发", "商业验证", "激励结构", "知行合一", "自我认知"]
 tags:
+  - Blog
   - Monthly Notes
   - Personal Reflection
   - Attachment
@@ -16,7 +17,6 @@ tags:
   - Agent
   - Product Strategy
   - Self-Discovery
-  - AI
 description: >
   六月从老挝回到深圳，我反复观察自己推开关系、推迟行动的习惯，也思考 Agent 架构、产品方向和商业验证。这篇长文连同 34 条原始记录，回看当时的迷茫与具体问题。关于童年、脑区和心理机制的解释已补上假设与比喻的边界，不作为已确认的经历或诊断；私人信息经过整理，保留当时的声音，也给后来继续理解自己留出空间。
 tldr:
@@ -28,12 +28,15 @@ tldr:
 maturity: budding
 ---
 
+*推开的动作，先于推开的理由*
+
+> 记录时间 2026-06-20 — 2026-06-30
+
 ## 本月导航
 
-**先读长文**：本篇正文 11 节。
+**34 条笔记 · 7 个主题** · [全部月份](/zh/tags/monthly-notes/)
 
-**本月 34 条原始记录，按 7 个大方向归档：**
-
+- [长文后的笔记附录](#附录本月原始记录)
 - [自我认知与心理](#自我认知与心理) · 13 条
 - [日常与其他](#日常与其他) · 5 条
 - [商业、投资与职业](#商业投资与职业) · 5 条

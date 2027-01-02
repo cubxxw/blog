@@ -16,6 +16,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { globSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { issue, seriesTags } from './series.mjs';
 import { renderZhNav, normalizeBody } from './nav.mjs';
 
 const isDirectory = (p) => statSync(p).isDirectory();
@@ -321,27 +322,12 @@ function existingArticle(month, lang = 'zh') {
 
 // ---------------------------------------------------------------- 组装
 
-const pad = (n) => String(n).padStart(2, '0');
-
 function frontMatter(month, entries, stats, prev) {
   const [y, m] = month.split('-');
-  const lastEntry = entries[entries.length - 1];
-  const lastMemo = lastEntry.memo ?? lastEntry;
-  const lastDay = new Date(Date.UTC(Number(y), Number(m), 0));
-  const monthEnd = `${month}-${pad(lastDay.getUTCDate())}`;
-  const isFutureEnd = new Date(`${monthEnd}T23:59:59+08:00`) > new Date();
-  // 当月还没结束时，月末时间戳会被 Hugo 当成 future content 而不发布，
-  // 所以退回最后一条笔记的真实时间。
-  const date = isFutureEnd ? `${lastMemo.date}T${lastMemo.time}+08:00` : `${monthEnd}T23:59:59+08:00`;
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/.test(date)) {
-    throw new Error(`${month}: generated an unparsable date: ${date}`);
-  }
-
-  const titleDirs = stats.slice(0, 3).map((s) => s.direction.zh.replace(/^[^、]*、/, ''));
-  const title = `${y}年${Number(m)}月思考笔记：${titleDirs.join('、')}`;
+  const { zh: title, date } = issue(month);
 
   const dirLine = stats.slice(0, 6).map((s) => `${s.direction.zh} ${s.count} 条`).join(' · ');
-  const description = `这是一份 ${y} 年 ${Number(m)} 月的完整记录，共 ${entries.length} 条笔记，按主题分成 ${stats.length} 个方向：${dirLine}。记录按主题归档，条目内保留原始时间戳；只有会伤到具体人或自己的内容被隐去。`;
+  const description = `${y} 年 ${Number(m)} 月共记下 ${entries.length} 条思考笔记，分为 ${stats.length} 个主题，其中${dirLine}。保留每条笔记的记录时间，隐去可能伤害自己或他人的内容。`;
 
   const tldr = prev?.tldr?.length
     ? prev.tldr
@@ -356,7 +342,7 @@ function frontMatter(month, entries, stats, prev) {
           .filter(Boolean),
       ];
 
-  const tagList = ['Blog', 'Monthly Notes', 'Personal Reflection'];
+  const tagList = [...seriesTags];
   for (const s of stats.slice(0, 3)) for (const t of s.direction.tagsEn) if (!tagList.includes(t)) tagList.push(t);
 
   return `---
@@ -520,19 +506,7 @@ for (const month of months) {
   }
 
   const { stats, body } = renderArchive(entries);
-  const [y, m] = month.split('-');
-  const first = entries[0].memo;
-  const last = entries[entries.length - 1].memo;
-  const intro = [
-    `# ${y} 年 ${Number(m)} 月思考笔记`,
-    '',
-    `> **本月共 ${entries.length} 条笔记** | 记录时间：${first.date} — ${last.date}`,
-    '>',
-    `> **主题分布**：${stats.map((s) => `${s.direction.zh} ${s.count} 条`).join(' · ')}`,
-    '>',
-    '> 以下是这个月的全部记录，按主题归档，条目内保留原始时间戳。',
-    '',
-  ].join('\n');
+  const intro = `> 记录时间 ${entries[0].memo.date} — ${entries.at(-1).memo.date}\n`;
 
   // 开头的大类导航：先给目录，读者不用从第一条读到最后一条
   const navCounts = stats.map((s, i) => ({

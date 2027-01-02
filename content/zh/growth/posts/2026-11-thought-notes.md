@@ -1,5 +1,5 @@
 ---
-title: '2026 年度总结（11 月）'
+title: '2026年11月思考笔记'
 ShowRssButtonInSectionTermList: true
 date: 2026-11-30T23:59:59+08:00
 showtoc: false
@@ -9,6 +9,7 @@ type: posts
 author: ["Xinwei Xiong", "Me"]
 keywords: []
 tags:
+  - Blog
   - Monthly Notes
   - Personal Reflection
   - Personal Growth
@@ -41,9 +42,13 @@ maturity: budding
 
 [十月](/zh/growth/posts/2026-10-thought-notes/)我还在提醒自己，别那么着急要反馈。十一月我又嫌自己把东西拿给别人用得太晚。像「按了回车，怎么没反应」这种反馈，我倒希望当天就能听见。
 
+> 记录时间 2026-11-05 — 2026-11-30
+>
+> 从 Tormie 和 flomo 选了 22 条笔记，按主题整理。两边都有的只收一次。保留记录时间，文字和语音转写有删节。
+
 ## 本月导航
 
-从 Tormie 和 flomo 选了 22 条笔记，按主题整理。两边都有的只收一次。保留记录时间，文字和语音转写有删节。
+**22 条笔记 · 3 个主题** · [全部月份](/zh/tags/monthly-notes/)
 
 - [山边和咖啡馆](#山边和咖啡馆) · 8 条
 - [做产品时卡住的地方](#做产品时卡住的地方) · 11 条

@@ -1,14 +1,15 @@
 ---
-title: '2026 June Thought Notes: The Pushing-Away Comes Before the Reason for Pushing Away'
+title: 'June 2026 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2026-06-30T23:59:59+08:00
-showtoc: true
+showtoc: false
 weight: 1
 tocopen: false
 type: posts
 author: ["Xinwei Xiong", "Me"]
 keywords: ["avoidant attachment", "amygdala", "love", "attachment", "Agent", "Manus", "distribution", "commercial validation", "incentive structure", "unity of knowing and doing", "self-knowledge"]
 tags:
+  - Blog
   - Monthly Notes
   - Personal Reflection
   - Attachment
@@ -16,7 +17,6 @@ tags:
   - Agent
   - Product Strategy
   - Self-Discovery
-  - AI
 description: >
   June 2026: returning to Shenzhen, reflecting on relationships, hesitation, agent systems and product validation, with 34 notes and clearer psychological limits.
 tldr:
@@ -28,19 +28,22 @@ tldr:
 maturity: budding
 ---
 
+*The Pushing-Away Comes Before the Reason for Pushing Away*
+
+> Recorded 2026-06-20 — 2026-06-30
+
 ## Quick Navigation
 
-**Start with the long read**: 11 sections in the body below.
+**34 notes · 7 themes** · [All months](/tags/monthly-notes/)
 
-**34 archived notes this month, filed under 7 themes:**
-
-- [Self-Knowledge and Psychology](#self-knowledge-and-psychology) · 13
-- [Daily Notes and Everything Else](#daily-notes-and-everything-else) · 5
-- [Business, Investing and Career](#business-investing-and-career) · 5
-- [AI and Agent Systems](#ai-and-agent-systems) · 4
-- [Product, Engineering and Open Source](#product-engineering-and-open-source) · 3
-- [Content, Craft and Recording](#content-craft-and-recording) · 2
-- [Reading, Ideas and History](#reading-ideas-and-history) · 2
+- [Notes after the essay](#appendix-raw-notes-from-this-month)
+- [Self-Knowledge and Psychology](#self-knowledge-and-psychology) · 13 notes
+- [Daily Notes and Everything Else](#daily-notes-and-everything-else) · 5 notes
+- [Business, Investing and Career](#business-investing-and-career) · 5 notes
+- [AI and Agent Systems](#ai-and-agent-systems) · 4 notes
+- [Product, Engineering and Open Source](#product-engineering-and-open-source) · 3 notes
+- [Content, Craft and Recording](#content-craft-and-recording) · 2 notes
+- [Reading, Ideas and History](#reading-ideas-and-history) · 2 notes
 
 ---
 
@@ -272,7 +275,7 @@ July will begin with the "publish" button I have not dared to press.
 
 ## Self-Knowledge and Psychology
 
-*13 entries*
+*13 notes*
 
 <!--memo:99a7ec6d64ea-->
 ### A person's traits at work extend into other areas
@@ -500,7 +503,7 @@ And its tragedy is this: this strategy might once have been protective in some e
 
 ## Daily Notes and Everything Else
 
-*5 entries*
+*5 notes*
 
 <!--memo:6cecbb6b0018-->
 ### What matters most in long-term relationships isn't love, but relationship mechanics
@@ -556,7 +559,7 @@ Cool and refreshing, with just the right bitterness.
 
 ## Business, Investing and Career
 
-*5 entries*
+*5 notes*
 
 <!--memo:d326d3277673-->
 ### Structure won't deceive people
@@ -622,7 +625,7 @@ Old desires, new technology, a low barrier to entry, high-frequency scenarios, a
 
 ## AI and Agent Systems
 
-*4 entries*
+*4 notes*
 
 <!--memo:df0cfa773235-->
 ### A friend’s method: digging to the bottom with first-principles, interest-driven research
@@ -670,7 +673,7 @@ Then the logic of agent auto-payment: when credit runs out, it guides the agent 
 
 ## Product, Engineering and Open Source
 
-*3 entries*
+*3 notes*
 
 <!--memo:3677638e4f61-->
 ### In a founder’s decision framework
@@ -726,7 +729,7 @@ The confusion at this stage is really that I haven't recognized what I need, hav
 
 ## Content, Craft and Recording
 
-*2 entries*
+*2 notes*
 
 <!--memo:92e3bd736f79-->
 ### Purposes of chatting: maintaining ties, content-driven (mutual growth and insight)
@@ -754,7 +757,7 @@ creating
 
 ## Reading, Ideas and History
 
-*2 entries*
+*2 notes*
 
 <!--memo:d9bf4d28c319-->
 ### All priors are subjective, and being subjective, they inevitably produce

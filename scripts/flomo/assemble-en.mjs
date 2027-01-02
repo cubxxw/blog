@@ -15,6 +15,7 @@
  *   scripts/flomo/en-meta.json  英文 front matter（人工翻译，避免机翻腔）
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { issue, noteCount, seriesTags } from './series.mjs';
 import { renderEnNav, enSectionName, normalizeBody } from './nav.mjs';
 import { dirname, join, resolve } from 'node:path';
 
@@ -37,9 +38,6 @@ const HEADING_EN = {
 // ---------------------------------------------------------------- 解析翻译结果
 
 const MARKER = /<!--memo:([0-9a-f]{6,})-->/g;
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const monthName = (n) => MONTH_NAMES[n - 1];
-
 /** 把一份翻译好的 chunk 拆成 key -> { title, quote, body }。 */
 function parseTranslated(text, file) {
   const cards = new Map();
@@ -144,9 +142,7 @@ const zhFront = (month) => {
     const t = l.replace(/^\s*-\s*/, '').trim();
     if (t) tags.push(t);
   }
-  const title = fm ? (fm[1].match(/^title:\s*(.*)$/m) ?? [])[1] : '';
-  const date = fm ? (fm[1].match(/^date:\s*(.*)$/m) ?? [])[1] : '';
-  return { tags, title, date };
+  return { tags };
 };
 
 function renderEnCard(card) {
@@ -159,7 +155,7 @@ function buildEnBody(month, cards) {
   for (const [i, s] of sections.entries()) {
     const name = enSectionName(s.heading);
     // 补录段不编号：长文自身已经有编号，再排一次会撞号
-    out.push(appendix ? `## ${name}` : `## ${i + 1}. ${name}`, '', `*${s.keys.length} entries*`, '');
+    out.push(appendix ? `## ${name}` : `## ${i + 1}. ${name}`, '', `*${noteCount(s.keys.length)}*`, '');
     for (const key of s.keys) {
       const card = cards.get(key);
       if (!card) throw new Error(`${month}: missing translation for ${key}`);
@@ -169,17 +165,13 @@ function buildEnBody(month, cards) {
   return out.join('\n').trimEnd();
 }
 
-/** 英文 front matter：标题/描述/tldr 来自人工翻译，其余字段沿用中文版的规范值。 */
+// Keep editorial metadata, but derive both titles and dates from the same issue.
 function renderEnFrontMatter(month, metaEntry, zh, cover = '') {
-  const tags = zh.tags.length ? zh.tags : ['Blog', 'Monthly Notes', 'Personal Reflection'];
-  const date = zh.date || `${month}-28T23:59:59+08:00`;
-  // 日期必须是可解析的上海时间：写成 undefinedTundefined 之类时 Hugo 会直接构建失败
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/.test(date)) {
-    throw new Error(`${month}: unparsable date inherited from the Chinese article: ${date}`);
-  }
+  const tags = [...new Set([...seriesTags, ...zh.tags])].slice(0, 8);
+  const { en: title, date } = issue(month);
   const lines = [
     '---',
-    `title: '${metaEntry.title.replace(/'/g, '’')}'`,
+    `title: '${title}'`,
     'ShowRssButtonInSectionTermList: true',
     `date: ${date}`,
     'showtoc: false',
@@ -290,7 +282,7 @@ for (const month of months) {
   }
   if (quoteBroken.length) problems.push(`${month}: ${quoteBroken.length} entries lost the timestamp line`);
 
-  if (CHECK_ONLY || missing.length) continue;
+  if (CHECK_ONLY || missing.length || quoteBroken.length) continue;
 
   // 用「正文尾部是否有补录段」来判断追加型，而不是用 plan.json 的 action：
   // 覆盖率达到 100% 的月份会被记成 skip，但它们的补录段仍然需要单独翻译。
@@ -332,29 +324,15 @@ for (const month of months) {
   }
 
   const zh = zhFront(month);
-  // 没有专门写过的英文 front matter 时，沿用既有英文版已有的 title/description/tldr
+  // 没有专门写过的英文 front matter 时，沿用既有英文版的 description/tldr
   const metaEntry = meta[month] ?? legacyMeta(month);
   if (!metaEntry) {
     problems.push(`${month}: no en front matter (neither scripts/flomo/en-meta.json nor an existing English article)`);
     continue;
   }
   const entries = expected.length;
-  const counts = readStructure(month)
-    .sections.map((s) => `${enSectionName(s.heading)} ${s.keys.length}`)
-    .join(' · ');
-  const first = cards.get(expected[0])?.quote.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? '';
-  const last = cards.get(expected[expected.length - 1])?.quote.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? '';
-  const [y, mm] = month.split('-');
-  const intro = [
-    `# ${y} ${monthName(Number(mm))} Thought Notes`,
-    '',
-    `> **${entries} notes this month** | recorded from ${first} to ${last}`,
-    '>',
-    `> **Themes**: ${counts}`,
-    '>',
-    '> Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.',
-    '',
-  ].join('\n');
+  const dates = expected.map(key => cards.get(key).quote.match(/\d{4}-\d{2}-\d{2}/)?.[0]).sort();
+  const intro = `> Recorded ${dates[0]} — ${dates.at(-1)}\n`;
   const target = join(ROOT, 'content/en/growth/posts', `${month}-thought-notes.md`);
   const legacy = existsSync(target) ? readLegacy(readFileSync(target, 'utf8')) : { cover: '', kept: [] };
 

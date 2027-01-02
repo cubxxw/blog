@@ -1,5 +1,5 @@
 ---
-title: 'April 2026 Thought Notes: Living in Laos, Borders, AI and Agents'
+title: 'April 2026 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2026-04-30T23:59:59+08:00
 showtoc: false
@@ -29,32 +29,29 @@ tldr:
 maturity: budding
 ---
 
-# 2026 April Thought Notes
-
-> **204 notes this month** | recorded from 2026-04-01 to 2026-04-30
->
-> **Themes**: AI and Agent Systems 84 · Travel, Places and Cities 43 · Daily Notes and Everything Else 32 · Self-Knowledge and Psychology 29 · Reading, Ideas and History 5 · Product, Engineering and Open Source 4 · Body, Health and Daily Life 3 · Business, Investing and Career 2 · Content, Craft and Recording 2
+> Recorded 2026-04-01 — 2026-04-30
 >
 > The edited public notes from the month are kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**204 records this month, filed under 9 themes:**
+**204 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-- [AI and Agent Systems](#1-ai-and-agent-systems) · 84
-- [Travel, Places and Cities](#2-travel-places-and-cities) · 43
-- [Daily Notes and Everything Else](#3-daily-notes-and-everything-else) · 32
-- [Self-Knowledge and Psychology](#4-self-knowledge-and-psychology) · 29
-- [Reading, Ideas and History](#5-reading-ideas-and-history) · 5
-- [Product, Engineering and Open Source](#6-product-engineering-and-open-source) · 4
-- [Body, Health and Daily Life](#7-body-health-and-daily-life) · 3
-- [Business, Investing and Career](#8-business-investing-and-career) · 2
-- [Content, Craft and Recording](#9-content-craft-and-recording) · 2
+- [AI and Agent Systems](#1-ai-and-agent-systems) · 84 notes
+- [Travel, Places and Cities](#2-travel-places-and-cities) · 43 notes
+- [Daily Notes and Everything Else](#3-daily-notes-and-everything-else) · 32 notes
+- [Self-Knowledge and Psychology](#4-self-knowledge-and-psychology) · 29 notes
+- [Reading, Ideas and History](#5-reading-ideas-and-history) · 5 notes
+- [Product, Engineering and Open Source](#6-product-engineering-and-open-source) · 4 notes
+- [Body, Health and Daily Life](#7-body-health-and-daily-life) · 3 notes
+- [Business, Investing and Career](#8-business-investing-and-career) · 2 notes
+- [Content, Craft and Recording](#9-content-craft-and-recording) · 2 notes
 
 ---
+
 ## 1. AI and Agent Systems
 
-*84 entries*
+*84 notes*
 
 <!--memo:9bb37b915484-->
 ### Puzzled: Why Did This Claude Code Wave Hit So Hard?
@@ -1300,7 +1297,7 @@ One model generates the answer, another specifically challenges its time-sensiti
 
 ## 2. Travel, Places and Cities
 
-*43 entries*
+*43 notes*
 
 <!--memo:d49c61bb77fc-->
 ### Leaving Siem Reap Tomorrow
@@ -1848,7 +1845,7 @@ The culture over in Japan is more about following the rules ...
 
 ## 3. Daily Notes and Everything Else
 
-*32 entries*
+*32 notes*
 
 <!--memo:9606e9deb216-->
 ### I Am an Observer
@@ -2146,7 +2143,7 @@ There seem to be quite a few people around me influenced by my travel... hahaha
 
 ## 4. Self-Knowledge and Psychology
 
-*29 entries*
+*29 notes*
 
 <!--memo:dac323560792-->
 ### One Fun Thing I Just Confirmed Out Here
@@ -2574,7 +2571,7 @@ Better to analyze the reason and logic behind it, why it's like this, where it c
 
 ## 5. Reading, Ideas and History
 
-*5 entries*
+*5 notes*
 
 <!--memo:705eb584a7a0-->
 ### There are two kinds of quantifying: one is quantifying yourself
@@ -2642,7 +2639,7 @@ Sometimes I feel aesthetics still needs a certain privilege, or a certain aesthe
 
 ## 6. Product, Engineering and Open Source
 
-*4 entries*
+*4 notes*
 
 <!--memo:e949f2a90c8c-->
 ### The Travel Scenario I Imagine: Before We Go Anywhere
@@ -2702,7 +2699,7 @@ China's tree planting, from these problems and feedback, keeps iterating and gro
 
 ## 7. Body, Health and Daily Life
 
-*3 entries*
+*3 notes*
 
 <!--memo:87f1fe3122de-->
 ### What I'm Really Thinking: Living Like a Resident
@@ -2730,7 +2727,7 @@ Today the very, very, very proudest thing was that I danced against the Banglade
 
 ## 8. Business, Investing and Career
 
-*2 entries*
+*2 notes*
 
 <!--memo:371eed4381d5-->
 ### A one-person company can cover the basics but can't produce explosive output
@@ -2766,7 +2763,7 @@ And then there's another thing: choosing this route involves some very popular t
 
 ## 9. Content, Craft and Recording
 
-*2 entries*
+*2 notes*
 
 <!--memo:4f0c84f87d18-->
 ### Recording is the extreme form of delayed gratification

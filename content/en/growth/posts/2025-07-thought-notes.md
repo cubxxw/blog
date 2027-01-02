@@ -1,5 +1,5 @@
 ---
-title: 'July 2025 Thought Notes: Self-Knowledge, Daily Life, Engineering'
+title: 'July 2025 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2025-07-31T23:59:59+08:00
 showtoc: false
@@ -18,7 +18,7 @@ tags:
   - Product Strategy
   - Open Source
 description: >
-  A complete record of July 2025: 226 notes across 9 themes, led by self-knowledge and psychology (51), daily notes (47), product, engineering and open source (30), travel and cities (30), AI and agent systems (23) and reading and ideas (18). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.
+  In 226 notes from July 2025, I kept coming back to how hard it is to fit history and culture into two neat sides. I also wrote about travel and engineering.
 tldr:
   - "Real and complicated beats a clean binary, and that shows up in how I read history, culture and other people."
   - "Living in Japan and Vietnam made it clear that aesthetics and social trust come from deep structure, not from surface detail."
@@ -26,32 +26,29 @@ tldr:
 maturity: budding
 ---
 
-# 2025 July Thought Notes
-
-> **226 notes this month** | recorded from 2025-07-02 to 2025-07-30
->
-> **Themes**: Self-Knowledge and Psychology 51 · Daily Notes and Everything Else 47 · Product, Engineering and Open Source 30 · Travel, Places and Cities 30 · AI and Agent Systems 23 · Reading, Ideas and History 18 · Business, Investing and Career 15 · Content, Craft and Recording 7 · Body, Health and Daily Life 5
+> Recorded 2025-07-01 — 2025-07-31
 >
 > Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**226 records this month, filed under 9 themes:**
+**226 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 51
-- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 47
-- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 30
-- [Travel, Places and Cities](#4-travel-places-and-cities) · 30
-- [AI and Agent Systems](#5-ai-and-agent-systems) · 23
-- [Reading, Ideas and History](#6-reading-ideas-and-history) · 18
-- [Business, Investing and Career](#7-business-investing-and-career) · 15
-- [Content, Craft and Recording](#8-content-craft-and-recording) · 7
-- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 5
+- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 51 notes
+- [Daily Notes and Everything Else](#2-daily-notes-and-everything-else) · 47 notes
+- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 30 notes
+- [Travel, Places and Cities](#4-travel-places-and-cities) · 30 notes
+- [AI and Agent Systems](#5-ai-and-agent-systems) · 23 notes
+- [Reading, Ideas and History](#6-reading-ideas-and-history) · 18 notes
+- [Business, Investing and Career](#7-business-investing-and-career) · 15 notes
+- [Content, Craft and Recording](#8-content-craft-and-recording) · 7 notes
+- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 5 notes
 
 ---
+
 ## 1. Self-Knowledge and Psychology
 
-*51 entries*
+*51 notes*
 
 <!--memo:23d35ebc991d-->
 ### Passers-by in life and emotional ties
@@ -975,7 +972,7 @@ Biased search, interpretation, and recall are often invoked to explain phenomena
 
 ## 2. Daily Notes and Everything Else
 
-*47 entries*
+*47 notes*
 
 <!--memo:eb7c8d64ba20-->
 ### Impressions of Weihai: the missing details of a tourist city
@@ -1549,7 +1546,7 @@ Uncertain about myself, uncertain about the future, uncertain about relationship
 
 ## 3. Product, Engineering and Open Source
 
-*30 entries*
+*30 notes*
 
 <!--memo:0a7ec34f1eef-->
 ### vibe coding experience
@@ -2139,7 +2136,7 @@ Collaborate with AI to create more valuable products.
 
 ## 4. Travel, Places and Cities
 
-*30 entries*
+*30 notes*
 
 <!--memo:f64cd1be629d-->
 ### A glimpse of seaside cafés in Rizhao
@@ -2723,7 +2720,7 @@ A city like Ho Chi Minh — currently modernizing, a new-style modern city in ra
 
 ## 5. AI and Agent Systems
 
-*23 entries*
+*23 notes*
 
 <!--memo:27013672e921-->
 ### How reading changes in the AI era: from thinning a book to deepening it
@@ -3083,7 +3080,7 @@ But the interesting part now is that our attention system has met a challenge ev
 
 ## 6. Reading, Ideas and History
 
-*18 entries*
+*18 notes*
 
 <!--memo:b91d7ae5318a-->
 ### About the July 5, 2025 🇯🇵 Japan prophecy
@@ -3439,7 +3436,7 @@ So: keep recording, keep thinking, keep sharing.
 
 ## 7. Business, Investing and Career
 
-*15 entries*
+*15 notes*
 
 <!--memo:8d46123a7e87-->
 ### Emergence: spontaneous order in complex systems
@@ -3715,7 +3712,7 @@ The main cause is excessive reliance on imitation and a lack of independent inno
 
 ## 8. Content, Craft and Recording
 
-*7 entries*
+*7 notes*
 
 <!--memo:8fbc801f5b7e-->
 ### The shackles of format: the tug of war between LLM output quality and format
@@ -3823,7 +3820,7 @@ If it's something you trust more, just hand it to Claude to handle — auto-edit
 
 ## 9. Body, Health and Daily Life
 
-*5 entries*
+*5 notes*
 
 <!--memo:737f7c141fef-->
 ### High-altitude apparent temperature is usually very low, because it's far from the surface layer

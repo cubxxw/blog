@@ -49,6 +49,9 @@ async function main() {
     eventName: process.env.GITHUB_EVENT_NAME, ref: process.env.GITHUB_REF,
   });
   await checkSources({ changeSet, repoRoot });
+  if (changeSet.files.some(({ path }) => path.endsWith('-thought-notes.md') || path.startsWith('scripts/flomo/'))) {
+    run(process.execPath, ['--test', 'scripts/flomo/series.test.mjs']);
+  }
   const authoredChinese = changeSet.files.filter(file => ['A', 'M', 'R', 'C'].includes(file.status) && file.path.startsWith('content/zh/') && article(file.path)).map(file => file.path);
   if (authoredChinese.length) run(process.execPath, ['scripts/check-ai-flavor.mjs', ...authoredChinese, '--check']);
   for (const file of changeSet.files.filter(file => file.status !== 'D' && /\.(?:mjs|cjs|js)$/.test(file.path))) {

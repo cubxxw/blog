@@ -1,5 +1,5 @@
 ---
-title: 'March 2025 Thought Notes: AI and Agent Systems, Self-Knowledge, Engineering'
+title: 'March 2025 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2025-03-31T23:59:59+08:00
 showtoc: false
@@ -18,7 +18,7 @@ tags:
   - Personal Growth
   - Psychology
 description: >
-  A complete record of March 2025: 52 notes across 7 themes, led by AI and agent systems (21), self-knowledge and psychology (15) and product, engineering and open source (8). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.
+  In 52 notes from March 2025, I followed AI agents from chat to action, explored distillation and reinforcement learning, and wrote about honest conversations.
 tldr:
   - "Distillation plus reinforcement learning showed up again and again in March, from inference and code review to multimodal applications."
   - "AI agents moved from chat to actually acting, with MCP and similar protocols doing the coordination work."
@@ -26,30 +26,27 @@ tldr:
 maturity: budding
 ---
 
-# 2025 March Thought Notes
-
-> **52 notes this month** | recorded from 2025-03-01 to 2025-03-22
->
-> **Themes**: AI and Agent Systems 21 · Self-Knowledge and Psychology 15 · Product, Engineering and Open Source 8 · Daily Notes and Everything Else 4 · Business, Investing and Career 2 · Travel, Places and Cities 1 · Reading, Ideas and History 1
+> Recorded 2025-03-01 — 2025-03-30
 >
 > Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**52 records this month, filed under 7 themes:**
+**52 notes · 7 themes** · [All months](/tags/monthly-notes/)
 
-- [AI and Agent Systems](#1-ai-and-agent-systems) · 21
-- [Self-Knowledge and Psychology](#2-self-knowledge-and-psychology) · 15
-- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 8
-- [Daily Notes and Everything Else](#4-daily-notes-and-everything-else) · 4
-- [Business, Investing and Career](#5-business-investing-and-career) · 2
-- [Travel, Places and Cities](#6-travel-places-and-cities) · 1
-- [Reading, Ideas and History](#7-reading-ideas-and-history) · 1
+- [AI and Agent Systems](#1-ai-and-agent-systems) · 21 notes
+- [Self-Knowledge and Psychology](#2-self-knowledge-and-psychology) · 15 notes
+- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 8 notes
+- [Daily Notes and Everything Else](#4-daily-notes-and-everything-else) · 4 notes
+- [Business, Investing and Career](#5-business-investing-and-career) · 2 notes
+- [Travel, Places and Cities](#6-travel-places-and-cities) · 1 note
+- [Reading, Ideas and History](#7-reading-ideas-and-history) · 1 note
 
 ---
+
 ## 1. AI and Agent Systems
 
-*21 entries*
+*21 notes*
 
 <!--memo:42db951afb1b-->
 ### Thoughts on the DeepSeek R1 design paper
@@ -433,7 +430,7 @@ Commit more, describe commits more precisely
 
 ## 2. Self-Knowledge and Psychology
 
-*15 entries*
+*15 notes*
 
 <!--memo:8ce5ba6eb2b5-->
 ### Everyone has opinions; experience is precious
@@ -787,7 +784,7 @@ Human nature has no high or low, noble or base distinction essentially; what eac
 
 ## 3. Product, Engineering and Open Source
 
-*8 entries*
+*8 notes*
 
 <!--memo:a3bcdbfc3241-->
 ### Some small tricks for using cursor
@@ -965,7 +962,7 @@ https://news.cctv.com/2025/03/21/ARTIT8r5j2i9WWruRsLiTuD2250321.shtml
 
 ## 4. Daily Notes and Everything Else
 
-*4 entries*
+*4 notes*
 
 <!--memo:cfb1cf428e13-->
 ### The bystander's perspective
@@ -1009,7 +1006,7 @@ What elders do is provide a safety net, not set limits
 
 ## 5. Business, Investing and Career
 
-*2 entries*
+*2 notes*
 
 <!--memo:690a76c52786-->
 ### A deep understanding of web3
@@ -1041,7 +1038,7 @@ This generation of leaders are leaders developed during the Cultural Revolution;
 
 ## 6. Travel, Places and Cities
 
-*1 entries*
+*1 note*
 
 <!--memo:11f1c2027c00-->
 ### Walking the same road, meeting your own scenery
@@ -1053,7 +1050,7 @@ My trekking partner likes looking at the path, I like looking at the scenery. Fo
 
 ## 7. Reading, Ideas and History
 
-*1 entries*
+*1 note*
 
 <!--memo:1862fd10cae2-->
 ### Metaphysics

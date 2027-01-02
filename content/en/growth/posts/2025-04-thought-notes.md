@@ -1,5 +1,5 @@
 ---
-title: 'April 2025 Thought Notes: Self-Knowledge, AI and Agent Systems, Engineering'
+title: 'April 2025 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2025-04-30T23:59:59+08:00
 showtoc: false
@@ -18,7 +18,7 @@ tags:
   - AI
   - Agent
 description: >
-  A complete record of April 2025: 113 notes across 8 themes, led by self-knowledge and psychology (30), AI and agent systems (30) and product, engineering and open source (26). Entries keep their original timestamps; only notes that could hurt a specific person or myself were left out.
+  These 113 notes from April 2025 follow the ways emotion and reason influence each other, alongside experiments with AI agents and work on open source software.
 tldr:
   - "Feeling drives reason and then returns to feeling; the point of the loop is deeper self-knowledge, not a tidier argument."
   - "In the AI era the engineering skill shifts from writing code to reading code, and design has to be optimised for AI to operate."
@@ -26,31 +26,28 @@ tldr:
 maturity: budding
 ---
 
-# 2025 April Thought Notes
-
-> **113 notes this month** | recorded from 2025-04-05 to 2025-04-17
->
-> **Themes**: Self-Knowledge and Psychology 30 · AI and Agent Systems 30 · Product, Engineering and Open Source 26 · Daily Notes and Everything Else 12 · Reading, Ideas and History 5 · Travel, Places and Cities 4 · Business, Investing and Career 4 · Body, Health and Daily Life 2
+> Recorded 2025-04-02 — 2025-04-30
 >
 > Everything from the month is kept here, filed by theme, each entry carrying its original timestamp.
 
 ## Quick Navigation
 
-**113 records this month, filed under 8 themes:**
+**113 notes · 8 themes** · [All months](/tags/monthly-notes/)
 
-- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 30
-- [AI and Agent Systems](#2-ai-and-agent-systems) · 30
-- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 26
-- [Daily Notes and Everything Else](#4-daily-notes-and-everything-else) · 12
-- [Reading, Ideas and History](#5-reading-ideas-and-history) · 5
-- [Travel, Places and Cities](#6-travel-places-and-cities) · 4
-- [Business, Investing and Career](#7-business-investing-and-career) · 4
-- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 2
+- [Self-Knowledge and Psychology](#1-self-knowledge-and-psychology) · 30 notes
+- [AI and Agent Systems](#2-ai-and-agent-systems) · 30 notes
+- [Product, Engineering and Open Source](#3-product-engineering-and-open-source) · 26 notes
+- [Daily Notes and Everything Else](#4-daily-notes-and-everything-else) · 12 notes
+- [Reading, Ideas and History](#5-reading-ideas-and-history) · 5 notes
+- [Travel, Places and Cities](#6-travel-places-and-cities) · 4 notes
+- [Business, Investing and Career](#7-business-investing-and-career) · 4 notes
+- [Body, Health and Daily Life](#8-body-health-and-daily-life) · 2 notes
 
 ---
+
 ## 1. Self-Knowledge and Psychology
 
-*30 entries*
+*30 notes*
 
 <!--memo:143a28e9d895-->
 ### Tennis and the racket
@@ -654,7 +651,7 @@ That is, for some problems, if you realise that thinking about them will be very
 
 ## 2. AI and Agent Systems
 
-*30 entries*
+*30 notes*
 
 <!--memo:b4c945563f98-->
 ### Accuracy
@@ -1182,7 +1179,7 @@ For the caller side, how to integrate MCP modules flexibly matters a lot too; I 
 
 ## 3. Product, Engineering and Open Source
 
-*26 entries*
+*26 notes*
 
 <!--memo:44f03f98c47f-->
 ### The value of code
@@ -1718,7 +1715,7 @@ After each iteration, summarise, count and reflect. And a periodic task.
 
 ## 4. Daily Notes and Everything Else
 
-*12 entries*
+*12 notes*
 
 <!--memo:c64b3a3d521f-->
 ### Learn to forgive, know how to love
@@ -1880,7 +1877,7 @@ Humans seem to be self-explaining animals; most of what we think of as thinking 
 
 ## 5. Reading, Ideas and History
 
-*5 entries*
+*5 notes*
 
 <!--memo:d5f9cea7d075-->
 ### Su Shi found his own direction in life
@@ -1974,7 +1971,7 @@ Western culture lays things bare, the pursuit of knowledge and truth, always fil
 
 ## 6. Travel, Places and Cities
 
-*4 entries*
+*4 notes*
 
 <!--memo:143cf2763aff-->
 ### The last night's discussion with Archer
@@ -2036,7 +2033,7 @@ The essential reason in the US is that the logistics radius is large -> e-commer
 
 ## 7. Business, Investing and Career
 
-*4 entries*
+*4 notes*
 
 <!--memo:724082b7e2c2-->
 ### Thinking about the global trade war
@@ -2098,7 +2095,7 @@ The philosopher is exactly the opposite: he knows his own understanding is extre
 
 ## 8. Body, Health and Daily Life
 
-*2 entries*
+*2 notes*
 
 <!--memo:3763acdf851c-->
 ### Selflessness

@@ -1,5 +1,5 @@
 ---
-title: '2026 Year in Review (November)'
+title: 'November 2026 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2026-11-30T23:59:59+08:00
 showtoc: false
@@ -9,6 +9,7 @@ type: posts
 author: ["Xinwei Xiong", "Me"]
 keywords: []
 tags:
+  - Blog
   - Monthly Notes
   - Personal Reflection
   - Personal Growth
@@ -41,9 +42,13 @@ I still think that keyboard shortcut is worth fussing over. The architecture can
 
 Back in [October](/growth/posts/2026-10-thought-notes/), I kept reminding myself to stop being so impatient for feedback. In November, I was kicking myself for waiting so long to put my work in people’s hands. Feedback like “How come nothing happens when I press Return?” I’d love to hear that on day one.
 
+> Recorded 2026-11-05 — 2026-11-30
+>
+> I picked 22 notes from Tormie and flomo and grouped them by theme. Where a note appeared in both, I included it once. I kept the original timestamps and trimmed the text and voice transcripts.
+
 ## Quick Navigation
 
-I picked 22 notes from Tormie and flomo and grouped them by theme. Where a note appeared in both, I included it once. I kept the original timestamps and trimmed the text and voice transcripts.
+**22 notes · 3 themes** · [All months](/tags/monthly-notes/)
 
 - [The hills and the cafés](#the-hills-and-the-cafés) · 8 notes
 - [Where I got stuck building products](#where-i-got-stuck-building-products) · 11 notes

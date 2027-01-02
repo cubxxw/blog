@@ -1,5 +1,5 @@
 ---
-title: 'March 2026 Thought Notes: AI Agents, Travel, Ideas and History'
+title: 'March 2026 Thought Notes'
 ShowRssButtonInSectionTermList: true
 date: 2026-03-31T23:59:59+08:00
 showtoc: false
@@ -29,32 +29,29 @@ tldr:
 maturity: budding
 ---
 
-# March 2026 Thought Notes
-
-> **423 notes this month** | recorded from 2026-03-01 to 2026-03-31
->
-> **Themes**: AI and Agent Systems 134 · Travel, Places and Cities 92 · Reading, Ideas and History 54 · Daily Notes and Everything Else 51 · Self-Knowledge and Psychology 38 · Product, Engineering and Open Source 30 · Content, Craft and Recording 10 · Business, Investing and Career 6 · Body, Health and Daily Life 8
+> Recorded 2026-03-01 — 2026-03-31
 >
 > These are the entries retained for public reading, filed by theme, each carrying its original timestamp. Technical details, prices and statistics are study and search notes from that time; they have not all been verified and do not describe current conditions.
 
 ## Quick Navigation
 
-**423 records this month, filed under 9 themes:**
+**423 notes · 9 themes** · [All months](/tags/monthly-notes/)
 
-- [AI and Agent Systems](#1-ai-and-agent-systems) · 134
-- [Travel, Places and Cities](#2-travel-places-and-cities) · 92
-- [Reading, Ideas and History](#3-reading-ideas-and-history) · 54
-- [Daily Notes and Everything Else](#4-daily-notes-and-everything-else) · 51
-- [Self-Knowledge and Psychology](#5-self-knowledge-and-psychology) · 38
-- [Product, Engineering and Open Source](#6-product-engineering-and-open-source) · 30
-- [Content, Craft and Recording](#7-content-craft-and-recording) · 10
-- [Business, Investing and Career](#8-business-investing-and-career) · 6
-- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 8
+- [AI and Agent Systems](#1-ai-and-agent-systems) · 134 notes
+- [Travel, Places and Cities](#2-travel-places-and-cities) · 92 notes
+- [Reading, Ideas and History](#3-reading-ideas-and-history) · 54 notes
+- [Daily Notes and Everything Else](#4-daily-notes-and-everything-else) · 51 notes
+- [Self-Knowledge and Psychology](#5-self-knowledge-and-psychology) · 38 notes
+- [Product, Engineering and Open Source](#6-product-engineering-and-open-source) · 30 notes
+- [Content, Craft and Recording](#7-content-craft-and-recording) · 10 notes
+- [Business, Investing and Career](#8-business-investing-and-career) · 6 notes
+- [Body, Health and Daily Life](#9-body-health-and-daily-life) · 8 notes
 
 ---
+
 ## 1. AI and Agent Systems
 
-*134 entries*
+*134 notes*
 
 <!--memo:46243cf3af02-->
 ### Crossing the AI Plateau: From Grand Narrative to Inside-Out Small and Beautiful
@@ -2766,7 +2763,7 @@ I'm thinking about what this part suggests for the consumer side. What kind of s
 
 ## 2. Travel, Places and Cities
 
-*92 entries*
+*92 notes*
 
 <!--memo:fb6a8a91a9a9-->
 ### Northeast China's Direct Culture: How Labor Independence Shapes Non-Draining Relationship Patterns
@@ -4329,7 +4326,7 @@ Turns out it's pour over coffee.
 
 ## 3. Reading, Ideas and History
 
-*54 entries*
+*54 notes*
 
 <!--memo:a69ad442f2ef-->
 ### Dimension-Reduced World vs. Self-Dissolution: Two Survival Strategies Facing Complexity
@@ -5444,7 +5441,7 @@ I understand NGOs as one kind of social organization outside government and busi
 
 ## 4. Daily Notes and Everything Else
 
-*51 entries*
+*51 notes*
 
 <!--memo:1d77f41ba698-->
 ### Melon-Seeding vs. Flower Arranging in Relationships: Sacrificial Giving vs. Co-Creative Coexistence
@@ -6107,7 +6104,7 @@ Shocked by the scenery, drawn in by the culture, and in the end hit by the peopl
 
 ## 5. Self-Knowledge and Psychology
 
-*38 entries*
+*38 notes*
 
 <!--memo:d147a1d0cbb7-->
 ### Relationships Need Shared Care and Shared Responsibility
@@ -6950,7 +6947,7 @@ This note did not attach verifiable sources for the biographical details or inte
 
 ## 6. Product, Engineering and Open Source
 
-*30 entries*
+*30 notes*
 
 <!--memo:37f085d2b252-->
 ### Invisible AI Design: Letting Users Unaware They're Being AI-Served
@@ -7569,7 +7566,7 @@ Rather than memorize an unsourced expansion of its name, I want to understand th
 
 ## 7. Content, Craft and Recording
 
-*10 entries*
+*10 notes*
 
 <!--memo:c3d52642c165-->
 ### Writing Perspective: Where Does the Strong Immersion from Personal Narrative Come From
@@ -7742,7 +7739,7 @@ Only do vertical content (one account).
 
 ## 8. Business, Investing and Career
 
-*6 entries*
+*6 notes*
 
 <!--memo:65e67b337066-->
 ### Material Performance and the Engineering Optimum
@@ -7815,7 +7812,7 @@ Other countries’ choices among exchange rates, capital movements, and policy i
 
 ## 9. Body, Health and Daily Life
 
-*8 entries*
+*8 notes*
 
 <!--memo:7b878be1e6eb-->
 ### AI Interactive Video's Real Bottleneck: Not Generation Quality, But Visual Consistency

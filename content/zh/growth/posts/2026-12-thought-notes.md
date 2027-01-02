@@ -1,5 +1,5 @@
 ---
-title: '2026 年度总结（12 月）'
+title: '2026年12月思考笔记'
 ShowRssButtonInSectionTermList: true
 date: 2026-12-31T23:59:59+08:00
 showtoc: false
@@ -9,6 +9,7 @@ type: posts
 author: ["Xinwei Xiong", "Me"]
 keywords: []
 tags:
+  - Blog
   - Monthly Notes
   - Personal Reflection
   - Personal Growth
@@ -55,9 +56,13 @@ maturity: budding
 
 你还买不买？
 
+> 记录时间 2026-12-03 — 2026-12-31
+>
+> 从 Tormie 选了 57 条笔记，按主题整理。标的是写下笔记的时间，有几趟旅行是几年前的事。文字和语音转写有删节。
+
 ## 本月导航
 
-从 Tormie 选了 57 条笔记，按主题整理。标的是写下笔记的时间，有几趟旅行是几年前的事。文字和语音转写有删节。
+**57 条笔记 · 5 个主题** · [全部月份](/zh/tags/monthly-notes/)
 
 - [五分钟也等不了](#五分钟也等不了) · 9 条
 - [一个 star](#一个-star) · 12 条
